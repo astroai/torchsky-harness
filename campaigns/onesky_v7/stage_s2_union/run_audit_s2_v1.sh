@@ -12,6 +12,11 @@ mkdir -p "$OUT" /scratch/job
 exec > >(tee -a "$OUT/session.log") 2>&1
 
 echo "start $(date -u +%FT%TZ) host=$(hostname)"
+# Ensure full data migration (including data/smacs0723/union) is complete before auditing
+if [ ! -f "$ROOT/onesky/logs/migrate_from_ots/DONE" ] && [ -f "$ROOT/onesky/scripts/migrate_arc_to_astroai.sh" ]; then
+  echo "=== Ensuring full data migration into $ROOT before Stage S2 audit ==="
+  bash "$ROOT/onesky/scripts/migrate_arc_to_astroai.sh" || exit 1
+fi
 cp "$SCRIPTS"/*.py /scratch/job/
 cp "$ROOT/onesky/scripts/v7/protocol_v2/make_splits_v2.py" /scratch/job/
 cp "$0" "$OUT/run_audit_s2_v1.sh"

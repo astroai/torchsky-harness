@@ -13,10 +13,63 @@ set -uo pipefail
 SRC_OTS=/arc/projects/ots
 DST=/arc/projects/astroai/torchsky
 LOGDIR=$DST/onesky/logs/migrate_from_ots
+LOCKDIR=$LOGDIR/.migrate.lock
+PHASE1_ONLY=0
+if [ "${1:-}" = "--phase1-only" ]; then
+  PHASE1_ONLY=1
+fi
 mkdir -p "$LOGDIR"
 exec > >(tee -a "$LOGDIR/session.log") 2>&1
 
-echo "=== START MIGRATION $(date -u +%FT%TZ) host=$(hostname) user=$(id -un) ==="
+# Fast exit if already completed
+if [ "$PHASE1_ONLY" = 1 ] && [ -f "$LOGDIR/CORE_READY" ]; then
+  echo "[SKIP] CORE_READY already present ($(cat "$LOGDIR/CORE_READY"))"
+  exit 0
+fi
+if [ "$PHASE1_ONLY" = 0 ] && [ -f "$LOGDIR/DONE" ]; then
+  echo "[SKIP] DONE already present ($(cat "$LOGDIR/DONE"))"
+  exit 0
+fi
+
+# Atomic POSIX/CephFS directory lock so concurrent CANFAR jobs never race on moving data
+WAIT_S=0
+while ! mkdir "$LOCKDIR" 2>/dev/null; do
+  if [ "$PHASE1_ONLY" = 1 ] && [ -f "$LOGDIR/CORE_READY" ]; then
+    echo "[WAIT DONE] CORE_READY appeared while waiting for lock"
+    exit 0
+  fi
+  if [ "$PHASE1_ONLY" = 0 ] && [ -f "$LOGDIR/DONE" ]; then
+    echo "[WAIT DONE] DONE appeared while waiting for lock"
+    exit 0
+  fi
+  if [ $((WAIT_S % 30)) = 0 ]; then
+    echo "[WAIT] waiting for migration lock ($LOCKDIR) owner=$(cat "$LOCKDIR/owner.txt" 2>/dev/null || echo unknown) elapsed=${WAIT_S}s"
+  fi
+  sleep 5
+  WAIT_S=$((WAIT_S + 5))
+  if [ "$WAIT_S" -ge 7200 ]; then
+    echo "[ERR] timed out waiting for migration lock after ${WAIT_S}s"
+    exit 1
+  fi
+done
+echo "$(hostname):$$:$(date -u +%FT%TZ):phase1_only=$PHASE1_ONLY" > "$LOCKDIR/owner.txt"
+cleanup_lock() {
+  rm -f "$LOCKDIR/owner.txt" 2>/dev/null || true
+  rmdir "$LOCKDIR" 2>/dev/null || true
+}
+trap cleanup_lock EXIT
+
+# Re-check after acquiring lock
+if [ "$PHASE1_ONLY" = 1 ] && [ -f "$LOGDIR/CORE_READY" ]; then
+  echo "[SKIP] CORE_READY completed before lock acquired"
+  exit 0
+fi
+if [ "$PHASE1_ONLY" = 0 ] && [ -f "$LOGDIR/DONE" ]; then
+  echo "[SKIP] DONE completed before lock acquired"
+  exit 0
+fi
+
+echo "=== START MIGRATION $(date -u +%FT%TZ) host=$(hostname) user=$(id -un) phase1_only=$PHASE1_ONLY ==="
 df -h /arc/projects/astroai /arc/projects/ots || true
 
 # Create clean target layout
@@ -93,6 +146,10 @@ move_dir "$SRC_OTS/torchsky-data/aggregate"         "$DST/data/lmc/cal"
 move_dir "$SRC_OTS/adass2026/onesky_v7"             "$DST/onesky/v7"
 if [ "$FAILURES" = 0 ]; then
   echo "CORE_READY $(date -u +%FT%TZ)" > "$LOGDIR/CORE_READY"
+fi
+if [ "$PHASE1_ONLY" = 1 ]; then
+  echo "=== PHASE 1 COMPLETE $(date -u +%FT%TZ) failures=$FAILURES ==="
+  exit "$FAILURES"
 fi
 
 echo "=== PHASE 2: Remaining datasets & calibration caches ==="

@@ -21,6 +21,12 @@ echo "start $(date -u +%FT%TZ) host=$(hostname) suite=$SUITE"
 nvidia-smi -L || true
 nvidia-smi > "$OUT/nvidia-smi.txt" 2>&1 || true
 
+# Ensure Phase 1 data (calib/psflib, SMACS JWST+HST, LMC cal) is migrated under /arc/projects/astroai/torchsky/
+if [ ! -f "$ROOT/onesky/logs/migrate_from_ots/CORE_READY" ] && [ -f "$ROOT/onesky/scripts/migrate_arc_to_astroai.sh" ]; then
+  echo "=== Ensuring Phase 1 data migration into $ROOT ==="
+  bash "$ROOT/onesky/scripts/migrate_arc_to_astroai.sh" --phase1-only || exit 1
+fi
+
 cp "$SCRIPTS"/*.py /scratch/job/
 cp "$0" "$OUT/run_test2_gpu_v2.sh"
 
