@@ -270,6 +270,7 @@ class RestFrameSpectralModel(torch.nn.Module):
         T0_observer: torch.Tensor | None = None,
         fg_z_layers: torch.Tensor | None = None,
         fg_T_layers: torch.Tensor | None = None,
+        ref_rest_ln_grid: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """Compute arriving-light-normalized spectra s_{nk}(ln lambda) (N, K, L) and Z_{nk} (N, K).
 
@@ -298,13 +299,16 @@ class RestFrameSpectralModel(torch.nn.Module):
         raw_nkl = torch.einsum("kj,njl->nkl", s_kj, gauss)  # (N, K, L)
 
         # Reference rest-wavelength range observed by this dataset for §2.10 curve normalization
-        ref_rest = torch.linspace(
-            float(ln_lam[0].item() - shift_n.max().item()),
-            float(ln_lam[-1].item() - shift_n.min().item()),
-            64,
-            device=ln_lam.device,
-            dtype=ln_lam.dtype,
-        )
+        if ref_rest_ln_grid is None:
+            ref_rest = torch.linspace(
+                float(ln_lam[0].item() - shift_n.max().item()),
+                float(ln_lam[-1].item() - shift_n.min().item()),
+                64,
+                device=ln_lam.device,
+                dtype=ln_lam.dtype,
+            )
+        else:
+            ref_rest = ref_rest_ln_grid.to(device=ln_lam.device, dtype=ln_lam.dtype)
         tau_path = self.path_optical_depth(
             ln_lam,
             z_atom,
@@ -329,6 +333,7 @@ class RestFrameSpectralModel(torch.nn.Module):
         T0_observer: torch.Tensor | None = None,
         fg_z_layers: torch.Tensor | None = None,
         fg_T_layers: torch.Tensor | None = None,
+        ref_rest_ln_grid: torch.Tensor | None = None,
     ) -> torch.Tensor:
         """Integrate s_{nk}(ln lambda) over every bandpass/LVF channel -> S_{n,k,c} (N, K, C)."""
         s_nk, _ = self.normalized_observed_spectra(
@@ -339,6 +344,7 @@ class RestFrameSpectralModel(torch.nn.Module):
             T0_observer=T0_observer,
             fg_z_layers=fg_z_layers,
             fg_T_layers=fg_T_layers,
+            ref_rest_ln_grid=ref_rest_ln_grid,
         )
         # S_{n,k,c} = sum_l s_{nk}(l) * G_c(l) * d_ln_l
         return torch.einsum(
