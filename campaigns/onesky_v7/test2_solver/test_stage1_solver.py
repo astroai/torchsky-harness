@@ -425,6 +425,25 @@ def test_sip_tangent_wcs_matches_astropy_on_real_smacs_header():
     )
     assert inv_vs_astropy < 1e-3, f"Inverse SIP vs astropy: {inv_vs_astropy:.3e} px"
 
+    # Cross-verify directly against public torchsky.WCS on the same order-5 TAN-SIP header!
+    import torchsky as ts
+
+    ts_wcs = ts.WCS(hdr)
+    ra_ts, dec_ts = ts_wcs.pixel_to_world(
+        torch.as_tensor(pts[:, 0], dtype=torch.float64),
+        torch.as_tensor(pts[:, 1], dtype=torch.float64),
+    )
+    dra_ts = (
+        ((ra_ours - ra_ts.numpy() + 180.0) % 360.0 - 180.0)
+        * math.cos(math.radians(dec0))
+        * 3600.0
+    )
+    ddec_ts = (dec_ours - dec_ts.numpy()) * 3600.0
+    err_vs_ts = float(np.max(np.hypot(dra_ts, ddec_ts)))
+    assert err_vs_ts < 1e-6, (
+        f"SipTangentWCS vs torchsky.WCS error: {err_vs_ts:.3e} arcsec"
+    )
+
     # Tangent-plane roundtrip & analytic Jacobian finite-diff check
     sky = wcs_ours.pixel_to_sky(pts)
     p2, J = wcs_ours.sky_to_pixel_and_jacobian(sky)
@@ -901,3 +920,103 @@ def test_run_test2_detector_helpers_and_report_builder_end_to_end(tmp_path):
     build_report(tmp_path)
     assert (tmp_path / "TEST2_REPORT.md").exists()
     assert (tmp_path / "TEST2_REPORT.html").exists()
+
+
+def test_stage1_multiband_partial_dropout_terminates_cleanly():
+    """Regression test: a K=4 band source bright (35 sigma) in red bands and faint (3 sigma < k_sigma)
+    in blue bands must prune the blue bands via active_mask and terminate cleanly (no infinite loop!)."""
+    basis = _make_f090_basis()
+    H, W = 32, 32
+    scale = 0.031
+    rng = np.random.default_rng(919)
+
+    # 1 star at (0, 0) with K=4 bands: weak ~2.5-3 sigma in bands 0 & 1 (2 dithers), bright ~50 sigma in bands 2 & 3!
+    # PSF L2 norm ~ 0.35 * sqrt(2) ~ 0.50 -> flux ~ 5-6 gives ~2.5-3.0 sigma (< 5.0), flux ~ 100 gives ~50 sigma!
+    true_w = np.array([[6.0, 5.0, 100.0, 120.0]], dtype=np.float64)
+    true_atoms = SkyAtoms(
+        pos_sky=np.array([[0.05, -0.04]], dtype=np.float64),
+        vel_sky=np.zeros((1, 2)),
+        cov_sky=np.zeros((1, 2, 2)),
+        is_point=np.array([True]),
+        weights=true_w,
+        birth_order=np.zeros(1, dtype=np.int64),
+    )
+    cfg_sim = Stage1Config()
+    op = FreeFormFFTF6(basis, H, W, oversample=3, sigma_g=0.95, dtype=torch.float64)
+    exps: list[ExposureSpec] = []
+    for b in range(4):
+        for d_i, sh in enumerate(((0.0, 0.0), (0.3, -0.25))):
+            wcs = LinearTangentWCS(H=H, W=W, pix_scale_arcsec=scale, shift_pix=sh)
+            e = ExposureSpec(
+                name=f"mb_b{b}_d{d_i}",
+                y=np.zeros((H, W)),
+                mask=np.ones((H, W), dtype=bool),
+                var0=np.ones((H, W)),
+                basis=basis,
+                wcs=wcs,
+                band_idx=b,
+                bg_free=False,
+                f6_op=op,
+            )
+            e.y = _render_exposure(true_atoms, e, 0.0, cfg_sim) + rng.normal(
+                0.0, 1.0, size=(H, W)
+            )
+            exps.append(e)
+
+    cfg = Stage1Config(k_sigma=5.0, trial_orders_pix=(4.0, 0.0), max_rounds=6)
+    res = run_stage1_solver(exps, cfg)
+    assert res.converged
+    assert res.atoms.n_atoms == 1
+    assert res.atoms.active_mask is not None
+    # Sub-threshold blue bands pinned strictly to 0 by active_mask, bright red bands accurately recovered!
+    assert (
+        not bool(res.atoms.active_mask[0, 0]) and float(res.atoms.weights[0, 0]) == 0.0
+    )
+    assert (
+        not bool(res.atoms.active_mask[0, 1]) and float(res.atoms.weights[0, 1]) == 0.0
+    )
+    assert (
+        bool(res.atoms.active_mask[0, 2])
+        and abs(res.atoms.weights[0, 2] - 100.0) < 10.0
+    )
+    assert (
+        bool(res.atoms.active_mask[0, 3])
+        and abs(res.atoms.weights[0, 3] - 120.0) < 10.0
+    )
+
+    # Verify run_test2_detector v2 CLI parser, isolated WCS cloning, and active_mask saving
+    import tempfile
+
+    from run_test2_detector import _clone_exposures, _save_atoms_npz, build_arg_parser
+
+    parsed = build_arg_parser().parse_args(
+        [
+            "--suite",
+            "smacs_joint",
+            "--out-dir",
+            "/tmp/test2_v2_dry",
+            "--store-dtype",
+            "float32",
+            "--enable-exposure-shift",
+            "--allow-anisotropic-cov",
+            "--tile-size",
+            "512",
+        ]
+    )
+    assert parsed.store_dtype == "float32"
+    assert parsed.enable_exposure_shift is True
+    assert parsed.allow_anisotropic_cov is True
+    assert parsed.tile_size == 512
+
+    cloned = _clone_exposures(exps[:2], share_ops=False)
+    cloned[0].wcs.extra_shift_sky = (0.12, -0.08)
+    assert exps[0].wcs.extra_shift_sky == (0.0, 0.0), (
+        "_clone_exposures must isolate WCS copies across runs!"
+    )
+
+    with tempfile.TemporaryDirectory() as td:
+        out_npz = Path(td) / "atoms.npz"
+        _save_atoms_npz(out_npz, res)
+        loaded = np.load(str(out_npz))
+        assert "active_mask" in loaded.files
+        assert np.array_equal(loaded["active_mask"], res.atoms.active_mask)

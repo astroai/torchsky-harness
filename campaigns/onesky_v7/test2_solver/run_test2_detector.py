@@ -31,6 +31,7 @@ Strictly keeps `untouched` splits sealed unless `--include-untouched` is explici
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import sys
@@ -86,7 +87,7 @@ def _json_default(obj: Any) -> Any:
 def _clone_exposures(
     exps: list[ExposureSpec], *, share_ops: bool = False
 ) -> list[ExposureSpec]:
-    """Shallow-clone ExposureSpec list (fresh f6_op when share_ops=False so Arm 2b never mutates Arm 2a)."""
+    """Shallow-clone ExposureSpec list with isolated WCS copies (so shift/kernel updates never leak across runs)."""
     out = []
     for e in exps:
         out.append(
@@ -96,7 +97,7 @@ def _clone_exposures(
                 mask=e.mask,
                 var0=e.var0,
                 basis=e.basis,
-                wcs=e.wcs,
+                wcs=copy.copy(e.wcs),
                 band_idx=e.band_idx,
                 epoch_yr=e.epoch_yr,
                 gain_inv=e.gain_inv,
@@ -634,6 +635,10 @@ def _save_atoms_npz(path: Path, res: Stage1Result) -> None:
         "birth_order": res.atoms.birth_order,
         "bg": res.bg,
     }
+    if res.atoms.active_mask is not None:
+        d["active_mask"] = res.atoms.active_mask
+    if getattr(res, "exposure_shifts", None) is not None:
+        d["exposure_shifts"] = np.asarray(res.exposure_shifts, dtype=np.float64)
     for k, arr in res.learned_h0.items():
         d[f"h0_{k.replace('|', '_')}"] = arr
     np.savez_compressed(str(path), **d)
@@ -807,6 +812,7 @@ def run_suite_pure_noise(args: argparse.Namespace) -> dict[str, Any]:
             unit_key=r["visit_key"],
             model_err_frac=0.0,
             rare_event_tail=False,
+            store_dtype=args.store_dtype,
         )
         for r in chosen
     ]
@@ -840,6 +846,7 @@ def run_suite_pure_noise(args: argparse.Namespace) -> dict[str, Any]:
             max_rounds=5,
             max_births_per_round=128,
             enable_slide=True,
+            tile_size=args.tile_size,
             device=args.device,
             dtype="float32",
             verbose=True,
@@ -955,6 +962,7 @@ def run_suite_lmc_f277w(args: argparse.Namespace) -> dict[str, Any]:
             unit_key=r["visit_key"],
             model_err_frac=0.015,
             rare_event_tail=None,  # auto-enables rare tail on RAPID/g2!
+            store_dtype=args.store_dtype,
         )
         for r in train_recs
     ]
@@ -969,6 +977,7 @@ def run_suite_lmc_f277w(args: argparse.Namespace) -> dict[str, Any]:
             unit_key=r["visit_key"],
             model_err_frac=0.015,
             rare_event_tail=None,
+            store_dtype=args.store_dtype,
         )
         for r in tune_recs
     ]
@@ -1006,11 +1015,14 @@ def run_suite_lmc_f277w(args: argparse.Namespace) -> dict[str, Any]:
         trial_orders_pix=(16.0, 8.0, 4.0, 2.0, 1.0, 0.0),
         enable_slide=True,
         enable_motion=False,
+        enable_exposure_shift=args.enable_exposure_shift,
         allow_size_open=True,
+        allow_anisotropic_cov=args.allow_anisotropic_cov,
         size_open_delta_ll=25.0,
         slide_steps=4,
         weight_iters=120,
         weight_tol=5e-4,
+        tile_size=args.tile_size,
         device=args.device,
         dtype="float32",
         verbose=True,
@@ -1237,6 +1249,12 @@ def run_suite_lmc_f277w(args: argparse.Namespace) -> dict[str, Any]:
     summary = {
         "suite": "lmc_f277w",
         "detector": "NIRCAM/NRCBLONG/F277W",
+        "config_v2": {
+            "store_dtype": args.store_dtype,
+            "enable_exposure_shift": args.enable_exposure_shift,
+            "allow_anisotropic_cov": args.allow_anisotropic_cov,
+            "tile_size": args.tile_size,
+        },
         "n_train": len(train_exps),
         "n_tune": len(tune_exps),
         "registration": {
@@ -1330,6 +1348,7 @@ def run_suite_smacs_joint(args: argparse.Namespace) -> dict[str, Any]:
                     unit_key=ukey,
                     model_err_frac=0.015,
                     rare_event_tail=False,
+                    store_dtype=args.store_dtype,
                 )
             )
         return out
@@ -1374,11 +1393,14 @@ def run_suite_smacs_joint(args: argparse.Namespace) -> dict[str, Any]:
         max_births_per_round=max_bpr,
         trial_orders_pix=(16.0, 8.0, 4.0, 2.0, 1.0, 0.0),
         enable_slide=True,
+        enable_exposure_shift=args.enable_exposure_shift,
         allow_size_open=True,
+        allow_anisotropic_cov=args.allow_anisotropic_cov,
         size_open_delta_ll=20.0,
         slide_steps=5,
         weight_iters=140,
         weight_tol=5e-4,
+        tile_size=args.tile_size,
         device=args.device,
         dtype="float32",
         verbose=True,
@@ -1584,6 +1606,12 @@ def run_suite_smacs_joint(args: argparse.Namespace) -> dict[str, Any]:
     summary = {
         "suite": "smacs_joint",
         "instruments": ["NIRCAM/NRCBLONG/F277W", "WFC3_IR/IR/F160W"],
+        "config_v2": {
+            "store_dtype": args.store_dtype,
+            "enable_exposure_shift": args.enable_exposure_shift,
+            "allow_anisotropic_cov": args.allow_anisotropic_cov,
+            "tile_size": args.tile_size,
+        },
         "epoch_span_yr": float(max(epochs) - min(epochs)),
         "n_train": len(train_exps),
         "n_tune": len(tune_exps),
@@ -1674,7 +1702,7 @@ def _write_markdown_report(md_path: Path, summary: dict[str, Any]) -> None:
     md_path.write_text("\n".join(lines) + "\n")
 
 
-def main() -> None:
+def build_arg_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         description="One Sky v7 Test 2 full-detector GPU suite"
     )
@@ -1696,8 +1724,16 @@ def main() -> None:
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--max-rounds", type=int, default=12)
     ap.add_argument("--max-births-per-round", type=int, default=512)
+    ap.add_argument("--store-dtype", choices=("float32", "float64"), default="float64")
+    ap.add_argument("--enable-exposure-shift", action="store_true")
+    ap.add_argument("--allow-anisotropic-cov", action="store_true")
+    ap.add_argument("--tile-size", type=int, default=None)
     ap.add_argument("--smoke", action="store_true")
-    args = ap.parse_args()
+    return ap
+
+
+def main() -> None:
+    args = build_arg_parser().parse_args()
 
     t0 = time.perf_counter()
     if args.suite == "pure_noise":

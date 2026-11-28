@@ -129,6 +129,9 @@ class SkyAtoms:
     is_point: np.ndarray  # (N,) bool: True for exact point atoms (C=0)
     weights: np.ndarray  # (N, K) non-negative fluxes w_{nk} >= 0
     birth_order: np.ndarray  # (N,) int: tree order at birth (diagnostic only)
+    active_mask: np.ndarray | None = (
+        None  # optional (N, K) bool: active (n, k) weight support (F10)
+    )
 
     @property
     def n_atoms(self) -> int:
@@ -143,6 +146,7 @@ class SkyAtoms:
             is_point=np.zeros((0,), dtype=bool),
             weights=np.zeros((0, n_bands), dtype=np.float64),
             birth_order=np.zeros((0,), dtype=np.int64),
+            active_mask=np.zeros((0, n_bands), dtype=bool),
         )
 
     def copy(self) -> SkyAtoms:
@@ -153,6 +157,7 @@ class SkyAtoms:
             is_point=self.is_point.copy(),
             weights=self.weights.copy(),
             birth_order=self.birth_order.copy(),
+            active_mask=None if self.active_mask is None else self.active_mask.copy(),
         )
 
 
@@ -546,7 +551,13 @@ def _fit_weights_convex(
             f_fac * f_fac
         )
 
-    inv_sqrt_I = np.where(I_diag > 1e-30, 1.0 / np.sqrt(np.maximum(I_diag, 1e-30)), 0.0)
+    support = (
+        np.ones((N, K), dtype=bool)
+        if atoms.active_mask is None
+        else np.asarray(atoms.active_mask, dtype=bool)
+    )
+    active_I = support & (I_diag > 1e-30)
+    inv_sqrt_I = np.where(active_I, 1.0 / np.sqrt(np.maximum(I_diag, 1e-30)), 0.0)
     w_sum_exp = np.array([float(np.sum(w_e)) for w_e in w_eff_list], dtype=np.float64)
 
     # Device-native FISTA staging: keep (y_e, w_eff_e) on op.device in op.dtype whenever within
@@ -627,7 +638,7 @@ def _fit_weights_convex(
         step_size = 1.0
 
     u = np.where(
-        I_diag > 1e-30,
+        active_I,
         np.maximum(atoms.weights * np.sqrt(np.maximum(I_diag, 0.0)), 0.0),
         0.0,
     )
@@ -741,7 +752,14 @@ def _step_births(
     new_cov: list[np.ndarray] = []
     new_is_pt: list[bool] = []
     new_w: list[np.ndarray] = []
+    new_act: list[np.ndarray] = []
     new_ord: list[int] = []
+    exist_active = (
+        np.ones_like(atoms.weights, dtype=bool)
+        if atoms.active_mask is None
+        else atoms.active_mask.copy()
+    )
+    n_reactivated = 0
     births_by_order: dict[str, int] = {
         f"ord_{i}_d{d:g}": 0 for i, d in enumerate(cfg.trial_orders_pix)
     }
@@ -882,13 +900,28 @@ def _step_births(
             continue
         rx = float(sky_x_grid[yc, xc])
         ry = float(sky_y_grid[yc, xc])
+        _, _, _, best_k2, _, g_tot, I_tot = order_results[ord_idx]
         if exist_tree is not None:
             r_dup = max(0.75, 0.5 * sigma_pix) * pix_scale
             nbrs = exist_tree.query_ball_point([rx, ry], r_dup)
             if any(atoms.birth_order[nb] == ord_idx for nb in nbrs):
+                # If an existing atom sits here with an inactive band k that now crosses k_tilde^2,
+                # activate that (n, k) weight instead of spawning a duplicate atom!
+                for nb in nbrs:
+                    if atoms.birth_order[nb] != ord_idx:
+                        continue
+                    for k in range(K):
+                        if (
+                            not exist_active[nb, k]
+                            and I_tot[k, yc, xc] > 1e-18
+                            and g_tot[k, yc, xc] > 0.0
+                            and (g_tot[k, yc, xc] ** 2) / I_tot[k, yc, xc]
+                            > float(best_k2[yc, xc])
+                        ):
+                            exist_active[nb, k] = True
+                            n_reactivated += 1
                 continue
 
-        _, _, _, _, _, g_tot, I_tot = order_results[ord_idx]
         chosen.append((float(xc), float(yc), sigma_pix))
         new_pos.append(np.array([rx, ry], dtype=np.float64))
         if sigma_pix <= 0.0:
@@ -901,15 +934,22 @@ def _step_births(
             )
             new_is_pt.append(False)
         w_init = np.zeros(K, dtype=np.float64)
+        act_init = np.zeros(K, dtype=bool)
         for k in range(K):
             if I_tot[k, yc, xc] > 1e-18 and g_tot[k, yc, xc] > 0.0:
                 w_init[k] = float(g_tot[k, yc, xc] / I_tot[k, yc, xc])
+                act_init[k] = True
         new_w.append(w_init)
+        new_act.append(act_init)
         new_ord.append(ord_idx)
         births_by_order[f"ord_{ord_idx}_d{cfg.trial_orders_pix[ord_idx]:g}"] += 1
 
     n_born = len(new_pos)
     if n_born == 0:
+        if n_reactivated > 0:
+            out_re = atoms.copy()
+            out_re.active_mask = exist_active
+            return out_re, n_reactivated, max_excess, births_by_order
         return atoms, 0, max_excess, births_by_order
 
     out = SkyAtoms(
@@ -933,8 +973,11 @@ def _step_births(
         )
         if atoms.n_atoms
         else np.asarray(new_ord, dtype=np.int64),
+        active_mask=np.vstack([exist_active, np.asarray(new_act, dtype=bool)])
+        if atoms.n_atoms
+        else np.asarray(new_act, dtype=bool),
     )
-    return out, n_born, max_excess, births_by_order
+    return out, n_born + n_reactivated, max_excess, births_by_order
 
 
 def _local_stamp_approx(
@@ -1151,6 +1194,9 @@ def _subset_atoms(atoms: SkyAtoms, keep_mask: np.ndarray) -> SkyAtoms:
         is_point=atoms.is_point[keep_mask].copy(),
         weights=atoms.weights[keep_mask].copy(),
         birth_order=atoms.birth_order[keep_mask].copy(),
+        active_mask=None
+        if atoms.active_mask is None
+        else atoms.active_mask[keep_mask].copy(),
     )
 
 
@@ -1370,11 +1416,16 @@ def _step_removals(
     k2 = cfg.k_sigma * cfg.k_sigma
     n_removed = 0
     cur_atoms = atoms.copy()
+    if cur_atoms.active_mask is None:
+        cur_atoms.active_mask = cur_atoms.weights > 1e-15
     cur_bg = bg.copy()
     cur_models = models
 
     while cur_atoms.n_atoms > 0:
-        alive = np.any(cur_atoms.weights > 1e-15, axis=1)
+        assert cur_atoms.active_mask is not None
+        # Any active weight driven to zero by FISTA gains nothing and leaves the support (§2.6)
+        cur_atoms.active_mask &= cur_atoms.weights > 1e-15
+        alive = np.any(cur_atoms.active_mask, axis=1)
         if not np.all(alive):
             n_removed += int(np.sum(~alive))
             cur_atoms = _subset_atoms(cur_atoms, alive)
@@ -1385,7 +1436,7 @@ def _step_removals(
                 return cur_atoms, cur_bg, cur_models, n_removed, float("inf")
 
         lam_nk, clusters = _leave_one_out_gains(cur_atoms, exposures, w_eff_list, t0_yr)
-        active_mask = cur_atoms.weights > 1e-15
+        active_mask = cur_atoms.active_mask & (cur_atoms.weights > 1e-15)
         if not np.any(active_mask):
             return (
                 SkyAtoms.empty(cur_atoms.weights.shape[1]),
@@ -1449,12 +1500,15 @@ def _step_removals(
                         worst_pair = (ni, k)
             if worst_pair is not None:
                 cur_atoms.weights[worst_pair[0], worst_pair[1]] = 0.0
+                assert cur_atoms.active_mask is not None
+                cur_atoms.active_mask[worst_pair[0], worst_pair[1]] = False
                 n_removed += 1
                 dropped_any = True
 
         if not dropped_any:
             break
-        keep = np.any(cur_atoms.weights > 1e-15, axis=1)
+        assert cur_atoms.active_mask is not None
+        keep = np.any(cur_atoms.active_mask, axis=1)
         cur_atoms = _subset_atoms(cur_atoms, keep)
         cur_atoms.weights, cur_bg, cur_models, _ = _fit_weights_convex(
             cur_atoms, cur_bg, exposures, w_eff_list, cfg, t0_yr
@@ -2146,6 +2200,12 @@ def solve_tiled_halo_sky(
             is_point=np.concatenate([a.is_point for a in owned_list]),
             weights=np.vstack([a.weights for a in owned_list]),
             birth_order=np.concatenate([a.birth_order for a in owned_list]),
+            active_mask=np.vstack(
+                [
+                    (a.weights > 1e-15) if a.active_mask is None else a.active_mask
+                    for a in owned_list
+                ]
+            ),
         )
     else:
         merged = SkyAtoms.empty(n_bands)

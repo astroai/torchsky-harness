@@ -411,3 +411,249 @@ def fit_atom_redshift_and_weights(
         "w_hat": best_w,
         "chi2": best_chi2,
     }
+
+
+def fit_joint_blend_redshifts_and_weights(
+    model: RestFrameSpectralModel,
+    bandpasses: BandpassSet,
+    G_channels: np.ndarray,  # (C, N, N) flux-space Fisher matrices M_e^T W_e M_e
+    b_channels: np.ndarray,  # (C, N) flux-space RHS M_e^T W_e (y_e - bg_e)
+    *,
+    z_grid: np.ndarray | None = None,
+    tau_grid: np.ndarray | None = None,
+    n_sweeps: int = 3,
+    n_polish: int = 25,
+) -> dict[str, Any]:
+    """Exact flux-space joint (z_n, tau_n, w_{nk} >= 0) deblending across blended instruments (§2.6 Slide).
+
+    Uses exact low-rank spectral whitening of each channel's normal matrix G_c = L_c^T L_c
+    (works cleanly even when rank(G_c) < N, e.g. multiple JWST galaxies inside ONE SPHEREx pixel!)
+    so the exact pixel-space log-likelihood of the entire blend is evaluated in microseconds.
+    """
+    from scipy.optimize import nnls
+
+    G_c = np.asarray(G_channels, dtype=np.float64)
+    b_c = np.asarray(b_channels, dtype=np.float64)
+    C, N, _ = G_c.shape
+    K = model.K
+
+    if z_grid is None:
+        z_grid = np.linspace(-0.02, 2.5, 127)
+    if tau_grid is None:
+        tau_grid = np.array([0.0, 0.4, 0.8, 1.4], dtype=np.float64)
+
+    # Precompute exact whitened factors L_c (r_c, N) and targets y_eff_c (r_c,) per channel
+    L_list: list[np.ndarray] = []
+    y_list: list[np.ndarray] = []
+    ch_idx_list: list[int] = []
+    for c in range(C):
+        Gc = 0.5 * (G_c[c] + G_c[c].T)
+        ev, U = np.linalg.eigh(Gc)
+        ev_max = float(np.max(ev)) if ev.size else 0.0
+        if ev_max <= 1e-24:
+            continue
+        keep = ev > 1e-12 * ev_max
+        sq = np.sqrt(ev[keep])
+        Lc = sq[:, None] * U[:, keep].T  # (r_c, N)
+        yc = (U[:, keep].T @ b_c[c]) / sq  # (r_c,)
+        L_list.append(Lc)
+        y_list.append(yc)
+        ch_idx_list.append(c)
+
+    y_all = np.concatenate(y_list, axis=0)
+    L_stack = np.concatenate(L_list, axis=0)  # (n_rows, N)
+    ch_of_row = np.concatenate(
+        [np.full(Lc.shape[0], c, dtype=np.int64) for Lc, c in zip(L_list, ch_idx_list)]
+    )
+    n_rows = int(y_all.shape[0])
+
+    # Precompute channel response table S_table (Gz*Gt, K, C) once!
+    zz_mesh, tt_mesh = np.meshgrid(z_grid, tau_grid, indexing="ij")
+    z_flat = zz_mesh.ravel()
+    t_flat = tt_mesh.ravel()
+    with torch.no_grad():
+        S_flat = (
+            model.channel_response(
+                bandpasses,
+                torch.as_tensor(z_flat, dtype=bandpasses.ln_lam.dtype),
+                tau_atom=torch.as_tensor(t_flat, dtype=bandpasses.ln_lam.dtype),
+            )
+            .cpu()
+            .numpy()
+        )  # (Gz*Gt, K, C)
+    n_grid = S_flat.shape[0]
+    # Pre-gather per-row spectral basis: S_flat_rows[gi, r, k] = S_flat[gi, k, ch_of_row[r]]
+    S_flat_rows = np.transpose(
+        S_flat[:, :, ch_of_row], (0, 2, 1)
+    )  # (n_grid, n_rows, K)
+
+    def _build_design(S_nkc: np.ndarray) -> np.ndarray:
+        # S_nkc[:, :, ch_of_row] -> (N, K, n_rows); transpose -> (n_rows, N, K)
+        S_rnk = np.transpose(S_nkc[:, :, ch_of_row], (2, 0, 1))
+        return (L_stack[:, :, None] * S_rnk).reshape(n_rows, N * K)
+
+    def _solve_w_and_loss(S_nkc: np.ndarray) -> tuple[np.ndarray, float]:
+        w_vec, rnorm = nnls(_build_design(S_nkc), y_all)
+        return w_vec.reshape(N, K), float(rnorm * rnorm)
+
+    # Initialize each atom from its exact Schur-complement marginal estimate (onesky.md §2.7):
+    # f_hat_{c,n} = (G_c^{-1} b_c)_n with exact marginal precision I_marg_{c,n} = 1 / (G_c^{-1})_{nn}
+    # (only on channels where I_marg / G_nn > 1e-4, avoiding blended-sum bias in coarse instruments!)
+    cur_idx = np.zeros(N, dtype=np.int64)
+    f_marg = np.zeros((C, N), dtype=np.float64)
+    prec_marg = np.zeros((C, N), dtype=np.float64)
+    for c in range(C):
+        Gc = 0.5 * (G_c[c] + G_c[c].T)
+        g_diag = np.diag(Gc)
+        if float(np.max(g_diag)) <= 1e-24:
+            continue
+        ev, U = np.linalg.eigh(Gc)
+        ev_max = float(np.max(ev))
+        if float(np.min(ev)) > 1e-8 * ev_max:
+            G_inv = (U / ev[None, :]) @ U.T
+            f_c = G_inv @ b_c[c]
+            inv_d = np.diag(G_inv)
+            ok_c = (inv_d > 1e-30) & (g_diag > 1e-24)
+            imarg = np.where(ok_c, 1.0 / np.maximum(inv_d, 1e-30), 0.0)
+            kept = ok_c & ((imarg / np.maximum(g_diag, 1e-30)) > 1e-4)
+            f_marg[c, kept] = f_c[kept]
+            prec_marg[c, kept] = imarg[kept]
+
+    for n in range(N):
+        ok_n = prec_marg[:, n] > 1e-24
+        if not np.any(ok_n):
+            ok_n = G_c[:, n, n] > 1e-24
+            if np.any(ok_n):
+                f_marg[ok_n, n] = b_c[ok_n, n] / G_c[ok_n, n, n]
+                prec_marg[ok_n, n] = G_c[ok_n, n, n]
+        if np.any(ok_n):
+            y_n = f_marg[ok_n, n]
+            inv_s = np.sqrt(prec_marg[ok_n, n])
+            best_c2 = float("inf")
+            for gi in range(n_grid):
+                A_n = S_flat[gi][:, ok_n].T * inv_s[:, None]
+                _, rn = nnls(A_n, y_n * inv_s)
+                if rn * rn < best_c2:
+                    best_c2 = float(rn * rn)
+                    cur_idx[n] = gi
+
+    cur_S = S_flat[cur_idx]  # (N, K, C)
+    cur_w, cur_loss = _solve_w_and_loss(cur_S)
+
+    # Coordinate sweeps + exact pairwise swap moves over atoms in the blend:
+    # Pairwise swaps eliminate permutation local minima when two blended atoms start swapped!
+    for _ in range(n_sweeps):
+        improved = False
+        for n in range(N):
+            best_gi = int(cur_idx[n])
+            best_loss = cur_loss
+            best_w = cur_w
+            A_work = _build_design(cur_S)
+            Ln = L_stack[:, n : n + 1]  # (n_rows, 1)
+            c0, c1 = n * K, (n + 1) * K
+            for gi in range(n_grid):
+                A_work[:, c0:c1] = Ln * S_flat_rows[gi]
+                w_vec, rn = nnls(A_work, y_all)
+                loss_tr = float(rn * rn)
+                if loss_tr < best_loss - 1e-9:
+                    best_loss = loss_tr
+                    best_gi = gi
+                    best_w = w_vec.reshape(N, K)
+            if best_gi != int(cur_idx[n]):
+                cur_idx[n] = best_gi
+                cur_S[n] = S_flat[best_gi]
+                cur_w = best_w
+                cur_loss = best_loss
+                improved = True
+
+        # Pairwise swap check across all atom pairs in the blend
+        for i in range(N):
+            for j in range(i + 1, N):
+                if cur_idx[i] == cur_idx[j]:
+                    continue
+                sw_idx = cur_idx.copy()
+                sw_idx[i], sw_idx[j] = cur_idx[j], cur_idx[i]
+                sw_S = S_flat[sw_idx]
+                w_sw, loss_sw = _solve_w_and_loss(sw_S)
+                if loss_sw < cur_loss - 1e-9:
+                    cur_idx = sw_idx
+                    cur_S = sw_S
+                    cur_w = w_sw
+                    cur_loss = loss_sw
+                    improved = True
+        if not improved:
+            break
+
+    # Continuous differentiable polish of (z_n, tau_n) with L-BFGS-B + alternating exact NNLS weights
+    if n_polish > 0:
+        from scipy.optimize import minimize
+
+        z_cur = z_flat[cur_idx].astype(np.float64).copy()
+        t_cur = np.maximum(t_flat[cur_idx].astype(np.float64).copy(), 0.0)
+        L_tensors = [
+            torch.as_tensor(Lc, dtype=bandpasses.ln_lam.dtype) for Lc in L_list
+        ]
+        y_tensors = [
+            torch.as_tensor(yc, dtype=bandpasses.ln_lam.dtype) for yc in y_list
+        ]
+        n_outer = max(1, min(4, n_polish // 5))
+        max_fev = max(8, n_polish // n_outer)
+        bounds = [(-0.9, 15.0)] * N + [(0.0, 20.0)] * N
+
+        for _ in range(n_outer):
+            w_t = torch.as_tensor(cur_w, dtype=bandpasses.ln_lam.dtype)
+
+            def _val_and_grad(x_vec: np.ndarray) -> tuple[float, np.ndarray]:
+                zp = torch.tensor(
+                    x_vec[:N], dtype=bandpasses.ln_lam.dtype, requires_grad=True
+                )
+                tp = torch.tensor(
+                    x_vec[N:], dtype=bandpasses.ln_lam.dtype, requires_grad=True
+                )
+                S_cur = model.channel_response(bandpasses, zp, tau_atom=tp)
+                f_nc = torch.einsum("nk,nkc->nc", w_t, S_cur)
+                loss_t = torch.tensor(0.0, dtype=bandpasses.ln_lam.dtype)
+                for Lc_t, yc_t, c in zip(L_tensors, y_tensors, ch_idx_list):
+                    r_c = Lc_t @ f_nc[:, c] - yc_t
+                    loss_t = loss_t + torch.sum(r_c * r_c)
+                loss_t.backward()
+                assert zp.grad is not None and tp.grad is not None
+                g = np.concatenate(
+                    [
+                        zp.grad.detach().cpu().numpy().astype(np.float64),
+                        tp.grad.detach().cpu().numpy().astype(np.float64),
+                    ]
+                )
+                return float(loss_t.detach().item()), g
+
+            res_opt = minimize(
+                _val_and_grad,
+                np.concatenate([z_cur, t_cur]),
+                method="L-BFGS-B",
+                jac=True,
+                bounds=bounds,
+                options={"maxiter": max_fev, "ftol": 1e-12, "gtol": 1e-8},
+            )
+            z_cur = res_opt.x[:N].copy()
+            t_cur = np.maximum(res_opt.x[N:].copy(), 0.0)
+            with torch.no_grad():
+                S_np = (
+                    model.channel_response(
+                        bandpasses,
+                        torch.as_tensor(z_cur, dtype=bandpasses.ln_lam.dtype),
+                        tau_atom=torch.as_tensor(t_cur, dtype=bandpasses.ln_lam.dtype),
+                    )
+                    .cpu()
+                    .numpy()
+                )
+            cur_w, cur_loss = _solve_w_and_loss(S_np)
+    else:
+        z_cur = z_flat[cur_idx].astype(np.float64).copy()
+        t_cur = np.maximum(t_flat[cur_idx].astype(np.float64).copy(), 0.0)
+
+    return {
+        "z_hat": z_cur,
+        "tau_hat": t_cur,
+        "w_hat": cur_w,
+        "loss": cur_loss,
+    }

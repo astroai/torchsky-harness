@@ -383,3 +383,114 @@ def test_below_threshold_weak_signal_recovery_and_null_cross_product():
         f"± {sig_rep['recovered_amplitude_se']:.3f} (z={sig_rep['recovered_amplitude_z_bias']:+.2f})"
     )
     assert sig_rep["cross_product_z_score"] > 3.0
+
+
+def test_correlated_noise_W_restores_large_scale_variance_and_nonlinear_detector() -> (
+    None
+):
+    """onesky.md §2.3: independent W_e underestimates large-scale variance on correlated pixels by ~7x,
+    while coupled W_e = N_e^{-1} restores exact 1.00 calibration; linearized f'_e(mu) removes non-linearity bias."""
+    from measure_record import (
+        detector_nonlinearity_poly,
+        make_separable_ar1_covariance,
+    )
+
+    H, W = 12, 12
+    mask = np.ones((H, W), dtype=bool)
+    mask[5:7, 5:7] = False  # realistic masked hole
+    n_valid = int(np.sum(mask))
+
+    # 1. Correlated 2D AR(1) pixel noise (rho_x = rho_y = 0.55) on 2x2 coarse cells
+    N_cov, W_apply = make_separable_ar1_covariance(
+        H, W, rho_y=0.55, rho_x=0.55, sigma2=1.0, mask=mask
+    )
+    L_chol = np.linalg.cholesky(N_cov)
+
+    # 4 coarse 6x6 quadrant probe columns (unit light uniformly spread over each 6x6 cell)
+    M_s = np.zeros((n_valid, 4), dtype=np.float64)
+    yy, xx = np.mgrid[0:H, 0:W]
+    vy, vx = yy[mask], xx[mask]
+    for qy in range(2):
+        for qx in range(2):
+            c = qy * 2 + qx
+            sel = (vy // 6 == qy) & (vx // 6 == qx)
+            M_s[sel, c] = 1.0 / 36.0
+
+    # Compute exact theoretical variance under naive independent W = I vs coupled W = N^{-1}
+    # For linear estimator s_hat = (M^T W M)^{-1} M^T W y with true Cov(y) = N:
+    # True Cov(s_hat_ind) = (M^T M)^{-1} M^T N M (M^T M)^{-1}, whereas naive claims (M^T M)^{-1}!
+    a_tot = np.ones(4, dtype=np.float64)
+    rng = np.random.default_rng(2026)
+    n_mc = 300
+    est_ind = np.empty(n_mc)
+    est_cpl = np.empty(n_mc)
+    var_ind_reported = 0.0
+    var_cpl_reported = 0.0
+    for i in range(n_mc):
+        y = L_chol @ rng.normal(size=n_valid)
+        rec_i = accumulate_linear_datum(
+            NormalEquationRecord.empty(4),
+            M_s=M_s,
+            score_vec=y,
+            W_diag=np.ones(n_valid),
+        )
+        m_i = MarginalizedMeasurement(rec_i).estimate_contrast(a_tot, name="tot")
+        est_ind[i] = float(m_i.estimate)  # type: ignore[arg-type]
+        var_ind_reported = m_i.variance
+
+        rec_c = accumulate_linear_datum(
+            NormalEquationRecord.empty(4),
+            M_s=M_s,
+            score_vec=W_apply(y),
+            W_apply=W_apply,
+        )
+        m_c = MarginalizedMeasurement(rec_c).estimate_contrast(a_tot, name="tot")
+        est_cpl[i] = float(m_c.estimate)  # type: ignore[arg-type]
+        var_cpl_reported = m_c.variance
+
+    # Naive independent W dramatically underestimates true large-scale variance (~6x-8x too small!)
+    ratio_ind = float(np.var(est_ind, ddof=1) / var_ind_reported)
+    ratio_cpl = float(np.var(est_cpl, ddof=1) / var_cpl_reported)
+    assert ratio_ind > 4.5, (
+        f"expected large variance underestimate under naive W: {ratio_ind:.2f}"
+    )
+    # Coupled W_e = N_e^{-1} restores exact ~1.00 empirical variance calibration!
+    assert 0.80 < ratio_cpl < 1.25, f"coupled W variance miscalibrated: {ratio_cpl:.2f}"
+    # And coupled BLUE estimator has strictly smaller (or equal) true variance than naive OLS!
+    assert float(np.var(est_cpl, ddof=1)) <= float(np.var(est_ind, ddof=1)) * 1.05
+
+    # 2. Non-linear detector forward map f_e(mu) = mu - c2 * mu^2 linearization (§2.3, §2.6):
+    # Inject a small faint perturbation delta_s = 1.0 on top of a bright baseline mu_C = 10.0
+    # with c2 = 0.01 (f'(10) = 0.80 -> 20% differential compression!).
+    mu_c = np.full(n_valid, 10.0, dtype=np.float64)
+    delta_mu = 0.25 * np.ones(n_valid, dtype=np.float64)
+    c2 = 0.01
+    f_true, _ = detector_nonlinearity_poly(mu_c + delta_mu, c2=c2)
+    f_c, df_c = detector_nonlinearity_poly(mu_c, c2=c2)
+    # Noiseless linearized measurement:
+    M_raw = np.ones((n_valid, 1), dtype=np.float64)
+    M_lin = df_c[:, None] * M_raw
+    resid = f_true - f_c
+
+    rec_naive = accumulate_linear_datum(
+        NormalEquationRecord.empty(1),
+        M_s=M_raw,
+        score_vec=resid,
+        W_diag=np.ones(n_valid),
+    )
+    rec_lin = accumulate_linear_datum(
+        NormalEquationRecord.empty(1),
+        M_s=M_lin,
+        score_vec=resid,
+        W_diag=np.ones(n_valid),
+    )
+    est_naive = float(
+        MarginalizedMeasurement(rec_naive).estimate_contrast(np.array([1.0])).estimate  # type: ignore[arg-type]
+    )
+    est_lin = float(
+        MarginalizedMeasurement(rec_lin).estimate_contrast(np.array([1.0])).estimate  # type: ignore[arg-type]
+    )
+    # Ignoring f'(mu_C) biases amplitude low by ~20% (0.199 vs 0.250)!
+    assert abs(est_naive / 0.25 - 0.80) < 0.02
+    # Linearizing via M_lin = f'(mu_C) M_s recovers 0.250 to < 0.5% (residual is pure O(c2 * delta^2)!)
+    assert abs(est_lin - 0.25) / 0.25 < 0.005

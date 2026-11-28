@@ -171,6 +171,7 @@ def accumulate_linear_datum(
     score_vec: np.ndarray,
     W_diag: np.ndarray | None = None,
     W_blocks_2x2: np.ndarray | None = None,
+    W_apply: Any | None = None,
     M_private: np.ndarray | None = None,
     M_shared: np.ndarray | None = None,
     shared_names: list[str] | None = None,
@@ -184,6 +185,8 @@ def accumulate_linear_datum(
     - Diagonal expected curvature `W_diag` (length N_d: Gaussian images, Poisson counts, circular vis).
     - Full 2x2 block expected curvature `W_blocks_2x2` (shape (N_vis, 2, 2): non-circular radio vis,
       with rows of M_s / score_vec interleaved as (2*N_vis,) real/imag pairs!).
+    - General coupled expected curvature operator `W_apply(A) -> N_e^{-1} A` (correlated pixels,
+      infrared ramp reads, bolometer time streams; onesky.md §2.3).
     Eliminates strictly private nuisances `M_private` locally via exact Schur complement before
     adding into the shared-nuisance record.
     """
@@ -194,6 +197,8 @@ def accumulate_linear_datum(
         raise ValueError(f"M_s has {n_s} cols, expected {record.n_sky}")
 
     def _apply_W(A: np.ndarray) -> np.ndarray:
+        if W_apply is not None:
+            return np.asarray(W_apply(A), dtype=np.float64)
         if W_blocks_2x2 is not None:
             # A has shape (2*M, K); W_blocks_2x2 has shape (M, 2, 2)
             m_vis = W_blocks_2x2.shape[0]
@@ -904,3 +909,49 @@ def evaluate_three_fold_signal_recovery(
             out["recovered_amplitude_z_bias"] = (amp_hat - 1.0) / amp_se
             out["injected_snr_total"] = math.sqrt(den)
     return out
+
+
+def make_separable_ar1_covariance(
+    H: int,
+    W: int,
+    *,
+    rho_y: float = 0.5,
+    rho_x: float = 0.5,
+    sigma2: float = 1.0,
+    mask: np.ndarray | None = None,
+) -> tuple[np.ndarray, Any]:
+    """Build exact 2D separable AR(1) pixel noise covariance N_e and Cholesky inverse W_apply = N_e^{-1}.
+
+    Models coupled pixel/ramp/resampled noise N[(y1,x1),(y2,x2)] = sigma2 * rho_y^|y1-y2| * rho_x^|x1-x2|
+    restricted cleanly to valid pixels (`mask=True`). Returns `(N_valid, W_apply_fn)`.
+    """
+    from scipy.linalg import cho_factor, cho_solve
+
+    iy = np.arange(H)
+    ix = np.arange(W)
+    Cy = float(rho_y) ** np.abs(iy[:, None] - iy[None, :])
+    Cx = float(rho_x) ** np.abs(ix[:, None] - ix[None, :])
+    N_full = float(sigma2) * np.kron(Cy, Cx)
+    if mask is not None:
+        idx = np.nonzero(np.asarray(mask, dtype=bool).ravel())[0]
+        N_val = N_full[np.ix_(idx, idx)]
+    else:
+        N_val = N_full
+    c_fac = cho_factor(N_val, lower=True)
+
+    def _w_apply(A: np.ndarray) -> np.ndarray:
+        return cho_solve(c_fac, np.asarray(A, dtype=np.float64))
+
+    return N_val, _w_apply
+
+
+def detector_nonlinearity_poly(
+    mu: np.ndarray,
+    c2: float = 0.0,
+    c3: float = 0.0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Detector count-rate non-linearity map f_e(mu) = mu - c2 * mu^2 + c3 * mu^3 and derivative f'_e(mu) (§2.3)."""
+    m = np.asarray(mu, dtype=np.float64)
+    f_val = m - float(c2) * (m * m) + float(c3) * (m * m * m)
+    df_dmu = 1.0 - 2.0 * float(c2) * m + 3.0 * float(c3) * (m * m)
+    return f_val, df_dmu
