@@ -703,6 +703,28 @@ def run_poisson_stage1_solver(
     sky_y = sky_grid[:, 1].reshape(H, W)
     k2 = cfg.k_sigma * cfg.k_sigma
 
+    # Precompute exact bilinear sky->detector projection maps for multi-resolution/multi-WCS Poisson cameras
+    proj_maps: list[
+        tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None
+    ] = []
+    for sp in specs:
+        if sp is ref_sp:
+            proj_maps.append(None)
+        else:
+            p_e = (
+                sp.wcs.sky_to_pixel(sky_grid)
+                if hasattr(sp.wcs, "sky_to_pixel")
+                else sp.wcs.sky_to_pixel_and_jacobian(sky_grid)[0]
+            )
+            He, We = sp.counts.shape
+            fx, fy = p_e[:, 0], p_e[:, 1]
+            ix = np.floor(fx).astype(np.int32)
+            iy = np.floor(fy).astype(np.int32)
+            ok = (ix >= 0) & (ix < We - 1) & (iy >= 0) & (iy < He - 1)
+            tx = (fx[ok] - ix[ok]).astype(np.float64)
+            ty = (fy[ok] - iy[ok]).astype(np.float64)
+            proj_maps.append((ok, iy[ok], ix[ok], ty, tx))
+
     history = []
     converged = False
     max_excess = -float("inf")
@@ -715,9 +737,11 @@ def run_poisson_stage1_solver(
             sigma_pix = 0.0 if cell_pix <= 0.0 else cfg.trial_width_ratio * cell_pix
             g_tot = np.zeros((H, W), dtype=np.float64)
             I_tot = np.zeros((H, W), dtype=np.float64)
-            for sp, mu in zip(specs, models):
+            for sp, mu, pmap in zip(specs, models, proj_maps):
                 assert sp.f6_op is not None
-                k0 = _trial_native_kernel_torch(sp.f6_op, sigma_pix)
+                exp_scale = float(getattr(sp.wcs, "pix_scale_arcsec", pix_scale))
+                sig_e = sigma_pix * (pix_scale / max(exp_scale, 1e-6))
+                k0 = _trial_native_kernel_torch(sp.f6_op, sig_e)
                 score_img = np.where(
                     sp.mask,
                     sp.exposure_map * (sp.counts / np.maximum(mu, 1e-12) - 1.0),
@@ -735,8 +759,31 @@ def run_poisson_stage1_solver(
                     ),
                     0.0,
                 )
-                g_tot += g_e
-                I_tot += I_e
+                if pmap is None:
+                    g_tot += g_e
+                    I_tot += I_e
+                else:
+                    ok, iy0, ix0, ty, tx = pmap
+                    w00 = (1.0 - ty) * (1.0 - tx)
+                    w01 = (1.0 - ty) * tx
+                    w10 = ty * (1.0 - tx)
+                    w11 = ty * tx
+                    gp = np.zeros(H * W, dtype=np.float64)
+                    ip = np.zeros(H * W, dtype=np.float64)
+                    gp[ok] = (
+                        g_e[iy0, ix0] * w00
+                        + g_e[iy0, ix0 + 1] * w01
+                        + g_e[iy0 + 1, ix0] * w10
+                        + g_e[iy0 + 1, ix0 + 1] * w11
+                    )
+                    ip[ok] = (
+                        I_e[iy0, ix0] * w00
+                        + I_e[iy0, ix0 + 1] * w01
+                        + I_e[iy0 + 1, ix0] * w10
+                        + I_e[iy0 + 1, ix0 + 1] * w11
+                    )
+                    g_tot += gp.reshape(H, W)
+                    I_tot += ip.reshape(H, W)
 
             # Screen top local score candidates (remember: score >= LRT on low counts, so screening
             # by z_score > 0.7 * k_sigma NEVER misses any true Lambda_1D > k_sigma^2 peak!)
