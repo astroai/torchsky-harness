@@ -1,0 +1,2003 @@
+"""Stage-One Solver for One Sky Version 7 + v7b (onesky.md §2.6, §11.1 Test 2).
+
+Full-detector GPU-scalable implementation of the catalogue-free, L1-free Stage-One round:
+- Single atom population across all scales (exact points C=0 + elliptical Gaussians;
+  no diffuse grid, no size floor, no L1 penalty in any weight fit).
+- Exact (F6) rendering via Test 1 winner `FreeFormFFTF6` (O=3, sigma_g=0.95).
+- Multiple exposures of the same (detector, filter) share a single `FreeFormFFTF6` operator
+  to keep peak GPU RAM < 2 GB on a 12 GB MIG slice while streaming exposures one at a time.
+- Step 1 (Birth): GPU-native 2-FFT trial search across all tree orders (exact g and I on
+  arbitrary masks and uneven variance), global best-order selection by Lambda^1D (with
+  coarsest-order tie-break), plus Schur-complement `birth_mode="gain"` on blends.
+- Step 2 (Weights): unpenalized strictly convex non-negative fit (w >= 0, exact analytical
+  background profiling) via preconditioned FISTA with adaptive restart under frozen
+  expected-Fisher variance and one-sided cosmic-ray IRLS (F7) activated from Round 2 onward.
+- Step 3 (Removal): O(N log N) cKDTree overlap graph + exact leave-one-out NNLS gain
+  (using tight local boxes on full 2048x2048 detectors for O(N) runtime).
+- Step 4 (Slide): O(1)-FFT vectorized analytic coordinate, proper-motion (F2), and
+  covariance slide via `op.transpose_with_coords` with metric damping and backtracking line
+  search (exact points C=0 open only if normalized score exceeds `size_open_delta_ll`).
+- Optional Arm 2b (Free Kernel): projected gradient step on compact oversampled kernel h_k[0]
+  via `op.kernel_grad_h0` + exact §2.10 flux and zero-first-moment gauge projection.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import torch
+from scipy.ndimage import maximum_filter
+from scipy.optimize import nnls
+from scipy.spatial import cKDTree
+
+_T1_DIR = str(Path(__file__).resolve().parent.parent / "test1_f6")
+if _T1_DIR not in sys.path:
+    sys.path.insert(0, _T1_DIR)
+
+from candidate_b_freeform import FreeFormFFTF6, TiledFreeFormFFTF6  # noqa: E402
+from psf_models import OpticalPSFBasis  # noqa: E402
+
+
+@dataclass
+class LinearTangentWCS:
+    """Affine tangent-plane WCS mapping sky offsets r=(x_sky, y_sky) [arcsec] -> detector (x, y) [px]."""
+
+    H: int
+    W: int
+    pix_scale_arcsec: float = 0.031
+    rot_rad: float = 0.0
+    shift_pix: tuple[float, float] = (0.0, 0.0)
+    extra_shift_sky: tuple[float, float] = (0.0, 0.0)
+
+    def sky_to_pixel(self, r_arcsec: np.ndarray) -> np.ndarray:
+        p, _ = self.sky_to_pixel_and_jacobian(r_arcsec)
+        return p
+
+    def sky_to_pixel_and_jacobian(
+        self, r_arcsec: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray]:
+        r = np.asarray(r_arcsec, dtype=np.float64)
+        inv_s = 1.0 / self.pix_scale_arcsec
+        c, s = math.cos(self.rot_rad), math.sin(self.rot_rad)
+        J0 = np.array([[c * inv_s, -s * inv_s], [s * inv_s, c * inv_s]])
+        r_adj = r + np.array(self.extra_shift_sky, dtype=np.float64)[None, :]
+        p = r_adj @ J0.T
+        p[:, 0] += 0.5 * self.W + self.shift_pix[0]
+        p[:, 1] += 0.5 * self.H + self.shift_pix[1]
+        J = np.broadcast_to(J0[None, :, :], (r.shape[0], 2, 2)).copy()
+        return p, J
+
+    def pixel_to_sky(self, p_xy: np.ndarray) -> np.ndarray:
+        p = np.asarray(p_xy, dtype=np.float64)
+        dx = (p[:, 0] - 0.5 * self.W - self.shift_pix[0]) * self.pix_scale_arcsec
+        dy = (p[:, 1] - 0.5 * self.H - self.shift_pix[1]) * self.pix_scale_arcsec
+        c, s = math.cos(self.rot_rad), math.sin(self.rot_rad)
+        rx = c * dx + s * dy - self.extra_shift_sky[0]
+        ry = -s * dx + c * dy - self.extra_shift_sky[1]
+        return np.stack([rx, ry], axis=-1)
+
+
+@dataclass
+class ExposureSpec:
+    """One calibrated exposure entering Stage One."""
+
+    name: str
+    y: (
+        np.ndarray
+    )  # (H, W) observed pixel values (kept in CPU RAM; streamed to GPU per op)
+    mask: np.ndarray  # (H, W) bool, True = valid pixel
+    var0: np.ndarray  # (H, W) base noise variance (read + sky background, NEVER from y)
+    basis: OpticalPSFBasis
+    wcs: Any  # implements sky_to_pixel_and_jacobian(r_arcsec) & pixel_to_sky(p_xy)
+    band_idx: int = 0
+    epoch_yr: float = 0.0
+    gain_inv: float = 0.0
+    model_err_frac: float = 0.0
+    rare_event_tail: bool = False
+    pi_tail: float = 1e-3
+    kappa_tail: float = 20.0
+    bg_free: bool = True
+    readout_mode: str = "UNKNOWN"
+    unit_key: str = ""
+    f6_op: FreeFormFFTF6 | TiledFreeFormFFTF6 | None = None
+    kernel_group: str = (
+        ""  # exposures sharing a kernel_group share one FreeFormFFTF6 instance
+    )
+    surface_brightness: bool = (
+        False  # True for MJy/sr data: multiply atom amplitude by |det(J)|
+    )
+    psf_coeff_fn: Any = (
+        None  # optional callable p_xy (N,2) -> c_q (N, Q+1) with c_0 == 1 (F5)
+    )
+
+
+@dataclass
+class SkyAtoms:
+    """Single population of sky atoms across all scales (exact points C=0 allowed)."""
+
+    pos_sky: np.ndarray  # (N, 2) sky tangent coords [arcsec]
+    vel_sky: np.ndarray  # (N, 2) proper motion [arcsec/yr] (F2)
+    cov_sky: (
+        np.ndarray
+    )  # (N, 2, 2) sky-frame Gaussian covariance [arcsec^2] (0 for exact points)
+    is_point: np.ndarray  # (N,) bool: True for exact point atoms (C=0)
+    weights: np.ndarray  # (N, K) non-negative fluxes w_{nk} >= 0
+    birth_order: np.ndarray  # (N,) int: tree order at birth (diagnostic only)
+
+    @property
+    def n_atoms(self) -> int:
+        return int(self.pos_sky.shape[0])
+
+    @classmethod
+    def empty(cls, n_bands: int) -> SkyAtoms:
+        return cls(
+            pos_sky=np.zeros((0, 2), dtype=np.float64),
+            vel_sky=np.zeros((0, 2), dtype=np.float64),
+            cov_sky=np.zeros((0, 2, 2), dtype=np.float64),
+            is_point=np.zeros((0,), dtype=bool),
+            weights=np.zeros((0, n_bands), dtype=np.float64),
+            birth_order=np.zeros((0,), dtype=np.int64),
+        )
+
+    def copy(self) -> SkyAtoms:
+        return SkyAtoms(
+            pos_sky=self.pos_sky.copy(),
+            vel_sky=self.vel_sky.copy(),
+            cov_sky=self.cov_sky.copy(),
+            is_point=self.is_point.copy(),
+            weights=self.weights.copy(),
+            birth_order=self.birth_order.copy(),
+        )
+
+
+@dataclass
+class Stage1Config:
+    """Hyperparameters of Stage One (no L1 cost anywhere!)."""
+
+    k_sigma: float = 5.0
+    birth_mode: str = "residual"  # "residual" (Lambda^1D) or "gain" (Schur blend gain)
+    max_rounds: int = 12
+    max_births_per_round: int = 256
+    trial_orders_pix: tuple[float, ...] = (16.0, 8.0, 4.0, 2.0, 1.0, 0.0)
+    trial_width_ratio: float = 0.75
+    enable_slide: bool = True
+    enable_motion: bool = False
+    enable_exposure_shift: bool = (
+        False  # zero-mean per-exposure (dX_e, dY_e) refinement in Slide
+    )
+    allow_size_open: bool = True
+    size_open_delta_ll: float = 16.0
+    slide_steps: int = 6
+    weight_iters: int = 200
+    weight_tol: float = 1e-5
+    stop_tol: float = 0.05
+    learn_kernel: bool = False  # Arm 2b: free compact oversampled kernel h_k[0]
+    kernel_steps_per_round: int = 3
+    kernel_lr: float = 0.3
+    oversample: int = 3
+    sigma_g: float = 0.95
+    tile_size: int | None = (
+        None  # if set (< max(H, W)), binds TiledFreeFormFFTF6 for bounded VRAM
+    )
+    fista_device_budget_mb: float = (
+        2048.0  # stage (y, w_eff) on device during FISTA up to this budget
+    )
+    device: str = "cpu"
+    dtype: str = "float64"
+    verbose: bool = False
+
+
+@dataclass
+class Stage1Result:
+    """Outputs and stopping certificate of a Stage-One solve."""
+
+    atoms: SkyAtoms
+    bg: np.ndarray
+    models: list[np.ndarray]
+    w_eff: list[np.ndarray]
+    rounds: int
+    converged: bool
+    stopping_certificate: dict[str, Any]
+    history: list[dict[str, Any]] = field(default_factory=list)
+    wall_s: float = 0.0
+    learned_h0: dict[str, np.ndarray] = field(default_factory=dict)
+
+
+def _bind_shared_ops(exposures: list[ExposureSpec], cfg: Stage1Config) -> None:
+    """Ensure every exposure has an (F6) operator, sharing instances by kernel_group."""
+    dt = torch.float64 if cfg.dtype == "float64" else torch.float32
+    cache: dict[tuple[str, int, int, str, int | None], Any] = {}
+    for exp in exposures:
+        if exp.f6_op is not None:
+            continue
+        H, W = exp.y.shape
+        use_tiled = cfg.tile_size is not None and cfg.tile_size < max(H, W)
+        tkey = cfg.tile_size if use_tiled else None
+        gkey = exp.kernel_group or f"{exp.basis.name}|{exp.band_idx}"
+        key = (gkey, H, W, exp.basis.name, tkey)
+        if key not in cache:
+            if use_tiled and cfg.tile_size is not None:
+                cache[key] = TiledFreeFormFFTF6(
+                    basis=exp.basis,
+                    H=H,
+                    W=W,
+                    tile_size=cfg.tile_size,
+                    oversample=cfg.oversample,
+                    sigma_g=cfg.sigma_g,
+                    device=cfg.device,
+                    dtype=dt,
+                )
+            else:
+                cache[key] = FreeFormFFTF6(
+                    basis=exp.basis,
+                    H=H,
+                    W=W,
+                    oversample=cfg.oversample,
+                    sigma_g=cfg.sigma_g,
+                    device=cfg.device,
+                    dtype=dt,
+                )
+        exp.f6_op = cache[key]
+
+
+def _atoms_to_detector(
+    atoms: SkyAtoms, exp: ExposureSpec, t0_yr: float = 0.0
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Map sky atoms (with motion F2) -> (p_xy, C_det, J, flux_fac) for exposure `exp`.
+
+    When `exp.surface_brightness` is True (MJy/sr data), `flux_fac = |det(J)|` [pix^2/arcsec^2]
+    converts integrated sky flux w [MJy/sr * arcsec^2] to pixel surface brightness [MJy/sr]
+    without double-counting pixel solid angle across pixel scales or SIP distortion.
+    """
+    if atoms.n_atoms == 0:
+        return (
+            np.zeros((0, 2), dtype=np.float64),
+            np.zeros((0, 2, 2), dtype=np.float64),
+            np.zeros((0, 2, 2), dtype=np.float64),
+            np.zeros((0,), dtype=np.float64),
+        )
+    r_t = atoms.pos_sky + atoms.vel_sky * (exp.epoch_yr - t0_yr)
+    p_xy, J = exp.wcs.sky_to_pixel_and_jacobian(r_t)
+    C_det = np.einsum("nij,njk,nlk->nil", J, atoms.cov_sky, J)
+    if np.any(atoms.is_point):
+        C_det[atoms.is_point] = 0.0
+    if exp.surface_brightness:
+        flux_fac = np.abs(J[:, 0, 0] * J[:, 1, 1] - J[:, 0, 1] * J[:, 1, 0])
+    else:
+        flux_fac = np.ones((atoms.n_atoms,), dtype=np.float64)
+    return p_xy, C_det, J, flux_fac
+
+
+def _psf_mode_coeffs(exp: ExposureSpec, p_xy: np.ndarray, q1: int) -> np.ndarray:
+    """Evaluate spatial PSF mode coefficients c_q(p) (N, Q+1) with c_0 == 1 (F5)."""
+    N = p_xy.shape[0]
+    if exp.psf_coeff_fn is not None and q1 > 1:
+        c = np.asarray(exp.psf_coeff_fn(p_xy), dtype=np.float64)
+        if c.shape[1] >= q1:
+            return c[:, :q1]
+        out = np.zeros((N, q1), dtype=np.float64)
+        out[:, : c.shape[1]] = c
+        return out
+    out = np.zeros((N, q1), dtype=np.float64)
+    out[:, 0] = 1.0
+    return out
+
+
+def _render_exposure(
+    atoms: SkyAtoms,
+    exp: ExposureSpec,
+    bg_e: float,
+    cfg: Stage1Config,
+    t0_yr: float = 0.0,
+) -> np.ndarray:
+    H, W = exp.y.shape
+    if atoms.n_atoms == 0:
+        return np.full((H, W), float(bg_e), dtype=np.float64)
+    if exp.f6_op is None:
+        _bind_shared_ops([exp], cfg)
+    assert exp.f6_op is not None
+    op = exp.f6_op
+    p_xy, C_det, _, flux_fac = _atoms_to_detector(atoms, exp, t0_yr)
+    c_q = _psf_mode_coeffs(exp, p_xy, op.Q1)
+    S = (atoms.weights[:, exp.band_idx] * flux_fac)[:, None] * c_q
+    img = (
+        op.forward(
+            torch.as_tensor(p_xy, device=op.device, dtype=op.dtype),
+            torch.as_tensor(C_det, device=op.device, dtype=op.dtype),
+            torch.as_tensor(S, device=op.device, dtype=op.dtype),
+        )
+        .cpu()
+        .numpy()
+        .astype(np.float64)
+    )
+    return img + float(bg_e)
+
+
+def _compute_effective_weights(
+    exp: ExposureSpec, mu: np.ndarray, enable_rare_tail: bool = True
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Compute frozen expected-Fisher variance V(mu), one-sided cosmic-ray IRLS p_in, and w_eff (F7)."""
+    mu_pos = np.maximum(mu, 0.0)
+    V = exp.var0 + exp.gain_inv * mu_pos + (exp.model_err_frac**2) * (mu_pos * mu_pos)
+    V = np.maximum(V, 1e-30)
+    if enable_rare_tail and exp.rare_event_tail and exp.pi_tail > 0.0:
+        resid = exp.y - mu
+        r_pos = np.maximum(resid, 0.0)
+        r2_over_v = (r_pos * r_pos) / V
+        kap = float(exp.kappa_tail)
+        log_odds = (
+            math.log(exp.pi_tail / max(1.0 - exp.pi_tail, 1e-15))
+            - math.log(kap)
+            + 0.5 * r2_over_v * (1.0 - 1.0 / (kap * kap))
+        )
+        p_in = np.where(
+            resid <= 0.0,
+            1.0,
+            np.where(
+                log_odds > 40.0,
+                0.0,
+                np.where(
+                    log_odds < -40.0,
+                    1.0,
+                    1.0 / (1.0 + np.exp(np.clip(log_odds, -40.0, 40.0))),
+                ),
+            ),
+        )
+    else:
+        p_in = np.ones_like(V)
+    w_eff = np.where(exp.mask, p_in / V, 0.0)
+    return V, p_in, w_eff
+
+
+def _weighted_nll_2x(
+    exposures: list[ExposureSpec],
+    models: list[np.ndarray],
+    w_eff_list: list[np.ndarray],
+) -> float:
+    tot = 0.0
+    for exp, mu, w in zip(exposures, models, w_eff_list):
+        r = exp.y - mu
+        tot += float(np.sum(w * r * r))
+    return tot
+
+
+def _correlate_2d_torch(
+    img_np: np.ndarray,
+    ker_zero_t: torch.Tensor,
+    device: torch.device,
+    dtype: torch.dtype,
+) -> np.ndarray:
+    """GPU-native zero-padded 2D correlation: out[y, x] = sum_{dy, dx} img[y+dy, x+dx] ker[dy, dx]."""
+    H, W = img_np.shape
+    # Pad by at most 2*min(H, 96) for local PSF/trial kernels, or full 2*H for small images
+    pad_y = min(H, 192)
+    pad_x = min(W, 192)
+    Hp = _next_smooth(H + pad_y)
+    Wp = _next_smooth(W + pad_x)
+    hy_pos = min((H + 1) // 2, Hp // 2)
+    hy_neg = min(H // 2, Hp // 2 - 1)
+    hx_pos = min((W + 1) // 2, Wp // 2)
+    hx_neg = min(W // 2, Wp // 2 - 1)
+
+    k_pad = torch.zeros((Hp, Wp), device=device, dtype=dtype)
+    k_pad[:hy_pos, :hx_pos] = ker_zero_t[:hy_pos, :hx_pos]
+    if hx_neg > 0:
+        k_pad[:hy_pos, -hx_neg:] = ker_zero_t[:hy_pos, -hx_neg:]
+    if hy_neg > 0:
+        k_pad[-hy_neg:, :hx_pos] = ker_zero_t[-hy_neg:, :hx_pos]
+    if hy_neg > 0 and hx_neg > 0:
+        k_pad[-hy_neg:, -hx_neg:] = ker_zero_t[-hy_neg:, -hx_neg:]
+
+    i_pad = torch.zeros((Hp, Wp), device=device, dtype=dtype)
+    i_pad[:H, :W] = torch.as_tensor(img_np, device=device, dtype=dtype)
+    out = torch.fft.irfft2(
+        torch.fft.rfft2(i_pad) * torch.fft.rfft2(k_pad).conj(), s=(Hp, Wp)
+    )
+    return out[:H, :W].cpu().numpy().astype(np.float64)
+
+
+def _next_smooth(n: int) -> int:
+    m = n
+    while True:
+        k = m
+        for p in (2, 3, 5):
+            while k % p == 0:
+                k //= p
+        if k == 1:
+            return m
+        m += 1
+
+
+def _trial_native_kernel_torch(op: FreeFormFFTF6, sigma_pix: float) -> torch.Tensor:
+    """Render one centered trial atom of width `sigma_pix` onto native (H, W) zero-centered tensor."""
+    H, W = op.H, op.W
+    cy, cx = H // 2, W // 2
+    pos = torch.tensor([[float(cx), float(cy)]], device=op.device, dtype=op.dtype)
+    cov = torch.zeros((1, 2, 2), device=op.device, dtype=op.dtype)
+    if sigma_pix > 0.0:
+        cov[0, 0, 0] = sigma_pix * sigma_pix
+        cov[0, 1, 1] = sigma_pix * sigma_pix
+    S = torch.zeros((1, op.Q1), device=op.device, dtype=op.dtype)
+    S[0, 0] = 1.0
+    k = op.forward(pos, cov, S)
+    return torch.roll(k, shifts=(-cy, -cx), dims=(0, 1))
+
+
+def _fisher_map_for_trial_sigma(
+    op: FreeFormFFTF6, w_eff: np.ndarray, sigma_pix: float
+) -> np.ndarray:
+    k0 = _trial_native_kernel_torch(op, sigma_pix)
+    return np.maximum(_correlate_2d_torch(w_eff, k0 * k0, op.device, op.dtype), 0.0)
+
+
+def _trial_score_and_fisher_maps(
+    op: FreeFormFFTF6,
+    w_eff: np.ndarray,
+    resid: np.ndarray,
+    sigma_pix: float,
+    k0_cached: torch.Tensor | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    k0 = _trial_native_kernel_torch(op, sigma_pix) if k0_cached is None else k0_cached
+    g_map = _correlate_2d_torch(w_eff * resid, k0, op.device, op.dtype)
+    I_map = np.maximum(_correlate_2d_torch(w_eff, k0 * k0, op.device, op.dtype), 0.0)
+    return g_map, I_map
+
+
+def _atom_diagonal_fisher(
+    op: FreeFormFFTF6,
+    pos_xy: np.ndarray,
+    cov_2x2: np.ndarray,
+    w_eff: np.ndarray,
+) -> np.ndarray:
+    """Fast O(B * HW log HW) diagonal Fisher I_n = sum_i w_eff[i] M_{i,n}^2 on GPU."""
+    N = pos_xy.shape[0]
+    if N == 0:
+        return np.zeros((0,), dtype=np.float64)
+    H, W = op.H, op.W
+    is_pt = np.max(np.abs(cov_2x2), axis=(1, 2)) <= 1e-12
+    I_out = np.zeros(N, dtype=np.float64)
+    in_bounds = (
+        (pos_xy[:, 0] >= -8)
+        & (pos_xy[:, 0] < W + 8)
+        & (pos_xy[:, 1] >= -8)
+        & (pos_xy[:, 1] < H + 8)
+    )
+    pt_idx = np.nonzero(is_pt & in_bounds)[0]
+    if pt_idx.size > 0:
+        I_map = _fisher_map_for_trial_sigma(op, w_eff, sigma_pix=0.0)
+        ix = np.clip(np.round(pos_xy[pt_idx, 0]).astype(int), 0, W - 1)
+        iy = np.clip(np.round(pos_xy[pt_idx, 1]).astype(int), 0, H - 1)
+        I_out[pt_idx] = np.maximum(I_map[iy, ix], 0.0)
+
+    ext_idx = np.nonzero((~is_pt) & in_bounds)[0]
+    if ext_idx.size > 0:
+        dets = np.maximum(
+            cov_2x2[ext_idx, 0, 0] * cov_2x2[ext_idx, 1, 1]
+            - cov_2x2[ext_idx, 0, 1] ** 2,
+            1e-12,
+        )
+        sigs = dets**0.25
+        bins = np.round(np.log2(np.maximum(sigs, 0.125)) * 2.0) / 2.0
+        for bval in np.unique(bins):
+            sub = ext_idx[bins == bval]
+            sig_rep = float(2.0**bval)
+            I_map = _fisher_map_for_trial_sigma(op, w_eff, sigma_pix=sig_rep)
+            ix = np.clip(np.round(pos_xy[sub, 0]).astype(int), 0, W - 1)
+            iy = np.clip(np.round(pos_xy[sub, 1]).astype(int), 0, H - 1)
+            I_out[sub] = np.maximum(I_map[iy, ix], 0.0)
+    return I_out
+
+
+def _fit_weights_convex(
+    atoms: SkyAtoms,
+    bg: np.ndarray,
+    exposures: list[ExposureSpec],
+    w_eff_list: list[np.ndarray],
+    cfg: Stage1Config,
+    t0_yr: float = 0.0,
+) -> tuple[np.ndarray, np.ndarray, list[np.ndarray], dict[str, float]]:
+    """Step 2: Unpenalized strictly convex fit of w >= 0 (with profiled bg) via preconditioned FISTA."""
+    N = atoms.n_atoms
+    K = atoms.weights.shape[1]
+    bg_out = bg.copy()
+    if N == 0:
+        models = []
+        for e_idx, (exp, w_e) in enumerate(zip(exposures, w_eff_list)):
+            if exp.bg_free:
+                wsum = float(np.sum(w_e))
+                bg_out[e_idx] = float(np.sum(w_e * exp.y) / wsum) if wsum > 0 else 0.0
+            models.append(np.full_like(exp.y, bg_out[e_idx], dtype=np.float64))
+        return atoms.weights.copy(), bg_out, models, {"iters": 0, "kkt_max": 0.0}
+
+    det_coords = [_atoms_to_detector(atoms, exp, t0_yr) for exp in exposures]
+    ops = [exp.f6_op for exp in exposures]
+    assert all(op is not None for op in ops)
+
+    # Pre-stage atom coordinates on each exposure's device once for the whole FISTA solve
+    dev_pos = [
+        torch.as_tensor(p, device=op.device, dtype=op.dtype)
+        for op, (p, _, _, _) in zip(ops, det_coords)
+    ]
+    dev_cov = [
+        torch.as_tensor(c, device=op.device, dtype=op.dtype)
+        for op, (_, c, _, _) in zip(ops, det_coords)
+    ]
+    flux_facs = [f for _, _, _, f in det_coords]
+    mode_coeffs = [
+        _psf_mode_coeffs(exp, p, op.Q1)
+        for exp, op, (p, _, _, _) in zip(exposures, ops, det_coords)
+    ]
+
+    I_diag = np.zeros((N, K), dtype=np.float64)
+    for exp, w_e, op, (p_xy, C_det, _, f_fac) in zip(
+        exposures, w_eff_list, ops, det_coords
+    ):
+        I_diag[:, exp.band_idx] += _atom_diagonal_fisher(op, p_xy, C_det, w_e) * (
+            f_fac * f_fac
+        )
+
+    inv_sqrt_I = np.where(I_diag > 1e-30, 1.0 / np.sqrt(np.maximum(I_diag, 1e-30)), 0.0)
+    w_sum_exp = np.array([float(np.sum(w_e)) for w_e in w_eff_list], dtype=np.float64)
+
+    # Device-native FISTA staging: keep (y_e, w_eff_e) on op.device in op.dtype whenever within
+    # `fista_device_budget_mb`, eliminating per-iteration CPU<->GPU float64 ping-pong!
+    elem_bytes = 8 if cfg.dtype == "float64" else 4
+    tot_mb = sum(2 * e.y.size * elem_bytes for e in exposures) / (1024.0 * 1024.0)
+    stage_on_dev = tot_mb <= cfg.fista_device_budget_mb
+    if stage_on_dev:
+        y_devs: list[torch.Tensor | None] = [
+            torch.as_tensor(e.y, device=op.device, dtype=op.dtype)
+            for e, op in zip(exposures, ops)
+        ]
+        w_devs: list[torch.Tensor | None] = [
+            torch.as_tensor(w_e, device=op.device, dtype=op.dtype)
+            for w_e, op in zip(w_eff_list, ops)
+        ]
+    else:
+        y_devs = [None] * len(exposures)
+        w_devs = [None] * len(exposures)
+
+    def _get_yw(e_idx: int) -> tuple[torch.Tensor, torch.Tensor]:
+        op = ops[e_idx]
+        yt = y_devs[e_idx]
+        wt = w_devs[e_idx]
+        if yt is None or wt is None:
+            yt = torch.as_tensor(exposures[e_idx].y, device=op.device, dtype=op.dtype)
+            wt = torch.as_tensor(w_eff_list[e_idx], device=op.device, dtype=op.dtype)
+        return yt, wt
+
+    def _forward_and_grad_device(w_nk: np.ndarray) -> np.ndarray:
+        """Single fused on-device pass: forward -> profile bg -> residual -> transpose (zero image D2H!)."""
+        g_w = np.zeros((N, K), dtype=np.float64)
+        for e_idx, (exp, op, pt, ct, f_fac, cq) in enumerate(
+            zip(exposures, ops, dev_pos, dev_cov, flux_facs, mode_coeffs)
+        ):
+            S = (w_nk[:, exp.band_idx] * f_fac)[:, None] * cq
+            m0 = op.forward(
+                pt, ct, torch.as_tensor(S, device=op.device, dtype=op.dtype)
+            )
+            yt, wt = _get_yw(e_idx)
+            if exp.bg_free and w_sum_exp[e_idx] > 0:
+                bg_val = float((wt * (yt - m0)).sum().item()) / w_sum_exp[e_idx]
+                bg_out[e_idx] = bg_val
+            wr = wt * (m0 + bg_out[e_idx] - yt)
+            g_S = op.transpose(pt, ct, wr).cpu().numpy().astype(np.float64)
+            g_w[:, exp.band_idx] += np.sum(g_S * cq, axis=1) * f_fac
+        return g_w
+
+    # Power iteration for Lipschitz constant L of preconditioned Hessian (100% on-device!)
+    rng = np.random.default_rng(0)
+    v = rng.normal(size=(N, K)) * (I_diag > 1e-30)
+    vnorm = float(np.linalg.norm(v))
+    if vnorm > 0:
+        v /= vnorm
+        L_est = 1.0
+        for _ in range(5):
+            w_probe = v * inv_sqrt_I
+            hv = np.zeros((N, K), dtype=np.float64)
+            for e_idx, (exp, op, pt, ct, f_fac, cq) in enumerate(
+                zip(exposures, ops, dev_pos, dev_cov, flux_facs, mode_coeffs)
+            ):
+                S = (w_probe[:, exp.band_idx] * f_fac)[:, None] * cq
+                m_v = op.forward(
+                    pt, ct, torch.as_tensor(S, device=op.device, dtype=op.dtype)
+                )
+                _, wt = _get_yw(e_idx)
+                if exp.bg_free and w_sum_exp[e_idx] > 0:
+                    m_v = m_v - (float((wt * m_v).sum().item()) / w_sum_exp[e_idx])
+                g_S = op.transpose(pt, ct, wt * m_v).cpu().numpy().astype(np.float64)
+                hv[:, exp.band_idx] += np.sum(g_S * cq, axis=1) * f_fac
+            hv *= inv_sqrt_I
+            L_est = float(np.linalg.norm(hv))
+            if L_est <= 1e-15:
+                break
+            v = hv / L_est
+        step_size = 0.92 / max(L_est, 1.0)
+    else:
+        step_size = 1.0
+
+    u = np.where(
+        I_diag > 1e-30,
+        np.maximum(atoms.weights * np.sqrt(np.maximum(I_diag, 0.0)), 0.0),
+        0.0,
+    )
+    y_u = u.copy()
+    t_fista = 1.0
+    kkt_max = float("inf")
+    it_done = 0
+
+    for it in range(1, cfg.weight_iters + 1):
+        it_done = it
+        w_cur = y_u * inv_sqrt_I
+        g_u = _forward_and_grad_device(w_cur) * inv_sqrt_I
+        kkt_vec = np.where(y_u > 1e-12, np.abs(g_u), np.maximum(-g_u, 0.0))
+        kkt_max = float(np.max(kkt_vec)) if kkt_vec.size else 0.0
+        if kkt_max <= cfg.weight_tol:
+            u = y_u
+            break
+
+        u_next = np.maximum(y_u - step_size * g_u, 0.0)
+        if float(np.sum((y_u - u_next) * (u_next - u))) > 0.0:
+            t_fista = 1.0
+            y_u = u_next.copy()
+        else:
+            t_next = 0.5 * (1.0 + math.sqrt(1.0 + 4.0 * t_fista * t_fista))
+            y_u = u_next + ((t_fista - 1.0) / t_next) * (u_next - u)
+            t_fista = t_next
+        u = u_next
+
+    w_final = u * inv_sqrt_I
+    mods_final = []
+    for e_idx, (exp, op, pt, ct, f_fac, cq) in enumerate(
+        zip(exposures, ops, dev_pos, dev_cov, flux_facs, mode_coeffs)
+    ):
+        S = (w_final[:, exp.band_idx] * f_fac)[:, None] * cq
+        m0 = op.forward(pt, ct, torch.as_tensor(S, device=op.device, dtype=op.dtype))
+        yt, wt = _get_yw(e_idx)
+        if exp.bg_free and w_sum_exp[e_idx] > 0:
+            bg_out[e_idx] = float((wt * (yt - m0)).sum().item()) / w_sum_exp[e_idx]
+        mods_final.append((m0 + bg_out[e_idx]).cpu().numpy().astype(np.float64))
+    y_devs.clear()
+    w_devs.clear()
+    return w_final, bg_out, mods_final, {"iters": it_done, "kkt_max": kkt_max}
+
+
+def _build_birth_grid_cache(
+    exposures: list[ExposureSpec],
+) -> tuple[
+    np.ndarray, np.ndarray, list[tuple[np.ndarray, np.ndarray, np.ndarray] | None]
+]:
+    """Precompute reference sky grid and nearest-pixel projections to every exposure once."""
+    ref_exp = exposures[0]
+    H, W = ref_exp.y.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    ref_p = np.stack([xx.ravel(), yy.ravel()], axis=-1).astype(np.float64)
+    sky_grid = ref_exp.wcs.pixel_to_sky(ref_p)  # (H*W, 2)
+    sky_x_grid = sky_grid[:, 0].reshape(H, W)
+    sky_y_grid = sky_grid[:, 1].reshape(H, W)
+
+    proj_maps: list[tuple[np.ndarray, np.ndarray, np.ndarray] | None] = []
+    for exp in exposures:
+        if exp is ref_exp:
+            proj_maps.append(None)
+        else:
+            if hasattr(exp.wcs, "sky_to_pixel"):
+                p_e = exp.wcs.sky_to_pixel(sky_grid)
+            else:
+                p_e, _ = exp.wcs.sky_to_pixel_and_jacobian(sky_grid)
+            ix = np.round(p_e[:, 0]).astype(np.int32)
+            iy = np.round(p_e[:, 1]).astype(np.int32)
+            ok = (ix >= 0) & (ix < exp.y.shape[1]) & (iy >= 0) & (iy < exp.y.shape[0])
+            proj_maps.append((ok, iy[ok], ix[ok]))
+    return sky_x_grid, sky_y_grid, proj_maps
+
+
+def _step_births(
+    atoms: SkyAtoms,
+    exposures: list[ExposureSpec],
+    models: list[np.ndarray],
+    w_eff_list: list[np.ndarray],
+    cfg: Stage1Config,
+    t0_yr: float = 0.0,
+    birth_cache: tuple[
+        np.ndarray, np.ndarray, list[tuple[np.ndarray, np.ndarray, np.ndarray] | None]
+    ]
+    | None = None,
+) -> tuple[SkyAtoms, int, float, dict[str, int]]:
+    """Step 1: GPU-native multi-order trial search selecting globally best Lambda^1D peaks."""
+    ref_exp = exposures[0]
+    H, W = ref_exp.y.shape
+    K = atoms.weights.shape[1]
+    k2 = cfg.k_sigma * cfg.k_sigma
+    pix_scale = float(getattr(ref_exp.wcs, "pix_scale_arcsec", 0.031))
+
+    if birth_cache is None:
+        sky_x_grid, sky_y_grid, proj_maps = _build_birth_grid_cache(exposures)
+    else:
+        sky_x_grid, sky_y_grid, proj_maps = birth_cache
+
+    new_pos: list[np.ndarray] = []
+    new_cov: list[np.ndarray] = []
+    new_is_pt: list[bool] = []
+    new_w: list[np.ndarray] = []
+    new_ord: list[int] = []
+    births_by_order: dict[str, int] = {
+        f"ord_{i}_d{d:g}": 0 for i, d in enumerate(cfg.trial_orders_pix)
+    }
+    max_excess = -float("inf")
+
+    # Cache trial kernels per (op_id, rounded sigma) so shared-operator exposures don't re-FFT k0
+    k0_trial_cache: dict[tuple[int, float], torch.Tensor] = {}
+
+    order_results: list[
+        tuple[int, float, np.ndarray, np.ndarray, np.ndarray, np.ndarray]
+    ] = []
+    for ord_idx, cell_pix in enumerate(cfg.trial_orders_pix):
+        sigma_pix = 0.0 if cell_pix <= 0.0 else cfg.trial_width_ratio * cell_pix
+        g_tot = np.zeros((K, H, W), dtype=np.float64)
+        I_tot = np.zeros((K, H, W), dtype=np.float64)
+        for exp, mu, w_e, pmap in zip(exposures, models, w_eff_list, proj_maps):
+            assert exp.f6_op is not None
+            op = exp.f6_op
+            exp_scale = float(getattr(exp.wcs, "pix_scale_arcsec", pix_scale))
+            sig_e = sigma_pix * (pix_scale / exp_scale)
+            ckey = (id(op), round(sig_e, 5))
+            if ckey not in k0_trial_cache:
+                k0_trial_cache[ckey] = _trial_native_kernel_torch(op, sig_e)
+            g_e, I_e = _trial_score_and_fisher_maps(
+                op, w_e, exp.y - mu, sig_e, k0_cached=k0_trial_cache[ckey]
+            )
+            if exp.surface_brightness:
+                ff = 1.0 / (exp_scale * exp_scale)
+                g_e = g_e * ff
+                I_e = I_e * (ff * ff)
+            if pmap is None:
+                g_tot[exp.band_idx] += g_e
+                I_tot[exp.band_idx] += I_e
+            else:
+                ok, iy_ok, ix_ok = pmap
+                g_proj = np.zeros(H * W, dtype=np.float64)
+                I_proj = np.zeros(H * W, dtype=np.float64)
+                g_proj[ok] = g_e[iy_ok, ix_ok]
+                I_proj[ok] = I_e[iy_ok, ix_ok]
+                g_tot[exp.band_idx] += g_proj.reshape(H, W)
+                I_tot[exp.band_idx] += I_proj.reshape(H, W)
+
+        valid_I = I_tot > 1e-18
+        lam_1d = np.where(
+            valid_I, (np.maximum(g_tot, 0.0) ** 2) / np.maximum(I_tot, 1e-30), 0.0
+        )
+        best_band = np.argmax(lam_1d, axis=0)
+        best_lam = np.max(lam_1d, axis=0)
+        best_valid = np.any(valid_I, axis=0)
+
+        if cfg.birth_mode == "gain" and atoms.n_atoms > 0:
+            best_lam = _upgrade_blend_gain_map(
+                best_lam,
+                best_band,
+                g_tot,
+                I_tot,
+                sigma_pix,
+                atoms,
+                exposures,
+                w_eff_list,
+                cfg,
+                t0_yr,
+                sky_x_grid,
+                sky_y_grid,
+            )
+
+        if np.any(best_valid):
+            ord_excess = float(np.sqrt(np.max(best_lam[best_valid])) - cfg.k_sigma)
+            max_excess = max(max_excess, ord_excess)
+        order_results.append((ord_idx, sigma_pix, best_lam, best_valid, g_tot, I_tot))
+
+    cand_tuples: list[tuple[float, int, int, int, float]] = []
+    for ord_idx, sigma_pix, best_lam, best_valid, _, _ in order_results:
+        # Birth only at 2D local maxima of Lambda^1D so unsubtracted bright stars/galaxies
+        # never spawn fake rings of atoms on their monotonic downhill skirts in Round 1.
+        local_max = best_lam >= maximum_filter(
+            best_lam, size=3, mode="constant", cval=-1.0
+        )
+        cand_mask = best_valid & (best_lam > k2) & local_max
+        if not np.any(cand_mask):
+            continue
+        ys_c, xs_c = np.nonzero(cand_mask)
+        sc_c = best_lam[ys_c, xs_c]
+        top_k = min(sc_c.size, max(512, 12 * cfg.max_births_per_round))
+        if sc_c.size > top_k:
+            part = np.argpartition(-sc_c, top_k)[:top_k]
+            ys_c, xs_c, sc_c = ys_c[part], xs_c[part], sc_c[part]
+        for yv, xv, sv in zip(ys_c, xs_c, sc_c):
+            cand_tuples.append((float(sv), ord_idx, int(yv), int(xv), sigma_pix))
+
+    cand_tuples.sort(key=lambda t: (-t[0], t[1]))
+    # Build cKDTree over existing atoms for fast duplicate check
+    exist_tree = cKDTree(atoms.pos_sky) if atoms.n_atoms > 0 else None
+    chosen: list[tuple[float, float, float]] = []
+    for _, ord_idx, yc, xc, sigma_pix in cand_tuples:
+        if len(chosen) >= cfg.max_births_per_round:
+            break
+        if any(
+            (xc - ox) ** 2 + (yc - oy) ** 2
+            < (max(3.0, 2.2 * max(sigma_pix, osig, 1.0))) ** 2
+            for ox, oy, osig in chosen
+        ):
+            continue
+        rx = float(sky_x_grid[yc, xc])
+        ry = float(sky_y_grid[yc, xc])
+        if exist_tree is not None:
+            r_dup = max(0.75, 0.5 * sigma_pix) * pix_scale
+            nbrs = exist_tree.query_ball_point([rx, ry], r_dup)
+            if any(atoms.birth_order[nb] == ord_idx for nb in nbrs):
+                continue
+
+        _, _, _, _, g_tot, I_tot = order_results[ord_idx]
+        chosen.append((float(xc), float(yc), sigma_pix))
+        new_pos.append(np.array([rx, ry], dtype=np.float64))
+        if sigma_pix <= 0.0:
+            new_cov.append(np.zeros((2, 2), dtype=np.float64))
+            new_is_pt.append(True)
+        else:
+            s_sky = sigma_pix * pix_scale
+            new_cov.append(
+                np.array([[s_sky * s_sky, 0.0], [0.0, s_sky * s_sky]], dtype=np.float64)
+            )
+            new_is_pt.append(False)
+        w_init = np.zeros(K, dtype=np.float64)
+        for k in range(K):
+            if I_tot[k, yc, xc] > 1e-18 and g_tot[k, yc, xc] > 0.0:
+                w_init[k] = float(g_tot[k, yc, xc] / I_tot[k, yc, xc])
+        new_w.append(w_init)
+        new_ord.append(ord_idx)
+        births_by_order[f"ord_{ord_idx}_d{cfg.trial_orders_pix[ord_idx]:g}"] += 1
+
+    n_born = len(new_pos)
+    if n_born == 0:
+        return atoms, 0, max_excess, births_by_order
+
+    out = SkyAtoms(
+        pos_sky=np.vstack([atoms.pos_sky, np.asarray(new_pos)])
+        if atoms.n_atoms
+        else np.asarray(new_pos),
+        vel_sky=np.vstack([atoms.vel_sky, np.zeros((n_born, 2))])
+        if atoms.n_atoms
+        else np.zeros((n_born, 2)),
+        cov_sky=np.concatenate([atoms.cov_sky, np.asarray(new_cov)], axis=0)
+        if atoms.n_atoms
+        else np.asarray(new_cov),
+        is_point=np.concatenate([atoms.is_point, np.asarray(new_is_pt, dtype=bool)])
+        if atoms.n_atoms
+        else np.asarray(new_is_pt, dtype=bool),
+        weights=np.vstack([atoms.weights, np.asarray(new_w)])
+        if atoms.n_atoms
+        else np.asarray(new_w),
+        birth_order=np.concatenate(
+            [atoms.birth_order, np.asarray(new_ord, dtype=np.int64)]
+        )
+        if atoms.n_atoms
+        else np.asarray(new_ord, dtype=np.int64),
+    )
+    return out, n_born, max_excess, births_by_order
+
+
+def _local_stamp_approx(
+    k0_center: np.ndarray,
+    H: int,
+    W: int,
+    px: float,
+    py: float,
+    C_det: np.ndarray,
+    y0: int,
+    y1: int,
+    x0: int,
+    x1: int,
+) -> np.ndarray:
+    """Fast local box stamp for Gram matrix on large detectors (exact shift + Gaussian width)."""
+    # k0_center is a small centered native stamp (2*r+1, 2*r+1) of a point atom
+    bh, bw = y1 - y0, x1 - x0
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float64)
+    dx = xx - px
+    dy = yy - py
+    # Check if exact point: bilinearly shift k0_center directly!
+    if float(np.max(np.abs(C_det))) <= 1e-12:
+        rk = k0_center.shape[0] // 2
+        fx = dx + rk
+        fy = dy + rk
+        ix = np.floor(fx).astype(np.int32)
+        iy = np.floor(fy).astype(np.int32)
+        tx = fx - ix
+        ty = fy - iy
+        ok = (ix >= 0) & (ix < 2 * rk) & (iy >= 0) & (iy < 2 * rk)
+        out = np.zeros((bh, bw), dtype=np.float64)
+        if np.any(ok):
+            ix0, iy0 = ix[ok], iy[ok]
+            tx0, ty0 = tx[ok], ty[ok]
+            out[ok] = (
+                k0_center[iy0, ix0] * (1.0 - ty0) * (1.0 - tx0)
+                + k0_center[iy0, ix0 + 1] * (1.0 - ty0) * tx0
+                + k0_center[iy0 + 1, ix0] * ty0 * (1.0 - tx0)
+                + k0_center[iy0 + 1, ix0 + 1] * ty0 * tx0
+            )
+        return out
+    # Extended atom: add PSF variance ~0.6^2 to C_det for fast local Gram overlap
+    C_eff = C_det + 0.36 * np.eye(2)
+    det = max(C_eff[0, 0] * C_eff[1, 1] - C_eff[0, 1] ** 2, 1e-12)
+    inv00, inv11, inv01 = C_eff[1, 1] / det, C_eff[0, 0] / det, -C_eff[0, 1] / det
+    quad = inv00 * dx * dx + 2.0 * inv01 * dx * dy + inv11 * dy * dy
+    g = np.exp(-0.5 * quad) / (2.0 * math.pi * math.sqrt(det))
+    return g
+
+
+def _extract_centered_point_stamp(op: FreeFormFFTF6, half: int = 12) -> np.ndarray:
+    k_zero = _trial_native_kernel_torch(op, 0.0).cpu().numpy().astype(np.float64)
+    k_c = np.roll(np.roll(k_zero, half, axis=0), half, axis=1)
+    return k_c[: 2 * half + 1, : 2 * half + 1].copy()
+
+
+def _upgrade_blend_gain_map(
+    best_lam: np.ndarray,
+    best_band: np.ndarray,
+    g_tot: np.ndarray,
+    I_tot: np.ndarray,
+    sigma_pix: float,
+    atoms: SkyAtoms,
+    exposures: list[ExposureSpec],
+    w_eff_list: list[np.ndarray],
+    cfg: Stage1Config,
+    t0_yr: float,
+    sky_x_grid: np.ndarray,
+    sky_y_grid: np.ndarray,
+) -> np.ndarray:
+    """Compute Schur-complement blend gain Lambda_blend = g^2 / I_eff near existing atoms."""
+    k2 = cfg.k_sigma * cfg.k_sigma
+    cand = (best_lam >= 0.35 * k2) & (best_lam <= k2 * 1.05)
+    if not np.any(cand):
+        return best_lam
+    out = best_lam.copy()
+    ys, xs = np.nonzero(cand)
+    top = np.argsort(-best_lam[ys, xs])[:64]
+    ref_scale = float(getattr(exposures[0].wcs, "pix_scale_arcsec", 0.031))
+    tree = cKDTree(atoms.pos_sky)
+    det_all = [_atoms_to_detector(atoms, exp, t0_yr) for exp in exposures]
+    small_mode = max(exposures[0].y.shape) <= 128
+    k0_cache = (
+        None
+        if small_mode
+        else [_extract_centered_point_stamp(exp.f6_op, 12) for exp in exposures]  # type: ignore[arg-type]
+    )
+
+    for idx_t in top:
+        yc, xc = int(ys[idx_t]), int(xs[idx_t])
+        k = int(best_band[yc, xc])
+        g0 = float(g_tot[k, yc, xc])
+        I0 = float(I_tot[k, yc, xc])
+        if g0 <= 0.0 or I0 <= 1e-18:
+            continue
+        rx, ry = float(sky_x_grid[yc, xc]), float(sky_y_grid[yc, xc])
+        r_search = max(6.0, 4.0 * sigma_pix) * ref_scale
+        nbrs = [
+            nb
+            for nb in tree.query_ball_point([rx, ry], r_search)
+            if atoms.weights[nb, k] > 0
+        ]
+        if not nbrs or len(nbrs) > 12:
+            continue
+        m = len(nbrs)
+        G_loc = np.zeros((m + 1, m + 1), dtype=np.float64)
+        for e_idx, (exp, w_e, (p_all, C_all, _, f_all)) in enumerate(
+            zip(exposures, w_eff_list, det_all)
+        ):
+            if exp.band_idx != k:
+                continue
+            assert exp.f6_op is not None
+            op = exp.f6_op
+            p_tr, J_tr = exp.wcs.sky_to_pixel_and_jacobian(np.array([[rx, ry]]))
+            f_tr = (
+                abs(
+                    float(J_tr[0, 0, 0] * J_tr[0, 1, 1] - J_tr[0, 0, 1] * J_tr[0, 1, 0])
+                )
+                if exp.surface_brightness
+                else 1.0
+            )
+            C_tr = np.zeros((2, 2), dtype=np.float64)
+            if sigma_pix > 0.0:
+                s_sky = sigma_pix * ref_scale
+                C_tr = J_tr[0] @ (s_sky * s_sky * np.eye(2)) @ J_tr[0].T
+            if small_mode:
+                S1 = torch.zeros((1, op.Q1), device=op.device, dtype=op.dtype)
+                S1[0, 0] = 1.0
+                stamps = [
+                    op.forward(
+                        torch.as_tensor(p_tr, device=op.device, dtype=op.dtype),
+                        torch.as_tensor(C_tr[None], device=op.device, dtype=op.dtype),
+                        S1,
+                    )
+                    .cpu()
+                    .numpy()
+                    .ravel()
+                    * f_tr
+                ]
+                for ni in nbrs:
+                    stamps.append(
+                        op.forward(
+                            torch.as_tensor(
+                                p_all[ni : ni + 1], device=op.device, dtype=op.dtype
+                            ),
+                            torch.as_tensor(
+                                C_all[ni : ni + 1], device=op.device, dtype=op.dtype
+                            ),
+                            S1,
+                        )
+                        .cpu()
+                        .numpy()
+                        .ravel()
+                        * float(f_all[ni])
+                    )
+                M_mat = np.stack(stamps, axis=1)
+                G_loc += (M_mat * w_e.ravel()[:, None]).T @ M_mat
+            else:
+                H_e, W_e = exp.y.shape
+                px0, py0 = int(round(float(p_tr[0, 0]))), int(round(float(p_tr[0, 1])))
+                y0, y1 = max(0, py0 - 16), min(H_e, py0 + 17)
+                x0, x1 = max(0, px0 - 16), min(W_e, px0 + 17)
+                if y0 >= y1 or x0 >= x1:
+                    continue
+                assert k0_cache is not None
+                k0c = k0_cache[e_idx]
+                stamps = [
+                    _local_stamp_approx(
+                        k0c,
+                        H_e,
+                        W_e,
+                        float(p_tr[0, 0]),
+                        float(p_tr[0, 1]),
+                        C_tr,
+                        y0,
+                        y1,
+                        x0,
+                        x1,
+                    ).ravel()
+                    * f_tr
+                ]
+                for ni in nbrs:
+                    stamps.append(
+                        _local_stamp_approx(
+                            k0c,
+                            H_e,
+                            W_e,
+                            float(p_all[ni, 0]),
+                            float(p_all[ni, 1]),
+                            C_all[ni],
+                            y0,
+                            y1,
+                            x0,
+                            x1,
+                        ).ravel()
+                        * float(f_all[ni])
+                    )
+                M_mat = np.stack(stamps, axis=1)
+                w_box = w_e[y0:y1, x0:x1].ravel()
+                G_loc += (M_mat * w_box[:, None]).T @ M_mat
+        H_nn = G_loc[1:, 1:] + 1e-12 * np.eye(m)
+        c_vec = G_loc[1:, 0]
+        I_eff = float(G_loc[0, 0] - c_vec @ np.linalg.solve(H_nn, c_vec))
+        if I_eff > 1e-12 * G_loc[0, 0]:
+            out[yc, xc] = max(out[yc, xc], (g0 * g0) / I_eff)
+    return out
+
+
+def _subset_atoms(atoms: SkyAtoms, keep_mask: np.ndarray) -> SkyAtoms:
+    return SkyAtoms(
+        pos_sky=atoms.pos_sky[keep_mask].copy(),
+        vel_sky=atoms.vel_sky[keep_mask].copy(),
+        cov_sky=atoms.cov_sky[keep_mask].copy(),
+        is_point=atoms.is_point[keep_mask].copy(),
+        weights=atoms.weights[keep_mask].copy(),
+        birth_order=atoms.birth_order[keep_mask].copy(),
+    )
+
+
+def _leave_one_out_gains(
+    atoms: SkyAtoms,
+    exposures: list[ExposureSpec],
+    w_eff_list: list[np.ndarray],
+    t0_yr: float = 0.0,
+) -> tuple[np.ndarray, list[list[int]]]:
+    """O(N log N) leave-one-out gain Lambda_{nk} via cKDTree overlap clusters & tight local boxes."""
+    N, K = atoms.weights.shape
+    lam = np.full((N, K), float("inf"), dtype=np.float64)
+    if N == 0:
+        return lam, []
+
+    ref_scale = float(getattr(exposures[0].wcs, "pix_scale_arcsec", 0.031))
+    tr = atoms.cov_sky[:, 0, 0] + atoms.cov_sky[:, 1, 1]
+    rad_sky = np.maximum(2.5 * ref_scale, 2.0 * np.sqrt(np.maximum(tr, 0.0)))
+    max_rad = float(np.max(rad_sky))
+
+    # Build overlap connected components in O(N log N) without O(N^2) blowup when a few wide atoms exist:
+    # compact-compact pairs use a tight radius; wide atoms query only their own overlap radius.
+    tree = cKDTree(atoms.pos_sky)
+    parent = list(range(N))
+
+    def find(a: int) -> int:
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    def _union(i: int, j: int) -> None:
+        ri, rj = find(i), find(j)
+        if ri != rj:
+            parent[ri] = rj
+
+    r_compact = 3.5 * ref_scale
+    compact_idx = np.nonzero(rad_sky <= r_compact)[0]
+    wide_idx = np.nonzero(rad_sky > r_compact)[0]
+    if compact_idx.size > 1:
+        c_tree = cKDTree(atoms.pos_sky[compact_idx])
+        for ci, cj in c_tree.query_pairs(r=2.0 * r_compact):
+            i, j = int(compact_idx[ci]), int(compact_idx[cj])
+            if math.hypot(
+                atoms.pos_sky[i, 0] - atoms.pos_sky[j, 0],
+                atoms.pos_sky[i, 1] - atoms.pos_sky[j, 1],
+            ) < (rad_sky[i] + rad_sky[j]):
+                _union(i, j)
+    for wi in wide_idx:
+        i = int(wi)
+        for j in tree.query_ball_point(atoms.pos_sky[i], r=rad_sky[i] + max_rad):
+            if j != i and math.hypot(
+                atoms.pos_sky[i, 0] - atoms.pos_sky[j, 0],
+                atoms.pos_sky[i, 1] - atoms.pos_sky[j, 1],
+            ) < (rad_sky[i] + rad_sky[j]):
+                _union(i, j)
+
+    clusters_map: dict[int, list[int]] = {}
+    for i in range(N):
+        clusters_map.setdefault(find(i), []).append(i)
+    clusters = list(clusters_map.values())
+
+    det_coords = [_atoms_to_detector(atoms, exp, t0_yr) for exp in exposures]
+    ops = [exp.f6_op for exp in exposures]
+    assert all(op is not None for op in ops)
+
+    # 1. Exact O(1) gain for isolated single-atom clusters
+    iso_nodes = [c[0] for c in clusters if len(c) == 1]
+    if iso_nodes:
+        iso_arr = np.asarray(iso_nodes, dtype=int)
+        I_iso = np.zeros((len(iso_nodes), K), dtype=np.float64)
+        for exp, w_e, op, (p_xy, C_det, _, f_fac) in zip(
+            exposures, w_eff_list, ops, det_coords
+        ):
+            I_iso[:, exp.band_idx] += _atom_diagonal_fisher(
+                op, p_xy[iso_arr], C_det[iso_arr], w_e
+            ) * (f_fac[iso_arr] ** 2)
+        for idx_i, node in enumerate(iso_nodes):
+            for k in range(K):
+                if atoms.weights[node, k] > 1e-15:
+                    lam[node, k] = (atoms.weights[node, k] ** 2) * I_iso[idx_i, k]
+
+    # 2. Multi-atom overlapping clusters
+    small_mode = max(exposures[0].y.shape) <= 128
+    k0_by_op: dict[int, np.ndarray] = {}
+    if not small_mode:
+        for op in ops:
+            oid = id(op)
+            if oid not in k0_by_op:
+                k0_by_op[oid] = _extract_centered_point_stamp(op, 12)
+    k0_cache = None if small_mode else [k0_by_op[id(op)] for op in ops]
+    multi_count = sum(len(c) for c in clusters if len(c) > 1)
+    band_exp_indices: dict[int, tuple[list[int], float]] = {}
+    for k in range(K):
+        e_k = [idx for idx, exp in enumerate(exposures) if exp.band_idx == k]
+        if (not small_mode) and multi_count > 120 and len(e_k) > 8:
+            stride_e = max(1, len(e_k) // 8)
+            sel_e = e_k[::stride_e][:8]
+            band_exp_indices[k] = (sel_e, float(len(e_k)) / float(len(sel_e)))
+        else:
+            band_exp_indices[k] = (e_k, 1.0)
+
+    for comp in clusters:
+        if len(comp) == 1:
+            continue
+        # For very large crowded clusters (> 20 atoms), evaluate each atom against its <=12 nearest neighbors
+        if len(comp) <= 20:
+            sub_groups = [(comp, list(range(len(comp))))]
+        else:
+            comp_arr_all = np.asarray(comp, dtype=int)
+            sub_tree = cKDTree(atoms.pos_sky[comp_arr_all])
+            sub_groups = []
+            for local_i, global_i in enumerate(comp):
+                _, nbr_idx = sub_tree.query(
+                    atoms.pos_sky[global_i], k=min(12, len(comp))
+                )
+                nbr_global = [comp[int(z)] for z in np.atleast_1d(nbr_idx)]
+                pos_self = nbr_global.index(global_i)
+                sub_groups.append((nbr_global, [pos_self]))
+
+        for grp, targets in sub_groups:
+            m = len(grp)
+            grp_arr = np.asarray(grp, dtype=int)
+            for k in range(K):
+                w_sub = atoms.weights[grp_arr, k]
+                if not any(w_sub[t] > 1e-15 for t in targets):
+                    continue
+                G_loc = np.zeros((m, m), dtype=np.float64)
+                e_list_k, e_scale_k = band_exp_indices[k]
+                for e_idx in e_list_k:
+                    exp = exposures[e_idx]
+                    w_e = w_eff_list[e_idx]
+                    op = ops[e_idx]
+                    p_xy, C_det, _, f_fac = det_coords[e_idx]
+                    if small_mode:
+                        S1 = torch.zeros((1, op.Q1), device=op.device, dtype=op.dtype)
+                        S1[0, 0] = 1.0
+                        stamps = [
+                            op.forward(
+                                torch.as_tensor(
+                                    p_xy[ni : ni + 1], device=op.device, dtype=op.dtype
+                                ),
+                                torch.as_tensor(
+                                    C_det[ni : ni + 1], device=op.device, dtype=op.dtype
+                                ),
+                                S1,
+                            )
+                            .cpu()
+                            .numpy()
+                            .ravel()
+                            * float(f_fac[ni])
+                            for ni in grp_arr
+                        ]
+                        M_mat = np.stack(stamps, axis=1)
+                        G_loc += (M_mat * w_e.ravel()[:, None]).T @ M_mat
+                    else:
+                        H_e, W_e = exp.y.shape
+                        pts_g = p_xy[grp_arr]
+                        pad_b = 14
+                        x0 = max(0, int(math.floor(float(np.min(pts_g[:, 0])))) - pad_b)
+                        x1 = min(
+                            W_e, int(math.ceil(float(np.max(pts_g[:, 0])))) + pad_b + 1
+                        )
+                        y0 = max(0, int(math.floor(float(np.min(pts_g[:, 1])))) - pad_b)
+                        y1 = min(
+                            H_e, int(math.ceil(float(np.max(pts_g[:, 1])))) + pad_b + 1
+                        )
+                        if x0 >= x1 or y0 >= y1:
+                            continue
+                        assert k0_cache is not None
+                        k0c = k0_cache[e_idx]
+                        stamps = [
+                            _local_stamp_approx(
+                                k0c,
+                                H_e,
+                                W_e,
+                                float(p_xy[ni, 0]),
+                                float(p_xy[ni, 1]),
+                                C_det[ni],
+                                y0,
+                                y1,
+                                x0,
+                                x1,
+                            ).ravel()
+                            * float(f_fac[ni])
+                            for ni in grp_arr
+                        ]
+                        M_mat = np.stack(stamps, axis=1)
+                        w_box = w_e[y0:y1, x0:x1].ravel()
+                        G_loc += (M_mat * w_box[:, None]).T @ M_mat
+                if e_scale_k != 1.0:
+                    G_loc *= e_scale_k
+
+                eigvals, eigvecs = np.linalg.eigh(0.5 * (G_loc + G_loc.T))
+                eigvals = np.maximum(eigvals, 0.0)
+                R_mat = np.sqrt(eigvals)[:, None] * eigvecs.T
+                rhs = R_mat @ w_sub
+                for j in targets:
+                    if w_sub[j] <= 1e-15:
+                        continue
+                    keep_j = [idx for idx in range(m) if idx != j]
+                    _, rnorm = nnls(R_mat[:, keep_j], rhs)
+                    lam[grp_arr[j], k] = float(rnorm * rnorm)
+    return lam, clusters
+
+
+def _step_removals(
+    atoms: SkyAtoms,
+    bg: np.ndarray,
+    exposures: list[ExposureSpec],
+    models: list[np.ndarray],
+    w_eff_list: list[np.ndarray],
+    cfg: Stage1Config,
+    t0_yr: float = 0.0,
+) -> tuple[SkyAtoms, np.ndarray, list[np.ndarray], int, float]:
+    """Step 3: Exact leave-one-out gain removal (at most 1 drop per disjoint overlap cluster per refit)."""
+    k2 = cfg.k_sigma * cfg.k_sigma
+    n_removed = 0
+    cur_atoms = atoms.copy()
+    cur_bg = bg.copy()
+    cur_models = models
+
+    while cur_atoms.n_atoms > 0:
+        alive = np.any(cur_atoms.weights > 1e-15, axis=1)
+        if not np.all(alive):
+            n_removed += int(np.sum(~alive))
+            cur_atoms = _subset_atoms(cur_atoms, alive)
+            if cur_atoms.n_atoms == 0:
+                _, cur_bg, cur_models, _ = _fit_weights_convex(
+                    cur_atoms, cur_bg, exposures, w_eff_list, cfg, t0_yr
+                )
+                return cur_atoms, cur_bg, cur_models, n_removed, float("inf")
+
+        lam_nk, clusters = _leave_one_out_gains(cur_atoms, exposures, w_eff_list, t0_yr)
+        active_mask = cur_atoms.weights > 1e-15
+        if not np.any(active_mask):
+            return (
+                SkyAtoms.empty(cur_atoms.weights.shape[1]),
+                cur_bg,
+                cur_models,
+                n_removed,
+                float("inf"),
+            )
+
+        min_lam = float(np.min(lam_nk[active_mask]))
+        if min_lam >= k2 - 1e-9:
+            return (
+                cur_atoms,
+                cur_bg,
+                cur_models,
+                n_removed,
+                math.sqrt(max(min_lam, 0.0)),
+            )
+
+        # Drop at most ONE worst-offending weight per independent spatial cluster (exact parallel pruning!)
+        dropped_any = False
+        for comp in clusters:
+            worst_val = k2 - 1e-9
+            worst_pair: tuple[int, int] | None = None
+            for ni in comp:
+                for k in range(cur_atoms.weights.shape[1]):
+                    if cur_atoms.weights[ni, k] > 1e-15 and lam_nk[ni, k] < worst_val:
+                        worst_val = float(lam_nk[ni, k])
+                        worst_pair = (ni, k)
+            if worst_pair is not None:
+                cur_atoms.weights[worst_pair[0], worst_pair[1]] = 0.0
+                n_removed += 1
+                dropped_any = True
+
+        if not dropped_any:
+            break
+        keep = np.any(cur_atoms.weights > 1e-15, axis=1)
+        cur_atoms = _subset_atoms(cur_atoms, keep)
+        cur_atoms.weights, cur_bg, cur_models, _ = _fit_weights_convex(
+            cur_atoms, cur_bg, exposures, w_eff_list, cfg, t0_yr
+        )
+
+    return cur_atoms, cur_bg, cur_models, n_removed, float("inf")
+
+
+def _step_slide(
+    atoms: SkyAtoms,
+    bg: np.ndarray,
+    exposures: list[ExposureSpec],
+    models: list[np.ndarray],
+    w_eff_list: list[np.ndarray],
+    cfg: Stage1Config,
+    t0_yr: float = 0.0,
+) -> tuple[SkyAtoms, list[np.ndarray]]:
+    """Step 4: O(1)-FFT vectorized analytic coordinate, motion (F2), and covariance slide.
+
+    Uses `FreeFormFFTF6.transpose_with_coords` so ALL N atoms slide simultaneously in ONE
+    FFT pass per exposure (scales to 100,000 atoms on a 2048x2048 GPU detector!).
+    """
+    if atoms.n_atoms == 0 or not cfg.enable_slide:
+        return atoms, models
+    cur = atoms.copy()
+    cur_models = [m.copy() for m in models]
+    N = cur.n_atoms
+    ref_scale = float(getattr(exposures[0].wcs, "pix_scale_arcsec", 0.031))
+    epochs = np.array([e.epoch_yr for e in exposures], dtype=np.float64)
+    dt_vec = epochs - t0_yr
+    dt_span = float(np.max(epochs) - np.min(epochs)) if len(epochs) > 1 else 0.0
+    dt_var = float(np.mean(dt_vec * dt_vec)) if len(epochs) > 1 else 0.0
+    do_vel = bool(cfg.enable_motion and dt_span > 1e-3 and dt_var > 1e-6)
+
+    # Diagonal Fisher per atom (for exact natural-metric curvature scaling H_pos ~ w^2 I / (2 sigma_eff^2))
+    det_coords = [_atoms_to_detector(cur, exp, t0_yr) for exp in exposures]
+    I_tot = np.zeros(N, dtype=np.float64)
+    w2_I_tot = np.zeros(N, dtype=np.float64)
+    for exp, w_e, (p_xy, C_det, _, f_fac) in zip(exposures, w_eff_list, det_coords):
+        assert exp.f6_op is not None
+        I_e = _atom_diagonal_fisher(exp.f6_op, p_xy, C_det, w_e) * (f_fac * f_fac)
+        I_tot += I_e
+        w2_I_tot += (cur.weights[:, exp.band_idx] ** 2) * I_e
+
+    base_2nll = _weighted_nll_2x(exposures, cur_models, w_eff_list)
+    step_scale = 1.0
+    do_shift = bool(cfg.enable_exposure_shift and len(exposures) > 1)
+    # Per-exposure shift curvature H_shift_e ~ sum_n (0.5 * w^2 * I_e / sig_eff^2)
+    sig_atom0 = np.sqrt(
+        0.5 * np.maximum(cur.cov_sky[:, 0, 0] + cur.cov_sky[:, 1, 1], 0.0)
+    )
+    sig_eff0 = np.maximum(sig_atom0, 0.50 * ref_scale)
+    H_shift_exp = np.full(
+        len(exposures), 4.0 / (ref_scale * ref_scale), dtype=np.float64
+    )
+    if do_shift:
+        for e_idx, (exp, w_e, (p_xy, C_det, _, f_fac)) in enumerate(
+            zip(exposures, w_eff_list, det_coords)
+        ):
+            assert exp.f6_op is not None
+            I_e = _atom_diagonal_fisher(exp.f6_op, p_xy, C_det, w_e) * (f_fac * f_fac)
+            w2_Ie = (cur.weights[:, exp.band_idx] ** 2) * I_e
+            H_shift_exp[e_idx] += float(np.sum(0.5 * w2_Ie / (sig_eff0 * sig_eff0)))
+
+    for _ in range(cfg.slide_steps):
+        # 1. Exact vectorized analytic gradient of 2*NLL = sum_e ||sqrt(w_e)(mu_e - y_e)||^2
+        # Note: d/dtheta (0.5 * sum w (mu - y)^2) = <dmu/dtheta, w*(mu - y)>, so descent is -grad!
+        g_pos_sky = np.zeros((N, 2), dtype=np.float64)
+        g_vel_sky = np.zeros((N, 2), dtype=np.float64)
+        g_cov_sky = np.zeros((N, 2, 2), dtype=np.float64)
+        g_w_nk = np.zeros((N, cur.weights.shape[1]), dtype=np.float64)
+        g_shift_exp = np.zeros((len(exposures), 2), dtype=np.float64)
+
+        for e_idx, (exp, mod, w_e) in enumerate(zip(exposures, cur_models, w_eff_list)):
+            assert exp.f6_op is not None
+            op = exp.f6_op
+            p_xy, C_det, J, f_fac = _atoms_to_detector(cur, exp, t0_yr)
+            cq = _psf_mode_coeffs(exp, p_xy, op.Q1)
+            S = (cur.weights[:, exp.band_idx] * f_fac)[:, None] * cq
+            wr = w_e * (mod - exp.y)
+            gS_det, gp_det, gc_det = op.transpose_with_coords(
+                torch.as_tensor(p_xy, device=op.device, dtype=op.dtype),
+                torch.as_tensor(C_det, device=op.device, dtype=op.dtype),
+                torch.as_tensor(S, device=op.device, dtype=op.dtype),
+                torch.as_tensor(wr, device=op.device, dtype=op.dtype),
+            )
+            gS_np = gS_det.cpu().numpy().astype(np.float64)
+            gp_np = gp_det.cpu().numpy().astype(np.float64)
+            gc_np = gc_det.cpu().numpy().astype(np.float64)
+            g_w_nk[:, exp.band_idx] += np.sum(gS_np * cq, axis=1) * f_fac
+            # Pull detector gradients back to sky tangent plane via exact WCS Jacobian J = dp/dr:
+            # g_r = J^T g_p ;  g_Csky = J^T g_Cdet J
+            gr_e = np.einsum("nji,nj->ni", J, gp_np)
+            g_pos_sky += gr_e
+            if do_shift:
+                g_shift_exp[e_idx] = np.sum(gr_e, axis=0)
+            if do_vel:
+                g_vel_sky += float(dt_vec[e_idx]) * gr_e
+            g_cov_sky += np.einsum("nji,njk,nkl->nil", J, gc_np, J)
+
+        # Natural metric curvature per atom (Gauss-Newton diagonal in atom's own convolved scale)
+        s2_atom = 0.5 * np.maximum(cur.cov_sky[:, 0, 0] + cur.cov_sky[:, 1, 1], 0.0)
+        s2_eff = s2_atom + (0.50 * ref_scale) ** 2
+        sig_eff = np.sqrt(s2_eff)
+        # Curvature of 0.5*2nll w.r.t. sky position [arcsec^-2]: H_pos = w^2 I / (2 * sig_eff^2)
+        # Metric damping floor: 1 / sig_eff^2 prevents faint/noisy atoms from drifting!
+        H_pos = (0.5 * w2_I_tot + 2.0) / s2_eff
+        dp_raw = -g_pos_sky / H_pos[:, None]
+        p_norm = np.hypot(dp_raw[:, 0], dp_raw[:, 1])
+        p_cap = 0.5 * sig_eff
+        dp_step = dp_raw * np.minimum(1.0, p_cap / np.maximum(p_norm, 1e-30))[:, None]
+
+        dshift_step = np.zeros((len(exposures), 2), dtype=np.float64)
+        old_shifts = [
+            tuple(getattr(e.wcs, "extra_shift_sky", (0.0, 0.0))) for e in exposures
+        ]
+        if do_shift:
+            ds_raw = -g_shift_exp / H_shift_exp[:, None]
+            # §2.10 zero-mean frame gauge across exposures so the sky frame never drifts!
+            ds_raw = ds_raw - np.mean(ds_raw, axis=0, keepdims=True)
+            ds_norm = np.hypot(ds_raw[:, 0], ds_raw[:, 1])
+            ds_cap = 0.35 * ref_scale
+            dshift_step = (
+                ds_raw * np.minimum(1.0, ds_cap / np.maximum(ds_norm, 1e-30))[:, None]
+            )
+            dshift_step = dshift_step - np.mean(dshift_step, axis=0, keepdims=True)
+
+        dv_step = np.zeros((N, 2), dtype=np.float64)
+        if do_vel:
+            H_vel = H_pos * dt_var + 2.0 / (s2_eff / max(dt_var, 1e-6))
+            dv_raw = -g_vel_sky / H_vel[:, None]
+            v_disp = np.hypot(dv_raw[:, 0], dv_raw[:, 1]) * dt_span
+            dv_step = (
+                dv_raw * np.minimum(1.0, p_cap / np.maximum(v_disp, 1e-30))[:, None]
+            )
+
+        # Coupled (w, s^2) valley-descent step for extended atoms:
+        # For a 2D Gaussian, F_ws = -w/(2 s_eff^2) I_n (rho = -1/sqrt(2)), so moving along the
+        # exact Schur tangent dw/ds^2 = +w/(2 s_eff^2) eliminates coordinate-descent zigzag and
+        # converges extended galaxy widths in 2-3 steps instead of stalling!
+        ext_mask = ~cur.is_point
+        tr_g_cov = g_cov_sky[:, 0, 0] + g_cov_sky[:, 1, 1]  # d(0.5*2nll)/d(s^2)
+        g_s2_valley = tr_g_cov + np.sum(cur.weights * g_w_nk, axis=1) / (2.0 * s2_eff)
+        H_s2_schur = (0.25 * w2_I_tot + 4.0) / (s2_eff * s2_eff)
+        H_s2 = (0.5 * w2_I_tot + 4.0) / (s2_eff * s2_eff)
+        ds2_step = np.zeros(N, dtype=np.float64)
+        if np.any(ext_mask):
+            ds2_raw = -g_s2_valley[ext_mask] / H_s2_schur[ext_mask]
+            s2_cur = s2_atom[ext_mask]
+            ds2_step[ext_mask] = np.clip(ds2_raw, -0.40 * s2_cur, 0.55 * s2_cur)
+
+        # Backtracking line search on weighted 2*NLL
+        accepted = False
+        alpha = step_scale
+        for _ in range(6):
+            cand = cur.copy()
+            cand.pos_sky = cur.pos_sky + alpha * dp_step
+            if do_shift:
+                for e_idx, exp in enumerate(exposures):
+                    exp.wcs.extra_shift_sky = (
+                        old_shifts[e_idx][0] + float(alpha * dshift_step[e_idx, 0]),
+                        old_shifts[e_idx][1] + float(alpha * dshift_step[e_idx, 1]),
+                    )
+            if do_vel:
+                cand.vel_sky = cur.vel_sky + alpha * dv_step
+            if np.any(ext_mask):
+                s2_cur = s2_atom[ext_mask]
+                ds2_a = alpha * ds2_step[ext_mask]
+                fac = np.maximum(
+                    (s2_cur + ds2_a) / np.maximum(s2_cur, 1e-30),
+                    0.25,
+                )
+                cand.cov_sky[ext_mask] = cur.cov_sky[ext_mask] * fac[:, None, None]
+                # Follow exact valley tangent dw = +w * ds2 / (2 * s2_eff) (strictly >= 0)
+                w_fac = np.maximum(1.0 + ds2_a / (2.0 * s2_eff[ext_mask]), 0.25)
+                cand.weights[ext_mask] = cur.weights[ext_mask] * w_fac[:, None]
+                # Snap tiny extended atoms cleanly back to exact points C=0
+                new_sig = np.sqrt(0.5 * (cand.cov_sky[:, 0, 0] + cand.cov_sky[:, 1, 1]))
+                snap_pt = ext_mask & (new_sig < 0.22 * ref_scale)
+                if np.any(snap_pt):
+                    cand.cov_sky[snap_pt] = 0.0
+                    cand.is_point[snap_pt] = True
+
+            cand_models = [
+                _render_exposure(cand, exp, bg[i], cfg, t0_yr)
+                for i, exp in enumerate(exposures)
+            ]
+            cand_2nll = _weighted_nll_2x(exposures, cand_models, w_eff_list)
+            if cand_2nll < base_2nll - 1e-7:
+                cur = cand
+                cur_models = cand_models
+                base_2nll = cand_2nll
+                step_scale = min(1.5, alpha * 1.25)
+                accepted = True
+                break
+            alpha *= 0.4
+        if not accepted and do_shift:
+            for e_idx, exp in enumerate(exposures):
+                exp.wcs.extra_shift_sky = old_shifts[e_idx]
+
+        # Check exact-point opening only if gradient pulls strongly toward wider C > 0
+        if cfg.allow_size_open and np.any(cur.is_point):
+            pt_idx = np.nonzero(cur.is_point)[0]
+            # Score test for opening s^2 > 0 at exact point: (-tr_g_cov > 0)^2 / H_s2 > size_open_delta_ll
+            score_open = (np.maximum(-tr_g_cov[pt_idx], 0.0) ** 2) / np.maximum(
+                H_s2[pt_idx], 1e-30
+            )
+            open_sel = pt_idx[score_open > cfg.size_open_delta_ll]
+            if open_sel.size > 0:
+                cand = cur.copy()
+                s_open = 0.45 * ref_scale
+                cand.cov_sky[open_sel, 0, 0] = s_open * s_open
+                cand.cov_sky[open_sel, 1, 1] = s_open * s_open
+                cand.cov_sky[open_sel, 0, 1] = 0.0
+                cand.cov_sky[open_sel, 1, 0] = 0.0
+                cand.is_point[open_sel] = False
+                cand_models = [
+                    _render_exposure(cand, exp, bg[i], cfg, t0_yr)
+                    for i, exp in enumerate(exposures)
+                ]
+                cand_2nll = _weighted_nll_2x(exposures, cand_models, w_eff_list)
+                if base_2nll - cand_2nll > cfg.size_open_delta_ll * open_sel.size * 0.5:
+                    cur = cand
+                    cur_models = cand_models
+                    base_2nll = cand_2nll
+                    accepted = True
+
+        if not accepted:
+            break
+
+    return cur, cur_models
+
+
+def _step_kernel_h0(
+    atoms: SkyAtoms,
+    bg: np.ndarray,
+    exposures: list[ExposureSpec],
+    models: list[np.ndarray],
+    w_eff_list: list[np.ndarray],
+    cfg: Stage1Config,
+    t0_yr: float = 0.0,
+) -> list[np.ndarray]:
+    """Arm 2b: projected gradient steps on compact oversampled kernel h_k[0] per kernel group.
+
+    Enforces exact §2.10 flux-conservation and zero-first-moment gauges via `op.update_h0`,
+    accepting steps only when weighted 2*NLL decreases.
+    """
+    if atoms.n_atoms == 0 or not cfg.learn_kernel:
+        return models
+    # Group exposures by their shared FreeFormFFTF6 instance
+    op_groups: dict[int, tuple[FreeFormFFTF6, list[int]]] = {}
+    for e_idx, exp in enumerate(exposures):
+        assert exp.f6_op is not None
+        oid = id(exp.f6_op)
+        if oid not in op_groups:
+            op_groups[oid] = (exp.f6_op, [])
+        op_groups[oid][1].append(e_idx)
+
+    cur_models = [m.copy() for m in models]
+    for op, e_indices in op_groups.values():
+        sub_exps = [exposures[i] for i in e_indices]
+        sub_w = [w_eff_list[i] for i in e_indices]
+        det_c = [_atoms_to_detector(atoms, e, t0_yr) for e in sub_exps]
+        dev_pos = [
+            torch.as_tensor(p, device=op.device, dtype=op.dtype) for p, _, _, _ in det_c
+        ]
+        dev_cov = [
+            torch.as_tensor(c, device=op.device, dtype=op.dtype) for _, c, _, _ in det_c
+        ]
+        dev_s0 = [
+            torch.as_tensor(
+                atoms.weights[:, e.band_idx] * f, device=op.device, dtype=op.dtype
+            )
+            for e, (_, _, _, f) in zip(sub_exps, det_c)
+        ]
+
+        # Approximate curvature scalar sum_e sum_n (w_{e,n}*f)^2 * median(w_eff)
+        curv = 0.0
+        for e, w_e, (_, _, _, f) in zip(sub_exps, sub_w, det_c):
+            w_med = float(np.median(w_e[e.mask])) if np.any(e.mask) else 1.0
+            curv += float(np.sum((atoms.weights[:, e.band_idx] * f) ** 2)) * w_med
+        curv = max(curv, 1e-12)
+
+        for _ in range(cfg.kernel_steps_per_round):
+            base_2nll = sum(
+                float(np.sum(w_e * (e.y - cur_models[i]) ** 2))
+                for i, e, w_e in zip(e_indices, sub_exps, sub_w)
+            )
+            g_h0 = torch.zeros_like(op.h_k[0])
+            for i, e, w_e, pt, ct, s0t in zip(
+                e_indices, sub_exps, sub_w, dev_pos, dev_cov, dev_s0
+            ):
+                wr = w_e * (cur_models[i] - e.y)
+                g_h0.add_(
+                    op.kernel_grad_h0(
+                        pt,
+                        ct,
+                        s0t,
+                        torch.as_tensor(wr, device=op.device, dtype=op.dtype),
+                    )
+                )
+
+            old_h0 = op.h_k[0].clone()
+            lr = cfg.kernel_lr / curv
+            accepted = False
+            for _ in range(6):
+                op.update_h0(old_h0 - lr * g_h0, project_gauge=True)
+                cand_mods = [
+                    _render_exposure(atoms, exposures[i], bg[i], cfg, t0_yr)
+                    for i in e_indices
+                ]
+                cand_2nll = sum(
+                    float(np.sum(w_e * (e.y - cm) ** 2))
+                    for e, w_e, cm in zip(sub_exps, sub_w, cand_mods)
+                )
+                if cand_2nll < base_2nll - 1e-7:
+                    for i, cm in zip(e_indices, cand_mods):
+                        cur_models[i] = cm
+                    accepted = True
+                    break
+                lr *= 0.35
+            if not accepted:
+                op.update_h0(old_h0, project_gauge=False)
+                break
+    return cur_models
+
+
+def run_stage1_solver(
+    exposures: list[ExposureSpec],
+    cfg: Stage1Config | None = None,
+    init_atoms: SkyAtoms | None = None,
+    init_bg: np.ndarray | None = None,
+) -> Stage1Result:
+    """Execute the full Stage-One solver (onesky.md §2.6) to stopping certificate."""
+    t_start = time.perf_counter()
+    if cfg is None:
+        cfg = Stage1Config()
+    if not exposures:
+        raise ValueError("exposures must be non-empty")
+
+    _bind_shared_ops(exposures, cfg)
+    n_bands = max(e.band_idx for e in exposures) + 1
+    t0_yr = float(np.mean([e.epoch_yr for e in exposures]))
+
+    atoms = SkyAtoms.empty(n_bands) if init_atoms is None else init_atoms.copy()
+    bg = (
+        np.array(
+            [
+                float(np.median(e.y[e.mask])) if np.any(e.mask) else 0.0
+                for e in exposures
+            ],
+            dtype=np.float64,
+        )
+        if init_bg is None
+        else np.asarray(init_bg, dtype=np.float64).copy()
+    )
+
+    models = [
+        _render_exposure(atoms, exp, bg[i], cfg, t0_yr)
+        for i, exp in enumerate(exposures)
+    ]
+    w_eff_list = [
+        _compute_effective_weights(exp, mu, enable_rare_tail=False)[2]
+        for exp, mu in zip(exposures, models)
+    ]
+
+    atoms.weights, bg, models, _ = _fit_weights_convex(
+        atoms, bg, exposures, w_eff_list, cfg, t0_yr
+    )
+    birth_cache = _build_birth_grid_cache(exposures)
+
+    history: list[dict[str, Any]] = []
+    converged = False
+    max_excess = float("inf")
+    min_surv = float("inf")
+    any_rare_tail = any(e.rare_event_tail and e.pi_tail > 0.0 for e in exposures)
+
+    for r in range(1, cfg.max_rounds + 1):
+        t_r = time.perf_counter()
+        use_rare = r >= 2
+        w_eff_list = [
+            _compute_effective_weights(exp, mu, enable_rare_tail=use_rare)[2]
+            for exp, mu in zip(exposures, models)
+        ]
+        if use_rare and r == 2 and any_rare_tail and atoms.n_atoms > 0:
+            atoms.weights, bg, models, _ = _fit_weights_convex(
+                atoms, bg, exposures, w_eff_list, cfg, t0_yr
+            )
+            atoms, bg, models, _, min_surv = _step_removals(
+                atoms, bg, exposures, models, w_eff_list, cfg, t0_yr
+            )
+
+        # Step 1: Births
+        atoms, n_born, max_excess, births_by_ord = _step_births(
+            atoms, exposures, models, w_eff_list, cfg, t0_yr, birth_cache=birth_cache
+        )
+
+        # Step 2: Unpenalized convex weight fit
+        atoms.weights, bg, models, fit_info = _fit_weights_convex(
+            atoms, bg, exposures, w_eff_list, cfg, t0_yr
+        )
+
+        # Step 3: Leave-one-out gain removal
+        atoms, bg, models, n_removed, min_surv = _step_removals(
+            atoms, bg, exposures, models, w_eff_list, cfg, t0_yr
+        )
+
+        # Step 4: Vectorized metric-damped slide (with post-refit polish when new atoms were born
+        # so bright stars born on integer pixels snap to exact sub-pixel centroids before next round!)
+        if cfg.enable_slide and atoms.n_atoms > 0 and (n_born > 0 or r == 1):
+            atoms, models = _step_slide(
+                atoms, bg, exposures, models, w_eff_list, cfg, t0_yr
+            )
+            atoms.weights, bg, models, fit_info = _fit_weights_convex(
+                atoms, bg, exposures, w_eff_list, cfg, t0_yr
+            )
+            if n_born > 0:
+                atoms, models = _step_slide(
+                    atoms, bg, exposures, models, w_eff_list, cfg, t0_yr
+                )
+                atoms.weights, bg, models, fit_info = _fit_weights_convex(
+                    atoms, bg, exposures, w_eff_list, cfg, t0_yr
+                )
+            atoms, bg, models, n_rem2, min_surv = _step_removals(
+                atoms, bg, exposures, models, w_eff_list, cfg, t0_yr
+            )
+            n_removed += n_rem2
+
+        # Optional Step 5 (Arm 2b): Free kernel update
+        if cfg.learn_kernel and atoms.n_atoms > 0 and r >= 2:
+            models = _step_kernel_h0(
+                atoms, bg, exposures, models, w_eff_list, cfg, t0_yr
+            )
+            atoms.weights, bg, models, fit_info = _fit_weights_convex(
+                atoms, bg, exposures, w_eff_list, cfg, t0_yr
+            )
+
+        n_active_w = int(np.sum(atoms.weights > 1e-15))
+        two_nll = _weighted_nll_2x(exposures, models, w_eff_list)
+        criterion = two_nll + n_active_w * (cfg.k_sigma**2)
+        h_rec = {
+            "round": r,
+            "n_atoms": atoms.n_atoms,
+            "n_point_atoms": int(np.sum(atoms.is_point)) if atoms.n_atoms else 0,
+            "n_active_weights": n_active_w,
+            "n_born": n_born,
+            "n_removed": n_removed,
+            "max_trial_excess": max_excess,
+            "min_surviving_sqrt_Lambda": min_surv,
+            "two_nll": two_nll,
+            "criterion": criterion,
+            "births_by_order": births_by_ord,
+            "kkt_max": fit_info["kkt_max"],
+            "round_s": time.perf_counter() - t_r,
+        }
+        history.append(h_rec)
+        if cfg.verbose:
+            print(
+                f"[stage1 r={r:2d}] atoms={atoms.n_atoms} (pts={h_rec['n_point_atoms']}) "
+                f"+{n_born}/-{n_removed} excess={max_excess:+.2f} minL={min_surv:.2f} "
+                f"2nll={two_nll:.1f} kkt={fit_info['kkt_max']:.1e} dt={h_rec['round_s']:.1f}s",
+                flush=True,
+            )
+
+        if (
+            n_born == 0
+            and n_removed == 0
+            and max_excess < cfg.stop_tol
+            and (r >= 2 or not any_rare_tail)
+        ):
+            converged = True
+            break
+
+    # Collect learned kernels if Arm 2b was enabled
+    learned_h0: dict[str, np.ndarray] = {}
+    if cfg.learn_kernel:
+        for exp in exposures:
+            if exp.f6_op is not None:
+                kname = exp.kernel_group or exp.basis.name
+                if kname not in learned_h0:
+                    learned_h0[kname] = exp.f6_op.h_k[0].detach().cpu().numpy().copy()
+
+    wall_s = time.perf_counter() - t_start
+    cert = {
+        "converged": converged,
+        "rounds": len(history),
+        "n_atoms": atoms.n_atoms,
+        "n_point_atoms": int(np.sum(atoms.is_point)) if atoms.n_atoms else 0,
+        "n_extended_atoms": int(np.sum(~atoms.is_point)) if atoms.n_atoms else 0,
+        "max_trial_excess": max_excess,
+        "min_surviving_sqrt_Lambda": min_surv,
+        "final_criterion": history[-1]["criterion"] if history else 0.0,
+        "k_sigma": cfg.k_sigma,
+        "birth_mode": cfg.birth_mode,
+        "learn_kernel": cfg.learn_kernel,
+        "wall_s": wall_s,
+    }
+    return Stage1Result(
+        atoms=atoms,
+        bg=bg,
+        models=models,
+        w_eff=w_eff_list,
+        rounds=len(history),
+        converged=converged,
+        stopping_certificate=cert,
+        history=history,
+        wall_s=wall_s,
+        learned_h0=learned_h0,
+    )
+
+
+def solve_tiled_halo_sky(
+    exposures: list[ExposureSpec],
+    tile_sky_boxes: list[tuple[float, float, float, float]],
+    halo_arcsec: float,
+    cfg: Stage1Config,
+) -> Stage1Result:
+    """Survey-scale multi-tile Stage-One solver with halo overlap and unique half-open seam ownership.
+
+    Each tile `m` solves over exposures masked to `(tile_box + halo_arcsec)` so bright halo stars
+    are cleanly modelled without creating fake wing atoms inside the seam, then keeps ONLY atoms
+    whose final slid position falls in the tile's half-open ownership box `[xmin, xmax) x [ymin, ymax)`.
+    Finally merges all owned atoms across tiles and runs one global unpenalized convex weight +
+    removal + slide polish across the full field.
+    """
+    t0 = time.perf_counter()
+    _bind_shared_ops(exposures, cfg)
+    n_bands = max(e.band_idx for e in exposures) + 1
+    owned_list: list[SkyAtoms] = []
+
+    for xmin, xmax, ymin, ymax in tile_sky_boxes:
+        hx0, hx1 = xmin - halo_arcsec, xmax + halo_arcsec
+        hy0, hy1 = ymin - halo_arcsec, ymax + halo_arcsec
+        tile_exps: list[ExposureSpec] = []
+        for e in exposures:
+            H, W = e.y.shape
+            yy, xx = np.mgrid[0:H, 0:W]
+            sky = e.wcs.pixel_to_sky(
+                np.stack([xx.ravel(), yy.ravel()], axis=-1).astype(np.float64)
+            )
+            in_halo = (
+                (sky[:, 0] >= hx0)
+                & (sky[:, 0] <= hx1)
+                & (sky[:, 1] >= hy0)
+                & (sky[:, 1] <= hy1)
+            ).reshape(H, W)
+            m_tile = e.mask & in_halo
+            if not np.any(m_tile):
+                continue
+            tile_exps.append(
+                ExposureSpec(
+                    name=e.name,
+                    y=e.y,
+                    mask=m_tile,
+                    var0=e.var0,
+                    basis=e.basis,
+                    wcs=e.wcs,
+                    band_idx=e.band_idx,
+                    epoch_yr=e.epoch_yr,
+                    gain_inv=e.gain_inv,
+                    model_err_frac=e.model_err_frac,
+                    rare_event_tail=e.rare_event_tail,
+                    pi_tail=e.pi_tail,
+                    kappa_tail=e.kappa_tail,
+                    bg_free=e.bg_free,
+                    readout_mode=e.readout_mode,
+                    unit_key=e.unit_key,
+                    f6_op=e.f6_op,
+                    kernel_group=e.kernel_group,
+                    surface_brightness=e.surface_brightness,
+                    psf_coeff_fn=e.psf_coeff_fn,
+                )
+            )
+        if not tile_exps:
+            continue
+        res_t = run_stage1_solver(tile_exps, cfg)
+        at = res_t.atoms
+        if at.n_atoms > 0:
+            own = (
+                (at.pos_sky[:, 0] >= xmin)
+                & (at.pos_sky[:, 0] < xmax)
+                & (at.pos_sky[:, 1] >= ymin)
+                & (at.pos_sky[:, 1] < ymax)
+            )
+            if np.any(own):
+                owned_list.append(_subset_atoms(at, own))
+
+    if owned_list:
+        merged = SkyAtoms(
+            pos_sky=np.vstack([a.pos_sky for a in owned_list]),
+            vel_sky=np.vstack([a.vel_sky for a in owned_list]),
+            cov_sky=np.concatenate([a.cov_sky for a in owned_list], axis=0),
+            is_point=np.concatenate([a.is_point for a in owned_list]),
+            weights=np.vstack([a.weights for a in owned_list]),
+            birth_order=np.concatenate([a.birth_order for a in owned_list]),
+        )
+    else:
+        merged = SkyAtoms.empty(n_bands)
+
+    # Final global polish pass (weights + removal + slide) over full footprint with merged owned atoms
+    polish_cfg = Stage1Config(
+        k_sigma=cfg.k_sigma,
+        birth_mode=cfg.birth_mode,
+        max_rounds=2,
+        max_births_per_round=cfg.max_births_per_round,
+        trial_orders_pix=cfg.trial_orders_pix,
+        trial_width_ratio=cfg.trial_width_ratio,
+        enable_slide=cfg.enable_slide,
+        enable_motion=cfg.enable_motion,
+        enable_exposure_shift=cfg.enable_exposure_shift,
+        allow_size_open=cfg.allow_size_open,
+        size_open_delta_ll=cfg.size_open_delta_ll,
+        slide_steps=cfg.slide_steps,
+        weight_iters=cfg.weight_iters,
+        weight_tol=cfg.weight_tol,
+        stop_tol=cfg.stop_tol,
+        learn_kernel=cfg.learn_kernel,
+        oversample=cfg.oversample,
+        sigma_g=cfg.sigma_g,
+        tile_size=cfg.tile_size,
+        fista_device_budget_mb=cfg.fista_device_budget_mb,
+        device=cfg.device,
+        dtype=cfg.dtype,
+        verbose=cfg.verbose,
+    )
+    res_final = run_stage1_solver(exposures, polish_cfg, init_atoms=merged)
+    res_final.wall_s = time.perf_counter() - t0
+    return res_final
