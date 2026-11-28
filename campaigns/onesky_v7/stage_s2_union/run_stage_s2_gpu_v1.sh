@@ -13,8 +13,9 @@ exec > >(tee -a "$OUT/session.log") 2>&1
 echo "start $(date -u +%FT%TZ) host=$(hostname) mode=$MODE"
 nvidia-smi -L || true
 
-cp "$ROOT/onesky/scripts/v7/test2_v2"/*.py /scratch/job/
+cp "$ROOT/onesky/scripts/v7/test2_v3"/*.py /scratch/job/
 cp "$ROOT/onesky/scripts/v7/protocol_v2"/*.py /scratch/job/
+cp "$ROOT/onesky/scripts/v7/test3_spectra"/*.py /scratch/job/
 cp "$SCRIPTS"/*.py /scratch/job/
 cp "$0" "$OUT/run_stage_s2_gpu_v1.sh"
 

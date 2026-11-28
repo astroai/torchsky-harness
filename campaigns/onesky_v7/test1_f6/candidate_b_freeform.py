@@ -331,6 +331,56 @@ class FreeFormFFTF6:
             min(min(Hc, Wc) // 2 - 1, int(math.ceil(5.2 * max_sig))),
         )
 
+    def _radius_buckets_for_level(
+        self, cov_2x2: torch.Tensor, stride: int
+    ) -> list[tuple[torch.Tensor, int]]:
+        """Partition atoms on one pyramid level into dyadic stencil-radius buckets.
+
+        Eliminates the O(N * rad_max^2) blowup where a single elongated anisotropic atom
+        forces hundreds of point/compact atoms on the same level to evaluate huge stencils.
+        Exact adjoint parity is preserved because forward & transpose use identical buckets.
+        """
+        n_l = cov_2x2.shape[0]
+        if n_l == 0:
+            return []
+        scale = float(self.O) / float(stride)
+        s2 = scale * scale
+        C00 = (cov_2x2[:, 0, 0] + self.sigma_p * self.sigma_p) * s2
+        C11 = (cov_2x2[:, 1, 1] + self.sigma_p * self.sigma_p) * s2
+        C01 = cov_2x2[:, 0, 1] * s2
+        tr = C00 + C11
+        diff = C00 - C11
+        lmax = 0.5 * (tr + torch.sqrt((diff * diff + 4.0 * C01 * C01).clamp(min=0.0)))
+        sig_max = torch.sqrt(lmax.clamp(min=0.0))
+        Hc = self.H_f // stride
+        Wc = self.W_f // stride
+        max_cap = max(self.base_radius, min(Hc, Wc) // 2 - 1)
+        rads = torch.ceil(5.2 * sig_max).long().clamp(min=self.base_radius, max=max_cap)
+        r_max_all = int(rads.max().item())
+        if r_max_all <= self.base_radius:
+            return [
+                (
+                    torch.arange(n_l, device=self.device, dtype=torch.long),
+                    self.base_radius,
+                )
+            ]
+
+        edges = [self.base_radius]
+        cur = self.base_radius
+        while cur < r_max_all:
+            cur = min(max_cap, max(cur + 4, cur * 2))
+            edges.append(cur)
+            if cur >= max_cap:
+                break
+        buckets: list[tuple[torch.Tensor, int]] = []
+        lo = -1
+        for hi in edges:
+            sub = torch.nonzero((rads > lo) & (rads <= hi), as_tuple=False).squeeze(-1)
+            if sub.numel() > 0:
+                buckets.append((sub, int(rads[sub].max().item())))
+            lo = hi
+        return buckets
+
     def _embed_coarse_fft_into_fine_2d(
         self, F_fine: torch.Tensor, F_coarse: torch.Tensor, stride: int
     ) -> None:
@@ -394,18 +444,22 @@ class FreeFormFFTF6:
             pos_l = pos_xy[idx]
             cov_l = cov_2x2[idx]
             S_l = S_nq[idx]
-            rad = self._radius_for_batch(cov_l, stride)
-            P = (2 * rad + 1) ** 2
-            step = max(1, min(chunk_atoms, 4_000_000 // max(P, 1)))
-            for i0 in range(0, idx.numel(), step):
-                i1 = min(idx.numel(), i0 + step)
-                w, flat = self._stencil_for_stride(
-                    pos_l[i0:i1], cov_l[i0:i1], stride, rad
-                )
-                flat_1d = flat.reshape(-1)
-                for q in range(self.Q1):
-                    contrib = (w * S_l[i0:i1, q : q + 1]).reshape(-1)
-                    grid[q].scatter_add_(0, flat_1d, contrib)
+            for sub, rad in self._radius_buckets_for_level(cov_l, stride):
+                pos_b = pos_l[sub]
+                cov_b = cov_l[sub]
+                S_b = S_l[sub]
+                P = (2 * rad + 1) ** 2
+                step = max(1, min(chunk_atoms, 4_000_000 // max(P, 1)))
+                n_b = sub.numel()
+                for i0 in range(0, n_b, step):
+                    i1 = min(n_b, i0 + step)
+                    w, flat = self._stencil_for_stride(
+                        pos_b[i0:i1], cov_b[i0:i1], stride, rad
+                    )
+                    flat_1d = flat.reshape(-1)
+                    for q in range(self.Q1):
+                        contrib = (w * S_b[i0:i1, q : q + 1]).reshape(-1)
+                        grid[q].scatter_add_(0, flat_1d, contrib)
             # Stream single-plane rfft2 per mode into F_sum (small cuFFT workspace)
             for q in range(self.Q1):
                 F_cq = torch.fft.rfft2(grid[q].view(Hc, Wc))
@@ -475,20 +529,25 @@ class FreeFormFFTF6:
 
             pos_l = pos_xy[idx]
             cov_l = cov_2x2[idx]
-            rad = self._radius_for_batch(cov_l, stride)
-            P = (2 * rad + 1) ** 2
-            step = max(1, min(chunk_atoms, 4_000_000 // max(P, 1)))
             g_lvl = torch.empty(
                 (idx.numel(), self.Q1), device=self.device, dtype=self.dtype
             )
-            for i0 in range(0, idx.numel(), step):
-                i1 = min(idx.numel(), i0 + step)
-                w, flat = self._stencil_for_stride(
-                    pos_l[i0:i1], cov_l[i0:i1], stride, rad
-                )
-                for q in range(self.Q1):
-                    vals = adj_grid[q][flat]
-                    g_lvl[i0:i1, q] = (vals * w).sum(dim=1)
+            for sub, rad in self._radius_buckets_for_level(cov_l, stride):
+                pos_b = pos_l[sub]
+                cov_b = cov_l[sub]
+                P = (2 * rad + 1) ** 2
+                step = max(1, min(chunk_atoms, 4_000_000 // max(P, 1)))
+                n_b = sub.numel()
+                g_b = torch.empty((n_b, self.Q1), device=self.device, dtype=self.dtype)
+                for i0 in range(0, n_b, step):
+                    i1 = min(n_b, i0 + step)
+                    w, flat = self._stencil_for_stride(
+                        pos_b[i0:i1], cov_b[i0:i1], stride, rad
+                    )
+                    for q in range(self.Q1):
+                        vals = adj_grid[q][flat]
+                        g_b[i0:i1, q] = (vals * w).sum(dim=1)
+                g_lvl[sub] = g_b
             grad_S[idx] = g_lvl
             del adj_grid
         return grad_S
@@ -590,32 +649,44 @@ class FreeFormFFTF6:
             pos_l = pos_xy[idx]
             cov_l = cov_2x2[idx]
             S_l = S_nq[idx]
-            rad = self._radius_for_batch(cov_l, stride)
-            P = (2 * rad + 1) ** 2
-            step = max(1, min(chunk_atoms, 2_000_000 // max(P, 1)))
             n_l = idx.numel()
             gS_l = torch.empty((n_l, self.Q1), device=self.device, dtype=self.dtype)
             gp_l = torch.empty((n_l, 2), device=self.device, dtype=self.dtype)
             gc_l = torch.empty((n_l, 2, 2), device=self.device, dtype=self.dtype)
-            for i0 in range(0, n_l, step):
-                i1 = min(n_l, i0 + step)
-                w, flat, vx, vy = self._stencil_with_derivs(
-                    pos_l[i0:i1], cov_l[i0:i1], stride, rad
-                )
-                A_tot = torch.zeros_like(w)
-                for q in range(self.Q1):
-                    vals = adj_grid[q][flat]
-                    gS_l[i0:i1, q] = (vals * w).sum(dim=1)
-                    A_tot.add_(vals * S_l[i0:i1, q : q + 1])
-                phi = (A_tot * w).sum(dim=1, keepdim=True)
-                wd = w * (A_tot - phi)  # exact derivative including Z normalization!
-                gp_l[i0:i1, 0] = scale * (wd * vx).sum(dim=1)
-                gp_l[i0:i1, 1] = scale * (wd * vy).sum(dim=1)
-                gc_l[i0:i1, 0, 0] = (0.5 * s2) * (wd * vx * vx).sum(dim=1)
-                gc_l[i0:i1, 1, 1] = (0.5 * s2) * (wd * vy * vy).sum(dim=1)
-                c01 = (0.5 * s2) * (wd * vx * vy).sum(dim=1)
-                gc_l[i0:i1, 0, 1] = c01
-                gc_l[i0:i1, 1, 0] = c01
+            for sub, rad in self._radius_buckets_for_level(cov_l, stride):
+                pos_b = pos_l[sub]
+                cov_b = cov_l[sub]
+                S_b = S_l[sub]
+                P = (2 * rad + 1) ** 2
+                step = max(1, min(chunk_atoms, 2_000_000 // max(P, 1)))
+                n_b = sub.numel()
+                gS_b = torch.empty((n_b, self.Q1), device=self.device, dtype=self.dtype)
+                gp_b = torch.empty((n_b, 2), device=self.device, dtype=self.dtype)
+                gc_b = torch.empty((n_b, 2, 2), device=self.device, dtype=self.dtype)
+                for i0 in range(0, n_b, step):
+                    i1 = min(n_b, i0 + step)
+                    w, flat, vx, vy = self._stencil_with_derivs(
+                        pos_b[i0:i1], cov_b[i0:i1], stride, rad
+                    )
+                    A_tot = torch.zeros_like(w)
+                    for q in range(self.Q1):
+                        vals = adj_grid[q][flat]
+                        gS_b[i0:i1, q] = (vals * w).sum(dim=1)
+                        A_tot.add_(vals * S_b[i0:i1, q : q + 1])
+                    phi = (A_tot * w).sum(dim=1, keepdim=True)
+                    wd = w * (
+                        A_tot - phi
+                    )  # exact derivative including Z normalization!
+                    gp_b[i0:i1, 0] = scale * (wd * vx).sum(dim=1)
+                    gp_b[i0:i1, 1] = scale * (wd * vy).sum(dim=1)
+                    gc_b[i0:i1, 0, 0] = (0.5 * s2) * (wd * vx * vx).sum(dim=1)
+                    gc_b[i0:i1, 1, 1] = (0.5 * s2) * (wd * vy * vy).sum(dim=1)
+                    c01 = (0.5 * s2) * (wd * vx * vy).sum(dim=1)
+                    gc_b[i0:i1, 0, 1] = c01
+                    gc_b[i0:i1, 1, 0] = c01
+                gS_l[sub] = gS_b
+                gp_l[sub] = gp_b
+                gc_l[sub] = gc_b
             grad_S[idx] = gS_l
             grad_pos[idx] = gp_l
             grad_cov[idx] = gc_l
@@ -649,17 +720,21 @@ class FreeFormFFTF6:
             pos_l = pos_xy[idx]
             cov_l = cov_2x2[idx]
             s0_l = S_n0[idx]
-            rad = self._radius_for_batch(cov_l, stride)
-            P = (2 * rad + 1) ** 2
-            step = max(1, min(chunk_atoms, 4_000_000 // max(P, 1)))
-            for i0 in range(0, idx.numel(), step):
-                i1 = min(idx.numel(), i0 + step)
-                w, flat = self._stencil_for_stride(
-                    pos_l[i0:i1], cov_l[i0:i1], stride, rad
-                )
-                grid.scatter_add_(
-                    0, flat.reshape(-1), (w * s0_l[i0:i1, None]).reshape(-1)
-                )
+            for sub, rad in self._radius_buckets_for_level(cov_l, stride):
+                pos_b = pos_l[sub]
+                cov_b = cov_l[sub]
+                s0_b = s0_l[sub]
+                P = (2 * rad + 1) ** 2
+                step = max(1, min(chunk_atoms, 4_000_000 // max(P, 1)))
+                n_b = sub.numel()
+                for i0 in range(0, n_b, step):
+                    i1 = min(n_b, i0 + step)
+                    w, flat = self._stencil_for_stride(
+                        pos_b[i0:i1], cov_b[i0:i1], stride, rad
+                    )
+                    grid.scatter_add_(
+                        0, flat.reshape(-1), (w * s0_b[i0:i1, None]).reshape(-1)
+                    )
             F_c = torch.fft.rfft2(grid.view(Hc, Wc))
             self._embed_coarse_fft_into_fine_2d(F_0, F_c, stride)
 
