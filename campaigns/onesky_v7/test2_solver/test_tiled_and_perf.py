@@ -366,3 +366,114 @@ def test_solve_tiled_halo_sky_zero_seam_duplicates() -> None:
         assert rel_vs_full < 0.01, (
             f"atom {i} halo vs full-frame flux diff: {rel_vs_full:.4f}"
         )
+
+
+def test_stage1_anisotropic_ellipse_recovery_vs_isotropic() -> None:
+    """SPD(2) anisotropic covariance slide recovers an inclined elliptical galaxy as ONE atom."""
+    rng = np.random.default_rng(77)
+    H, W = 64, 64
+    pix_scale = 0.05
+    basis = make_nircam_synthetic_optical_psf(
+        band="F090W", oversample=4, half_native=8, n_zernike_modes=0, pupil_grid=128
+    )
+    # Strongly elongated galaxy: major=3.5 px, minor=1.1 px (b/a=0.31), PA=35 deg
+    theta = np.deg2rad(35.0)
+    c, s = np.cos(theta), np.sin(theta)
+    R = np.array([[c, -s], [s, c]])
+    maj = 3.5 * pix_scale
+    min_a = 1.1 * pix_scale
+    C_true = R @ np.diag([maj * maj, min_a * min_a]) @ R.T
+
+    true_atoms = SkyAtoms(
+        pos_sky=np.array([[0.15, -0.10]], dtype=np.float64),
+        vel_sky=np.zeros((1, 2), dtype=np.float64),
+        cov_sky=C_true[None, :, :],
+        is_point=np.array([False]),
+        weights=np.array([[2400.0]], dtype=np.float64),
+        birth_order=np.array([0], dtype=np.int64),
+    )
+
+    cfg_gen = Stage1Config(device="cpu", dtype="float64")
+    exps_aniso: list[ExposureSpec] = []
+    exps_iso: list[ExposureSpec] = []
+    for i, (dx, dy, rot) in enumerate(
+        [(0.0, 0.0, 0.0), (0.35, -0.25, 0.12), (-0.4, 0.3, -0.09)]
+    ):
+        wcs = LinearTangentWCS(
+            H=H, W=W, pix_scale_arcsec=pix_scale, rot_rad=rot, shift_pix=(dx, dy)
+        )
+        var0 = np.full((H, W), 1.0, dtype=np.float64)
+        mask = np.ones((H, W), dtype=bool)
+        dummy = ExposureSpec(
+            name=f"gal_{i}",
+            y=np.zeros((H, W)),
+            mask=mask,
+            var0=var0,
+            basis=basis,
+            wcs=wcs,
+            band_idx=0,
+            kernel_group="gal_f090",
+        )
+        mu = _render_exposure(true_atoms, dummy, 10.0, cfg_gen)
+        y = mu + rng.normal(scale=1.0, size=(H, W))
+        for dst in (exps_aniso, exps_iso):
+            dst.append(
+                ExposureSpec(
+                    name=f"gal_{i}",
+                    y=y.copy(),
+                    mask=mask.copy(),
+                    var0=var0.copy(),
+                    basis=basis,
+                    wcs=LinearTangentWCS(
+                        H=H,
+                        W=W,
+                        pix_scale_arcsec=pix_scale,
+                        rot_rad=rot,
+                        shift_pix=(dx, dy),
+                    ),
+                    band_idx=0,
+                    kernel_group="gal_f090",
+                )
+            )
+
+    cfg_aniso = Stage1Config(
+        k_sigma=5.0,
+        max_rounds=8,
+        trial_orders_pix=(4.0, 2.0, 0.0),
+        allow_anisotropic_cov=True,
+        slide_steps=10,
+    )
+    cfg_iso = Stage1Config(
+        k_sigma=5.0,
+        max_rounds=8,
+        trial_orders_pix=(4.0, 2.0, 0.0),
+        allow_anisotropic_cov=False,
+        slide_steps=10,
+    )
+    res_aniso = run_stage1_solver(exps_aniso, cfg_aniso)
+    res_iso = run_stage1_solver(exps_iso, cfg_iso)
+
+    assert res_aniso.converged
+    # Anisotropic SPD(2) slide recovers the entire elongated galaxy as EXACTLY 1 elliptical atom!
+    assert res_aniso.atoms.n_atoms == 1, (
+        f"expected 1 elliptical atom, got {res_aniso.atoms.n_atoms}"
+    )
+    # Whereas isotropic-only slide is forced to fragment it into multiple round blobs!
+    assert res_iso.atoms.n_atoms >= 3, (
+        f"expected isotropic fragmentation (>=3), got {res_iso.atoms.n_atoms}"
+    )
+
+    # Verify recovered ellipse covariance (major, minor, PA) and flux match truth!
+    C_rec = res_aniso.atoms.cov_sky[0]
+    ev_t, U_t = np.linalg.eigh(C_true)
+    ev_r, U_r = np.linalg.eigh(C_rec)
+    assert abs(np.sqrt(ev_r[1]) - maj) / maj < 0.04
+    assert abs(np.sqrt(ev_r[0]) - min_a) / min_a < 0.06
+    # Major-axis eigenvector alignment |cos(dtheta)| > 0.995 (< 6 deg error)
+    assert abs(float(np.dot(U_r[:, 1], U_t[:, 1]))) > 0.995
+    assert abs(float(res_aniso.atoms.weights[0, 0]) - 2400.0) / 2400.0 < 0.02
+    # Strictly better criterion (fewer atoms AND equal or lower 2*NLL)
+    assert (
+        res_aniso.stopping_certificate["final_criterion"]
+        < res_iso.stopping_certificate["final_criterion"] - 40.0
+    )

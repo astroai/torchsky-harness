@@ -161,6 +161,9 @@ class Stage1Config:
     """Hyperparameters of Stage One (no L1 cost anywhere!)."""
 
     k_sigma: float = 5.0
+    k_sigma_fn: Any = (
+        None  # optional callable (sky_x, sky_y, band_idx, sigma_pix) -> k_tilde (F9)
+    )
     birth_mode: str = "residual"  # "residual" (Lambda^1D) or "gain" (Schur blend gain)
     max_rounds: int = 12
     max_births_per_round: int = 256
@@ -172,6 +175,7 @@ class Stage1Config:
         False  # zero-mean per-exposure (dX_e, dY_e) refinement in Slide
     )
     allow_size_open: bool = True
+    allow_anisotropic_cov: bool = True
     size_open_delta_ll: float = 16.0
     slide_steps: int = 6
     weight_iters: int = 200
@@ -671,9 +675,11 @@ def _fit_weights_convex(
 def _build_birth_grid_cache(
     exposures: list[ExposureSpec],
 ) -> tuple[
-    np.ndarray, np.ndarray, list[tuple[np.ndarray, np.ndarray, np.ndarray] | None]
+    np.ndarray,
+    np.ndarray,
+    list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None],
 ]:
-    """Precompute reference sky grid and nearest-pixel projections to every exposure once."""
+    """Precompute reference sky grid and exact bilinear projections to every exposure once."""
     ref_exp = exposures[0]
     H, W = ref_exp.y.shape
     yy, xx = np.mgrid[0:H, 0:W]
@@ -682,7 +688,9 @@ def _build_birth_grid_cache(
     sky_x_grid = sky_grid[:, 0].reshape(H, W)
     sky_y_grid = sky_grid[:, 1].reshape(H, W)
 
-    proj_maps: list[tuple[np.ndarray, np.ndarray, np.ndarray] | None] = []
+    proj_maps: list[
+        tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None
+    ] = []
     for exp in exposures:
         if exp is ref_exp:
             proj_maps.append(None)
@@ -691,10 +699,15 @@ def _build_birth_grid_cache(
                 p_e = exp.wcs.sky_to_pixel(sky_grid)
             else:
                 p_e, _ = exp.wcs.sky_to_pixel_and_jacobian(sky_grid)
-            ix = np.round(p_e[:, 0]).astype(np.int32)
-            iy = np.round(p_e[:, 1]).astype(np.int32)
-            ok = (ix >= 0) & (ix < exp.y.shape[1]) & (iy >= 0) & (iy < exp.y.shape[0])
-            proj_maps.append((ok, iy[ok], ix[ok]))
+            He, We = exp.y.shape
+            fx = p_e[:, 0]
+            fy = p_e[:, 1]
+            ix = np.floor(fx).astype(np.int32)
+            iy = np.floor(fy).astype(np.int32)
+            ok = (ix >= 0) & (ix < We - 1) & (iy >= 0) & (iy < He - 1)
+            tx = (fx[ok] - ix[ok]).astype(np.float64)
+            ty = (fy[ok] - iy[ok]).astype(np.float64)
+            proj_maps.append((ok, iy[ok], ix[ok], ty, tx))
     return sky_x_grid, sky_y_grid, proj_maps
 
 
@@ -706,7 +719,9 @@ def _step_births(
     cfg: Stage1Config,
     t0_yr: float = 0.0,
     birth_cache: tuple[
-        np.ndarray, np.ndarray, list[tuple[np.ndarray, np.ndarray, np.ndarray] | None]
+        np.ndarray,
+        np.ndarray,
+        list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None],
     ]
     | None = None,
 ) -> tuple[SkyAtoms, int, float, dict[str, int]]:
@@ -761,11 +776,25 @@ def _step_births(
                 g_tot[exp.band_idx] += g_e
                 I_tot[exp.band_idx] += I_e
             else:
-                ok, iy_ok, ix_ok = pmap
+                ok, iy0, ix0, ty, tx = pmap
+                w00 = (1.0 - ty) * (1.0 - tx)
+                w01 = (1.0 - ty) * tx
+                w10 = ty * (1.0 - tx)
+                w11 = ty * tx
                 g_proj = np.zeros(H * W, dtype=np.float64)
                 I_proj = np.zeros(H * W, dtype=np.float64)
-                g_proj[ok] = g_e[iy_ok, ix_ok]
-                I_proj[ok] = I_e[iy_ok, ix_ok]
+                g_proj[ok] = (
+                    g_e[iy0, ix0] * w00
+                    + g_e[iy0, ix0 + 1] * w01
+                    + g_e[iy0 + 1, ix0] * w10
+                    + g_e[iy0 + 1, ix0 + 1] * w11
+                )
+                I_proj[ok] = (
+                    I_e[iy0, ix0] * w00
+                    + I_e[iy0, ix0 + 1] * w01
+                    + I_e[iy0 + 1, ix0] * w10
+                    + I_e[iy0 + 1, ix0 + 1] * w11
+                )
                 g_tot[exp.band_idx] += g_proj.reshape(H, W)
                 I_tot[exp.band_idx] += I_proj.reshape(H, W)
 
@@ -773,8 +802,25 @@ def _step_births(
         lam_1d = np.where(
             valid_I, (np.maximum(g_tot, 0.0) ** 2) / np.maximum(I_tot, 1e-30), 0.0
         )
-        best_band = np.argmax(lam_1d, axis=0)
-        best_lam = np.max(lam_1d, axis=0)
+        if cfg.k_sigma_fn is not None:
+            k_grid = np.stack(
+                [
+                    np.asarray(
+                        cfg.k_sigma_fn(sky_x_grid, sky_y_grid, k, sigma_pix),
+                        dtype=np.float64,
+                    )
+                    for k in range(K)
+                ],
+                axis=0,
+            )
+            k2_grid = k_grid * k_grid
+            best_band = np.argmax(lam_1d - k2_grid, axis=0)
+            best_lam = np.take_along_axis(lam_1d, best_band[None], axis=0)[0]
+            best_k2 = np.take_along_axis(k2_grid, best_band[None], axis=0)[0]
+        else:
+            best_band = np.argmax(lam_1d, axis=0)
+            best_lam = np.max(lam_1d, axis=0)
+            best_k2 = np.full((H, W), k2, dtype=np.float64)
         best_valid = np.any(valid_I, axis=0)
 
         if cfg.birth_mode == "gain" and atoms.n_atoms > 0:
@@ -794,22 +840,26 @@ def _step_births(
             )
 
         if np.any(best_valid):
-            ord_excess = float(np.sqrt(np.max(best_lam[best_valid])) - cfg.k_sigma)
+            ord_excess = float(
+                np.max(np.sqrt(best_lam[best_valid]) - np.sqrt(best_k2[best_valid]))
+            )
             max_excess = max(max_excess, ord_excess)
-        order_results.append((ord_idx, sigma_pix, best_lam, best_valid, g_tot, I_tot))
+        order_results.append(
+            (ord_idx, sigma_pix, best_lam, best_k2, best_valid, g_tot, I_tot)
+        )
 
     cand_tuples: list[tuple[float, int, int, int, float]] = []
-    for ord_idx, sigma_pix, best_lam, best_valid, _, _ in order_results:
+    for ord_idx, sigma_pix, best_lam, best_k2, best_valid, _, _ in order_results:
         # Birth only at 2D local maxima of Lambda^1D so unsubtracted bright stars/galaxies
         # never spawn fake rings of atoms on their monotonic downhill skirts in Round 1.
         local_max = best_lam >= maximum_filter(
             best_lam, size=3, mode="constant", cval=-1.0
         )
-        cand_mask = best_valid & (best_lam > k2) & local_max
+        cand_mask = best_valid & (best_lam > best_k2) & local_max
         if not np.any(cand_mask):
             continue
         ys_c, xs_c = np.nonzero(cand_mask)
-        sc_c = best_lam[ys_c, xs_c]
+        sc_c = best_lam[ys_c, xs_c] - best_k2[ys_c, xs_c]
         top_k = min(sc_c.size, max(512, 12 * cfg.max_births_per_round))
         if sc_c.size > top_k:
             part = np.argpartition(-sc_c, top_k)[:top_k]
@@ -838,7 +888,7 @@ def _step_births(
             if any(atoms.birth_order[nb] == ord_idx for nb in nbrs):
                 continue
 
-        _, _, _, _, g_tot, I_tot = order_results[ord_idx]
+        _, _, _, _, _, g_tot, I_tot = order_results[ord_idx]
         chosen.append((float(xc), float(yc), sigma_pix))
         new_pos.append(np.array([rx, ry], dtype=np.float64))
         if sigma_pix <= 0.0:
@@ -1345,25 +1395,57 @@ def _step_removals(
                 float("inf"),
             )
 
-        min_lam = float(np.min(lam_nk[active_mask]))
-        if min_lam >= k2 - 1e-9:
+        if cfg.k_sigma_fn is not None:
+            ref_scale = float(getattr(exposures[0].wcs, "pix_scale_arcsec", 0.031))
+            sig_atoms_pix = (
+                np.sqrt(
+                    0.5
+                    * np.maximum(
+                        cur_atoms.cov_sky[:, 0, 0] + cur_atoms.cov_sky[:, 1, 1], 0.0
+                    )
+                )
+                / ref_scale
+            )
+            sig_atoms_pix = np.where(cur_atoms.is_point, 0.0, sig_atoms_pix)
+            K_b = cur_atoms.weights.shape[1]
+            k2_nk = np.empty_like(lam_nk)
+            for k in range(K_b):
+                kv = np.asarray(
+                    cfg.k_sigma_fn(
+                        cur_atoms.pos_sky[:, 0],
+                        cur_atoms.pos_sky[:, 1],
+                        k,
+                        sig_atoms_pix,
+                    ),
+                    dtype=np.float64,
+                )
+                k2_nk[:, k] = kv * kv
+        else:
+            k2_nk = np.full_like(lam_nk, k2)
+
+        margins = lam_nk - k2_nk
+        min_margin = float(np.min(margins[active_mask]))
+        if min_margin >= -1e-9:
             return (
                 cur_atoms,
                 cur_bg,
                 cur_models,
                 n_removed,
-                math.sqrt(max(min_lam, 0.0)),
+                math.sqrt(max(float(np.min(lam_nk[active_mask])), 0.0)),
             )
 
         # Drop at most ONE worst-offending weight per independent spatial cluster (exact parallel pruning!)
         dropped_any = False
         for comp in clusters:
-            worst_val = k2 - 1e-9
+            worst_margin = -1e-9
             worst_pair: tuple[int, int] | None = None
             for ni in comp:
                 for k in range(cur_atoms.weights.shape[1]):
-                    if cur_atoms.weights[ni, k] > 1e-15 and lam_nk[ni, k] < worst_val:
-                        worst_val = float(lam_nk[ni, k])
+                    if (
+                        cur_atoms.weights[ni, k] > 1e-15
+                        and margins[ni, k] < worst_margin
+                    ):
+                        worst_margin = float(margins[ni, k])
                         worst_pair = (ni, k)
             if worst_pair is not None:
                 cur_atoms.weights[worst_pair[0], worst_pair[1]] = 0.0
@@ -1509,20 +1591,63 @@ def _step_slide(
                 dv_raw * np.minimum(1.0, p_cap / np.maximum(v_disp, 1e-30))[:, None]
             )
 
-        # Coupled (w, s^2) valley-descent step for extended atoms:
-        # For a 2D Gaussian, F_ws = -w/(2 s_eff^2) I_n (rho = -1/sqrt(2)), so moving along the
-        # exact Schur tangent dw/ds^2 = +w/(2 s_eff^2) eliminates coordinate-descent zigzag and
-        # converges extended galaxy widths in 2-3 steps instead of stalling!
+        # Coupled (w, C) affine-invariant Riemannian SPD(2) natural-gradient slide:
+        # In the whitened tangent frame S = C^{-1/2} dC C^{-1/2} = alpha*I + s1*E1 + s2*E2:
+        # - Isotropic dilation alpha couples to w with exact correlation rho = -1/sqrt(2)
+        #   (dw/w = +0.5 * eta * alpha, Schur curvature 0.25 * eta^2 * w^2 * I_n).
+        # - Trace-free shear (s1, s2) is strictly orthogonal to both w and alpha
+        #   (exact Fisher curvature 0.25 * eta^2 * w^2 * I_n each), letting elongated galaxies
+        #   and lensed arcs converge into single elliptical atoms with guaranteed C_new > 0!
         ext_mask = ~cur.is_point
         tr_g_cov = g_cov_sky[:, 0, 0] + g_cov_sky[:, 1, 1]  # d(0.5*2nll)/d(s^2)
-        g_s2_valley = tr_g_cov + np.sum(cur.weights * g_w_nk, axis=1) / (2.0 * s2_eff)
-        H_s2_schur = (0.25 * w2_I_tot + 4.0) / (s2_eff * s2_eff)
         H_s2 = (0.5 * w2_I_tot + 4.0) / (s2_eff * s2_eff)
-        ds2_step = np.zeros(N, dtype=np.float64)
+
+        alpha_step = np.zeros(N, dtype=np.float64)
+        s1_step = np.zeros(N, dtype=np.float64)
+        s2_step = np.zeros(N, dtype=np.float64)
+        eta_ext = np.zeros(N, dtype=np.float64)
+        c_half_ext: np.ndarray | None = None
         if np.any(ext_mask):
-            ds2_raw = -g_s2_valley[ext_mask] / H_s2_schur[ext_mask]
-            s2_cur = s2_atom[ext_mask]
-            ds2_step[ext_mask] = np.clip(ds2_raw, -0.40 * s2_cur, 0.55 * s2_cur)
+            C_ext = cur.cov_sky[ext_mask]
+            # Vectorized symmetric 2x2 eigendecomposition: C = U diag(lam) U^T
+            ev_c, U_c = np.linalg.eigh(0.5 * (C_ext + np.swapaxes(C_ext, -1, -2)))
+            ev_c = np.maximum(ev_c, (0.05 * ref_scale) ** 2)
+            sq_ev = np.sqrt(ev_c)
+            c_half_ext = np.einsum("nij,nj,nkj->nik", U_c, sq_ev, U_c)
+            # Tangent-space gradient G_tan = C^{1/2} G C^{1/2}
+            G_ext = 0.5 * (
+                g_cov_sky[ext_mask] + np.swapaxes(g_cov_sky[ext_mask], -1, -2)
+            )
+            G_tan = np.einsum("nij,njk,nkl->nil", c_half_ext, G_ext, c_half_ext)
+
+            # Effective PSF dilution factor eta = 0.5 * tr((C + s_psf^2 I)^{-1} C) in (0, 1]
+            s2_psf = (0.50 * ref_scale) ** 2
+            eta = 0.5 * (
+                ev_c[:, 0] / (ev_c[:, 0] + s2_psf) + ev_c[:, 1] / (ev_c[:, 1] + s2_psf)
+            )
+            eta_ext[ext_mask] = eta
+
+            # 1. Isotropic dilation alpha along exact (w, alpha) valley tangent
+            g_alpha = (
+                G_tan[:, 0, 0]
+                + G_tan[:, 1, 1]
+                + 0.5 * eta * np.sum(cur.weights[ext_mask] * g_w_nk[ext_mask], axis=1)
+            )
+            H_alpha = 0.25 * (eta * eta) * w2_I_tot[ext_mask] + 4.0
+            alpha_step[ext_mask] = np.clip(-g_alpha / H_alpha, -0.45, 0.45)
+
+            # 2. Orthogonal trace-free shear (s1, s2) for elliptical shapes
+            if cfg.allow_anisotropic_cov:
+                g_s1 = G_tan[:, 0, 0] - G_tan[:, 1, 1]
+                g_s2 = 2.0 * G_tan[:, 0, 1]
+                H_sh = 0.25 * (eta * eta) * w2_I_tot[ext_mask] + 8.0
+                s1_raw = -g_s1 / H_sh
+                s2_raw = -g_s2 / H_sh
+                sh_norm = np.hypot(s1_raw, s2_raw)
+                sh_cap = 0.45
+                sh_scale = np.minimum(1.0, sh_cap / np.maximum(sh_norm, 1e-30))
+                s1_step[ext_mask] = s1_raw * sh_scale
+                s2_step[ext_mask] = s2_raw * sh_scale
 
         # Backtracking line search on weighted 2*NLL
         accepted = False
@@ -1538,20 +1663,35 @@ def _step_slide(
                     )
             if do_vel:
                 cand.vel_sky = cur.vel_sky + alpha * dv_step
-            if np.any(ext_mask):
-                s2_cur = s2_atom[ext_mask]
-                ds2_a = alpha * ds2_step[ext_mask]
-                fac = np.maximum(
-                    (s2_cur + ds2_a) / np.maximum(s2_cur, 1e-30),
-                    0.25,
+            if np.any(ext_mask) and c_half_ext is not None:
+                a_e = alpha * alpha_step[ext_mask]
+                s1_e = alpha * s1_step[ext_mask]
+                s2_e = alpha * s2_step[ext_mask]
+                # Exact geodesic retraction C_new = C^{1/2} exp(S) C^{1/2} on SPD(2)
+                S_mat = np.empty((a_e.shape[0], 2, 2), dtype=np.float64)
+                S_mat[:, 0, 0] = a_e + s1_e
+                S_mat[:, 1, 1] = a_e - s1_e
+                S_mat[:, 0, 1] = s2_e
+                S_mat[:, 1, 0] = s2_e
+                es, Us = np.linalg.eigh(S_mat)
+                expS = np.einsum(
+                    "nij,nj,nkj->nik", Us, np.exp(np.clip(es, -2.0, 2.0)), Us
                 )
-                cand.cov_sky[ext_mask] = cur.cov_sky[ext_mask] * fac[:, None, None]
-                # Follow exact valley tangent dw = +w * ds2 / (2 * s2_eff) (strictly >= 0)
-                w_fac = np.maximum(1.0 + ds2_a / (2.0 * s2_eff[ext_mask]), 0.25)
+                C_new = np.einsum("nij,njk,nkl->nil", c_half_ext, expS, c_half_ext)
+                C_new = 0.5 * (C_new + np.swapaxes(C_new, -1, -2))
+                # Bound maximum axis ratio (<= 8:1 -> eigenvalue ratio <= 64) to prevent rank-1 needles
+                ev_n, U_n = np.linalg.eigh(C_new)
+                ev_n = np.maximum(ev_n, (0.05 * ref_scale) ** 2)
+                ev_n[:, 0] = np.maximum(ev_n[:, 0], ev_n[:, 1] / 64.0)
+                C_new = np.einsum("nij,nj,nkj->nik", U_n, ev_n, U_n)
+                cand.cov_sky[ext_mask] = 0.5 * (C_new + np.swapaxes(C_new, -1, -2))
+                # Follow exact valley tangent w_new = w * exp(0.5 * eta * a_e) (strictly positive!)
+                w_fac = np.exp(np.clip(0.5 * eta_ext[ext_mask] * a_e, -1.0, 1.0))
                 cand.weights[ext_mask] = cur.weights[ext_mask] * w_fac[:, None]
-                # Snap tiny extended atoms cleanly back to exact points C=0
-                new_sig = np.sqrt(0.5 * (cand.cov_sky[:, 0, 0] + cand.cov_sky[:, 1, 1]))
-                snap_pt = ext_mask & (new_sig < 0.22 * ref_scale)
+                # Snap sub-resolution blobs cleanly back to exact points C=0
+                lam_max_all = np.zeros(N, dtype=np.float64)
+                lam_max_all[ext_mask] = ev_n[:, 1]
+                snap_pt = ext_mask & (np.sqrt(lam_max_all) < 0.22 * ref_scale)
                 if np.any(snap_pt):
                     cand.cov_sky[snap_pt] = 0.0
                     cand.is_point[snap_pt] = True
@@ -1765,6 +1905,9 @@ def run_stage1_solver(
                 atoms, bg, exposures, models, w_eff_list, cfg, t0_yr
             )
 
+        prev_n_atoms = atoms.n_atoms
+        prev_two_nll = _weighted_nll_2x(exposures, models, w_eff_list)
+
         # Step 1: Births
         atoms, n_born, max_excess, births_by_ord = _step_births(
             atoms, exposures, models, w_eff_list, cfg, t0_yr, birth_cache=birth_cache
@@ -1775,13 +1918,10 @@ def run_stage1_solver(
             atoms, bg, exposures, w_eff_list, cfg, t0_yr
         )
 
-        # Step 3: Leave-one-out gain removal
-        atoms, bg, models, n_removed, min_surv = _step_removals(
-            atoms, bg, exposures, models, w_eff_list, cfg, t0_yr
-        )
-
-        # Step 4: Vectorized metric-damped slide (with post-refit polish when new atoms were born
-        # so bright stars born on integer pixels snap to exact sub-pixel centroids before next round!)
+        # Step 3 & 4: Slide newly born atoms onto their exact sub-pixel centroids BEFORE final
+        # leave-one-out removal so borderline dithered sources never get pruned on integer-pixel
+        # mismatch and cycle across rounds!
+        n_removed = 0
         if cfg.enable_slide and atoms.n_atoms > 0 and (n_born > 0 or r == 1):
             atoms, models = _step_slide(
                 atoms, bg, exposures, models, w_eff_list, cfg, t0_yr
@@ -1789,17 +1929,25 @@ def run_stage1_solver(
             atoms.weights, bg, models, fit_info = _fit_weights_convex(
                 atoms, bg, exposures, w_eff_list, cfg, t0_yr
             )
-            if n_born > 0:
+            atoms, bg, models, n_rem1, min_surv = _step_removals(
+                atoms, bg, exposures, models, w_eff_list, cfg, t0_yr
+            )
+            n_removed += n_rem1
+            if n_born > 0 and atoms.n_atoms > 0:
                 atoms, models = _step_slide(
                     atoms, bg, exposures, models, w_eff_list, cfg, t0_yr
                 )
                 atoms.weights, bg, models, fit_info = _fit_weights_convex(
                     atoms, bg, exposures, w_eff_list, cfg, t0_yr
                 )
-            atoms, bg, models, n_rem2, min_surv = _step_removals(
+                atoms, bg, models, n_rem2, min_surv = _step_removals(
+                    atoms, bg, exposures, models, w_eff_list, cfg, t0_yr
+                )
+                n_removed += n_rem2
+        else:
+            atoms, bg, models, n_removed, min_surv = _step_removals(
                 atoms, bg, exposures, models, w_eff_list, cfg, t0_yr
             )
-            n_removed += n_rem2
 
         # Optional Step 5 (Arm 2b): Free kernel update
         if cfg.learn_kernel and atoms.n_atoms > 0 and r >= 2:
@@ -1812,7 +1960,33 @@ def run_stage1_solver(
 
         n_active_w = int(np.sum(atoms.weights > 1e-15))
         two_nll = _weighted_nll_2x(exposures, models, w_eff_list)
-        criterion = two_nll + n_active_w * (cfg.k_sigma**2)
+        if cfg.k_sigma_fn is not None and atoms.n_atoms > 0:
+            ref_scale = float(getattr(exposures[0].wcs, "pix_scale_arcsec", 0.031))
+            sig_p = (
+                np.sqrt(
+                    0.5
+                    * np.maximum(atoms.cov_sky[:, 0, 0] + atoms.cov_sky[:, 1, 1], 0.0)
+                )
+                / ref_scale
+            )
+            sig_p = np.where(atoms.is_point, 0.0, sig_p)
+            pen_sum = 0.0
+            for k in range(atoms.weights.shape[1]):
+                act_k = atoms.weights[:, k] > 1e-15
+                if np.any(act_k):
+                    kv = np.asarray(
+                        cfg.k_sigma_fn(
+                            atoms.pos_sky[act_k, 0],
+                            atoms.pos_sky[act_k, 1],
+                            k,
+                            sig_p[act_k],
+                        ),
+                        dtype=np.float64,
+                    )
+                    pen_sum += float(np.sum(kv * kv))
+            criterion = two_nll + pen_sum
+        else:
+            criterion = two_nll + n_active_w * (cfg.k_sigma**2)
         h_rec = {
             "round": r,
             "n_atoms": atoms.n_atoms,
@@ -1837,12 +2011,16 @@ def run_stage1_solver(
                 flush=True,
             )
 
+        no_progress_cycle = (
+            n_born > 0
+            and n_removed >= n_born
+            and atoms.n_atoms == prev_n_atoms
+            and two_nll >= prev_two_nll - 1e-4
+        )
         if (
-            n_born == 0
-            and n_removed == 0
-            and max_excess < cfg.stop_tol
-            and (r >= 2 or not any_rare_tail)
-        ):
+            (n_born == 0 and n_removed == 0 and max_excess < cfg.stop_tol)
+            or no_progress_cycle
+        ) and (r >= 2 or not any_rare_tail):
             converged = True
             break
 
@@ -1984,6 +2162,7 @@ def solve_tiled_halo_sky(
         enable_motion=cfg.enable_motion,
         enable_exposure_shift=cfg.enable_exposure_shift,
         allow_size_open=cfg.allow_size_open,
+        allow_anisotropic_cov=cfg.allow_anisotropic_cov,
         size_open_delta_ll=cfg.size_open_delta_ll,
         slide_steps=cfg.slide_steps,
         weight_iters=cfg.weight_iters,
