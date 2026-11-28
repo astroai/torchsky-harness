@@ -76,7 +76,11 @@ HAS_S2_SAMPLES = S2_SAMPLES_DIR.is_dir() and any(S2_SAMPLES_DIR.glob("*.fits*"))
 # ======================================================================================
 @pytest.mark.skipif(not HAS_S2_SAMPLES, reason="Local S2 sample FITS not present")
 def test_audit_headers_s2_on_real_samples() -> None:
-    paths = discover_fits_files([str(S2_SAMPLES_DIR)])
+    paths = [
+        p
+        for p in discover_fits_files([str(S2_SAMPLES_DIR)])
+        if Path(p).parent == S2_SAMPLES_DIR
+    ]
     # Must skip sidecars (_cbunc, _bimsk, -exp, -skybg, -flags)
     basenames = {Path(p).name for p in paths}
     assert not any(

@@ -531,11 +531,14 @@ def _fit_weights_convex(
     max_iters: int | None = None,
     prev_models: list[np.ndarray] | None = None,
     k0_cache: dict[tuple[int, float], torch.Tensor] | None = None,
-) -> tuple[np.ndarray, np.ndarray, list[np.ndarray], dict[str, float]]:
-    """Step 2: Unpenalized strictly convex fit of w >= 0 (with profiled bg) via preconditioned FISTA.
+) -> tuple[np.ndarray, np.ndarray, list[np.ndarray], dict[str, Any]]:
+    """Step 2: Unpenalized strictly convex fit of w >= 0 (with profiled bg) via Per-Band
+    Exact-Quadratic Projected Barzilai-Borwein (Dai-Fletcher PBB, Numer. Math. 2005).
 
-    Supports exact band-local solving (`bands_to_fit`) because Stage-One exposures are decoupled
-    across bands `exp.band_idx`, avoiding wasted FFTs on untouched bands during removal refits.
+    Because Stage-One exposures are strictly decoupled across bands `exp.band_idx`, each band
+    solves its own diagonally preconditioned NNLS QP with independent alternating BB1/BB2 steps,
+    exact relative quadratic energy `df = 0.5 * (g_k + g_try)^T d` (immune to float32 constant-floor
+    cancellation), and zero-extra-FFT exact 1D feasible line-search safeguard (`tau in [0, 1]`).
     """
     N = atoms.n_atoms
     K = atoms.weights.shape[1]
@@ -548,210 +551,236 @@ def _fit_weights_convex(
                 y_s = np.where(exp.mask, exp.y, 0.0)
                 bg_out[e_idx] = float(np.sum(w_e * y_s) / wsum) if wsum > 0 else 0.0
             models.append(np.full_like(exp.y, bg_out[e_idx], dtype=np.float64))
-        return atoms.weights.copy(), bg_out, models, {"iters": 0, "kkt_max": 0.0}
-
-    fit_bands = set(range(K)) if bands_to_fit is None else set(bands_to_fit)
-    active_e_idx = [i for i, e in enumerate(exposures) if e.band_idx in fit_bands]
-    if not active_e_idx:
-        mods_keep = (
-            list(prev_models)
-            if prev_models is not None
-            else [
-                _render_exposure(atoms, e, bg_out[i], cfg, t0_yr)
-                for i, e in enumerate(exposures)
-            ]
+        return (
+            atoms.weights.copy(),
+            bg_out,
+            models,
+            {"iters": 0, "kkt_max": 0.0, "converged": True},
         )
-        return atoms.weights.copy(), bg_out, mods_keep, {"iters": 0, "kkt_max": 0.0}
 
+    fit_bands = sorted(set(range(K)) if bands_to_fit is None else set(bands_to_fit))
     if k0_cache is None:
         k0_cache = {}
     n_iters_max = cfg.weight_iters if max_iters is None else int(max_iters)
-
-    det_coords = [_atoms_to_detector(atoms, exposures[i], t0_yr) for i in active_e_idx]
-    ops = [exposures[i].f6_op for i in active_e_idx]
-    assert all(op is not None for op in ops)
-
-    # Pre-stage atom coordinates on each active exposure's device once for the whole FISTA solve
-    dev_pos = [
-        torch.as_tensor(p, device=op.device, dtype=op.dtype)
-        for op, (p, _, _, _) in zip(ops, det_coords)
-    ]
-    dev_cov = [
-        torch.as_tensor(c, device=op.device, dtype=op.dtype)
-        for op, (_, c, _, _) in zip(ops, det_coords)
-    ]
-    flux_facs = [f for _, _, _, f in det_coords]
-    mode_coeffs = [
-        _psf_mode_coeffs(exposures[i], p, op.Q1)
-        for i, op, (p, _, _, _) in zip(active_e_idx, ops, det_coords)
-    ]
-
-    I_diag = np.zeros((N, K), dtype=np.float64)
-    for i, op, (p_xy, C_det, _, f_fac) in zip(active_e_idx, ops, det_coords):
-        exp = exposures[i]
-        w_e = w_eff_list[i]
-        I_diag[:, exp.band_idx] += _atom_diagonal_fisher(
-            op, p_xy, C_det, w_e, k0_cache=k0_cache
-        ) * (f_fac * f_fac)
-
     support = (
         np.ones((N, K), dtype=bool)
         if atoms.active_mask is None
         else np.asarray(atoms.active_mask, dtype=bool)
     )
-    band_col_mask = np.array([k in fit_bands for k in range(K)], dtype=bool)[None, :]
-    active_I = support & band_col_mask & (I_diag > 1e-30)
-    inv_sqrt_I = np.where(active_I, 1.0 / np.sqrt(np.maximum(I_diag, 1e-30)), 0.0)
-    w_sum_exp = np.array(
-        [float(np.sum(w_eff_list[i])) for i in active_e_idx], dtype=np.float64
-    )
+    w_final = atoms.weights.copy()
 
-    # Device-native FISTA staging: keep (y_e, w_eff_e) on op.device in op.dtype whenever within
-    # `fista_device_budget_mb`, eliminating per-iteration CPU<->GPU float64 ping-pong!
-    elem_bytes = 8 if cfg.dtype == "float64" else 4
-    tot_mb = sum(2 * exposures[i].y.size * elem_bytes for i in active_e_idx) / (
-        1024.0 * 1024.0
-    )
-    stage_on_dev = tot_mb <= cfg.fista_device_budget_mb
-    if stage_on_dev:
-        y_devs: list[torch.Tensor | None] = [
-            torch.as_tensor(
-                np.where(exposures[i].mask, exposures[i].y, 0.0),
-                device=op.device,
-                dtype=op.dtype,
-            )
-            for i, op in zip(active_e_idx, ops)
-        ]
-        w_devs: list[torch.Tensor | None] = [
-            torch.as_tensor(w_eff_list[i], device=op.device, dtype=op.dtype)
-            for i, op in zip(active_e_idx, ops)
-        ]
+    if prev_models is not None:
+        mods_final = list(prev_models)
     else:
-        y_devs = [None] * len(active_e_idx)
-        w_devs = [None] * len(active_e_idx)
+        fit_band_set = set(fit_bands)
+        mods_final = [
+            _render_exposure(atoms, e, bg_out[i], cfg, t0_yr)
+            if e.band_idx not in fit_band_set
+            else np.empty((0, 0), dtype=np.float64)
+            for i, e in enumerate(exposures)
+        ]
 
-    def _get_yw(loc_idx: int) -> tuple[torch.Tensor, torch.Tensor]:
-        op = ops[loc_idx]
-        yt = y_devs[loc_idx]
-        wt = w_devs[loc_idx]
-        if yt is None or wt is None:
-            gi = active_e_idx[loc_idx]
-            e = exposures[gi]
-            yt = torch.as_tensor(
-                np.where(e.mask, e.y, 0.0), device=op.device, dtype=op.dtype
+    elem_bytes = 8 if cfg.dtype == "float64" else 4
+    # In float32, rounding noise in g_u scales as ~1e-7 * max(u); cap tolerance above noise floor
+    rel_floor = 1e-4 if cfg.dtype == "float32" else 0.0
+    max_iters_used = 0
+    max_kkt_all = 0.0
+    all_converged = True
+
+    for k in fit_bands:
+        active_e_idx = [i for i, e in enumerate(exposures) if e.band_idx == k]
+        if not active_e_idx:
+            continue
+
+        det_coords = [_atoms_to_detector(atoms, exposures[i], t0_yr) for i in active_e_idx]
+        ops = [exposures[i].f6_op for i in active_e_idx]
+        assert all(op is not None for op in ops)
+
+        dev_pos = [
+            torch.as_tensor(p, device=op.device, dtype=op.dtype)
+            for op, (p, _, _, _) in zip(ops, det_coords)
+        ]
+        dev_cov = [
+            torch.as_tensor(c, device=op.device, dtype=op.dtype)
+            for op, (_, c, _, _) in zip(ops, det_coords)
+        ]
+        flux_facs = [f for _, _, _, f in det_coords]
+        mode_coeffs = [
+            _psf_mode_coeffs(exposures[i], p, op.Q1)
+            for i, op, (p, _, _, _) in zip(active_e_idx, ops, det_coords)
+        ]
+
+        I_k = np.zeros(N, dtype=np.float64)
+        for i, op, (p_xy, C_det, _, f_fac) in zip(active_e_idx, ops, det_coords):
+            I_k += _atom_diagonal_fisher(
+                op, p_xy, C_det, w_eff_list[i], k0_cache=k0_cache
+            ) * (f_fac * f_fac)
+
+        act_k = support[:, k] & (I_k > 1e-30)
+        inv_sI = np.where(act_k, 1.0 / np.sqrt(np.maximum(I_k, 1e-30)), 0.0)
+        w_sum_exp = np.array(
+            [float(np.sum(w_eff_list[i])) for i in active_e_idx], dtype=np.float64
+        )
+
+        # Device-native staging per band up to `fista_device_budget_mb`
+        tot_mb = sum(2 * exposures[i].y.size * elem_bytes for i in active_e_idx) / (
+            1024.0 * 1024.0
+        )
+        stage_on_dev = tot_mb <= cfg.fista_device_budget_mb
+        if stage_on_dev:
+            y_devs: list[torch.Tensor | None] = [
+                torch.as_tensor(
+                    np.where(exposures[i].mask, exposures[i].y, 0.0),
+                    device=op.device,
+                    dtype=op.dtype,
+                )
+                for i, op in zip(active_e_idx, ops)
+            ]
+            w_devs: list[torch.Tensor | None] = [
+                torch.as_tensor(w_eff_list[i], device=op.device, dtype=op.dtype)
+                for i, op in zip(active_e_idx, ops)
+            ]
+        else:
+            y_devs = [None] * len(active_e_idx)
+            w_devs = [None] * len(active_e_idx)
+
+        def _get_yw(loc_idx: int) -> tuple[torch.Tensor, torch.Tensor]:
+            op = ops[loc_idx]
+            yt = y_devs[loc_idx]
+            wt = w_devs[loc_idx]
+            if yt is None or wt is None:
+                gi = active_e_idx[loc_idx]
+                e = exposures[gi]
+                yt = torch.as_tensor(
+                    np.where(e.mask, e.y, 0.0), device=op.device, dtype=op.dtype
+                )
+                wt = torch.as_tensor(w_eff_list[gi], device=op.device, dtype=op.dtype)
+            return yt, wt
+
+        def _eval_grad_k(u_vec: np.ndarray) -> np.ndarray:
+            w_vec = u_vec * inv_sI
+            g_w = np.zeros(N, dtype=np.float64)
+            for loc_idx, (gi, op, pt, ct, f_fac, cq) in enumerate(
+                zip(active_e_idx, ops, dev_pos, dev_cov, flux_facs, mode_coeffs)
+            ):
+                exp = exposures[gi]
+                S = (w_vec * f_fac)[:, None] * cq
+                m0 = op.forward(
+                    pt, ct, torch.as_tensor(S, device=op.device, dtype=op.dtype)
+                )
+                yt, wt = _get_yw(loc_idx)
+                if exp.bg_free and w_sum_exp[loc_idx] > 0:
+                    bg_out[gi] = float((wt * (yt - m0)).sum().item()) / w_sum_exp[loc_idx]
+                wr = wt * (m0 + bg_out[gi] - yt)
+                g_S = op.transpose(pt, ct, wr).cpu().numpy().astype(np.float64)
+                g_w += np.sum(g_S * cq, axis=1) * f_fac
+            return g_w * inv_sI
+
+        u = np.where(
+            act_k,
+            np.maximum(atoms.weights[:, k] * np.sqrt(np.maximum(I_k, 0.0)), 0.0),
+            0.0,
+        )
+        g_cur = _eval_grad_k(u) if np.any(act_k) else np.zeros(N, dtype=np.float64)
+        f_rel = 0.0
+        f_hist = [0.0]
+        alpha = 1.0
+        it_k = 0
+        kkt_k = 0.0
+        conv_k = False
+        interp_streak = 0
+
+        for it in range(1, n_iters_max + 1):
+            kkt_vec = np.where(
+                act_k,
+                np.where(u > 1e-12, np.abs(g_cur), np.maximum(-g_cur, 0.0)),
+                0.0,
             )
-            wt = torch.as_tensor(w_eff_list[gi], device=op.device, dtype=op.dtype)
-        return yt, wt
+            kkt_k = float(np.max(kkt_vec)) if kkt_vec.size else 0.0
+            tol_eff = max(cfg.weight_tol, rel_floor * max(float(np.max(u)), 1.0))
+            if kkt_k <= tol_eff:
+                conv_k = True
+                break
 
-    def _forward_and_grad_device(w_nk: np.ndarray) -> np.ndarray:
-        """Single fused on-device pass: forward -> profile bg -> residual -> transpose (zero image D2H!)."""
-        g_w = np.zeros((N, K), dtype=np.float64)
+            it_k = it
+            u_try = np.where(act_k, np.maximum(u - alpha * g_cur, 0.0), 0.0)
+            d = u_try - u
+            gd = float(np.sum(g_cur * d))
+            if gd >= -1e-30:
+                conv_k = True
+                break
+
+            g_try = _eval_grad_k(u_try)
+            y = g_try - g_cur
+            dy = float(np.sum(d * y))
+            # Exact quadratic objective change f(u_try) - f(u) in float64 (zero constant-floor cancellation!)
+            df_exact = 0.5 * float(np.sum((g_cur + g_try) * d))
+            f_try = f_rel + df_exact
+            f_ref = max(f_hist[-8:])
+
+            if f_try <= f_ref + 1e-4 * gd:
+                u = u_try
+                g_cur = g_try
+                f_rel = f_try
+                interp_streak = 0
+            else:
+                # Exact 1D quadratic minimizer along feasible segment u + tau * d (zero extra FFTs!)
+                tau = float(np.clip(-gd / max(dy, 1e-30), 0.0, 1.0))
+                u = np.where(act_k, np.maximum(u + tau * d, 0.0), 0.0)
+                f_rel = f_rel + tau * gd + 0.5 * (tau * tau) * dy
+                interp_streak += 1
+                if interp_streak >= 8:
+                    g_cur = _eval_grad_k(u)
+                    interp_streak = 0
+                else:
+                    g_cur = g_cur + tau * y
+
+            f_hist.append(f_rel)
+            if dy > 1e-30:
+                dd = float(np.sum(d * d))
+                yy = float(np.sum(y * y))
+                alpha = (dd / dy) if (it % 2 == 1) else (dy / max(yy, 1e-30))
+                alpha = float(np.clip(alpha, 1e-4, 1e3))
+            else:
+                alpha = 0.5
+
+        if not conv_k:
+            kkt_vec = np.where(
+                act_k,
+                np.where(u > 1e-12, np.abs(g_cur), np.maximum(-g_cur, 0.0)),
+                0.0,
+            )
+            kkt_k = float(np.max(kkt_vec)) if kkt_vec.size else 0.0
+            tol_eff = max(cfg.weight_tol, rel_floor * max(float(np.max(u)), 1.0))
+            conv_k = kkt_k <= tol_eff
+
+        max_iters_used = max(max_iters_used, it_k)
+        max_kkt_all = max(max_kkt_all, kkt_k)
+        all_converged = all_converged and conv_k
+        w_final[:, k] = u * inv_sI
+
         for loc_idx, (gi, op, pt, ct, f_fac, cq) in enumerate(
             zip(active_e_idx, ops, dev_pos, dev_cov, flux_facs, mode_coeffs)
         ):
             exp = exposures[gi]
-            S = (w_nk[:, exp.band_idx] * f_fac)[:, None] * cq
+            S = (w_final[:, k] * f_fac)[:, None] * cq
             m0 = op.forward(
                 pt, ct, torch.as_tensor(S, device=op.device, dtype=op.dtype)
             )
             yt, wt = _get_yw(loc_idx)
             if exp.bg_free and w_sum_exp[loc_idx] > 0:
-                bg_val = float((wt * (yt - m0)).sum().item()) / w_sum_exp[loc_idx]
-                bg_out[gi] = bg_val
-            wr = wt * (m0 + bg_out[gi] - yt)
-            g_S = op.transpose(pt, ct, wr).cpu().numpy().astype(np.float64)
-            g_w[:, exp.band_idx] += np.sum(g_S * cq, axis=1) * f_fac
-        return g_w
+                bg_out[gi] = float((wt * (yt - m0)).sum().item()) / w_sum_exp[loc_idx]
+            mods_final[gi] = (m0 + bg_out[gi]).cpu().numpy().astype(np.float64)
 
-    # Power iteration for Lipschitz constant L of preconditioned Hessian (100% on-device!)
-    rng = np.random.default_rng(0)
-    v = rng.normal(size=(N, K)) * active_I
-    vnorm = float(np.linalg.norm(v))
-    if vnorm > 0:
-        v /= vnorm
-        L_est = 1.0
-        for _ in range(5):
-            w_probe = v * inv_sqrt_I
-            hv = np.zeros((N, K), dtype=np.float64)
-            for loc_idx, (gi, op, pt, ct, f_fac, cq) in enumerate(
-                zip(active_e_idx, ops, dev_pos, dev_cov, flux_facs, mode_coeffs)
-            ):
-                exp = exposures[gi]
-                S = (w_probe[:, exp.band_idx] * f_fac)[:, None] * cq
-                m_v = op.forward(
-                    pt, ct, torch.as_tensor(S, device=op.device, dtype=op.dtype)
-                )
-                _, wt = _get_yw(loc_idx)
-                if exp.bg_free and w_sum_exp[loc_idx] > 0:
-                    m_v = m_v - (float((wt * m_v).sum().item()) / w_sum_exp[loc_idx])
-                g_S = op.transpose(pt, ct, wt * m_v).cpu().numpy().astype(np.float64)
-                hv[:, exp.band_idx] += np.sum(g_S * cq, axis=1) * f_fac
-            hv *= inv_sqrt_I
-            L_est = float(np.linalg.norm(hv))
-            if L_est <= 1e-15:
-                break
-            v = hv / L_est
-        step_size = 0.92 / max(L_est, 1.0)
-    else:
-        step_size = 1.0
+        y_devs.clear()
+        w_devs.clear()
 
-    u = np.where(
-        active_I,
-        np.maximum(atoms.weights * np.sqrt(np.maximum(I_diag, 0.0)), 0.0),
-        0.0,
+    return (
+        w_final,
+        bg_out,
+        mods_final,
+        {"iters": max_iters_used, "kkt_max": max_kkt_all, "converged": all_converged},
     )
-    y_u = u.copy()
-    t_fista = 1.0
-    kkt_max = float("inf")
-    it_done = 0
-
-    for it in range(1, n_iters_max + 1):
-        it_done = it
-        w_cur = y_u * inv_sqrt_I
-        g_u = _forward_and_grad_device(w_cur) * inv_sqrt_I
-        kkt_vec = np.where(y_u > 1e-12, np.abs(g_u), np.maximum(-g_u, 0.0))
-        kkt_max = float(np.max(kkt_vec)) if kkt_vec.size else 0.0
-        if kkt_max <= cfg.weight_tol:
-            u = y_u
-            break
-
-        u_next = np.maximum(y_u - step_size * g_u, 0.0)
-        if float(np.sum((y_u - u_next) * (u_next - u))) > 0.0:
-            t_fista = 1.0
-            y_u = u_next.copy()
-        else:
-            t_next = 0.5 * (1.0 + math.sqrt(1.0 + 4.0 * t_fista * t_fista))
-            y_u = u_next + ((t_fista - 1.0) / t_next) * (u_next - u)
-            t_fista = t_next
-        u = u_next
-
-    w_final = atoms.weights.copy()
-    w_updated = u * inv_sqrt_I
-    for k in fit_bands:
-        w_final[:, k] = w_updated[:, k]
-
-    if prev_models is not None:
-        mods_final = list(prev_models)
-    else:
-        mods_final = [
-            _render_exposure(atoms, e, bg_out[i], cfg, t0_yr)
-            if e.band_idx not in fit_bands
-            else np.empty((0, 0), dtype=np.float64)
-            for i, e in enumerate(exposures)
-        ]
-    for loc_idx, (gi, op, pt, ct, f_fac, cq) in enumerate(
-        zip(active_e_idx, ops, dev_pos, dev_cov, flux_facs, mode_coeffs)
-    ):
-        exp = exposures[gi]
-        S = (w_final[:, exp.band_idx] * f_fac)[:, None] * cq
-        m0 = op.forward(pt, ct, torch.as_tensor(S, device=op.device, dtype=op.dtype))
-        yt, wt = _get_yw(loc_idx)
-        if exp.bg_free and w_sum_exp[loc_idx] > 0:
-            bg_out[gi] = float((wt * (yt - m0)).sum().item()) / w_sum_exp[loc_idx]
-        mods_final[gi] = (m0 + bg_out[gi]).cpu().numpy().astype(np.float64)
-    y_devs.clear()
-    w_devs.clear()
-    return w_final, bg_out, mods_final, {"iters": it_done, "kkt_max": kkt_max}
 
 
 def _build_birth_grid_cache(
@@ -1595,7 +1624,7 @@ def _step_removals(
     dirty_bands: set[int] = set(range(K_tot))
     all_dropped_bands: set[int] = set()
     cached_lam: np.ndarray | None = None
-    last_kkt_max = 0.0
+    last_converged = True
 
     while cur_atoms.n_atoms > 0:
         assert cur_atoms.active_mask is not None
@@ -1674,8 +1703,8 @@ def _step_removals(
         margins = lam_nk - k2_nk
         min_margin = float(np.min(margins[active_mask]))
         if min_margin >= -1e-9:
-            # If warm-started removal refits stopped short of cfg.weight_tol, polish dirty bands once
-            if all_dropped_bands and last_kkt_max > cfg.weight_tol:
+            # If warm-started removal refits stopped short of convergence, polish dirty bands once
+            if all_dropped_bands and not last_converged:
                 cur_atoms.weights, cur_bg, cur_models, _ = _fit_weights_convex(
                     cur_atoms,
                     cur_bg,
@@ -1755,7 +1784,7 @@ def _step_removals(
             prev_models=cur_models,
             k0_cache=k0_cache,
         )
-        last_kkt_max = float(f_info.get("kkt_max", 0.0))
+        last_converged = bool(f_info.get("converged", False))
 
     return cur_atoms, cur_bg, cur_models, n_removed, float("inf")
 
