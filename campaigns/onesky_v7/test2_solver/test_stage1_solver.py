@@ -1020,3 +1020,146 @@ def test_stage1_multiband_partial_dropout_terminates_cleanly():
         loaded = np.load(str(out_npz))
         assert "active_mask" in loaded.files
         assert np.array_equal(loaded["active_mask"], res.atoms.active_mask)
+
+
+def test_stage1_masked_nan_inf_immune_and_fast_birth_grid_parity():
+    """Regression test: NaN/Inf inside masked pixels (`0.0 * NaN == NaN`) must NEVER poison
+    Stage One (2*NLL, births, FISTA, Slide, or Arm 2b), AND 33x33 spline birth-grid mapping
+    must match exact order-5 TAN-SIP to < 1e-5 px."""
+    import json
+
+    from real_loader import SipTangentWCS
+    from stage1_solver import _build_birth_grid_cache
+
+    # 1. Poison masked pixels with NaN and +Inf in both y and var0 (mimicking JWST _cal.fits!)
+    basis = _make_f090_basis()
+    H, W = 32, 32
+    scale = 0.031
+    rng = np.random.default_rng(1201)
+    true_atoms = SkyAtoms(
+        pos_sky=np.array([[0.10, -0.08], [-0.18, 0.14]], dtype=np.float64),
+        vel_sky=np.zeros((2, 2)),
+        cov_sky=np.zeros((2, 2, 2)),
+        is_point=np.array([True, True]),
+        weights=np.array([[110.0], [85.0]], dtype=np.float64),
+        birth_order=np.zeros(2, dtype=np.int64),
+    )
+    cfg_sim = Stage1Config()
+    op = FreeFormFFTF6(basis, H, W, oversample=3, sigma_g=0.95, dtype=torch.float64)
+    exps: list[ExposureSpec] = []
+    for i, sh in enumerate(((0.0, 0.0), (0.35, -0.25), (-0.30, 0.40))):
+        wcs = LinearTangentWCS(H=H, W=W, pix_scale_arcsec=scale, shift_pix=sh)
+        mask = np.ones((H, W), dtype=bool)
+        mask[0:3, :] = False
+        mask[15, 25] = False
+        e = ExposureSpec(
+            name=f"nan_{i}",
+            y=np.zeros((H, W)),
+            mask=mask,
+            var0=np.ones((H, W)),
+            basis=basis,
+            wcs=wcs,
+            bg_free=True,
+            rare_event_tail=(i == 0),
+            f6_op=op,
+        )
+        e.y = _render_exposure(true_atoms, e, 2.5, cfg_sim) + rng.normal(
+            0.0, 1.0, size=(H, W)
+        )
+        e.y[~mask] = np.nan
+        e.y[0, 0] = np.inf
+        e.var0[~mask] = np.nan
+        exps.append(e)
+
+    res = run_stage1_solver(
+        exps,
+        Stage1Config(
+            k_sigma=5.0,
+            trial_orders_pix=(4.0, 0.0),
+            max_rounds=6,
+            learn_kernel=True,
+            kernel_steps_per_round=2,
+        ),
+    )
+    assert res.converged
+    assert res.atoms.n_atoms == 2
+    assert math.isfinite(res.history[-1]["two_nll"])
+    assert math.isfinite(res.history[-1]["kkt_max"])
+    assert abs(float(res.atoms.weights.sum()) - 195.0) < 15.0
+
+    # 2. Verify fast 33x33 cubic spline path in _build_birth_grid_cache on a 192x192 order-5 SIP WCS!
+    inv_path = Path(
+        "/Users/fabbros/src/astroai/torchsky/notes/onesky_latent_sky/work/protocol_v2/psflib_and_wcs_inventory.json"
+    )
+    if inv_path.exists():
+        inv = json.loads(inv_path.read_text())
+        raw = inv["sample_nircam_wcs"]["F277W"]["wcs_cards"]
+        hdr: dict[str, object] = {}
+        for k, v in raw.items():
+            try:
+                hdr[k] = int(v)
+            except ValueError:
+                try:
+                    hdr[k] = float(v)
+                except ValueError:
+                    hdr[k] = v
+        ra0, dec0 = float(hdr["CRVAL1"]), float(hdr["CRVAL2"])
+        w0 = SipTangentWCS(hdr, ra0_deg=ra0, dec0_deg=dec0)
+        w1 = SipTangentWCS(
+            hdr, ra0_deg=ra0, dec0_deg=dec0, extra_shift_sky=(0.25, -0.18)
+        )
+        dummy0 = ExposureSpec(
+            name="s0",
+            y=np.zeros((192, 192)),
+            mask=np.ones((192, 192), bool),
+            var0=np.ones((192, 192)),
+            basis=basis,
+            wcs=w0,
+        )
+        dummy1 = ExposureSpec(
+            name="s1",
+            y=np.zeros((192, 192)),
+            mask=np.ones((192, 192), bool),
+            var0=np.ones((192, 192)),
+            basis=basis,
+            wcs=w1,
+        )
+        sx, sy, pmaps = _build_birth_grid_cache([dummy0, dummy1])
+        ok, iy0, ix0, ty, tx = pmaps[1]  # type: ignore[misc]
+        # Compare spline output against exact SIP at 100 sample pixels
+        sample_y, sample_x = (
+            np.linspace(5, 185, 10, dtype=int),
+            np.linspace(5, 185, 10, dtype=int),
+        )
+        gy, gx = np.meshgrid(sample_y, sample_x, indexing="ij")
+        pts = np.stack([gx.ravel(), gy.ravel()], axis=-1).astype(np.float64)
+        exact_sky = w0.pixel_to_sky(pts)
+        assert (
+            float(
+                np.max(
+                    np.hypot(
+                        sx[gy.ravel(), gx.ravel()] - exact_sky[:, 0],
+                        sy[gy.ravel(), gx.ravel()] - exact_sky[:, 1],
+                    )
+                )
+            )
+            < 1e-6
+        )
+        exact_p1 = w1.sky_to_pixel(exact_sky)
+        # Reconstruct full spline (px, py) at flat indices where ok is True
+        px_rec = np.full(192 * 192, np.nan)
+        py_rec = np.full(192 * 192, np.nan)
+        px_rec[ok] = ix0 + tx
+        py_rec[ok] = iy0 + ty
+        flat_idx = gy.ravel() * 192 + gx.ravel()
+        in_ok = np.isfinite(px_rec[flat_idx])
+        assert int(np.sum(in_ok)) > 50
+        err_px = float(
+            np.max(
+                np.hypot(
+                    px_rec[flat_idx][in_ok] - exact_p1[in_ok, 0],
+                    py_rec[flat_idx][in_ok] - exact_p1[in_ok, 1],
+                )
+            )
+        )
+        assert err_px < 1e-5, f"Spline birth-grid projection err={err_px:.2e} px"

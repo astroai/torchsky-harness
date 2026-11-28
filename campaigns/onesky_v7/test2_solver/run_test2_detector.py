@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import gc
 import json
 import math
 import sys
@@ -157,19 +158,40 @@ def _build_frozen_median_coadd(
     ny = max(64, min(2048, int(round((ymax - ymin) / scale)) + 1))
     gx = np.linspace(xmin, xmax, nx)
     gy = np.linspace(ymin, ymax, ny)
-    YY, XX = np.meshgrid(gy, gx, indexing="ij")
-    sky_pts = np.stack([XX.ravel(), YY.ravel()], axis=-1)
+    use_spline = (nx * ny) > 4096
+    if use_spline:
+        from scipy.interpolate import RectBivariateSpline
+
+        n_c = 33
+        gx_c = np.linspace(xmin, xmax, n_c)
+        gy_c = np.linspace(ymin, ymax, n_c)
+        YYc, XXc = np.meshgrid(gy_c, gx_c, indexing="ij")
+        sky_pts_c = np.stack([XXc.ravel(), YYc.ravel()], axis=-1)
+    else:
+        YY, XX = np.meshgrid(gy, gx, indexing="ij")
+        sky_pts = np.stack([XX.ravel(), YY.ravel()], axis=-1)
 
     stack = np.full((len(train_exps), ny, nx), np.nan, dtype=np.float32)
     for i, exp in enumerate(train_exps):
-        p = (
-            exp.wcs.sky_to_pixel(sky_pts)
-            if hasattr(exp.wcs, "sky_to_pixel")
-            else exp.wcs.sky_to_pixel_and_jacobian(sky_pts)[0]
-        )
+        if use_spline:
+            pc = (
+                exp.wcs.sky_to_pixel(sky_pts_c)
+                if hasattr(exp.wcs, "sky_to_pixel")
+                else exp.wcs.sky_to_pixel_and_jacobian(sky_pts_c)[0]
+            ).reshape(n_c, n_c, 2)
+            px_2d = RectBivariateSpline(gy_c, gx_c, pc[:, :, 0], kx=3, ky=3)(gy, gx)
+            py_2d = RectBivariateSpline(gy_c, gx_c, pc[:, :, 1], kx=3, ky=3)(gy, gx)
+        else:
+            p = (
+                exp.wcs.sky_to_pixel(sky_pts)
+                if hasattr(exp.wcs, "sky_to_pixel")
+                else exp.wcs.sky_to_pixel_and_jacobian(sky_pts)[0]
+            )
+            px_2d = p[:, 0].reshape(ny, nx)
+            py_2d = p[:, 1].reshape(ny, nx)
         H_e, W_e = exp.y.shape
-        px_n = (2.0 * p[:, 0] / max(W_e - 1, 1) - 1.0).reshape(ny, nx)
-        py_n = (2.0 * p[:, 1] / max(H_e - 1, 1) - 1.0).reshape(ny, nx)
+        px_n = 2.0 * px_2d / max(W_e - 1, 1) - 1.0
+        py_n = 2.0 * py_2d / max(H_e - 1, 1) - 1.0
         grid = torch.as_tensor(
             np.stack([px_n, py_n], axis=-1)[None], device=dev, dtype=torch.float32
         )
@@ -202,12 +224,29 @@ def _project_coadd_to_exposure(
     """Re-project frozen train median coadd onto held-out exposure `exp` and fit scalar bg_e."""
     dev = torch.device(device)
     H, W = exp.y.shape
-    yy, xx = np.mgrid[0:H, 0:W]
-    pts = np.stack([xx.ravel(), yy.ravel()], axis=-1).astype(np.float64)
-    sky = exp.wcs.pixel_to_sky(pts)
+    if (H * W) > 4096:
+        from scipy.interpolate import RectBivariateSpline
+
+        n_c = 33
+        gy_c = np.linspace(0.0, float(H - 1), n_c)
+        gx_c = np.linspace(0.0, float(W - 1), n_c)
+        YYc, XXc = np.meshgrid(gy_c, gx_c, indexing="ij")
+        sky_c = exp.wcs.pixel_to_sky(
+            np.stack([XXc.ravel(), YYc.ravel()], axis=-1)
+        ).reshape(n_c, n_c, 2)
+        ys = np.arange(H, dtype=np.float64)
+        xs = np.arange(W, dtype=np.float64)
+        sky_x = RectBivariateSpline(gy_c, gx_c, sky_c[:, :, 0], kx=3, ky=3)(ys, xs)
+        sky_y = RectBivariateSpline(gy_c, gx_c, sky_c[:, :, 1], kx=3, ky=3)(ys, xs)
+    else:
+        yy, xx = np.mgrid[0:H, 0:W]
+        pts = np.stack([xx.ravel(), yy.ravel()], axis=-1).astype(np.float64)
+        sky = exp.wcs.pixel_to_sky(pts)
+        sky_x = sky[:, 0].reshape(H, W)
+        sky_y = sky[:, 1].reshape(H, W)
     xmin, xmax, ymin, ymax = bounds
-    gx_n = (2.0 * (sky[:, 0] - xmin) / max(xmax - xmin, 1e-9) - 1.0).reshape(H, W)
-    gy_n = (2.0 * (sky[:, 1] - ymin) / max(ymax - ymin, 1e-9) - 1.0).reshape(H, W)
+    gx_n = 2.0 * (sky_x - xmin) / max(xmax - xmin, 1e-9) - 1.0
+    gy_n = 2.0 * (sky_y - ymin) / max(ymax - ymin, 1e-9) - 1.0
     grid = torch.as_tensor(
         np.stack([gx_n, gy_n], axis=-1)[None], device=dev, dtype=torch.float32
     )
@@ -982,17 +1021,18 @@ def run_suite_lmc_f277w(args: argparse.Namespace) -> dict[str, Any]:
         for r in tune_recs
     ]
 
-    # Coarse visit registration (LMC visits can be offset up to 1.9"!)
+    # Coarse visit registration (LMC visits can be offset by several arcseconds!)
     t_reg = time.perf_counter()
     reg_all = register_exposures_xcorr(
         train_exps + tune_exps,
         ref_idx=0,
-        search_radius_arcsec=3.5,
-        grid_pix_arcsec=0.063,
+        search_radius_arcsec=6.0,
+        grid_pix_arcsec=0.10,
         device=args.device,
     )
     n_reg_ok = sum(1 for r in reg_all if r["ok"])
-    max_shift = max(math.hypot(r["dX_arcsec"], r["dY_arcsec"]) for r in reg_all)
+    ok_shifts = [math.hypot(r["dX_arcsec"], r["dY_arcsec"]) for r in reg_all if r["ok"]]
+    max_shift = max(ok_shifts) if ok_shifts else 0.0
     print(
         f"[lmc_f277w] Registered {n_reg_ok}/{len(reg_all)} exposures in {time.perf_counter() - t_reg:.1f}s "
         f"(max shift = {max_shift:.3f} arcsec)",
@@ -1039,6 +1079,11 @@ def run_suite_lmc_f277w(args: argparse.Namespace) -> dict[str, Any]:
     )
     _save_atoms_npz(out_dir / "lmc_arm2a_seed1.npz", res_2a_s1)
     h0_official = exps_2a_s1[0].f6_op.h_k[0].detach().cpu().numpy().copy()  # type: ignore[union-attr]
+    res_2a_s1.models.clear()
+    res_2a_s1.w_eff.clear()
+    del exps_2a_s1
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
     # 2. Arm 2a — Seed 2 (perturbed random start)
     print(
@@ -1053,6 +1098,11 @@ def run_suite_lmc_f277w(args: argparse.Namespace) -> dict[str, Any]:
         init_atoms=seed2_init,
     )
     _save_atoms_npz(out_dir / "lmc_arm2a_seed2.npz", res_2a_s2)
+    res_2a_s2.models.clear()
+    res_2a_s2.w_eff.clear()
+    del exps_2a_s2
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
     # 3. Arm 2a — Gain births ablation
     print("=== [lmc_f277w] Arm 2a Gain births (birth_mode='gain') ===", flush=True)
@@ -1060,6 +1110,11 @@ def run_suite_lmc_f277w(args: argparse.Namespace) -> dict[str, Any]:
     res_2a_g = run_stage1_solver(
         exps_2a_g, Stage1Config(**base_cfg, birth_mode="gain", learn_kernel=False)
     )
+    res_2a_g.models.clear()
+    res_2a_g.w_eff.clear()
+    del exps_2a_g
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
     # 4. Arm 2b — Seed 1 (free compact kernel h_k[0] from official start, Check 0b)
     print(
@@ -1078,6 +1133,11 @@ def run_suite_lmc_f277w(args: argparse.Namespace) -> dict[str, Any]:
         ),
     )
     _save_atoms_npz(out_dir / "lmc_arm2b_seed1.npz", res_2b_s1)
+    res_2b_s1.models.clear()
+    res_2b_s1.w_eff.clear()
+    del exps_2b_s1
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
     # 5. Arm 2b — Seed 2 (perturbed start + free kernel)
     print(
@@ -1095,6 +1155,12 @@ def run_suite_lmc_f277w(args: argparse.Namespace) -> dict[str, Any]:
         ),
         init_atoms=_make_perturbed_seed(train_exps[0], n_bands=1, n_init=64, seed=303),
     )
+    res_2b_s2.models.clear()
+    res_2b_s2.w_eff.clear()
+    del exps_2b_s2
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
     # 6. Fold-A -> Fold-B independent confirmation & blank-sky bias
     fold_a_exps = [
@@ -1114,9 +1180,13 @@ def run_suite_lmc_f277w(args: argparse.Namespace) -> dict[str, Any]:
         _clone_exposures(fold_a_exps, share_ops=False),
         Stage1Config(**base_cfg, birth_mode="residual", learn_kernel=False),
     )
+    res_fold_a.models.clear()
+    res_fold_a.w_eff.clear()
     fold_report = _evaluate_fold_a_on_fold_b(
         res_fold_a, fold_b_exps, Stage1Config(**base_cfg), band_idx=0, t0_yr=t0_yr
     )
+    del res_fold_a
+    gc.collect()
 
     # 7. Protocol v2 evaluation on held-out `tune` exposures
     print(
@@ -1417,6 +1487,8 @@ def run_suite_smacs_joint(args: argparse.Namespace) -> dict[str, Any]:
     for e in exps_st1:
         if e.f6_op is not None and e.kernel_group not in h0_init_map:
             h0_init_map[e.kernel_group] = e.f6_op.h_k[0].detach().cpu().numpy().copy()
+    res_st1.models.clear()
+    res_st1.w_eff.clear()
     del exps_st1
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
@@ -1427,6 +1499,8 @@ def run_suite_smacs_joint(args: argparse.Namespace) -> dict[str, Any]:
         Stage1Config(**base_cfg, enable_motion=False, learn_kernel=False),
         init_atoms=_make_perturbed_seed(train_exps[0], n_bands=2, n_init=64, seed=202),
     )
+    res_st2.models.clear()
+    res_st2.w_eff.clear()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
 
@@ -1437,6 +1511,8 @@ def run_suite_smacs_joint(args: argparse.Namespace) -> dict[str, Any]:
         exps_pm1, Stage1Config(**base_cfg, enable_motion=True, learn_kernel=False)
     )
     _save_atoms_npz(out_dir / "smacs_motion_seed1.npz", res_pm1)
+    res_pm1.models.clear()
+    res_pm1.w_eff.clear()
     del exps_pm1
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
@@ -1450,6 +1526,8 @@ def run_suite_smacs_joint(args: argparse.Namespace) -> dict[str, Any]:
         Stage1Config(**base_cfg, enable_motion=True, learn_kernel=False),
         init_atoms=_make_perturbed_seed(train_exps[0], n_bands=2, n_init=64, seed=303),
     )
+    res_pm2.models.clear()
+    res_pm2.w_eff.clear()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
 
@@ -1467,7 +1545,10 @@ def run_suite_smacs_joint(args: argparse.Namespace) -> dict[str, Any]:
         ),
     )
     _save_atoms_npz(out_dir / "smacs_motion_arm2b.npz", res_2b)
+    res_2b.models.clear()
+    res_2b.w_eff.clear()
     del exps_2b
+    gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
 

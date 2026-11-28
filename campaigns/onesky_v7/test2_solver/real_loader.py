@@ -533,11 +533,16 @@ def load_real_exposure(
         psflib_dir, inst, det_raw, filt, crop_half_native=crop_half_native
     )
     arr_dt = np.float32 if store_dtype == "float32" else np.float64
+    # Sanitize masked pixels so IEEE-754 `0.0 * NaN == NaN` can never poison FFTs or 2*NLL!
+    y_clean = np.where(mask, y, 0.0)
+    var0_clean = np.where(
+        mask & np.isfinite(var_rnoise) & (var_rnoise > 0.0), var_rnoise, 1.0
+    )
     return ExposureSpec(
         name=Path(path).name,
-        y=y.astype(arr_dt, copy=False),
+        y=y_clean.astype(arr_dt, copy=False),
         mask=mask,
-        var0=var_rnoise.astype(arr_dt, copy=False),
+        var0=var0_clean.astype(arr_dt, copy=False),
         basis=basis,
         wcs=wcs,
         band_idx=band_idx,
@@ -743,18 +748,40 @@ def register_exposures_xcorr(
     gy = np.linspace(ymin, ymax, ny)
     dx_grid = float((xmax - xmin) / max(nx - 1, 1))
     dy_grid = float((ymax - ymin) / max(ny - 1, 1))
-    YY, XX = np.meshgrid(gy, gx, indexing="ij")
-    sky_pts = np.stack([XX.ravel(), YY.ravel()], axis=-1)
+    use_spline = (nx * ny) > 4096
+    if use_spline:
+        from scipy.interpolate import RectBivariateSpline
+
+        n_c = 33
+        gx_c = np.linspace(xmin, xmax, n_c)
+        gy_c = np.linspace(ymin, ymax, n_c)
+        YYc, XXc = np.meshgrid(gy_c, gx_c, indexing="ij")
+        sky_pts_c = np.stack([XXc.ravel(), YYc.ravel()], axis=-1)
+    else:
+        YY, XX = np.meshgrid(gy, gx, indexing="ij")
+        sky_pts = np.stack([XX.ravel(), YY.ravel()], axis=-1)
 
     def _project_to_grid(exp: ExposureSpec) -> tuple[np.ndarray, np.ndarray]:
-        if hasattr(exp.wcs, "sky_to_pixel"):
-            p = exp.wcs.sky_to_pixel(sky_pts)
+        if use_spline:
+            if hasattr(exp.wcs, "sky_to_pixel"):
+                pc = exp.wcs.sky_to_pixel(sky_pts_c).reshape(n_c, n_c, 2)
+            else:
+                pc = exp.wcs.sky_to_pixel_and_jacobian(sky_pts_c)[0].reshape(
+                    n_c, n_c, 2
+                )
+            px_2d = RectBivariateSpline(gy_c, gx_c, pc[:, :, 0], kx=3, ky=3)(gy, gx)
+            py_2d = RectBivariateSpline(gy_c, gx_c, pc[:, :, 1], kx=3, ky=3)(gy, gx)
         else:
-            p, _ = exp.wcs.sky_to_pixel_and_jacobian(sky_pts)
+            if hasattr(exp.wcs, "sky_to_pixel"):
+                p = exp.wcs.sky_to_pixel(sky_pts)
+            else:
+                p, _ = exp.wcs.sky_to_pixel_and_jacobian(sky_pts)
+            px_2d = p[:, 0].reshape(ny, nx)
+            py_2d = p[:, 1].reshape(ny, nx)
         H_e, W_e = exp.y.shape
         # Normalize to [-1, 1] for fast GPU grid_sample bilinear projection
-        px_n = (2.0 * p[:, 0] / max(W_e - 1, 1) - 1.0).reshape(ny, nx)
-        py_n = (2.0 * p[:, 1] / max(H_e - 1, 1) - 1.0).reshape(ny, nx)
+        px_n = 2.0 * px_2d / max(W_e - 1, 1) - 1.0
+        py_n = 2.0 * py_2d / max(H_e - 1, 1) - 1.0
         grid = torch.as_tensor(
             np.stack([px_n, py_n], axis=-1)[None], device=dev, dtype=torch.float32
         )
