@@ -125,3 +125,29 @@ def test_v3_v7_bridge_multi_visit_bootstrap_and_rare_quarantine(tmp_path: Path) 
     dl = hl["methods"]["onesky_v7"]["delta_lpd_minus_ref"]
     assert dl["value"] > 0.1 and dl["lo"] is not None and dl["lo"] > 0.0
     assert "NIRCAM/F277W" in rep["by_instrument_band"]
+
+
+def test_load_v7_atoms_checkpoint_and_kernel_matching(tmp_path: Path) -> None:
+    """Verify `load_v7_atoms_checkpoint` and `_match_learned_h0` round-trip saved Test 2 checkpoints."""
+    from run_v3_v7_bridge import _match_learned_h0, load_v7_atoms_checkpoint
+
+    ckpt = tmp_path / "lmc_arm2b_seed1.npz"
+    h0 = np.eye(7, dtype=np.float64)
+    np.savez_compressed(
+        str(ckpt),
+        pos_sky=np.array([[0.1, -0.2], [0.5, 0.3]], dtype=np.float64),
+        vel_sky=np.zeros((2, 2), dtype=np.float64),
+        cov_sky=np.zeros((2, 2, 2), dtype=np.float64),
+        is_point=np.array([True, False], dtype=bool),
+        weights=np.array([[10.0], [25.0]], dtype=np.float64),
+        birth_order=np.array([0, 1], dtype=np.int64),
+        active_mask=np.array([[True], [True]], dtype=bool),
+        bg=np.array([0.25], dtype=np.float64),
+        h0_NIRCAM_NRCBLONG_F277W=h0,
+    )
+    atoms, lh0 = load_v7_atoms_checkpoint(ckpt)
+    assert atoms.n_atoms == 2
+    assert atoms.active_mask is not None and bool(atoms.active_mask[0, 0])
+    matched = _match_learned_h0(lh0, "NIRCAM|NRCBLONG|F277W")
+    assert matched is not None and "NIRCAM|NRCBLONG|F277W" in matched
+    assert np.allclose(matched["NIRCAM|NRCBLONG|F277W"], h0)

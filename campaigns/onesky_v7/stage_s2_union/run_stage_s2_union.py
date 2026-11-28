@@ -128,6 +128,7 @@ def _predict_heldout_exposures(
     cfg: Stage1Config,
     *,
     band_override: int | None = None,
+    t0_yr: float = 0.0,
 ) -> dict[str, MethodPrediction]:
     _bind_shared_ops(exps, cfg)
     preds: dict[str, MethodPrediction] = {}
@@ -152,14 +153,15 @@ def _predict_heldout_exposures(
             if band_override is not None
             else e
         )
-        sig_img = _render_exposure(atoms, e_use, 0.0, 0.0)
+        sig_img = _render_exposure(atoms, e_use, 0.0, cfg, t0_yr=t0_yr)
         if np.any(e.mask):
+            y_s = np.where(e.mask, e.y, 0.0)
             w = np.where(
                 e.mask,
                 1.0 / np.maximum(np.asarray(e.var0, dtype=np.float64), 1e-30),
                 0.0,
             )
-            bg_hat = float(np.sum(w * (e.y - sig_img)) / max(float(np.sum(w)), 1e-30))
+            bg_hat = float(np.sum(w * (y_s - sig_img)) / max(float(np.sum(w)), 1e-30))
         else:
             bg_hat = 0.0
         mu = sig_img + bg_hat
@@ -413,7 +415,7 @@ def main() -> None:
                 if isinstance(cropped, SpherexExposureBundle)
                 else cropped
             )
-            if isinstance(exp, ExposureSpec):
+            if isinstance(exp, ExposureSpec) and float(np.mean(exp.mask)) >= 0.25:
                 out.append(exp)
         return out
 
@@ -421,22 +423,53 @@ def main() -> None:
     deep_tu = _load_bucket(a.deep_inst, a.deep_filter, tu_set, 0, a.max_tune)
     shal_tr = _load_bucket(a.shallow_inst, a.shallow_filter, tr_set, 1, a.max_train)
     shal_tu = _load_bucket(a.shallow_inst, a.shallow_filter, tu_set, 1, a.max_tune)
+    print(
+        f"[stage_s2] Loaded {a.deep_inst}/{a.deep_filter} ({len(deep_tr)} train, {len(deep_tu)} tune) "
+        f"+ {a.shallow_inst}/{a.shallow_filter} ({len(shal_tr)} train, {len(shal_tu)} tune) "
+        f"half_arcsec={a.half_arcsec}",
+        flush=True,
+    )
     if not deep_tr or not deep_tu or not shal_tr:
         raise SystemExit(
             f"Insufficient overlapping exposures: deep=({len(deep_tr)},{len(deep_tu)}), shallow=({len(shal_tr)},{len(shal_tu)})"
         )
 
     all_exps = deep_tr + deep_tu + shal_tr + shal_tu
-    reg_stats = register_exposures_xcorr(all_exps, ref_idx=0, device=a.device)
+    reg_stats = register_exposures_xcorr(
+        all_exps,
+        ref_idx=0,
+        search_radius_arcsec=2.5,
+        grid_pix_arcsec=0.10,
+        device=a.device,
+    )
     cfg = Stage1Config(
-        k_sigma=5.0, max_rounds=8, max_births_per_round=128, device=a.device
+        k_sigma=5.5,
+        max_rounds=8,
+        max_births_per_round=256,
+        trial_orders_pix=(16.0, 8.0, 4.0, 2.0, 1.0, 0.0),
+        enable_exposure_shift=True,
+        allow_anisotropic_cov=True,
+        slide_steps=5,
+        weight_iters=120,
+        weight_tol=5e-4,
+        dtype="float32",
+        device=a.device,
+        verbose=True,
     )
     res = evaluate_depth_preservation(deep_tr, deep_tu, shal_tr, shal_tu, cfg=cfg)
+    res["deep_inst"] = f"{a.deep_inst}/{a.deep_filter}"
+    res["shallow_inst"] = f"{a.shallow_inst}/{a.shallow_filter}"
+    res["n_exposures"] = {
+        "deep_train": len(deep_tr),
+        "deep_tune": len(deep_tu),
+        "shallow_train": len(shal_tr),
+        "shallow_tune": len(shal_tu),
+    }
     res["registration"] = reg_stats
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w") as f:
         json.dump(res, f, indent=1)
-    print(json.dumps(res, indent=1))
+    print(json.dumps(res, indent=1), flush=True)
 
 
 if __name__ == "__main__":
