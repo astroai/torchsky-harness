@@ -1794,13 +1794,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     ap.add_argument(
         "--splits-lmc",
-        default="/arc/projects/ots/adass2026/scripts/onesky_v7/protocol_v2/splits_v2_LMC.json",
+        default="/arc/projects/astroai/torchsky/onesky/scripts/v7/protocol_v2/splits_v2_LMC.json",
     )
     ap.add_argument(
         "--splits-smacs",
-        default="/arc/projects/ots/adass2026/scripts/onesky_v7/protocol_v2/splits_v2_SMACS.json",
+        default="/arc/projects/astroai/torchsky/onesky/scripts/v7/protocol_v2/splits_v2_SMACS.json",
     )
-    ap.add_argument("--psflib-dir", default="/arc/projects/ots/adass2026/psflib/v1")
+    ap.add_argument("--psflib-dir", default="/arc/projects/astroai/torchsky/calib/psflib/v1")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--max-rounds", type=int, default=12)

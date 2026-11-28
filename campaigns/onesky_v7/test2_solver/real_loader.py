@@ -289,7 +289,7 @@ def load_official_psf_basis(
     band: str,
     crop_half_native: int = 32,
 ) -> OpticalPSFBasis:
-    """Load official pre-pixel-integrated ePSF from /arc/projects/ots/adass2026/psflib/v1/."""
+    """Load official pre-pixel-integrated ePSF from /arc/projects/astroai/torchsky/calib/psflib/v1/."""
     inst = instrument.upper()
     band = band.upper()
     if inst == "NIRCAM":

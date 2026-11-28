@@ -23,7 +23,7 @@ Usage:
     # Local CPU accuracy + small timing smoke:
     python bench_f6_test1.py --mode cpu-smoke --out results_cpu.json --md results_cpu.md
     # Full CANFAR GPU 2048x2048 benchmark (optional real psflib/v1):
-    python bench_f6_test1.py --mode gpu-full --device cuda --psflib-dir /arc/projects/ots/adass2026/psflib/v1 \
+    python bench_f6_test1.py --mode gpu-full --device cuda --psflib-dir /arc/projects/astroai/torchsky/calib/psflib/v1 \
         --out results_gpu.json --md results_gpu.md
 """
 
@@ -400,7 +400,7 @@ def main() -> None:
     ap.add_argument(
         "--psflib-dir",
         default="",
-        help="Optional path to /arc/projects/ots/adass2026/psflib/v1 for real STPSF/WFC3 ePSFs.",
+        help="Optional path to /arc/projects/astroai/torchsky/calib/psflib/v1 for real STPSF/WFC3 ePSFs.",
     )
     ap.add_argument("--out", required=True, help="Output JSON path.")
     ap.add_argument("--md", default="", help="Optional Markdown summary path.")

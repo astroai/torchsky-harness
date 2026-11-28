@@ -7,13 +7,13 @@
 #   - --enable-exposure-shift (joint sub-pixel per-exposure astrometric refinement during Slide)
 #   - --allow-anisotropic-cov (exact SPD(2) elliptical covariance slide for galaxies & arcs)
 #   - Isolated per-run WCS copies in _clone_exposures
-# Versioned under /arc/projects/ots/adass2026/scripts/onesky_v7/test2_v2/.
+# Versioned under /arc/projects/astroai/torchsky/onesky/scripts/v7/test2_v2/.
 set -uo pipefail
 
 SUITE="${1:-${ONESKY_SUITE:-pure_noise}}"
-A=/arc/projects/ots/adass2026
-SCRIPTS=$A/scripts/onesky_v7/test2_v2
-OUT=$A/onesky_v7/test2_${SUITE}_v2
+ROOT=/arc/projects/astroai/torchsky
+SCRIPTS=$ROOT/onesky/scripts/v7/test2_v2
+OUT=$ROOT/onesky/v7/test2_${SUITE}_v2
 mkdir -p "$OUT" /scratch/job
 exec > >(tee -a "$OUT/session.log") 2>&1
 
@@ -43,9 +43,9 @@ fi
 echo "=== RUN TEST 2 v2 SUITE: $SUITE (${EXTRA_FLAGS[*]}) ==="
 /scratch/venvT2v2/bin/python -u /scratch/job/run_test2_detector.py \
   --suite "$SUITE" \
-  --splits-lmc "$A/scripts/onesky_v7/protocol_v2/splits_v2_LMC.json" \
-  --splits-smacs "$A/scripts/onesky_v7/protocol_v2/splits_v2_SMACS.json" \
-  --psflib-dir "$A/psflib/v1" \
+  --splits-lmc "$ROOT/onesky/scripts/v7/protocol_v2/splits_v2_LMC.json" \
+  --splits-smacs "$ROOT/onesky/scripts/v7/protocol_v2/splits_v2_SMACS.json" \
+  --psflib-dir "$ROOT/calib/psflib/v1" \
   --out-dir "$OUT" \
   --device cuda \
   --max-rounds 12 \
