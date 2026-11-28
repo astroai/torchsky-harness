@@ -148,3 +148,47 @@ def test_stage_s3c_real_planck_signed_tsz_detection_and_leave_one_freq_out() -> 
             f"(Planck peak={res['peak_xy_arcmin']}, X-ray ICM=({xr['icm_brightest']['x_arcsec']:.1f}\", {xr['icm_brightest']['y_arcsec']:.1f}\"))"
         )
         assert sep_am < 3.0
+
+
+HAS_GALEX = (SAMPLES_ROOT / "AIS_427_0001_sg47-fd-cnt.fits.gz").is_file() and (
+    SAMPLES_ROOT / "AIS_427_0001_sg47-nd-cnt.fits.gz"
+).is_file()
+
+
+@pytest.mark.skipif(not HAS_GALEX, reason="Local SMACS GALEX samples not present")
+def test_stage_s3d_real_galex_fuv_nuv_poisson_discovery() -> None:
+    """Real GALEX FUV (0.153 um) + NUV (0.227 um) low-count UV Poisson discovery on SMACS 0723."""
+    s2_dir = str(_HERE.parent / "stage_s2_union")
+    t7_dir = str(_HERE.parent / "test7_multi_instrument")
+    for p in (s2_dir, t7_dir):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    from audit_headers_s2 import SMACS_DEC0_DEG, SMACS_RA0_DEG
+    from multi_instrument_ops import run_poisson_stage1_solver
+    from space_loaders import GalexPoissonBundle, load_space_exposure
+
+    g_fuv = load_space_exposure(
+        str(SAMPLES_ROOT / "AIS_427_0001_sg47-fd-cnt.fits.gz"),
+        ra0_deg=SMACS_RA0_DEG,
+        dec0_deg=SMACS_DEC0_DEG,
+        band_idx=0,
+    )
+    g_nuv = load_space_exposure(
+        str(SAMPLES_ROOT / "AIS_427_0001_sg47-nd-cnt.fits.gz"),
+        ra0_deg=SMACS_RA0_DEG,
+        dec0_deg=SMACS_DEC0_DEG,
+        band_idx=1,
+    )
+    assert isinstance(g_fuv, GalexPoissonBundle) and isinstance(g_nuv, GalexPoissonBundle)
+    assert g_fuv.spec.counts.sum() > 1000.0 and g_nuv.spec.counts.sum() > 5000.0
+    cfg = Stage1Config(
+        k_sigma=5.0,
+        max_rounds=4,
+        max_births_per_round=16,
+        trial_orders_pix=(4.0, 2.0, 0.0),
+        device="cpu",
+        dtype="float64",
+    )
+    res = run_poisson_stage1_solver([g_fuv.spec, g_nuv.spec], cfg)
+    assert res["atoms"].n_atoms >= 2
+    assert int(np.sum(res["atoms"].is_point)) >= 2
