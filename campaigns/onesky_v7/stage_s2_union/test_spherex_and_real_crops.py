@@ -470,3 +470,51 @@ def test_evaluate_depth_preservation_runner_verdict() -> None:
     )
     assert out["verdict"] == "PASS"
     assert out["n_atoms_joint"] >= 4
+
+
+def test_smacs_four_latent_model_and_spherex_box_helpers() -> None:
+    """Verify the 4-latent SMACS spectral model, sky-box masking, and top-flux atom selection."""
+    from run_stage_s2_spherex_real import (
+        make_smacs_four_latent_spectral_model,
+        mask_exposure_to_sky_box,
+        select_top_flux_atoms,
+    )
+
+    m = make_smacs_four_latent_spectral_model()
+    assert m.K == 4
+    ln_lam, d_ln = make_shared_ln_lambda_grid(lam_min_um=0.72, lam_max_um=11.5)
+    bp = BandpassSet(
+        ln_lam=ln_lam,
+        d_ln_lam=d_ln,
+        trans=torch.ones((1, ln_lam.numel()), dtype=torch.float64),
+        names=["_g"],
+    )
+    z = torch.tensor([0.0, 0.39, 1.4], dtype=torch.float64)
+    s_nk, _ = m.normalized_observed_spectra(bp, z)
+    integrals = (s_nk * d_ln[None, None, :]).sum(dim=-1)
+    assert float(torch.max(torch.abs(integrals - 1.0)).item()) < 1e-12
+
+    wcs = LinearTangentWCS(H=16, W=16, pix_scale_arcsec=6.15)
+    exp = ExposureSpec(
+        name="spx_box",
+        y=np.zeros((16, 16)),
+        mask=np.ones((16, 16), dtype=bool),
+        var0=np.ones((16, 16)),
+        basis=make_gaussian_optical_psf(0.6, oversample=4, half_native=4),
+        wcs=wcs,
+    )
+    mask_exposure_to_sky_box(exp, half_arcsec=18.0)
+    n_in = int(np.sum(exp.mask))
+    assert 16 <= n_in <= 49
+
+    atoms = SkyAtoms(
+        pos_sky=np.zeros((5, 2)),
+        vel_sky=np.zeros((5, 2)),
+        cov_sky=np.zeros((5, 2, 2)),
+        is_point=np.ones(5, dtype=bool),
+        weights=np.array([[1.0], [50.0], [3.0], [20.0], [10.0]]),
+        birth_order=np.zeros(5, dtype=np.int64),
+    )
+    top2 = select_top_flux_atoms(atoms, 2)
+    assert top2.n_atoms == 2
+    assert np.allclose(top2.weights[:, 0], [50.0, 20.0])
