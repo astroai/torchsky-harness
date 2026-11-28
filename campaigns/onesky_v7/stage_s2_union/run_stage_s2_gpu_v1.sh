@@ -32,13 +32,16 @@ case "$MODE" in
     SHAL_INST="MIRI"; SHAL_FILT="F1000W"; HALF_ARCSEC="24.0"
     ;;
   spitzer_depth)
-    SHAL_INST="SPITZER_IRAC"; SHAL_FILT="IRAC_CH1"; HALF_ARCSEC="35.0"
+    SHAL_INST="SPITZER_IRAC"; SHAL_FILT="IRAC_CH1"; HALF_ARCSEC="24.0"
+    ;;
+  uvis_depth)
+    SHAL_INST="WFC3_UVIS"; SHAL_FILT="F606W"; HALF_ARCSEC="20.0"
     ;;
   acs_depth)
-    SHAL_INST="ACS_WFC"; SHAL_FILT="F814W"; HALF_ARCSEC="24.0"
+    SHAL_INST="ACS_WFC"; SHAL_FILT="F814W"; HALF_ARCSEC="20.0"
     ;;
   *)
-    echo "Unknown MODE=$MODE (expected miri_depth | spitzer_depth | acs_depth)" >&2
+    echo "Unknown MODE=$MODE (expected miri_depth | spitzer_depth | uvis_depth | acs_depth)" >&2
     exit 2
     ;;
 esac
