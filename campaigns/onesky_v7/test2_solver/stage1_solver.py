@@ -1151,14 +1151,15 @@ def _local_stamp_approx(
     dy = yy - py
     # Check if exact point: bilinearly shift k0_center directly!
     if float(np.max(np.abs(C_det))) <= 1e-12:
-        rk = k0_center.shape[0] // 2
-        fx = dx + rk
-        fy = dy + rk
+        hk, wk = k0_center.shape
+        rky, rkx = hk // 2, wk // 2
+        fx = dx + rkx
+        fy = dy + rky
         ix = np.floor(fx).astype(np.int32)
         iy = np.floor(fy).astype(np.int32)
         tx = fx - ix
         ty = fy - iy
-        ok = (ix >= 0) & (ix < 2 * rk) & (iy >= 0) & (iy < 2 * rk)
+        ok = (ix >= 0) & (ix < wk - 1) & (iy >= 0) & (iy < hk - 1)
         out = np.zeros((bh, bw), dtype=np.float64)
         if np.any(ok):
             ix0, iy0 = ix[ok], iy[ok]
@@ -1181,8 +1182,10 @@ def _local_stamp_approx(
 
 def _extract_centered_point_stamp(op: FreeFormFFTF6, half: int = 12) -> np.ndarray:
     k_zero = _trial_native_kernel_torch(op, 0.0).cpu().numpy().astype(np.float64)
-    k_c = np.roll(np.roll(k_zero, half, axis=0), half, axis=1)
-    return k_c[: 2 * half + 1, : 2 * half + 1].copy()
+    hy = min(half, max(0, (k_zero.shape[0] - 1) // 2))
+    hx = min(half, max(0, (k_zero.shape[1] - 1) // 2))
+    k_c = np.roll(np.roll(k_zero, hy, axis=0), hx, axis=1)
+    return k_c[: 2 * hy + 1, : 2 * hx + 1].copy()
 
 
 def _upgrade_blend_gain_map(
@@ -1827,9 +1830,12 @@ def _step_slide(
     sig_atom0 = np.sqrt(
         0.5 * np.maximum(cur.cov_sky[:, 0, 0] + cur.cov_sky[:, 1, 1], 0.0)
     )
-    sig_eff0 = np.maximum(sig_atom0, 0.50 * ref_scale)
-    H_shift_exp = np.full(
-        len(exposures), 4.0 / (ref_scale * ref_scale), dtype=np.float64
+    H_shift_exp = np.array(
+        [
+            4.0 / (float(getattr(e.wcs, "pix_scale_arcsec", ref_scale)) ** 2)
+            for e in exposures
+        ],
+        dtype=np.float64,
     )
     for e_idx, (exp, w_e, (p_xy, C_det, _, f_fac)) in enumerate(
         zip(exposures, w_eff_list, det_coords)
@@ -1842,7 +1848,9 @@ def _step_slide(
         w2_Ie = (cur.weights[:, exp.band_idx] ** 2) * I_e
         w2_I_tot += w2_Ie
         if do_shift:
-            H_shift_exp[e_idx] += float(np.sum(0.5 * w2_Ie / (sig_eff0 * sig_eff0)))
+            exp_sc = float(getattr(exp.wcs, "pix_scale_arcsec", ref_scale))
+            sig_eff_e = np.maximum(sig_atom0, 0.50 * exp_sc)
+            H_shift_exp[e_idx] += float(np.sum(0.5 * w2_Ie / (sig_eff_e * sig_eff_e)))
 
     base_2nll = _weighted_nll_2x(exposures, cur_models, w_eff_list)
     step_scale = 1.0
@@ -1902,14 +1910,19 @@ def _step_slide(
         ]
         if do_shift:
             ds_raw = -g_shift_exp / H_shift_exp[:, None]
-            # §2.10 zero-mean frame gauge across exposures so the sky frame never drifts!
-            ds_raw = ds_raw - np.mean(ds_raw, axis=0, keepdims=True)
+            # §2.10 Fisher-weighted zero-mean frame gauge across exposures: orthogonal projection
+            # in the astrometric Fisher metric so deep sharp exposures anchor the sky frame and
+            # shallower/coarser instruments cannot drag the shared frame!
+            w_gauge = H_shift_exp / max(float(np.sum(H_shift_exp)), 1e-30)
+            ds_raw = ds_raw - np.sum(w_gauge[:, None] * ds_raw, axis=0, keepdims=True)
             ds_norm = np.hypot(ds_raw[:, 0], ds_raw[:, 1])
             ds_cap = 0.35 * ref_scale
             dshift_step = (
                 ds_raw * np.minimum(1.0, ds_cap / np.maximum(ds_norm, 1e-30))[:, None]
             )
-            dshift_step = dshift_step - np.mean(dshift_step, axis=0, keepdims=True)
+            dshift_step = dshift_step - np.sum(
+                w_gauge[:, None] * dshift_step, axis=0, keepdims=True
+            )
 
         dv_step = np.zeros((N, 2), dtype=np.float64)
         if do_vel:

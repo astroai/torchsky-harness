@@ -615,6 +615,7 @@ def _xcorr_shift_2d(
     radius_px: int,
     min_peak: float = 0.05,
     min_ratio: float = 1.35,
+    excl_px: int = 4,
 ) -> dict[str, Any]:
     """Masked normalized cross-correlation (Padfield 6-FFT) on identical grid (ny, nx)."""
     ny, nx = ref_hp.shape
@@ -671,8 +672,9 @@ def _xcorr_shift_2d(
     dy_i = py - R
     dx_i = px - R
 
-    # Second peak outside 4-px exclusion radius
-    excl = ((ly.cpu().numpy() - dy_i) ** 2 + (lx.cpu().numpy() - dx_i) ** 2) <= 16
+    # Second peak outside exclusion radius (wide enough to clear extended galaxy / MIRI cores!)
+    er2 = int(excl_px) * int(excl_px)
+    excl = ((ly.cpu().numpy() - dy_i) ** 2 + (lx.cpu().numpy() - dx_i) ** 2) <= er2
     second = float(np.max(np.where(excl, -2.0, ncc_np)))
     ratio = peak / max(second, 1e-6) if second > 0 else 99.0
 
@@ -690,7 +692,10 @@ def _xcorr_shift_2d(
             ddy = float(np.clip(0.5 * (l0 - r0) / denom, -0.5, 0.5))
 
     at_edge = math.hypot(dx_i, dy_i) >= R - 1.5
-    ok = (peak >= min_peak) and (ratio >= min_ratio) and (not at_edge)
+    ok = (
+        ((peak >= min_peak) and (ratio >= min_ratio))
+        or ((peak >= 0.45) and (ratio >= 1.15))
+    ) and (not at_edge)
     return {
         "ok": bool(ok),
         "dx_px": float(dx_i + ddx),
@@ -797,6 +802,7 @@ def register_exposures_xcorr(
     ref_img, ref_ok_np = _project_to_grid(ref)
     ref_hp, ref_ok = _high_pass_torch(ref_img, ref_ok_np, dx_grid, dev)
     rad_px = max(6, int(math.ceil(search_radius_arcsec / min(dx_grid, dy_grid))))
+    excl_px = max(4, min(rad_px // 2, int(round(1.0 / max(min(dx_grid, dy_grid), 1e-3)))))
 
     reports: list[dict[str, Any]] = []
     for idx, exp in enumerate(exposures):
@@ -814,7 +820,9 @@ def register_exposures_xcorr(
             continue
         mov_img, mov_ok_np = _project_to_grid(exp)
         mov_hp, mov_ok = _high_pass_torch(mov_img, mov_ok_np, dx_grid, dev)
-        res = _xcorr_shift_2d(ref_hp, ref_ok, mov_hp, mov_ok, radius_px=rad_px)
+        res = _xcorr_shift_2d(
+            ref_hp, ref_ok, mov_hp, mov_ok, radius_px=rad_px, excl_px=excl_px
+        )
         # Sign check: corr(A, B)[lag] = sum_r A(r) B(r + lag).
         # If target WCS places a star at r_wrong = r_true + err (so mov.wcs.sky_to_pixel(r_true + err) = p_star),
         # then B(r) peaks at r_true + err, i.e. B(r) = A(r - err).

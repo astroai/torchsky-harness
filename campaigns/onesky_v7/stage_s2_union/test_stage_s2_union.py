@@ -730,3 +730,39 @@ def test_depth_preservation_do_no_harm_gate_deep_plus_shallow() -> None:
         f"Joint failed to preserve/improve shallow band: dlpd={dlpd_shal:.4f}, "
         f"chi2_only={chi2_shal_only:.3f}, chi2_joint={chi2_shal_joint:.3f}"
     )
+
+
+def test_multiscale_stamp_bounds_and_xcorr_extended_core_regression() -> None:
+    """Regression tests for real-data Stage S2 v3 catches:
+    1. `_local_stamp_approx` + `_extract_centered_point_stamp` on coarse 16x16 / 40x40 Spitzer cutouts
+       must never raise IndexError on even-sized or small point kernels.
+    2. `_xcorr_shift_2d` with physical 1.0\" exclusion radius must accept shifted extended cores.
+    """
+    import torch
+    from candidate_b_freeform import FreeFormFFTF6
+    from psf_models import make_gaussian_optical_psf
+    from real_loader import _xcorr_shift_2d
+    from stage1_solver import _extract_centered_point_stamp, _local_stamp_approx
+
+    # 1. Small/even-sized stamp bounds (Spitzer 40x40 / 16x16)
+    basis = make_gaussian_optical_psf(1.0, oversample=3, half_native=6, with_modes=False)
+    op_small = FreeFormFFTF6(basis, 16, 16, device="cpu", dtype=torch.float32)
+    k0c = _extract_centered_point_stamp(op_small, half=12)
+    assert k0c.shape[0] % 2 == 1 and k0c.shape[1] % 2 == 1
+    st = _local_stamp_approx(k0c, 16, 16, 7.2, 7.8, np.zeros((2, 2)), 0, 16, 0, 16)
+    assert st.shape == (16, 16) and np.all(np.isfinite(st))
+    # Even explicit even-shaped kernel must stay strictly in-bounds
+    k0_even = np.ones((16, 16), dtype=np.float64) / 256.0
+    st2 = _local_stamp_approx(k0_even, 40, 40, 20.0, 20.0, np.zeros((2, 2)), 0, 40, 0, 40)
+    assert st2.shape == (40, 40) and np.all(np.isfinite(st2))
+
+    # 2. Extended galaxy core shifted by (-3, +2) px (broad shoulder at r=4px!) must register ok=True
+    yy, xx = np.mgrid[0:128, 0:128].astype(np.float64)
+    ref = np.exp(-0.5 * ((xx - 64.0) ** 2 + (yy - 64.0) ** 2) / 5.5**2)
+    mov = np.exp(-0.5 * ((xx - 61.0) ** 2 + (yy - 66.0) ** 2) / 6.0**2)
+    t_ref = torch.as_tensor(ref - ref.mean(), dtype=torch.float32)
+    t_mov = torch.as_tensor(mov - mov.mean(), dtype=torch.float32)
+    ok_m = torch.ones((128, 128), dtype=torch.bool)
+    res = _xcorr_shift_2d(t_ref, ok_m, t_mov, ok_m, radius_px=20, excl_px=10)
+    assert res["ok"], f"Expected shifted extended core to register ok=True, got {res}"
+    assert abs(res["dx_px"] - (-3.0)) < 0.3 and abs(res["dy_px"] - 2.0) < 0.3

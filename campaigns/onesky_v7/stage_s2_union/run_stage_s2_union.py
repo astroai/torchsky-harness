@@ -395,16 +395,23 @@ def main() -> None:
                 continue
             if r["instrument"] != inst or r["filter"] != filt:
                 continue
-            loaded = load_space_exposure(
-                r["path"],
-                ra0_deg=a.ra0,
-                dec0_deg=a.dec0,
-                chip_extver=int(r.get("chip_extver", 1)),
-                psflib_dir=psflib,
-                band_idx=band_idx,
-                unit_key=str(sp["exposure_unit"].get(r["rootname"], r["rootname"])),
-                store_dtype="float32",
-            )
+            try:
+                loaded = load_space_exposure(
+                    r["path"],
+                    ra0_deg=a.ra0,
+                    dec0_deg=a.dec0,
+                    chip_extver=int(r.get("chip_extver", 1)),
+                    psflib_dir=psflib,
+                    band_idx=band_idx,
+                    unit_key=str(sp["exposure_unit"].get(r["rootname"], r["rootname"])),
+                    store_dtype="float32",
+                )
+            except Exception as exc:
+                print(
+                    f"[stage_s2] Skipping uncalibrated/unreadable {r['rootname']}: {exc}",
+                    flush=True,
+                )
+                continue
             cropped = crop_exposure_around_sky(
                 loaded, ra_deg=a.ra0, dec_deg=a.dec0, half_arcsec=a.half_arcsec
             )

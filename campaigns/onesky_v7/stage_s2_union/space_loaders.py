@@ -522,7 +522,16 @@ def load_hst_exposure(
 
     photfnu = float(hs.get("PHOTFNU") or h0.get("PHOTFNU") or 0.0)
     if photfnu <= 0.0:
-        photflam = float(hs.get("PHOTFLAM") or h0.get("PHOTFLAM") or 0.0)
+        chip_key = f"PHTFLAM{chip_extver}"
+        photflam = float(
+            hs.get("PHOTFLAM")
+            or h0.get("PHOTFLAM")
+            or hs.get(chip_key)
+            or h0.get(chip_key)
+            or hs.get("PHTFLAM1")
+            or h0.get("PHTFLAM1")
+            or 0.0
+        )
         photplam = float(
             hs.get("PHOTPLAM")
             or h0.get("PHOTPLAM")
