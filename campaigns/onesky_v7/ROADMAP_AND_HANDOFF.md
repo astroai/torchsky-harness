@@ -1,0 +1,101 @@
+# One Sky v7 — Handoff, Verified Status & Roadmap (`experiments/onesky_v7/`)
+
+**Last updated:** 2026-11-28 (private repo `sfabbro/torchsky-lab`, branch `onesky`)  
+**Verified test suite:** `74/74 PASS` (`ruff check experiments/onesky_v7/` clean)  
+**Canonical CANFAR / ARC root:** `/arc/projects/astroai/torchsky/` (`arc:projects/astroai/torchsky/` or `vos:astroai/torchsky/`)
+
+> **Privacy & Storage Guards**
+> - Keep all One Sky v7 code and results strictly inside private `sfabbro/torchsky-lab` (`onesky`) and `/arc/projects/astroai/torchsky/`. Never copy One Sky code or jargon into public `torchsky` or `torchsky-harness`, and never write to `/arc/projects/ots/`.
+> - Use Pixi (`PYTHONNOUSERSITE=1 OMP_NUM_THREADS=2 pixi run --manifest-path /Users/fabbros/src/astroai/torchsky/pixi.toml -e test -- ...`). Never run `pytest -n auto` on macOS.
+> - Leave all non-`os3-*` / `torchsky-*` CANFAR sessions untouched. Never print or copy `~/.ssl/cadcproxy.pem`.
+
+---
+
+## 1. Completed & Verified Module Matrix
+
+| Module | Directory | Status | Tests | Key Verified Result |
+|---|---|---|---:|---|
+| **Protocol v2** | `protocol_v2/` | **DONE** | 7/7 | Full header audit (SMACS 209 + LMC 1,032), frozen splits, rare-event quarantine scorer |
+| **Test 1 (`F6`)** | `test1_f6/` | **DONE (CANFAR H100)** | 10/10 | Winner `FreeFormFFTF6` ($O=3, \sigma_g=0.95$) verified on `2048×2048` H100 |
+| **Test 2 (Stage One)** | `test2_solver/` | **LOCAL DONE; H100 `v4` RUNNING** | 18/18 | `test2_v4` Per-Band Exact-Quadratic PBB (`4.81×` CPU / `2.35×` real H100, `10×–3,850×` tighter KKT); `pure_noise` PASS (`0` false births); Fisher-weighted frame gauge; SPD(2) ellipses; multi-band `active_mask`; real HST Check 0c (`chi2/N 39.7→5.2`, `5.69 mas/yr`) |
+| **Test 3 (Spectra)** | `test3_spectra/` | **DONE (CPU + REAL GPU IN S2)** | 5/5 | Rest-frame latents `(F1)` + fixed dataset-wide `ref_rest_ln_grid`, Schur-complement marginal init + pairwise swap + L-BFGS-B; joint JWST + 102-ch SPHEREx deblending (`|dz|/(1+z) < 0.015`) |
+| **Test 4 (Predictor)** | `test4_predictor/` | **DONE (CPU)** | 3/3 | Cross-scale predictor `(F8)`, prior-odds `(F9)` Form A vs Form B, Continuation & Surprise Map |
+| **Test 5 (Depth/Res)** | `test5_depth_resolution/` | **DONE (CPU)** | 2/2 | Fold-A/B depth & super-Nyquist 2D Fourier coherence (`coh_AB = 0.933` vs bilinear `0.017`) |
+| **Test 6 (Record)** | `test6_measurement/` | **DONE (CPU)** | 5/5 | Measurement of Record `(F12)–(F14)`, coupled correlated noise $W_e = N_e^{-1}$ (`W_apply`), detector non-linearity linearization $f'(\mu_C)$ |
+| **Test 7 (Multi-Inst)** | `test7_multi_instrument/` | **DONE (CPU + REAL IN S3)** | 7/7 | Radio `InterferometerF6`, X-ray `PoissonCounts`, Full Stokes `(I,Q,U,V)` PSD cone + Jones/Mueller + Faraday rotation |
+| **Stage S1 Bridge** | `stage_s1_bridge/` | **LIVE RUN DONE (`m0wiphtm`)** | 3/3 | Pixel-matched `onesky_v3` `xpred` ↔ `onesky_v7` Protocol v2 scorer (`native_var` + `common_var`); scored `v7_static_s1` (`rc=0`, `68s`); ready to re-score full `v4` Motion + Arm 2b |
+| **Stage S2 Multi-Space** | `stage_s2_union/` | **DONE ON CANFAR H100** | 10/10 | 4,022-exposure SMACS audit (`pqhpojds`); **Depth-Preservation `MIRI F1000W` PASS (4/4)** (`headline >=5` improved `chi2 4.203→4.198`) & **`20×` coarser `Spitzer IRAC Ch1` PASS (4/4)** (`1,955/1,956` atoms preserved); **Real JWST + 66 SPHEREx LVF** (`-38%` held-out `chi2`, `1.65×` unseen `F200W`, 11/18 blind NED spec-z matches to `7–112 mas`) |
+| **Stage S3 Multi-Physics** | `stage_s3_multiphysics/` | **DONE & VERIFIED ON REAL DATA** | 4/4 | 10-mission SMACS 0723 (`0.5 keV` → `3 mm`): 3-band X-ray Poisson (`Chandra+XMM → EPN`, `Delta 2lnL=+5598.8`, `74.8σ`), GALEX UV Poisson (`3` pts), 6-band joint PBB `0.59–22.2 μm` BCG SED (`121` atoms), AllWISE `W1–W4` (`47` atoms), Planck PR3 signed tSZ (`SNR=16.00σ`, `0.45'` X-ray alignment, `-80.2%/-97.1%` held-out `143/100 GHz` MSE drop) |
+
+**Verify everything locally in one command:**
+```bash
+PYTHONNOUSERSITE=1 OMP_NUM_THREADS=2 pixi run --manifest-path /Users/fabbros/src/astroai/torchsky/pixi.toml -e test -- \
+  pytest -n 2 -q /Users/fabbros/src/astroai/torchsky-lab/experiments/onesky_v7/
+```
+
+---
+
+## 2. Live CANFAR H100 GPU Jobs (Snapshot 2026-11-28 18:29 local)
+
+| Session ID | Name | Suite (`test2_v4` PBB) | Output Path on ARC | Status at Handoff |
+|---|---|---|---|---|
+| `tyo2cx9y` | `os3-t2v4-smacs` | `smacs_joint` (Static S1/S2 → Motion F2 S1/S2 → Arm 2b → Fold-A) | `/arc/projects/astroai/torchsky/onesky/v7/test2_v4/smacs_joint/` | **Running** — Static S1 Round 10/12 (`4,222` atoms, `710` pts, `2nll=49.52B`, `kkt=36`, `802s/rd`) |
+| `wtzr9ugo` | `os3-t2v4-lmc` | `lmc_f277w` (Arm 2a S1/S2 → Arm 2b → Fold-A) | `/arc/projects/astroai/torchsky/onesky/v7/test2_v4/lmc_f277w/` | **Running** — Arm 2a S1 Round 5/12 (`2,061` atoms, `1,045` sharp stars, `2nll=119.85B`, zero NaNs) |
+
+Check progress:
+```bash
+canfar ps
+canfar logs tyo2cx9y | tail -n 20
+canfar logs wtzr9ugo | tail -n 20
+```
+
+---
+
+## 3. Immediate Next Steps (When `tyo2cx9y` & `wtzr9ugo` Complete)
+
+1. **Harvest & Score Full `v4` Test 2 Outputs (`smacs_joint` + `lmc_f277w`):**
+   - Inspect `/arc/projects/astroai/torchsky/onesky/v7/test2_v4/{smacs_joint,lmc_f277w}/summary_*.json`.
+   - Generate the consolidated Test 2 report via `test2_solver/build_test2_report.py`.
+2. **Run Full `onesky_v3` ↔ `onesky_v7` (`v4`) Protocol v2 Bridge (Static + Motion F2 + Arm 2b):**
+   - On CANFAR (or headless batch job using `stage_s1_bridge/run_v3_v7_bridge_v2.sh` already staged at `/arc/projects/astroai/torchsky/onesky/scripts/v7/stage_s1_bridge/`):
+   ```bash
+   # SMACS (compares archived v3_ctrl & v3_full_p3 vs v4 Static, Motion F2, and Arm 2b):
+   bash /arc/projects/astroai/torchsky/onesky/scripts/v7/stage_s1_bridge/run_v3_v7_bridge_v2.sh \
+     smacs_joint \
+     /arc/projects/astroai/torchsky/onesky/v7/test2_v4/smacs_joint \
+     /arc/projects/astroai/torchsky/onesky/v7/bridge_v3_vs_v7_smacs_v4
+
+   # LMC (compares archived v3 LMC fits vs v4 Arm 2a & Arm 2b):
+   bash /arc/projects/astroai/torchsky/onesky/scripts/v7/stage_s1_bridge/run_v3_v7_bridge_v2.sh \
+     lmc_f277w \
+     /arc/projects/astroai/torchsky/onesky/v7/test2_v4/lmc_f277w \
+     /arc/projects/astroai/torchsky/onesky/v7/bridge_v3_vs_v7_lmc_v4
+   ```
+   - Compare directly against the completed `v3` FISTA static baseline in `/arc/projects/astroai/torchsky/onesky/v7/bridge_v3_vs_v7_smacs_static_seed1/` (where `NIRCAM/F277W` `5–20` already reached `nmad=0.950`, `chi2=1.190` and the gap lived cleanly in bright `20–50` cores `chi2=4.88` due to fixed PSF + static sky + unconverged FISTA `kkt=20,000`).
+
+---
+
+## 4. Prioritized Engineering & Science Roadmap
+
+### Near-Term (High Impact, Small Scope)
+1. **Per-Band Birth Quota for Multi-Depth Joint Fits (`stage1_solver.py`):**
+   - *Motivation:* In `stage_s2_miri_depth_v4` and `stage_s2_spitzer_depth_v4`, deep NIRCam `F277W` passed Do-No-Harm `4/4`, but saturated all 256 births/round so held-out shallow-band `chi2_joint > chi2_shallow_only` (`11.8→43.7` MIRI, `483→6681` Spitzer).
+   - *Fix:* Reserve a modest per-band birth quota (or top-per-band birth merge) so MIRI/Spitzer-only sources and PSF wings can birth cleanly without degrading NIRCam.
+2. **Learned `(F1)` Rest-Frame Spectral Latents on Real SMACS + SPHEREx (`stage_s2_union/`):**
+   - *Motivation:* Real SMACS + 66 SPHEREx LVF matched 11/18 blind atoms to NED spec-z (`7–112 mas`), but showed a `+0.25` upward $z$ bias on quiescent $z=0.39$ cluster galaxies traced directly to frozen hand-typed Gaussian-comb templates (`1.35 μm` vs true `1.60 μm` $H^-$ bump).
+   - *Fix:* Unfreeze and optimize the low-rank rest-frame `(F1)` latent spectra jointly with redshifts on the 416 `train` SPHEREx + JWST exposures, then re-score blindly against the 273 NED spec-z catalog and unseen `F200W`.
+3. **Calibrated `WFC3_UVIS` Optical Depth Gate (`stage_s2_union/`):**
+   - *Motivation:* All 8 `train` `WFC3_UVIS` rows in `splits_s2_SMACS_UNION.json` were archival `BUNIT=COUNTS` files missing `PHOTFLAM`, while the 12 calibrated `ELECTRONS` UVIS FLCs landed in `tune`/`untouched`.
+   - *Fix:* Exclude uncalibrated `COUNTS` files missing `PHOTFLAM` during split generation so `uvis_depth` runs with calibrated `train` + `tune` exposures.
+4. **Single-Exposure `ift802auq` Parity Check in Bridge (`stage_s1_bridge/`):**
+   - Confirm the origin of the `median_abs_diff = 8.6e-4, max_abs_diff = 9.0` difference between raw `ift802auq_flt.fits` and archived `v3` `xpred` (likely DQ/cosmic-ray masking or per-exposure sky offset).
+
+### Medium-Term (Scaling Beyond SMACS 0723)
+5. **Full-Field Tiled Halo + Stage-Two Predictor `(F8)/(F9)` + Measurement of Record `(F12)–(F14)` on Real GPU Data:**
+   - Connect real full-detector Stage-One `test2_v4` outputs to `test4_predictor` (Continuation & Surprise Map) and `test6_measurement` (unit-free kept shares + correlated `1/f` noise $W_e = N_e^{-1}$).
+6. **Optional SMACS Multi-Physics Extensions (`stage_s3_multiphysics/`):**
+   - Add `eROSITA-DE DR1` wide-field X-ray tile, `1,527`-frame `NEOWISE-R` 14-year mid-IR time domain, and `TESS` Southern CVZ FFI (`21"/px`) pinned by JWST positions.
+7. **2 sq deg COSMOS Multi-Mission Benchmark:**
+   - Verified live: **Euclid DR1-Foundation** already has `1,330` calibrated frames on COSMOS (`464 VIS`, `288 Y`, `289 J`, `289 H`) to pair with COSMOS-Web JWST, HST ACS, Spitzer, SPHEREx, Chandra/XMM, and VLA/MeerKAT radio visibilities (`InterferometerF6`).
+8. **Public `torchsky` Upstream Candidate (User Review Required):**
+   - `pixel_integration="quadrature"` in public `torchsky/src/torchsky/scene/gaussians.py` (`8,000×` more accurate at $\sigma = 0.5$ px, `60 passed`, `typecheck` + `api-manifest-check` clean, zero One Sky jargon) remains uncommitted on `torchsky` `main` awaiting user review/PR approval.
