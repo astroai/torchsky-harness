@@ -25,7 +25,7 @@ for _p in (str(_HERE), str(_P2_DIR), str(_T1_DIR), str(_T2_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from real_loader import load_real_exposure  # noqa: E402
+from real_loader import load_real_exposure, register_exposures_xcorr  # noqa: E402
 from run_test2_detector import (  # noqa: E402
     _clone_exposures,
     _predict_heldout_exposure,
@@ -100,8 +100,8 @@ def main() -> None:
     )
     ap.add_argument(
         "--summary",
-        required=True,
-        help="Test 2 summary JSON carrying exact per-exposure registration shifts.",
+        default="",
+        help="Optional Test 2 summary JSON carrying exact per-exposure registration shifts (falls back to live xcorr vs train ref).",
     )
     ap.add_argument(
         "--psflib-dir",
@@ -133,7 +133,11 @@ def main() -> None:
     a = ap.parse_args()
 
     sp = json.loads(Path(a.splits).read_text())
-    summary = json.loads(Path(a.summary).read_text())
+    summary = (
+        json.loads(Path(a.summary).read_text())
+        if (a.summary and Path(a.summary).is_file())
+        else {}
+    )
     allowed_roots = set(sp["splits"][a.allowed_split])
     by_root = {str(e["rootname"]): e for e in sp["exposures"]}
 
@@ -256,6 +260,31 @@ def main() -> None:
             "n_valid": int(np.sum(ok)),
         }
         eval_exps.append((root, exp))
+
+    if not reg_shifts and ref_recs:
+        r0 = ref_recs[0]
+        ref_exp = load_real_exposure(
+            r0["path"],
+            ra0_deg=ra0,
+            dec0_deg=dec0,
+            psflib_dir=a.psflib_dir,
+            band_idx=band_map[(r0["instrument"], r0["detector"], r0["filter"])],
+            readout_mode=str(r0.get("readout_mode", "UNKNOWN")),
+            unit_key=str(r0.get("visit_key", r0["rootname"])),
+            model_err_frac=0.015,
+            rare_event_tail=False,
+            store_dtype="float32",
+        )
+        reg_reps = register_exposures_xcorr(
+            [ref_exp] + [e for _, e in eval_exps],
+            ref_idx=0,
+            search_radius_arcsec=3.5,
+            device=a.device,
+        )
+        print(
+            f"[v3_v7_bridge] Live xcorr registered {sum(1 for r in reg_reps[1:] if r.get('ok'))}/{len(eval_exps)} held-out exposures vs train ref",
+            flush=True,
+        )
 
     # Render every saved onesky_v7 checkpoint onto the matched exposures & slice to exact v3 windows
     eval_cfg = Stage1Config(device=a.device, dtype="float32")
