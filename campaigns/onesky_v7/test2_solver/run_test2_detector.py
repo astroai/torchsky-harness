@@ -68,6 +68,7 @@ from stage1_solver import (  # noqa: E402
     _compute_effective_weights,
     _fit_weights_convex,
     _render_exposure,
+    model_variance,
     run_stage1_solver,
 )
 
@@ -103,6 +104,8 @@ def _clone_exposures(
                 epoch_yr=e.epoch_yr,
                 gain_inv=e.gain_inv,
                 model_err_frac=e.model_err_frac,
+                var0_level=e.var0_level,
+                var0_photon=e.var0_photon,
                 rare_event_tail=e.rare_event_tail,
                 pi_tail=e.pi_tail,
                 kappa_tail=e.kappa_tail,
@@ -314,9 +317,7 @@ def _predict_heldout_exposure(
     else:
         bg = 0.0
     mu = sky_img + bg
-    mu_pos = np.maximum(mu, 0.0)
-    V = exp.var0 + exp.gain_inv * mu_pos + (exp.model_err_frac**2) * (mu_pos * mu_pos)
-    V = np.maximum(V, 1e-30)
+    V = np.maximum(model_variance(exp, mu), 1e-30)
     return mu, V
 
 
@@ -664,6 +665,46 @@ def _compute_tune_cross_power(
     return radial_cross_power(ra, rb, oka & okb, n_bins=8)
 
 
+def _fit_frame_record(
+    fit_exps: list[ExposureSpec],
+    ref_name: str,
+    tune_exps: list[ExposureSpec],
+    reg_reports: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """The shifts a fit gave its exposures, and where held-out exposures sit in its frame.
+
+    An exposure sees the sky position r at pixel P(r + s). Before a fit, s is the offset found
+    by cross-correlation against the reference exposure, whose own s is 0. The fit moves every
+    training s, the reference's included. A held-out exposure registered against the reference
+    is therefore at its cross-correlation offset plus the shift the fit gave the reference.
+    """
+    fit_shifts = {
+        e.name: [float(v) for v in getattr(e.wcs, "extra_shift_sky", (0.0, 0.0))]
+        for e in fit_exps
+    }
+    s_ref = fit_shifts.get(ref_name, [0.0, 0.0])
+    ok_by_name = {str(r.get("name", "")): bool(r.get("ok", False)) for r in reg_reports}
+    reports = []
+    for e in tune_exps:
+        sx, sy = (float(v) for v in getattr(e.wcs, "extra_shift_sky", (0.0, 0.0)))
+        reports.append(
+            {
+                "name": e.name,
+                "ok": ok_by_name.get(e.name, False),
+                "dX_arcsec": sx + s_ref[0],
+                "dY_arcsec": sy + s_ref[1],
+                "dX_xcorr_arcsec": sx,
+                "dY_xcorr_arcsec": sy,
+            }
+        )
+    return {
+        "reference_exposure": ref_name,
+        "reference_shift_fit_arcsec": s_ref,
+        "train_shifts_fit_arcsec": fit_shifts,
+        "registration": {"frame": "fit", "reports": reports},
+    }
+
+
 def _save_atoms_npz(path: Path, res: Stage1Result) -> None:
     d: dict[str, Any] = {
         "pos_sky": res.atoms.pos_sky,
@@ -674,6 +715,8 @@ def _save_atoms_npz(path: Path, res: Stage1Result) -> None:
         "birth_order": res.atoms.birth_order,
         "bg": res.bg,
     }
+    if res.atoms.birth_round is not None:
+        d["birth_round"] = res.atoms.birth_round
     if res.atoms.active_mask is not None:
         d["active_mask"] = res.atoms.active_mask
     if getattr(res, "exposure_shifts", None) is not None:
@@ -712,11 +755,7 @@ def _plot_suite_diagnostics(
     )
     y_cut = np.arcsinh((ref_exp.y[sl] - bg) / (3.0 * max(sig, 1e-9)))
     m_cut = np.arcsinh((model_img[sl] - bg) / (3.0 * max(sig, 1e-9)))
-    v_cut = (
-        ref_exp.var0[sl]
-        + ref_exp.gain_inv * np.maximum(model_img[sl], 0.0)
-        + (ref_exp.model_err_frac**2) * np.maximum(model_img[sl], 0.0) ** 2
-    )
+    v_cut = model_variance(ref_exp, model_img)[sl]
     pull_cut = np.where(
         ref_exp.mask[sl],
         (ref_exp.y[sl] - model_img[sl]) / np.sqrt(np.maximum(v_cut, 1e-30)),
@@ -950,7 +989,8 @@ def run_suite_pure_noise(args: argparse.Namespace) -> dict[str, Any]:
             f"| {sr['seed']} | {sr['n_exposures']} | {sr['false_births_total']} "
             f"| {sr['false_births_per_arcmin2']:.4f} | {cert['max_trial_excess']:+.3f} "
             f"| {sr['mean_pull']:+.2e} ({sr['expected_mean_pull_se']:.1e}) "
-            f"| {sr['std_pull']:.5f} | {cert['converged']} | {sr['wall_s']:.1f} |"
+            f"| {sr['std_pull']:.5f} | {cert['converged']} ({cert.get('stop_reason', '?')})"
+            f" | {sr['wall_s']:.1f} |"
         )
     (out_dir / "pure_noise_summary.md").write_text("\n".join(md_lines) + "\n")
     return summary
@@ -1046,6 +1086,7 @@ def run_suite_lmc_f277w(args: argparse.Namespace) -> dict[str, Any]:
 
     max_rounds = 4 if args.smoke else args.max_rounds
     max_bpr = 128 if args.smoke else args.max_births_per_round
+    max_bpr = None if max_bpr < 0 else max_bpr  # negative: no cap (section 2.6)
     t0_yr = float(np.mean([e.epoch_yr for e in train_exps]))
 
     base_cfg = dict(
@@ -1222,13 +1263,7 @@ def run_suite_lmc_f277w(args: argparse.Namespace) -> dict[str, Any]:
         ref_mu, ref_v = _project_coadd_to_exposure(
             coadd_sb, coadd_ok, coadd_bounds, exp, device=args.device
         )
-        ref_mu_pos = np.maximum(ref_mu, 0.0)
-        ref_var = np.maximum(
-            exp.var0
-            + exp.gain_inv * ref_mu_pos
-            + (exp.model_err_frac**2) * (ref_mu_pos * ref_mu_pos),
-            1e-30,
-        )
+        ref_var = np.maximum(model_variance(exp, ref_mu), 1e-30)
         datums.append(
             ExposureDatum(
                 name=exp.name,
@@ -1455,6 +1490,7 @@ def run_suite_smacs_joint(args: argparse.Namespace) -> dict[str, Any]:
 
     max_rounds = 4 if args.smoke else args.max_rounds
     max_bpr = 128 if args.smoke else args.max_births_per_round
+    max_bpr = None if max_bpr < 0 else max_bpr  # negative: no cap (section 2.6)
     t0_yr = float(np.mean(epochs))
 
     base_cfg = dict(
@@ -1483,6 +1519,36 @@ def run_suite_smacs_joint(args: argparse.Namespace) -> dict[str, Any]:
         exps_st1, Stage1Config(**base_cfg, enable_motion=False, learn_kernel=False)
     )
     _save_atoms_npz(out_dir / "smacs_static_seed1.npz", res_st1)
+    # The certificate, the per-round history and the frame of this fit, beside the saved atoms
+    try:
+        train_xcorr = {
+            e.name: [float(v) for v in getattr(e.wcs, "extra_shift_sky", (0.0, 0.0))]
+            for e in train_exps
+        }
+        fit_rec = _fit_frame_record(exps_st1, train_exps[0].name, tune_exps, reg_all)
+        fit_rec.update(
+            suite="smacs_joint",
+            arm="static_seed1",
+            certificate=res_st1.stopping_certificate,
+            train_shifts_xcorr_arcsec=train_xcorr,
+            registration_xcorr=reg_all,
+            n_train=len(train_exps),
+            n_tune=len(tune_exps),
+        )
+        (out_dir / "smacs_static_seed1_fit.json").write_text(
+            json.dumps(fit_rec, indent=1, default=_json_default)
+        )
+    except Exception as exc:  # the saved atoms must not depend on this record
+        print(f"[smacs_joint] fit record not written: {exc!r}", flush=True)
+    if getattr(args, "only_static_seed1", False):
+        cert = res_st1.stopping_certificate
+        print(
+            f"[smacs_joint] static seed 1 alone: {cert['n_atoms']} atoms, {cert['rounds']} rounds,"
+            f" stop={cert['stop_reason']} converged={cert['converged']}"
+            f" excess={cert['max_trial_excess']:+.2f}",
+            flush=True,
+        )
+        return {"suite": "smacs_joint", "arm": "static_seed1", "certificate": cert}
     h0_init_map = {}
     for e in exps_st1:
         if e.f6_op is not None and e.kernel_group not in h0_init_map:
@@ -1612,13 +1678,7 @@ def run_suite_smacs_joint(args: argparse.Namespace) -> dict[str, Any]:
             ref_mu, ref_v = _project_coadd_to_exposure(
                 c_sb, c_ok, c_bnd, exp, device=args.device
             )
-            ref_mu_pos = np.maximum(ref_mu, 0.0)
-            ref_var = np.maximum(
-                exp.var0
-                + exp.gain_inv * ref_mu_pos
-                + (exp.model_err_frac**2) * (ref_mu_pos * ref_mu_pos),
-                1e-30,
-            )
+            ref_var = np.maximum(model_variance(exp, ref_mu), 1e-30)
             datums.append(
                 ExposureDatum(
                     name=exp.name,
@@ -1741,7 +1801,7 @@ def _write_markdown_report(md_path: Path, summary: dict[str, Any]) -> None:
     for k, c in summary.get("stopping_certificates", {}).items():
         lines.append(
             f"| `{k}` | {c['n_atoms']} | {c['n_point_atoms']} | {c['rounds']} "
-            f"| {c['converged']} | {c['max_trial_excess']:+.3f} "
+            f"| {c['converged']} ({c.get('stop_reason', '?')}) | {c['max_trial_excess']:+.3f} "
             f"| {c['min_surviving_sqrt_Lambda']:.2f} | {c['wall_s']:.1f} |"
         )
     lines.append("")
@@ -1804,12 +1864,22 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--max-rounds", type=int, default=12)
-    ap.add_argument("--max-births-per-round", type=int, default=512)
+    ap.add_argument(
+        "--max-births-per-round",
+        type=int,
+        default=512,
+        help="budget on births per round; a negative value means no cap (section 2.6)",
+    )
     ap.add_argument("--store-dtype", choices=("float32", "float64"), default="float64")
     ap.add_argument("--enable-exposure-shift", action="store_true")
     ap.add_argument("--allow-anisotropic-cov", action="store_true")
     ap.add_argument("--tile-size", type=int, default=None)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument(
+        "--only-static-seed1",
+        action="store_true",
+        help="smacs_joint: stop after the static fit of seed 1 (atoms and fit record saved)",
+    )
     return ap
 
 

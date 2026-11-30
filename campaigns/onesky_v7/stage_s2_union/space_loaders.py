@@ -281,8 +281,14 @@ def _estimate_model_only_variance(
     var_rnoise_raw: np.ndarray | None = None,
     var_poisson_raw: np.ndarray | None = None,
     fallback_gain_inv: float = 0.0,
-) -> tuple[np.ndarray, float]:
-    """Estimate strictly model-only base variance `var0` + scalar `gain_inv` (never data-dependent VAR_POISSON!)."""
+) -> tuple[np.ndarray, float, float, float]:
+    """Estimate the model-only variance law: `var0`, scalar `gain_inv`, and the anchor of `var0`.
+
+    Returns `(var0, gain_inv, var0_level, var0_photon)`: `var0` is the variance at the sky level
+    `var0_level`, and `var0_photon` the part of it that is that level's photon noise (0 when it
+    cannot be separated). See `stage1_solver.model_variance`. Never a per-pixel variance read
+    from the data.
+    """
     bg_med = float(np.median(y[mask])) if np.any(mask) else 0.0
     e2 = err * err
     med_e2 = float(np.median(e2[mask])) if np.any(mask) else 1.0
@@ -300,6 +306,7 @@ def _estimate_model_only_variance(
         if np.any(ok_v):
             sky = ok_v & (y < bg_med + 3.0 * med_sig)
             vp_sky = float(np.median(var_poisson_raw[sky])) if np.any(sky) else 0.0
+            level = float(np.median(y[sky])) if np.any(sky) else 0.0
             var0 = np.where(
                 np.isfinite(var_rnoise_raw) & (var_rnoise_raw > 0.0),
                 var_rnoise_raw + vp_sky,
@@ -317,10 +324,11 @@ def _estimate_model_only_variance(
                     ),
                     0.0,
                 )
-            return var0, gain_inv
+            return var0, gain_inv, level, (vp_sky if np.any(sky) else 0.0)
 
     sky = mask & (y < bg_med + 3.0 * med_sig)
     sky_e2 = float(np.median(e2[sky])) if np.any(sky) else med_e2
+    level = float(np.median(y[sky])) if np.any(sky) else bg_med
     sky_e2 = max(sky_e2, 1e-18)
     var0 = np.full_like(y, sky_e2, dtype=np.float64)
     gain_inv = float(fallback_gain_inv)
@@ -332,7 +340,7 @@ def _estimate_model_only_variance(
             ),
             0.0,
         )
-    return var0, gain_inv
+    return var0, gain_inv, level, 0.0
 
 
 def _sanitize_spec_arrays(
@@ -389,7 +397,7 @@ def load_jwst_exposure(
     except Exception:
         vr, vp = None, None
 
-    var0, gain_inv = _estimate_model_only_variance(
+    var0, gain_inv, var0_level, var0_photon = _estimate_model_only_variance(
         y, err, mask, var_rnoise_raw=vr, var_poisson_raw=vp
     )
     wcs = TorchskyTangentWCS(h1, ra0_deg=ra0_deg, dec0_deg=dec0_deg, shape_hw=y.shape)
@@ -431,6 +439,8 @@ def load_jwst_exposure(
         epoch_yr=epoch_yr,
         gain_inv=gain_inv,
         model_err_frac=model_err_frac,
+        var0_level=var0_level,
+        var0_photon=var0_photon,
         rare_event_tail=is_2read,
         pi_tail=2e-3 if is_2read else 5e-4,
         kappa_tail=25.0,
@@ -549,7 +559,9 @@ def load_hst_exposure(
     # Standard HST bad-pixel DQ bits (bad detector, hot, unstable, saturated, CR, tear)
     bad_bits = 4 | 16 | 32 | 64 | 256 | 512 | 2048 | 4096
     mask = np.isfinite(y) & np.isfinite(err) & (err > 0.0) & ((dq & bad_bits) == 0)
-    var0, gain_inv = _estimate_model_only_variance(y, err, mask)
+    var0, gain_inv, var0_level, var0_photon = _estimate_model_only_variance(
+        y, err, mask
+    )
 
     basis: OpticalPSFBasis | None = None
     if psflib_dir and sub_inst == "WFC3_IR":
@@ -590,6 +602,8 @@ def load_hst_exposure(
         epoch_yr=epoch_yr,
         gain_inv=gain_inv,
         model_err_frac=model_err_frac,
+        var0_level=var0_level,
+        var0_photon=var0_photon,
         rare_event_tail=(sub_inst in ("ACS_WFC", "WFC3_UVIS")),
         pi_tail=1e-3,
         kappa_tail=25.0,
@@ -733,6 +747,8 @@ def load_spherex_exposure(
     sky_var = max(sky_var, 1e-18)
     var0 = np.full_like(y, sky_var, dtype=np.float64)
     bg_med = float(np.median(y[blank])) if np.any(blank) else float(np.median(y[mask]))
+    # sky_var is the variance at the level bg_med; its photon part is not separated
+    var0_level, var0_photon = bg_med, 0.0
     bright = mask & (y > bg_med + 10.0 * math.sqrt(sky_var)) & (var > sky_var)
     gain_inv = 0.0
     if int(np.sum(bright)) >= 15:
@@ -779,6 +795,8 @@ def load_spherex_exposure(
         epoch_yr=epoch_yr,
         gain_inv=gain_inv,
         model_err_frac=model_err_frac,
+        var0_level=var0_level,
+        var0_photon=var0_photon,
         rare_event_tail=True,
         pi_tail=1e-3,
         kappa_tail=25.0,
@@ -856,7 +874,7 @@ def load_spitzer_irac_exposure(
     gain = float(h0.get("GAIN") or 3.7)
     exptime = float(h0.get("EXPTIME") or 93.6)
     alpha_phys = max(fluxconv / max(gain * exptime, 1e-6), 0.0)
-    var0, gain_inv = _estimate_model_only_variance(
+    var0, gain_inv, var0_level, var0_photon = _estimate_model_only_variance(
         y, err, mask, fallback_gain_inv=alpha_phys
     )
 
@@ -885,6 +903,8 @@ def load_spitzer_irac_exposure(
         epoch_yr=epoch_yr,
         gain_inv=gain_inv,
         model_err_frac=model_err_frac,
+        var0_level=var0_level,
+        var0_photon=var0_photon,
         rare_event_tail=True,
         pi_tail=1e-3,
         kappa_tail=25.0,

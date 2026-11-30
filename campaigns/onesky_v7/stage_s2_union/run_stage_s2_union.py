@@ -46,6 +46,7 @@ from stage1_solver import (  # noqa: E402
     Stage1Config,
     _bind_shared_ops,
     _render_exposure,
+    model_variance,
     run_stage1_solver,
 )
 
@@ -99,6 +100,8 @@ def crop_exposure_around_sky(
         epoch_yr=exp.epoch_yr,
         gain_inv=exp.gain_inv,
         model_err_frac=exp.model_err_frac,
+        var0_level=exp.var0_level,
+        var0_photon=exp.var0_photon,
         rare_event_tail=exp.rare_event_tail,
         pi_tail=exp.pi_tail,
         kappa_tail=exp.kappa_tail,
@@ -145,6 +148,8 @@ def _predict_heldout_exposures(
                 epoch_yr=e.epoch_yr,
                 gain_inv=e.gain_inv,
                 model_err_frac=e.model_err_frac,
+                var0_level=e.var0_level,
+                var0_photon=e.var0_photon,
                 f6_op=e.f6_op,
                 unit_key=e.unit_key,
                 kernel_group=e.kernel_group,
@@ -165,11 +170,7 @@ def _predict_heldout_exposures(
         else:
             bg_hat = 0.0
         mu = sig_img + bg_hat
-        var_pred = (
-            np.asarray(e.var0, dtype=np.float64)
-            + e.gain_inv * np.maximum(sig_img, 0.0)
-            + (e.model_err_frac * sig_img) ** 2
-        )
+        var_pred = model_variance(e, mu)
         preds[e.name] = MethodPrediction(mean=mu, var=np.maximum(var_pred, 1e-30))
     return preds
 
@@ -204,6 +205,8 @@ def evaluate_depth_preservation(
                     epoch_yr=e.epoch_yr,
                     gain_inv=e.gain_inv,
                     model_err_frac=e.model_err_frac,
+                    var0_level=e.var0_level,
+                    var0_photon=e.var0_photon,
                     rare_event_tail=e.rare_event_tail,
                     pi_tail=e.pi_tail,
                     kappa_tail=e.kappa_tail,

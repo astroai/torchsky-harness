@@ -466,11 +466,16 @@ def load_real_exposure(
     err = err * scale_to_mjysr
     mask = np.isfinite(y) & np.isfinite(err) & (err > 0.0) & ((dq & bad_bits) == 0)
 
-    # Model-only variance law V(mu) = var0 + gain_inv * max(mu, 0) + model_err_frac^2 * mu^2
+    # Model-only variance law: var0 at the sky level var0_level, plus gain_inv and model_err_frac
+    # on what the mean holds above that level (stage1_solver.model_variance)
     # NEVER read pixel-by-pixel data-dependent VAR_POISSON into var0!
     bg_med = float(np.median(y[mask])) if np.any(mask) else 0.0
     var_rnoise = None
     gain_inv = 0.0
+    # The level at which var0 is evaluated, and the part of var0 that is its photon noise
+    # (stage1_solver.model_variance): the sky's photon noise must be counted once.
+    var0_level = 0.0
+    var0_photon = 0.0
     if inst == "NIRCAM":
         try:
             vr = np.asarray(torchfits.read_tensor(path, "VAR_RNOISE"), dtype=np.float64)
@@ -482,6 +487,9 @@ def load_real_exposure(
                 # Background-level variance = VAR_RNOISE + median blank-sky VAR_POISSON
                 sky_pix = ok_v & (y < bg_med + 3.0 * float(np.median(err[mask])))
                 vp_sky = float(np.median(vp[sky_pix])) if np.any(sky_pix) else 0.0
+                if np.any(sky_pix):
+                    var0_level = float(np.median(y[sky_pix]))
+                    var0_photon = vp_sky
                 var_rnoise = np.where(
                     np.isfinite(vr) & (vr > 0), vr + vp_sky, np.median(err[mask]) ** 2
                 )
@@ -507,6 +515,10 @@ def load_real_exposure(
         e2 = err * err
         sky_med_e2 = float(np.median(e2[mask])) if np.any(mask) else 1.0
         var_rnoise = np.full_like(y, sky_med_e2, dtype=np.float64)
+        # median(err^2) over the valid pixels pairs with their median level; the photon part
+        # of it is not separated here
+        var0_level = bg_med
+        var0_photon = 0.0
         bright = (
             mask
             & (y > bg_med + 10.0 * math.sqrt(max(sky_med_e2, 1e-30)))
@@ -549,6 +561,8 @@ def load_real_exposure(
         epoch_yr=epoch_yr,
         gain_inv=gain_inv,
         model_err_frac=model_err_frac,
+        var0_level=var0_level,
+        var0_photon=var0_photon,
         rare_event_tail=use_rare,
         pi_tail=2e-3 if is_2read else 5e-4,
         kappa_tail=25.0,

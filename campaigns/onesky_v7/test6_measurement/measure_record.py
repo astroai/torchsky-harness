@@ -38,6 +38,7 @@ from stage1_solver import (  # noqa: E402
     Stage1Config,
     _bind_shared_ops,
     _render_exposure,
+    model_variance,
 )
 
 
@@ -723,13 +724,7 @@ def accumulate_imaging_fold(
         else:
             bg_e = float(bg_fold_c[e_idx])
         mu_c = sky_c + bg_e
-        mu_pos = np.maximum(mu_c, 0.0)
-        V_c = np.maximum(
-            exp.var0
-            + exp.gain_inv * mu_pos
-            + (exp.model_err_frac**2) * (mu_pos * mu_pos),
-            1e-30,
-        )
+        V_c = np.maximum(model_variance(exp, mu_c), 1e-30)
         sig_c = np.sqrt(V_c)
 
         # 2. Rare-event upper-tail cut ONLY if exp.rare_event_tail (never on Poisson/clean exposures)

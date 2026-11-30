@@ -92,7 +92,9 @@ class ExposureSpec:
         np.ndarray
     )  # (H, W) observed pixel values (kept in CPU RAM; streamed to GPU per op)
     mask: np.ndarray  # (H, W) bool, True = valid pixel
-    var0: np.ndarray  # (H, W) base noise variance (read + sky background, NEVER from y)
+    # (H, W) noise variance at the mean `var0_level` (read noise plus the photon noise of that
+    # level; never from y). See `model_variance` for the law built on it.
+    var0: np.ndarray
     basis: OpticalPSFBasis
     wcs: Any  # implements sky_to_pixel_and_jacobian(r_arcsec) & pixel_to_sky(p_xy)
     band_idx: int = 0
@@ -115,6 +117,45 @@ class ExposureSpec:
     psf_coeff_fn: Any = (
         None  # optional callable p_xy (N,2) -> c_q (N, Q+1) with c_0 == 1 (F5)
     )
+    # Mean (data units) at which `var0` was evaluated. 0 means `var0` is the variance at zero
+    # signal. A loader that puts the sky's photon noise in `var0` must give the sky level here.
+    var0_level: float = 0.0
+    # Part of `var0` that is the photon noise of `var0_level` (0 when a loader cannot separate it).
+    var0_photon: float = 0.0
+
+
+def model_variance(
+    exp: ExposureSpec, mu: np.ndarray, var0: np.ndarray | None = None
+) -> np.ndarray:
+    """Variance of the data of `exp` at the model mean `mu`: the law of (F7). No mask is applied.
+
+    `exp.var0` is the variance at the mean `exp.var0_level`, so the photon noise of that level
+    is already in it. Only the departure of `mu` from the level changes the variance:
+
+        d = mu - var0_level
+        V = var0 + gain_inv * d + (model_err_frac * d)**2          for d >= 0
+        V = var0 - var0_photon * min(-d, var0_level) / var0_level  for d < 0
+
+    Below the level the photon part of `var0` falls in proportion to the mean, down to
+    `var0 - var0_photon` (the variance at zero signal) at `mu = 0`; where a loader cannot
+    separate that part (`var0_photon = 0`) the variance stays at `var0`. With `var0_level = 0`
+    the law is `var0 + gain_inv * max(mu, 0) + (model_err_frac * max(mu, 0))**2`.
+
+    Adding `gain_inv * mu` to a `var0` that already holds the sky's photon noise counts that
+    noise twice (measured on SMACS, 29 November 2026: 1.87 times the pipeline variance in
+    empty sky on NIRCam F277W).
+    """
+    mu64 = np.asarray(mu, dtype=np.float64)
+    v0 = np.asarray(exp.var0 if var0 is None else var0, dtype=np.float64)
+    level = float(exp.var0_level)
+    d = mu64 - level
+    up = np.maximum(d, 0.0)
+    V = v0 + exp.gain_inv * up + (exp.model_err_frac**2) * (up * up)
+    photon = float(exp.var0_photon)
+    if level > 0.0 and photon > 0.0:
+        down = np.clip(-d, 0.0, level) / level
+        V = np.where(v0 > photon, V - photon * down, V)
+    return V
 
 
 @dataclass
@@ -132,6 +173,8 @@ class SkyAtoms:
     active_mask: np.ndarray | None = (
         None  # optional (N, K) bool: active (n, k) weight support (F10)
     )
+    # optional (N,) int: round in which the atom was born (0 = given at the start; diagnostic)
+    birth_round: np.ndarray | None = None
 
     @property
     def n_atoms(self) -> int:
@@ -147,6 +190,7 @@ class SkyAtoms:
             weights=np.zeros((0, n_bands), dtype=np.float64),
             birth_order=np.zeros((0,), dtype=np.int64),
             active_mask=np.zeros((0, n_bands), dtype=bool),
+            birth_round=np.zeros((0,), dtype=np.int64),
         )
 
     def copy(self) -> SkyAtoms:
@@ -158,6 +202,7 @@ class SkyAtoms:
             weights=self.weights.copy(),
             birth_order=self.birth_order.copy(),
             active_mask=None if self.active_mask is None else self.active_mask.copy(),
+            birth_round=None if self.birth_round is None else self.birth_round.copy(),
         )
 
 
@@ -171,7 +216,9 @@ class Stage1Config:
     )
     birth_mode: str = "residual"  # "residual" (Lambda^1D) or "gain" (Schur blend gain)
     max_rounds: int = 12
-    max_births_per_round: int = 256
+    # None: an atom is born at every peak above its threshold (section 2.6 has no cap).
+    # An integer is a budget on births per round, largest excess first; 0 means no births.
+    max_births_per_round: int | None = None
     trial_orders_pix: tuple[float, ...] = (16.0, 8.0, 4.0, 2.0, 1.0, 0.0)
     trial_width_ratio: float = 0.75
     enable_slide: bool = True
@@ -332,11 +379,10 @@ def _compute_effective_weights(
     exp: ExposureSpec, mu: np.ndarray, enable_rare_tail: bool = True
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Compute frozen expected-Fisher variance V(mu), one-sided cosmic-ray IRLS p_in, and w_eff (F7)."""
-    mu_pos = np.maximum(mu, 0.0)
     var0_safe = np.where(
         exp.mask & np.isfinite(exp.var0) & (exp.var0 > 0.0), exp.var0, 1.0
     )
-    V = var0_safe + exp.gain_inv * mu_pos + (exp.model_err_frac**2) * (mu_pos * mu_pos)
+    V = model_variance(exp, mu, var0=var0_safe)
     V = np.where(exp.mask, np.maximum(V, 1e-30), 1.0)
     if enable_rare_tail and exp.rare_event_tail and exp.pi_tail > 0.0:
         y_safe = np.where(exp.mask, exp.y, 0.0)
@@ -870,8 +916,15 @@ def _step_births(
         list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None],
     ]
     | None = None,
+    round_idx: int = 0,
+    stats: dict[str, Any] | None = None,
 ) -> tuple[SkyAtoms, int, float, dict[str, int]]:
-    """Step 1: GPU-native multi-order trial search selecting globally best Lambda^1D peaks."""
+    """Step 1: multi-order trial search; atoms are born at the peaks of Lambda^1D above threshold.
+
+    With `cfg.max_births_per_round = None` every peak that passes the separation and duplicate
+    rules is born (section 2.6). `stats`, when given, receives the number of peaks above
+    threshold, the number of new atoms and whether a cap stopped the births.
+    """
     ref_exp = exposures[0]
     H, W = ref_exp.y.shape
     K = atoms.weights.shape[1]
@@ -1005,7 +1058,16 @@ def _step_births(
             (ord_idx, sigma_pix, best_lam, best_k2, best_valid, g_tot, I_tot)
         )
 
-    cand_tuples: list[tuple[float, int, int, int, float]] = []
+    cap = cfg.max_births_per_round
+    n_orders = len(cfg.trial_orders_pix)
+    sig_by_ord = [
+        0.0 if c <= 0.0 else cfg.trial_width_ratio * c for c in cfg.trial_orders_pix
+    ]
+    cand_sc: list[np.ndarray] = []
+    cand_ord: list[np.ndarray] = []
+    cand_y: list[np.ndarray] = []
+    cand_x: list[np.ndarray] = []
+    n_candidates = 0
     for ord_idx, sigma_pix, best_lam, best_k2, best_valid, _, _ in order_results:
         # Birth only at 2D local maxima of Lambda^1D so unsubtracted bright stars/galaxies
         # never spawn fake rings of atoms on their monotonic downhill skirts in Round 1.
@@ -1017,25 +1079,55 @@ def _step_births(
             continue
         ys_c, xs_c = np.nonzero(cand_mask)
         sc_c = best_lam[ys_c, xs_c] - best_k2[ys_c, xs_c]
-        top_k = min(sc_c.size, max(512, 12 * cfg.max_births_per_round))
-        if sc_c.size > top_k:
-            part = np.argpartition(-sc_c, top_k)[:top_k]
-            ys_c, xs_c, sc_c = ys_c[part], xs_c[part], sc_c[part]
-        for yv, xv, sv in zip(ys_c, xs_c, sc_c):
-            cand_tuples.append((float(sv), ord_idx, int(yv), int(xv), sigma_pix))
+        n_candidates += int(sc_c.size)
+        if cap is not None:
+            # under a budget only the best few per order can be reached
+            top_k = min(sc_c.size, max(512, 12 * cap))
+            if sc_c.size > top_k:
+                part = np.argpartition(-sc_c, top_k)[:top_k]
+                ys_c, xs_c, sc_c = ys_c[part], xs_c[part], sc_c[part]
+        cand_sc.append(np.asarray(sc_c, dtype=np.float64))
+        cand_ord.append(np.full(sc_c.size, ord_idx, dtype=np.int64))
+        cand_y.append(np.asarray(ys_c, dtype=np.int64))
+        cand_x.append(np.asarray(xs_c, dtype=np.int64))
 
-    cand_tuples.sort(key=lambda t: (-t[0], t[1]))
+    if cand_sc:
+        sc_all = np.concatenate(cand_sc)
+        ord_all = np.concatenate(cand_ord)
+        y_all = np.concatenate(cand_y)
+        x_all = np.concatenate(cand_x)
+        # largest excess first; ties to the coarsest order, then to the order of the search
+        visit = np.lexsort((np.arange(sc_all.size), ord_all, -sc_all))
+    else:
+        ord_all = y_all = x_all = np.zeros(0, dtype=np.int64)
+        visit = np.zeros(0, dtype=np.int64)
+
+    # Two births of one round stay apart by max(3, 2.2 * the larger of their sizes) pixels.
+    # blocked[o] marks where a trial atom of order o is too close to one already chosen: the
+    # same test as comparing every pair, at a cost that does not grow with their number.
+    blocked = np.zeros((n_orders, H, W), dtype=bool)
+    discs: dict[tuple[int, int], tuple[int, np.ndarray]] = {}
+    for oa in range(n_orders):
+        for ob in range(n_orders):
+            rad = max(3.0, 2.2 * max(sig_by_ord[oa], sig_by_ord[ob], 1.0))
+            ri = int(math.ceil(rad))
+            dd = np.arange(-ri, ri + 1)
+            discs[(oa, ob)] = (
+                ri,
+                (dd[:, None] ** 2 + dd[None, :] ** 2) < rad * rad,
+            )
+
     # Build cKDTree over existing atoms for fast duplicate check
     exist_tree = cKDTree(atoms.pos_sky) if atoms.n_atoms > 0 else None
-    chosen: list[tuple[float, float, float]] = []
-    for _, ord_idx, yc, xc, sigma_pix in cand_tuples:
-        if len(chosen) >= cfg.max_births_per_round:
+    n_chosen = 0
+    cap_reached = False
+    for ci in visit:
+        ord_idx, yc, xc = int(ord_all[ci]), int(y_all[ci]), int(x_all[ci])
+        sigma_pix = sig_by_ord[ord_idx]
+        if cap is not None and n_chosen >= cap:
+            cap_reached = True
             break
-        if any(
-            (xc - ox) ** 2 + (yc - oy) ** 2
-            < (max(3.0, 2.2 * max(sigma_pix, osig, 1.0))) ** 2
-            for ox, oy, osig in chosen
-        ):
+        if blocked[ord_idx, yc, xc]:
             continue
         rx = float(sky_x_grid[yc, xc])
         ry = float(sky_y_grid[yc, xc])
@@ -1061,7 +1153,14 @@ def _step_births(
                             n_reactivated += 1
                 continue
 
-        chosen.append((float(xc), float(yc), sigma_pix))
+        n_chosen += 1
+        for ob in range(n_orders):
+            ri, disc = discs[(ord_idx, ob)]
+            y0, y1 = max(0, yc - ri), min(H, yc + ri + 1)
+            x0, x1 = max(0, xc - ri), min(W, xc + ri + 1)
+            blocked[ob, y0:y1, x0:x1] |= disc[
+                y0 - (yc - ri) : y1 - (yc - ri), x0 - (xc - ri) : x1 - (xc - ri)
+            ]
         new_pos.append(np.array([rx, ry], dtype=np.float64))
         if sigma_pix <= 0.0:
             new_cov.append(np.zeros((2, 2), dtype=np.float64))
@@ -1096,6 +1195,14 @@ def _step_births(
         births_by_order[f"ord_{ord_idx}_d{cfg.trial_orders_pix[ord_idx]:g}"] += 1
 
     n_born = len(new_pos)
+    if stats is not None:
+        stats.update(
+            n_candidates=n_candidates,
+            n_new_atoms=n_born,
+            n_reactivated=n_reactivated,
+            births_cap=cap,
+            births_cap_reached=cap_reached,
+        )
     if n_born == 0:
         if n_reactivated > 0:
             out_re = atoms.copy()
@@ -1127,6 +1234,9 @@ def _step_births(
         active_mask=np.vstack([exist_active, np.asarray(new_act, dtype=bool)])
         if atoms.n_atoms
         else np.asarray(new_act, dtype=bool),
+        birth_round=np.concatenate(
+            [_birth_rounds(atoms), np.full(n_born, int(round_idx), dtype=np.int64)]
+        ),
     )
     return out, n_born + n_reactivated, max_excess, births_by_order
 
@@ -1351,7 +1461,33 @@ def _subset_atoms(atoms: SkyAtoms, keep_mask: np.ndarray) -> SkyAtoms:
         active_mask=None
         if atoms.active_mask is None
         else atoms.active_mask[keep_mask].copy(),
+        birth_round=None
+        if atoms.birth_round is None
+        else atoms.birth_round[keep_mask].copy(),
     )
+
+
+def _birth_rounds(atoms: SkyAtoms) -> np.ndarray:
+    """Round of birth of every atom (0 where it is not recorded)."""
+    if atoms.birth_round is None:
+        return np.zeros(atoms.n_atoms, dtype=np.int64)
+    return np.asarray(atoms.birth_round, dtype=np.int64)
+
+
+def _nnls_residual_sq(a_mat: np.ndarray, rhs: np.ndarray) -> float | None:
+    """min over w >= 0 of |a_mat w - rhs|^2, or None when the solver does not converge.
+
+    scipy stops after 3 n iterations by default and raises; an ill-conditioned blend can need
+    more (this ended the SMACS job of 28 November 2026 after ten rounds).
+    """
+    try:
+        return float(nnls(a_mat, rhs)[1] ** 2)
+    except RuntimeError:
+        try:
+            n_it = max(500, 100 * int(a_mat.shape[1]))
+            return float(nnls(a_mat, rhs, maxiter=n_it)[1] ** 2)
+        except RuntimeError:
+            return None
 
 
 def _atom_overlap_radii(atoms: SkyAtoms, ref_scale: float) -> np.ndarray:
@@ -1371,6 +1507,7 @@ def _leave_one_out_gains(
     """O(N log N) leave-one-out gain Lambda_{nk} via cKDTree overlap clusters & tight local boxes."""
     N, K = atoms.weights.shape
     lam = np.full((N, K), float("inf"), dtype=np.float64)
+    n_gain_failed = 0
     if N == 0:
         return lam, []
 
@@ -1590,8 +1727,18 @@ def _leave_one_out_gains(
                     if w_sub[j] <= 1e-15:
                         continue
                     keep_j = [idx for idx in range(m) if idx != j]
-                    _, rnorm = nnls(R_mat[:, keep_j], rhs)
-                    lam[grp_arr[j], k] = float(rnorm * rnorm)
+                    gain_j = _nnls_residual_sq(R_mat[:, keep_j], rhs)
+                    if gain_j is None:
+                        # its gain is not known this round: the weight stays (gain left at inf)
+                        n_gain_failed += 1
+                        continue
+                    lam[grp_arr[j], k] = gain_j
+    if n_gain_failed:
+        print(
+            f"[stage1] removal: the gain of {n_gain_failed} blended weights could not be"
+            " computed (nnls did not converge); they are kept this round",
+            flush=True,
+        )
     return lam, clusters
 
 
@@ -2231,6 +2378,8 @@ def run_stage1_solver(
 
     history: list[dict[str, Any]] = []
     converged = False
+    stop_reason = "round_cap"
+    idle_excess: float | None = None  # excess of the previous round if nothing moved in it
     max_excess = float("inf")
     min_surv = float("inf")
     any_rare_tail = any(e.rare_event_tail and e.pi_tail > 0.0 for e in exposures)
@@ -2270,9 +2419,19 @@ def run_stage1_solver(
         prev_two_nll = _weighted_nll_2x(exposures, models, w_eff_list)
 
         # Step 1: Births
+        birth_stats: dict[str, Any] = {}
         atoms, n_born, max_excess, births_by_ord = _step_births(
-            atoms, exposures, models, w_eff_list, cfg, t0_yr, birth_cache=birth_cache
+            atoms,
+            exposures,
+            models,
+            w_eff_list,
+            cfg,
+            t0_yr,
+            birth_cache=birth_cache,
+            round_idx=r,
+            stats=birth_stats,
         )
+        n_new_atoms = atoms.n_atoms - prev_n_atoms
 
         # Steps 2-4 (§2.6): Warm fit -> Slide -> Warm fit -> Polish Slide -> Full convex fit -> Removal.
         # Two short slide stages before removal & next births eliminate bright-star integer-grid
@@ -2377,6 +2536,12 @@ def run_stage1_solver(
                 k0_cache=k0_shared_cache,
             )
 
+        # What became of this round's births: section 2.6 says a birth is never undone by the
+        # same data. The count of births undone measures how far the search is from that.
+        n_new_kept = int(np.sum(_birth_rounds(atoms) == r))
+        n_new_undone = n_new_atoms - n_new_kept
+        n_old_removed = prev_n_atoms - (atoms.n_atoms - n_new_kept)
+        weights_ok = bool(fit_info.get("converged", False))
         n_active_w = int(np.sum(atoms.weights > 1e-15))
         two_nll = _weighted_nll_2x(exposures, models, w_eff_list)
         if cfg.k_sigma_fn is not None and atoms.n_atoms > 0:
@@ -2419,6 +2584,12 @@ def run_stage1_solver(
             "criterion": criterion,
             "births_by_order": births_by_ord,
             "kkt_max": fit_info["kkt_max"],
+            "weights_converged": weights_ok,
+            "n_candidates": int(birth_stats.get("n_candidates", 0)),
+            "n_new_atoms": n_new_atoms,
+            "n_new_atoms_undone": n_new_undone,
+            "n_old_atoms_removed": n_old_removed,
+            "births_cap_reached": bool(birth_stats.get("births_cap_reached", False)),
             "round_s": time.perf_counter() - t_r,
         }
         history.append(h_rec)
@@ -2426,7 +2597,11 @@ def run_stage1_solver(
             print(
                 f"[stage1 r={r:2d}] atoms={atoms.n_atoms} (pts={h_rec['n_point_atoms']}) "
                 f"+{n_born}/-{n_removed} excess={max_excess:+.2f} minL={min_surv:.2f} "
-                f"2nll={two_nll:.1f} kkt={fit_info['kkt_max']:.1e} dt={h_rec['round_s']:.1f}s",
+                f"2nll={two_nll:.1f} kkt={fit_info['kkt_max']:.1e} dt={h_rec['round_s']:.1f}s"
+                f" | peaks={h_rec['n_candidates']} new={n_new_atoms} undone={n_new_undone}"
+                f" old_removed={n_old_removed}"
+                f"{' CAP' if h_rec['births_cap_reached'] else ''}"
+                f"{'' if weights_ok else ' weights-not-converged'}",
                 flush=True,
             )
 
@@ -2436,12 +2611,31 @@ def run_stage1_solver(
             and atoms.n_atoms == prev_n_atoms
             and two_nll >= prev_two_nll - 1e-4
         )
-        if (
-            (n_born == 0 and n_removed == 0 and max_excess < cfg.stop_tol)
-            or no_progress_cycle
-        ) and (r >= 2 or not any_rare_tail):
-            converged = True
-            break
+        # The stop of section 2.6 is a criterion: no trial atom above its threshold, no weight
+        # below it, at weights that are the optimum of the likelihood. Anything else that ends
+        # the rounds is named and is not convergence.
+        if r >= 2 or not any_rare_tail:
+            no_move = n_born == 0 and n_removed == 0
+            if no_move and weights_ok and max_excess < cfg.stop_tol:
+                converged = True
+                stop_reason = "criterion"
+                break
+            if no_move and weights_ok and not cfg.learn_kernel:
+                # Nothing can be born or removed, yet a trial atom stays above its threshold
+                # where an atom of that order already sits. The excess was read before this
+                # round's refit under the variance of the new model, so one such round is not
+                # an end: two in a row with no fall of the excess are, and the gap is reported.
+                if idle_excess is not None and max_excess >= idle_excess - cfg.stop_tol:
+                    stop_reason = "no_move_left"
+                    break
+                idle_excess = max_excess
+            else:
+                idle_excess = None
+            if no_progress_cycle:
+                # every birth of the round was undone and the criterion did not fall: the same
+                # round would repeat
+                stop_reason = "births_undone"
+                break
 
     # Collect learned kernels if Arm 2b was enabled
     learned_h0: dict[str, np.ndarray] = {}
@@ -2455,6 +2649,15 @@ def run_stage1_solver(
     wall_s = time.perf_counter() - t_start
     cert = {
         "converged": converged,
+        "stop_reason": stop_reason,
+        "weights_converged": bool(history[-1]["weights_converged"])
+        if history
+        else False,
+        "kkt_max": float(history[-1]["kkt_max"]) if history else 0.0,
+        "births_cap": cfg.max_births_per_round,
+        "rounds_history": [
+            {k: v for k, v in h.items() if k != "births_by_order"} for h in history
+        ],
         "rounds": len(history),
         "n_atoms": atoms.n_atoms,
         "n_point_atoms": int(np.sum(atoms.is_point)) if atoms.n_atoms else 0,
@@ -2531,6 +2734,8 @@ def solve_tiled_halo_sky(
                     epoch_yr=e.epoch_yr,
                     gain_inv=e.gain_inv,
                     model_err_frac=e.model_err_frac,
+                    var0_level=e.var0_level,
+                    var0_photon=e.var0_photon,
                     rare_event_tail=e.rare_event_tail,
                     pi_tail=e.pi_tail,
                     kappa_tail=e.kappa_tail,
@@ -2565,6 +2770,7 @@ def solve_tiled_halo_sky(
             is_point=np.concatenate([a.is_point for a in owned_list]),
             weights=np.vstack([a.weights for a in owned_list]),
             birth_order=np.concatenate([a.birth_order for a in owned_list]),
+            birth_round=np.concatenate([_birth_rounds(a) for a in owned_list]),
             active_mask=np.vstack(
                 [
                     (a.weights > 1e-15) if a.active_mask is None else a.active_mask

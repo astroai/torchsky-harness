@@ -835,7 +835,10 @@ def run_poisson_stage1_solver(
         chosen_xy: list[tuple[int, int, float]] = []
         new_pos, new_cov, new_pt, new_w, new_ord = [], [], [], [], []
         for _, ord_idx, yc, xc, sigma_pix, w_1d in best_cands:
-            if len(chosen_xy) >= cfg.max_births_per_round:
+            if (
+                cfg.max_births_per_round is not None
+                and len(chosen_xy) >= cfg.max_births_per_round
+            ):
                 break
             if any(
                 (xc - ox) ** 2 + (yc - oy) ** 2
