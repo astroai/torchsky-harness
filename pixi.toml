@@ -58,6 +58,8 @@ parity-extras-tests = { cmd = "pytest tests/test_erfa_observed_place_parity.py t
 # External binaries (improc image / map-compat env): SWarp, Montage, WCSTools, SCAMP, SExtractor, PSFEx, solve-field.
 external-tools-tests = { cmd = "pytest tests/test_external_tools_required.py tests/test_wcstools_parity.py tests/test_montage_projection_parity.py tests/test_map_swarp_optional_parity.py -q -p no:cacheprovider", env = { TORCHSKY_HARNESS_REQUIRE_TOOLS = "1", TORCHSKY_HARNESS_REQUIRE_MAP_COMPAT = "1" } }
 parity-spectral-tests = { cmd = "pytest tests/test_cosmology_astropy_parity.py tests/test_extinction_parity.py tests/test_spectrophotometry_parity.py tests/test_redshift_units_parity.py tests/test_transforms_correctness.py -q -p no:cacheprovider", env = { TORCHSKY_HARNESS_REQUIRE_GATES = "1" } }
+spectroscopy-parity-tests = { cmd = "pytest tests/test_spectroscopy_parity.py -q -rs -p no:cacheprovider", env = { TORCHSKY_HARNESS_REQUIRE_GATES = "1" } }
+bench-spectroscopy = "python -m torchsky_harness.cli run bench_spectroscopy --"
 
 # Core benchmarks (essential)
 bench-wcs = "pixi run -e bench-all python -m torchsky_harness.cli run bench_all -- --profile user --wcs-only"
