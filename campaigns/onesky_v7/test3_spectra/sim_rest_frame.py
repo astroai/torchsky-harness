@@ -1,0 +1,264 @@
+"""Simulated blended JWST broadband + SPHEREx LVF exposures for the learned rest-frame spectra (Test 3).
+
+A field of N atoms in a +-16" box seen by sharp broadband exposures (separated sources) and by SPHEREx-like
+exposures (6.2" pixels: every source blended) whose linear-variable filter puts each atom at its own
+wavelength. The truth templates differ from the hand-typed starting guess in the way the 28 Nov real run
+pointed to: the old-population template's stellar bump sits at 1.6 um, not ~1.35-1.45 um; the star-forming
+template has other line ratios. Pixel data are drawn with Gaussian noise and a free background pedestal, and
+reduced to the same background-profiled whitened normal equations as `spherex_joint_operator`.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+import numpy as np
+import torch
+
+from rest_frame_spectra import BandpassSet, RestFrameSpectralModel
+from learned_rest_frame import LearnedRestFrameSpectra
+from smacs_templates import make_smacs_four_latent_spectral_model
+
+BROADBAND_EDGES_UM = {
+    "F090W": (0.795, 1.005),
+    "F150W": (1.331, 1.668),
+    "F200W": (1.755, 2.227),
+    "F277W": (2.423, 3.132),
+    "F444W": (3.881, 4.982),
+    "F1000W": (9.02, 10.89),
+}
+
+
+@dataclass
+class SimNormalEq:
+    """Duck-type of `spherex_joint_operator.ExposureNormalEq` (the fields the population fit reads)."""
+
+    name: str
+    kind: str
+    G: np.ndarray
+    b: np.ndarray
+    trans_nl: torch.Tensor
+    L_factor: np.ndarray
+    y_target: np.ndarray
+
+
+def whitened_normal_eq(
+    M: np.ndarray,
+    y: np.ndarray,
+    var: np.ndarray,
+    trans_nl: torch.Tensor,
+    *,
+    name: str,
+    kind: str,
+    bg_free: bool = True,
+) -> SimNormalEq:
+    """Background-profiled normal equations of one exposure (same algebra as `build_exposure_normal_eq`)."""
+    wv = 1.0 / np.maximum(var, 1e-30)
+    if bg_free:
+        ws = wv.sum()
+        M = M - (wv[:, None] * M).sum(0)[None, :] / ws
+        y = y - float(wv @ y) / ws
+    WM = M * wv[:, None]
+    G = 0.5 * (M.T @ WM + WM.T @ M)
+    b = WM.T @ y
+    ev, U = np.linalg.eigh(G)
+    keep = ev > 1e-12 * max(float(ev.max()), 1e-300)
+    sq = np.sqrt(ev[keep])
+    return SimNormalEq(
+        name=name,
+        kind=kind,
+        G=G,
+        b=b,
+        trans_nl=trans_nl,
+        L_factor=sq[:, None] * U[:, keep].T,
+        y_target=(U[:, keep].T @ b) / sq,
+    )
+
+
+def make_truth_templates(dtype: torch.dtype = torch.float64) -> RestFrameSpectralModel:
+    """Templates the sky is drawn from: the hand-typed set mapped onto the learnable basis, with the corrections
+    the real run pointed to. The old-population continuum peaks at the 1.6 um H- opacity minimum with a
+    4000 A break (the hand-typed one peaks near 1.4 um), and the star-forming template has other line ratios."""
+    m = LearnedRestFrameSpectra.from_templates(
+        make_smacs_four_latent_spectral_model(dtype=dtype)
+    )
+    nc = m.n_cont
+    with torch.no_grad():
+        u = m.comb_centers[:nc]
+        logw = m.latent_logits.clone()
+        old = -0.5 * ((u - math.log(1.6)) / 0.55) ** 2 + torch.log(
+            0.2 + 0.8 * torch.sigmoid((u - math.log(0.40)) / 0.03)
+        )
+        logw[0, :nc] = old
+        logw[0, nc:] = old.max() - 9.0  # no lines in the old population
+        names = m.component_names
+        for line, delta in (("Ha", -1.0), ("[OIII]5008", 1.0), ("Paa", -0.5)):
+            if line in names:
+                logw[1, names.index(line)] += delta
+        m.latent_logits.copy_(logw)
+    return m
+
+
+def _gauss_cols(
+    px: np.ndarray, pos: np.ndarray, sigma: float, pix: float
+) -> np.ndarray:
+    """Unit-flux Gaussian PSF columns (P, N), pixel-integrated by midpoint (sigma >> pixel not required)."""
+    d2 = ((px[:, None, :] - pos[None, :, :]) ** 2).sum(-1)
+    return (pix * pix) * np.exp(-0.5 * d2 / sigma**2) / (2.0 * math.pi * sigma**2)
+
+
+def _grid_pixels(half: float, pix: float, rng: np.random.Generator) -> np.ndarray:
+    off = rng.uniform(-0.5, 0.5, 2) * pix
+    c = np.arange(-half, half + 1e-9, pix)
+    xx, yy = np.meshgrid(c + off[0], c + off[1], indexing="xy")
+    return np.stack([xx.ravel(), yy.ravel()], -1)
+
+
+@dataclass
+class SimField:
+    pos: np.ndarray  # (N, 2) arcsec
+    z: np.ndarray
+    tau: np.ndarray
+    w: np.ndarray  # (N, K) true template weights (flux units)
+    is_cluster: np.ndarray
+    is_star: np.ndarray
+    train: list[SimNormalEq]
+    heldout: list[SimNormalEq]
+    ln_lam: torch.Tensor
+    d_ln_lam: torch.Tensor
+    ref_rest: torch.Tensor
+    truth: RestFrameSpectralModel
+
+
+def make_sim_field(
+    *,
+    n_atoms: int = 30,
+    n_cluster: int = 12,
+    n_star: int = 3,
+    n_spx_train: int = 48,
+    n_spx_held: int = 12,
+    bb_per_filter: int = 2,
+    spx_snr: float = 8.0,
+    bb_snr: float = 60.0,
+    half_arcsec: float = 16.0,
+    seed: int = 0,
+    n_grid: int = 768,
+) -> SimField:
+    rng = np.random.default_rng(seed)
+    dt = torch.float64
+    lo, hi = math.log(0.72), math.log(11.5)
+    ln_lam = torch.linspace(lo, hi, n_grid, dtype=dt)
+    d_ln = torch.full((n_grid,), (hi - lo) / (n_grid - 1), dtype=dt)
+    d_ln[0] *= 0.5
+    d_ln[-1] *= 0.5
+    ref_rest = torch.linspace(lo - math.log(3.6), hi, 64, dtype=dt)
+    truth = make_truth_templates(dt)
+    K = truth.K
+
+    N = n_atoms
+    pos = rng.uniform(-0.8 * half_arcsec, 0.8 * half_arcsec, (N, 2))
+    z = rng.uniform(0.15, 2.2, N)
+    tau = rng.choice([0.0, 0.3, 0.7], N)
+    w = rng.dirichlet(np.ones(K) * 0.6, N)
+    is_cluster = np.zeros(N, bool)
+    is_star = np.zeros(N, bool)
+    is_cluster[:n_cluster] = True
+    z[:n_cluster] = 0.39 + rng.normal(0, 0.004, n_cluster)
+    tau[:n_cluster] = 0.0
+    w[:n_cluster] = np.array([0.85, 0.05, 0.05, 0.05]) + rng.uniform(
+        0, 0.05, (n_cluster, K)
+    )
+    s0, s1 = n_cluster, n_cluster + n_star
+    is_star[s0:s1] = True
+    z[s0:s1] = 0.0
+    tau[s0:s1] = 0.0
+    w[s0:s1] = np.array([0.0, 0.0, 0.0, 1.0])
+    w = w / w.sum(1, keepdims=True)
+    amp = 10 ** rng.uniform(0.0, 1.0, N)  # one decade of brightness
+    w = w * amp[:, None]
+
+    gb = BandpassSet(
+        ln_lam=ln_lam,
+        d_ln_lam=d_ln,
+        trans=torch.ones((1, n_grid), dtype=dt),
+        names=["_"],
+    )
+    with torch.no_grad():
+        s_nkl, _ = truth.normalized_observed_spectra(
+            gb,
+            torch.as_tensor(z),
+            tau_atom=torch.as_tensor(tau),
+            ref_rest_ln_grid=ref_rest,
+        )
+
+    def flux_of(trans_nl: torch.Tensor) -> np.ndarray:
+        S = torch.einsum("nkl,nl,l->nk", s_nkl, trans_nl, d_ln).numpy()
+        return (w * S).sum(1)
+
+    def bb_trans(name: str) -> torch.Tensor:
+        a, b = BROADBAND_EDGES_UM[name]
+        la, lb = math.log(a), math.log(b)
+        e = 0.015 * (lb - la)
+        t = torch.sigmoid((ln_lam - la) / e) * torch.sigmoid((lb - ln_lam) / e)
+        t = t / (t * d_ln).sum()
+        return t[None, :].expand(N, -1).contiguous()
+
+    def spx_trans(rng_e: np.random.Generator) -> torch.Tensor:
+        # Linear-variable filter: centre wavelength varies across the field (one detector-like ramp)
+        lam_c = math.exp(rng_e.uniform(math.log(0.78), math.log(4.9)))
+        grad = rng_e.uniform(-0.012, 0.012)  # d ln lambda / d arcsec
+        ang = rng_e.uniform(0, 2 * math.pi)
+        proj = pos[:, 0] * math.cos(ang) + pos[:, 1] * math.sin(ang)
+        ln_c = math.log(lam_c) + grad * proj
+        R = 41.0 if lam_c < 3.8 else 130.0
+        sig = 1.0 / (2.354820045 * R)
+        t = torch.exp(
+            -0.5 * ((ln_lam[None, :] - torch.as_tensor(ln_c)[:, None]) / sig) ** 2
+        )
+        return t / (t * d_ln).sum(-1, keepdim=True)
+
+    def exposure(
+        trans_nl: torch.Tensor, kind: str, name: str, rng_e: np.random.Generator
+    ) -> SimNormalEq:
+        if kind == "broadband":
+            pix, psf, snr = 0.5, 0.35, bb_snr
+        else:
+            pix, psf, snr = 6.2, 3.0, spx_snr
+        px = _grid_pixels(half_arcsec, pix, rng_e)
+        M = _gauss_cols(px, pos, psf, pix)
+        f = flux_of(trans_nl)
+        # noise: a median-brightness source at its peak pixel has the requested SNR
+        peak = float(np.median(f)) * float(M.max(0).mean())
+        sig = max(peak / snr, 1e-12)
+        bg = rng_e.normal(0.0, 5 * sig)
+        y = M @ f + bg + rng_e.normal(0.0, sig, M.shape[0])
+        return whitened_normal_eq(
+            M, y, np.full(M.shape[0], sig * sig), trans_nl, name=name, kind=kind
+        )
+
+    train: list[SimNormalEq] = []
+    held: list[SimNormalEq] = []
+    for fname in ("F090W", "F150W", "F277W", "F444W", "F1000W"):
+        for i in range(bb_per_filter):
+            train.append(exposure(bb_trans(fname), "broadband", f"{fname}_{i}", rng))
+    for i in range(bb_per_filter):
+        held.append(exposure(bb_trans("F200W"), "broadband", f"F200W_{i}", rng))
+    for i in range(n_spx_train):
+        train.append(exposure(spx_trans(rng), "spherex_lvf", f"spx_train_{i}", rng))
+    for i in range(n_spx_held):
+        held.append(exposure(spx_trans(rng), "spherex_lvf", f"spx_held_{i}", rng))
+    return SimField(
+        pos=pos,
+        z=z,
+        tau=tau,
+        w=w,
+        is_cluster=is_cluster,
+        is_star=is_star,
+        train=train,
+        heldout=held,
+        ln_lam=ln_lam,
+        d_ln_lam=d_ln,
+        ref_rest=ref_rest,
+        truth=truth,
+    )

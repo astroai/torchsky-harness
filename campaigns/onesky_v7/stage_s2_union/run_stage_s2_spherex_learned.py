@@ -1,0 +1,415 @@
+"""Stage S2: learned continuous rest-frame spectra on real SMACS 0723 JWST + SPHEREx LVF exposures.
+
+Same inputs and splits as `run_stage_s2_spherex_real.py` (train JWST/MIRI broadband + SPHEREx LVF train
+cutouts; scored on held-out SPHEREx tune cutouts, unseen F200W and NED spec-z). Three arms on the same pinned
+atoms and the same exact background-profiled likelihood (`learned_rest_frame.fit_population`):
+
+  frozen            the four hand-typed templates (the 28 Nov baseline, refitted with this algorithm)
+  learned           shared continuous rest-frame densities learned with every atom's (z, tau, w); gauge held by
+                    the shift penalty against the hand-typed feature positions (blind: no spec-z used)
+  learned_anchored  learned, with the gauge fixed by spec-z anchors; cross-fitted over folds so every scored
+                    redshift comes from a fit that never saw it
+
+Writes `<out>` (JSON: per-arm held-out pixel chi2, whitened held-out chi2, spec-z scores, fit history),
+`<out>.templates.npz` (rest densities per arm) and, when matplotlib is present, `<out>.templates.png`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import torch
+
+_HERE = Path(__file__).resolve().parent
+_P2_DIR = _HERE.parent / "protocol_v2"
+_T1_DIR = _HERE.parent / "test1_f6"
+_T2_DIR = _HERE.parent / "test2_solver"
+_T3_DIR = _HERE.parent / "test3_spectra"
+for _p in (str(_HERE), str(_P2_DIR), str(_T1_DIR), str(_T2_DIR), str(_T3_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from audit_headers_s2 import SMACS_DEC0_DEG, SMACS_RA0_DEG  # noqa: E402
+from learned_rest_frame import (  # noqa: E402
+    LearnedRestFrameSpectra,
+    PopulationFitConfig,
+    WhitenedSystem,
+    cross_fit_anchored,
+    fit_population,
+    system_chi2,
+)
+from run_stage_s2_spherex_real import (  # noqa: E402
+    load_s2_spherex_inputs,
+    register_and_pin,
+)
+from smacs_templates import make_smacs_four_latent_spectral_model  # noqa: E402
+from space_loaders import SpherexExposureBundle  # noqa: E402
+from specz_xmatch import match_atoms_to_specz, redshift_scores  # noqa: E402
+from spherex_joint_operator import (  # noqa: E402
+    build_broadband_bandpass_set,
+    build_exposure_normal_eq,
+    build_spherex_atom_lvf_trans,
+    make_shared_ln_lambda_grid,
+    predict_exposure_from_spectral_fit,
+)
+
+
+def build_normal_eqs(atoms, bb, spx, ln_lam, d_ln_lam, device: str) -> list[Any]:
+    """Background-profiled normal equations of broadband [(exposure, filter)] and SPHEREx bundles."""
+    N = atoms.n_atoms
+    eqs = []
+    filters = sorted({f.upper() for _, f in bb})
+    bp = (
+        build_broadband_bandpass_set(filters, ln_lam=ln_lam, d_ln_lam=d_ln_lam)
+        if filters
+        else None
+    )
+    for exp, f in bb:
+        t = bp.trans[filters.index(f.upper())][None, :].expand(N, -1).contiguous()
+        eqs.append(
+            build_exposure_normal_eq(atoms, exp, t, kind="broadband", device=device)
+        )
+    for b in spx:
+        t, _, _ = build_spherex_atom_lvf_trans(
+            b, atoms.pos_sky, ln_lam, d_ln_lam, vel_sky=atoms.vel_sky
+        )
+        eqs.append(
+            build_exposure_normal_eq(
+                atoms, b.exposure, t, kind="spherex_lvf", device=device
+            )
+        )
+    return eqs
+
+
+def heldout_pixel_chi2(
+    model, atoms, fit, targets, ln_lam, d_ln_lam, ref_rest, device
+) -> dict[str, Any]:
+    """Reduced chi2 per held-out exposure on its pixels (background profiled), vs a constant-background null."""
+    rows = []
+    z = fit["z"].detach().cpu().numpy()
+    tau = fit["tau"].detach().cpu().numpy()
+    w = fit["w"].detach().cpu().numpy()
+    for tgt, fname in targets:
+        pred, _ = predict_exposure_from_spectral_fit(
+            model,
+            atoms,
+            z,
+            tau,
+            w,
+            tgt,
+            filter_name=fname,
+            ln_lam=ln_lam,
+            d_ln_lam=d_ln_lam,
+            ref_rest_ln_grid=ref_rest,
+            profile_background=True,
+            device=device,
+        )
+        e = tgt.exposure if isinstance(tgt, SpherexExposureBundle) else tgt
+        ok = e.mask
+        wp = 1.0 / np.maximum(np.asarray(e.var0[ok], np.float64), 1e-30)
+        y = np.asarray(e.y[ok], np.float64)
+        null = float(np.sum(wp * y) / max(float(np.sum(wp)), 1e-30))
+        pulls = (y - pred[ok]) * np.sqrt(wp)
+        rows.append(
+            {
+                "name": e.name,
+                "kind": "spherex_lvf"
+                if isinstance(tgt, SpherexExposureBundle)
+                else "broadband",
+                "n_pix": int(ok.sum()),
+                "chi2_model": float(np.mean(pulls**2)),
+                "chi2_bg_null": float(np.mean(wp * (y - null) ** 2)),
+                "pull_nmad": float(
+                    1.4826 * np.median(np.abs(pulls - np.median(pulls)))
+                ),
+            }
+        )
+
+    def med(kind: str, key: str) -> float | None:
+        v = [r[key] for r in rows if r["kind"] == kind]
+        return float(np.median(v)) if v else None
+
+    return {
+        "spherex_median_chi2": med("spherex_lvf", "chi2_model"),
+        "spherex_median_null": med("spherex_lvf", "chi2_bg_null"),
+        "f200w_median_chi2": med("broadband", "chi2_model"),
+        "f200w_median_null": med("broadband", "chi2_bg_null"),
+        "exposures": rows,
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--splits", required=True)
+    ap.add_argument(
+        "--psflib-dir", default="/arc/projects/astroai/torchsky/calib/psflib/v1"
+    )
+    ap.add_argument(
+        "--truth", default="", help="NED spec-z JSON (smacs0723_specz_ned_truth.json)"
+    )
+    ap.add_argument("--ra0", type=float, default=SMACS_RA0_DEG)
+    ap.add_argument("--dec0", type=float, default=SMACS_DEC0_DEG)
+    ap.add_argument("--half-arcsec", type=float, default=16.0)
+    ap.add_argument("--max-bb-per-filter", type=int, default=3)
+    ap.add_argument("--max-spx-per-det", type=int, default=16)
+    ap.add_argument("--max-spx-tune-per-det", type=int, default=4)
+    ap.add_argument("--max-atoms", type=int, default=48)
+    ap.add_argument(
+        "--arms", nargs="+", default=["frozen", "learned", "learned_anchored"]
+    )
+    ap.add_argument("--parameterization", choices=["direct", "field"], default="direct")
+    ap.add_argument("--rounds", type=int, default=4)
+    ap.add_argument("--steps", type=int, default=300)
+    ap.add_argument("--roughness", type=float, default=1.0)
+    ap.add_argument("--gauge", type=float, default=10.0)
+    ap.add_argument("--folds", type=int, default=2)
+    ap.add_argument("--match-radius", type=float, default=0.8)
+    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    t_all = time.perf_counter()
+    dev = a.device if (a.device != "cuda" or torch.cuda.is_available()) else "cpu"
+
+    sp = json.loads(Path(a.splits).read_text())
+    psflib = a.psflib_dir if os.path.isdir(a.psflib_dir) else None
+    bb_train, stage1_exps, bb_f200, spx_train, spx_tune = load_s2_spherex_inputs(
+        sp,
+        ra0=a.ra0,
+        dec0=a.dec0,
+        half_arcsec=a.half_arcsec,
+        psflib=psflib,
+        max_bb_per_filter=a.max_bb_per_filter,
+        max_spx_per_det=a.max_spx_per_det,
+        max_spx_tune_per_det=a.max_spx_tune_per_det,
+    )
+    print(
+        f"[learned] {len(bb_train)} broadband train, {len(bb_f200)} F200W unseen, {len(spx_train)} SPHEREx train, "
+        f"{len(spx_tune)} SPHEREx tune",
+        flush=True,
+    )
+    if not stage1_exps or not spx_train:
+        raise SystemExit("Insufficient overlapping JWST or SPHEREx cutouts.")
+    reg_bb, res_s1, atoms = register_and_pin(
+        stage1_exps, bb_f200, max_atoms=a.max_atoms, device=dev
+    )
+    print(
+        f"[learned] Stage One: {res_s1.atoms.n_atoms} atoms, kept {atoms.n_atoms}",
+        flush=True,
+    )
+
+    ln_lam, d_ln = make_shared_ln_lambda_grid(
+        lam_min_um=0.72, lam_max_um=11.5, n_grid=1024, dtype=torch.float64, device=dev
+    )
+    ref_rest = torch.linspace(
+        math.log(0.72) - math.log(3.6),
+        math.log(11.5),
+        64,
+        dtype=torch.float64,
+        device=dev,
+    )
+    t0 = time.perf_counter()
+    tr_sys = WhitenedSystem.from_normal_eqs(
+        build_normal_eqs(atoms, bb_train, spx_train, ln_lam, d_ln, dev),
+        d_ln,
+        device=dev,
+    )
+    ho_sys = WhitenedSystem.from_normal_eqs(
+        build_normal_eqs(
+            atoms, [(e, "F200W") for e in bb_f200], spx_tune, ln_lam, d_ln, dev
+        ),
+        d_ln,
+        device=dev,
+    )
+    print(
+        f"[learned] normal equations: train {tr_sys.n_exp} exposures / {tr_sys.L.shape[0]} rows, held-out "
+        f"{ho_sys.n_exp} ({time.perf_counter() - t0:.0f}s)",
+        flush=True,
+    )
+    kw = dict(ln_lam=ln_lam, d_ln_lam=d_ln, ref_rest=ref_rest)
+    heldout_targets = [(b, None) for b in spx_tune] + [(e, "F200W") for e in bb_f200]
+
+    matches: dict[int, dict[str, float]] = {}
+    if a.truth:
+        truth = json.loads(Path(a.truth).read_text())
+        matches = match_atoms_to_specz(
+            atoms.pos_sky,
+            truth,
+            ra0_deg=a.ra0,
+            dec0_deg=a.dec0,
+            radius_arcsec=a.match_radius,
+        )
+        print(
+            f'[learned] xmatcher: {len(matches)} of {atoms.n_atoms} atoms have a spec-z within {a.match_radius}"',
+            flush=True,
+        )
+
+    def hand() -> Any:
+        return make_smacs_four_latent_spectral_model(dtype=torch.float64, device=dev)
+
+    def learned_model() -> LearnedRestFrameSpectra:
+        return LearnedRestFrameSpectra.from_templates(
+            hand(), parameterization=a.parameterization
+        )
+
+    common = dict(rounds=a.rounds, polish_steps=a.steps, roughness=a.roughness)
+    u_grid = torch.linspace(
+        math.log(0.1), math.log(12.0), 1200, dtype=torch.float64, device=dev
+    )
+    densities: dict[str, np.ndarray] = {"u": u_grid.cpu().numpy()}
+    out: dict[str, Any] = {
+        "experiment": "stage_s2_spherex_learned_rest_frame",
+        "args": vars(a),
+        "n_stage1_atoms": res_s1.atoms.n_atoms,
+        "n_atoms": atoms.n_atoms,
+        "registration_bb": reg_bb,
+        "train_exposures": tr_sys.names,
+        "heldout_exposures": ho_sys.names,
+        "n_specz_matched": len(matches),
+        "arms": {},
+    }
+    for arm in a.arms:
+        t_arm = time.perf_counter()
+        print(f"[learned] === arm {arm} ===", flush=True)
+        rec: dict[str, Any] = {}
+        if arm == "frozen":
+            model = hand()
+            fit = fit_population(
+                model,
+                tr_sys,
+                cfg=PopulationFitConfig(learn_templates=False, **common),
+                **kw,
+            )
+            z_scored = fit["z"]
+        elif arm == "learned":
+            model = learned_model()
+            fit = fit_population(
+                model,
+                tr_sys,
+                cfg=PopulationFitConfig(learn_templates=True, gauge=a.gauge, **common),
+                **kw,
+            )
+            z_scored = fit["z"]
+        elif arm == "learned_anchored":
+            known = {i: m["z_spec"] for i, m in matches.items()}
+            if len(known) < 2 * a.folds:
+                print(
+                    f"[learned] skip {arm}: {len(known)} spec-z matches is too few for {a.folds} folds",
+                    flush=True,
+                )
+                continue
+            cf = cross_fit_anchored(
+                learned_model,
+                tr_sys,
+                known,
+                cfg=PopulationFitConfig(learn_templates=True, gauge=0.0, **common),
+                n_folds=a.folds,
+                **kw,
+            )
+            fit, model, z_scored = cf["fits"][0], cf["fits"][0]["model"], cf["z"]
+            rec["folds"] = [
+                {
+                    "anchors": sorted(f["anchors"]),
+                    "train_chi2": f["chi2_train_total"],
+                    "history": f["history"],
+                }
+                for f in cf["fits"]
+            ]
+            for fi, f in enumerate(cf["fits"]):
+                with torch.no_grad():
+                    densities[f"{arm}_fold{fi}"] = (
+                        f["model"].rest_density(u_grid).cpu().numpy()
+                    )
+        else:
+            raise SystemExit(f"unknown arm {arm}")
+        with torch.no_grad():
+            if isinstance(model, LearnedRestFrameSpectra):
+                densities[arm] = model.rest_density(u_grid).cpu().numpy()
+            else:
+                densities[arm] = (
+                    LearnedRestFrameSpectra.from_templates(model)
+                    .rest_density(u_grid)
+                    .cpu()
+                    .numpy()
+                )
+        rec["train_chi2_whitened"] = fit["chi2_train_total"]
+        rec["heldout_chi2_whitened"] = (
+            system_chi2(model, ho_sys, fit["z"], fit["tau"], fit["w"], **kw)
+            .cpu()
+            .numpy()
+            .tolist()
+        )
+        rec["heldout_pixels"] = heldout_pixel_chi2(
+            model, atoms, fit, heldout_targets, ln_lam, d_ln, ref_rest, dev
+        )
+        zs = z_scored.detach().cpu().numpy()
+        rec["atoms"] = [
+            {
+                "idx": i,
+                "x_arcsec": float(atoms.pos_sky[i, 0]),
+                "y_arcsec": float(atoms.pos_sky[i, 1]),
+                "is_point": bool(atoms.is_point[i]),
+                "z_hat": float(zs[i]),
+                "tau_hat": float(fit["tau"][i]),
+                "w_lat": [float(v) for v in fit["w"][i]],
+            }
+            for i in range(atoms.n_atoms)
+        ]
+        if matches:
+            rec["specz"] = redshift_scores(
+                {i: float(zs[i]) for i in range(atoms.n_atoms)}, matches
+            )
+        rec["history"] = fit["history"]
+        rec["wall_s"] = time.perf_counter() - t_arm
+        out["arms"][arm] = rec
+        hp = rec["heldout_pixels"]
+        sz = rec.get("specz", {})
+        print(
+            f"[learned] {arm}: SPHEREx tune chi2 {hp['spherex_median_chi2']} (null {hp['spherex_median_null']}), "
+            f"F200W {hp['f200w_median_chi2']} (null {hp['f200w_median_null']}), spec-z galaxies {sz.get('galaxies')}, "
+            f"cluster {sz.get('cluster')}, {rec['wall_s']:.0f}s",
+            flush=True,
+        )
+        # write as we go: a later arm failing keeps the earlier ones
+        out["wall_s"] = time.perf_counter() - t_all
+        os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+        Path(a.out).write_text(json.dumps(out, indent=1, default=float))
+        np.savez(a.out + ".templates.npz", **densities)
+
+    try:
+        import matplotlib
+
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        lam = np.exp(densities["u"])
+        arms = [k for k in densities if k != "u" and "_fold" not in k]
+        fig, axes = plt.subplots(
+            densities[arms[0]].shape[0], 1, figsize=(8, 9), sharex=True
+        )
+        for k_lat, ax in enumerate(np.atleast_1d(axes)):
+            for arm in arms:
+                ax.plot(lam, densities[arm][k_lat], label=arm, lw=1)
+            ax.axvline(1.6, color="0.7", lw=0.6, ls=":")
+            ax.set_xscale("log")
+            ax.set_ylabel(f"template {k_lat}")
+        np.atleast_1d(axes)[0].legend(fontsize=7)
+        np.atleast_1d(axes)[-1].set_xlabel("rest wavelength [um]")
+        fig.tight_layout()
+        fig.savefig(a.out + ".templates.png", dpi=130)
+    except Exception as exc:  # the figure is optional
+        print(f"[learned] no figure: {exc}", flush=True)
+    print(
+        f"[learned] DONE in {time.perf_counter() - t_all:.0f}s -> {a.out}", flush=True
+    )
+
+
+if __name__ == "__main__":
+    main()

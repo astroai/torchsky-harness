@@ -1,0 +1,195 @@
+"""Smoke test of the learned rest-frame Stage S2 runner's pieces on synthetic exposures, and of the spec-z
+matching (tangent-plane round trip; xmatcher when installed)."""
+
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+import torch
+
+_HERE = Path(__file__).resolve().parent
+for _d in ("", "../protocol_v2", "../test1_f6", "../test2_solver", "../test3_spectra"):
+    _p = str((_HERE / _d).resolve())
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from learned_rest_frame import (  # noqa: E402
+    LearnedRestFrameSpectra,
+    PopulationFitConfig,
+    WhitenedSystem,
+    fit_population,
+)
+from psf_models import make_gaussian_optical_psf  # noqa: E402
+from run_stage_s2_spherex_learned import build_normal_eqs, heldout_pixel_chi2  # noqa: E402
+from smacs_templates import make_smacs_four_latent_spectral_model  # noqa: E402
+from space_loaders import SpherexExposureBundle, TorchskyTangentWCS  # noqa: E402
+from specz_xmatch import redshift_scores, tangent_to_radec  # noqa: E402
+from spherex_joint_operator import (  # noqa: E402
+    make_shared_ln_lambda_grid,
+    predict_exposure_from_spectral_fit,
+)
+from stage1_solver import ExposureSpec, LinearTangentWCS, SkyAtoms  # noqa: E402
+
+
+def _atoms() -> SkyAtoms:
+    pos = np.array([[-3.0, 1.0], [2.5, -1.5], [0.5, 4.0], [4.0, 3.0]])
+    n = len(pos)
+    return SkyAtoms(
+        pos_sky=pos,
+        vel_sky=np.zeros((n, 2)),
+        cov_sky=np.zeros((n, 2, 2)),
+        is_point=np.ones(n, bool),
+        weights=np.ones((n, 1)),
+        birth_order=np.zeros(n, np.int64),
+    )
+
+
+def test_runner_pieces_on_synthetic_exposures():
+    rng = np.random.default_rng(7)
+    atoms = _atoms()
+    ln_lam, d_ln = make_shared_ln_lambda_grid(
+        lam_min_um=0.72, lam_max_um=11.5, n_grid=512
+    )
+    ref_rest = torch.linspace(
+        math.log(0.72) - math.log(3.6), math.log(11.5), 64, dtype=torch.float64
+    )
+    truth = make_smacs_four_latent_spectral_model()
+    z_t = np.array([0.39, 0.39, 1.2, 0.0])
+    tau_t = np.zeros(4)
+    w_t = np.array([[30.0, 1, 1, 1], [20, 2, 1, 1], [3, 15, 5, 1], [0, 0, 0, 40]])
+
+    def bb(fname: str, i: int) -> ExposureSpec:
+        e = ExposureSpec(
+            name=f"{fname}_{i}",
+            y=np.zeros((40, 40)),
+            mask=np.ones((40, 40), bool),
+            var0=np.full((40, 40), 0.04),
+            basis=make_gaussian_optical_psf(sigma_pix=1.0, oversample=4, half_native=5),
+            wcs=LinearTangentWCS(H=40, W=40, pix_scale_arcsec=0.3),
+            surface_brightness=False,
+        )
+        mu, _ = predict_exposure_from_spectral_fit(
+            truth,
+            atoms,
+            z_t,
+            tau_t,
+            w_t,
+            e,
+            filter_name=fname,
+            ln_lam=ln_lam,
+            d_ln_lam=d_ln,
+            ref_rest_ln_grid=ref_rest,
+            profile_background=False,
+        )
+        e.y = mu + 0.7 + rng.normal(0, 0.2, mu.shape)
+        return e
+
+    def spx(i: int) -> SpherexExposureBundle:
+        e = ExposureSpec(
+            name=f"spx_{i}",
+            y=np.zeros((6, 6)),
+            mask=np.ones((6, 6), bool),
+            var0=np.full((6, 6), 0.01),
+            basis=make_gaussian_optical_psf(sigma_pix=0.5, oversample=4, half_native=3),
+            wcs=LinearTangentWCS(H=6, W=6, pix_scale_arcsec=6.2),
+            surface_brightness=False,
+        )
+        lam = np.full((6, 6), 0.8 + 0.25 * i) * (1 + 0.004 * np.arange(6))[None, :]
+        b = SpherexExposureBundle(
+            exposure=e,
+            detector=f"D{1 + i % 6}",
+            lam_map_um=lam,
+            bw_map_um=lam / 41.0,
+            zodi_map_mjysr=np.zeros_like(lam),
+            psf_format="gaussian",
+            fatal_bitmask=0,
+        )
+        mu, _ = predict_exposure_from_spectral_fit(
+            truth,
+            atoms,
+            z_t,
+            tau_t,
+            w_t,
+            b,
+            ln_lam=ln_lam,
+            d_ln_lam=d_ln,
+            ref_rest_ln_grid=ref_rest,
+            profile_background=False,
+        )
+        e.y = mu + 0.2 + rng.normal(0, 0.1, mu.shape)
+        return b
+
+    bb_train = [(bb(f, 0), f) for f in ("F090W", "F150W", "F277W", "F444W")]
+    spx_train = [spx(i) for i in range(10)]
+    spx_tune = [spx(i) for i in (10, 11)]
+    f200 = [bb("F200W", 1)]
+    tr = WhitenedSystem.from_normal_eqs(
+        build_normal_eqs(atoms, bb_train, spx_train, ln_lam, d_ln, "cpu"), d_ln
+    )
+    assert tr.n_exp == 14 and tr.n_atoms == 4
+    kw = dict(ln_lam=ln_lam, d_ln_lam=d_ln, ref_rest=ref_rest)
+    cfg = PopulationFitConfig(
+        rounds=1, polish_steps=20, verbose=False, z_grid=np.linspace(0, 2, 41)
+    )
+    model = LearnedRestFrameSpectra.from_templates(
+        make_smacs_four_latent_spectral_model()
+    )
+    fit = fit_population(model, tr, cfg=cfg, **kw)
+    assert torch.isfinite(fit["z"]).all()
+    hp = heldout_pixel_chi2(
+        model,
+        atoms,
+        fit,
+        [(b, None) for b in spx_tune] + [(e, "F200W") for e in f200],
+        ln_lam,
+        d_ln,
+        ref_rest,
+        "cpu",
+    )
+    assert hp["spherex_median_chi2"] is not None and np.isfinite(
+        hp["f200w_median_chi2"]
+    )
+    assert hp["f200w_median_chi2"] < hp["f200w_median_null"]
+
+
+def test_tangent_round_trip_and_scores():
+    ra0, dec0 = 110.8375, -73.4547
+    xy = np.array([[0.0, 0.0], [10.0, -5.0], [-30.0, 22.0]])
+    ra, dec = tangent_to_radec(xy, ra0, dec0)
+    xi, eta = TorchskyTangentWCS._world_to_gnomonic_rad(
+        np.radians(ra), np.radians(dec), math.radians(ra0), math.radians(dec0)
+    )
+    back = np.stack([xi, eta], -1) * (180 * 3600 / math.pi)
+    assert np.allclose(back, xy, atol=1e-6)
+    sc = redshift_scores(
+        {0: 0.40, 1: 0.70, 2: 0.0},
+        {
+            0: {"z_spec": 0.39, "sep_arcsec": 0.1, "obj": 3},
+            1: {"z_spec": 0.80, "sep_arcsec": 0.2, "obj": 4},
+        },
+    )
+    assert sc["galaxies"]["n"] == 2 and sc["cluster"]["n"] == 1
+
+
+def test_xmatcher_matching():
+    pytest.importorskip("xmatcher")
+    pytest.importorskip("polars")
+    from specz_xmatch import match_atoms_to_specz
+
+    ra0, dec0 = 110.8375, -73.4547
+    atoms_xy = np.array([[0.0, 0.0], [10.0, -5.0], [10.3, -5.0], [40.0, 40.0]])
+    truth = {
+        "objects": [
+            {"x_arcsec": 0.2, "y_arcsec": 0.1, "z": 0.39},
+            {"x_arcsec": 10.2, "y_arcsec": -5.0, "z": 1.1},
+        ]
+    }
+    m = match_atoms_to_specz(
+        atoms_xy, truth, ra0_deg=ra0, dec0_deg=dec0, radius_arcsec=0.8
+    )
+    assert set(m) == {0, 2}  # atom 2 is nearer object 1 than atom 1; atom 3 has none
+    assert m[0]["z_spec"] == pytest.approx(0.39)

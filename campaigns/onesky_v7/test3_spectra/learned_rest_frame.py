@@ -1,0 +1,915 @@
+"""Learned continuous rest-frame spectra (F1) fitted jointly with every source's redshift (Test 3 / Stage S2).
+
+The four hand-typed Gaussian-comb templates of `run_stage_s2_spherex_real.py` are a fixed guess: on the real
+SMACS + SPHEREx run of 28 Nov the quiescent z = 0.39 cluster galaxies came out +0.25 high in z because the
+templates' stellar bump sits near 1.35 um instead of the 1.6 um H- opacity minimum. This module replaces the
+guess by a shared rest-frame spectral field learned from the exposures themselves.
+
+Pieces (each usable alone; the model keeps the `RestFrameSpectralModel` interface, so the existing joint
+operator, predictor and scorers take it unchanged):
+
+- `LearnedRestFrameSpectra`: K non-negative rest-frame densities rho_k(u), u = ln(lambda_0 / um), continuous in
+  u. A dense continuum (Gaussian kernels on a uniform u grid, spacing ~ the kernel width, so the density is a
+  smooth function and not a set of bumps) plus narrow components pinned at physical line wavelengths. The
+  continuum log-weights are either free per kernel ('direct') or the values of a small neural field
+  (Fourier features + MLP) at the kernel centres ('field'). Both share every downstream operation.
+- `WhitenedSystem`: the exact background-profiled Gaussian likelihood of a set of exposures, as stacked
+  whitened factors (rows L_e, targets y_e) with per-atom transmission curves. Its loss is evaluated for all
+  atoms at once; cost is sum_e rank_e x N per evaluation, so it scales to hundreds of blended atoms over
+  hundreds of exposures.
+- `grid_sweep`: exact coordinate descent over atoms. For atom n and every (z, tau) on a grid the conditional
+  problem in w_n >= 0 is a K x K quadratic built from the diagonal G_e[n, n] and the current residual
+  projections; it is solved exactly by enumerating active sets (K <= 6), vectorized over the whole grid.
+- `fit_population`: alternating rounds of `grid_sweep` (discrete z search, escapes local minima) and a
+  continuous joint polish of (templates, z, tau, w) on the exact likelihood, with
+  * a log-density roughness prior on the continuum (second differences of log rho: a log-Gaussian-process
+    prior, invariant to the overall scale of each template), and
+  * a gauge term: a common shift of every template in u and of every ln(1 + z) leaves the continuum
+    likelihood unchanged. The term penalises only the component of the template change along that shift
+    generator, measured against the starting templates; shape changes are free. Optional anchors (atoms with
+    fixed z) fix the gauge from data instead.
+
+Design references (general ML, not astronomy): implicit neural representations with Fourier features for
+continuous signals (Tancik et al. 2020 as origin; current neural-field practice), variable projection /
+alternating minimisation for bilinear factor models, and gauge fixing by projecting out a continuous
+symmetry's generator, as in bundle adjustment and equivariant learning.
+"""
+
+from __future__ import annotations
+
+import itertools
+import math
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from rest_frame_spectra import BandpassSet, RestFrameSpectralModel
+
+# Rest wavelengths [um] of the narrow components (vacuum, rounded to 0.1 nm; PAH features are broad and get their own widths)
+PHYSICAL_LINES_UM: dict[str, float] = {
+    "Lya": 0.1216,
+    "[OII]3727": 0.3728,
+    "Hb": 0.4863,
+    "[OIII]5008": 0.5008,
+    "Ha": 0.6565,
+    "[SII]6725": 0.6725,
+    "[SIII]9533": 0.9533,
+    "HeI10833": 1.0833,
+    "Pab": 1.2822,
+    "Paa": 1.8756,
+    "Bra": 4.0523,
+}
+PAH_FEATURES_UM: dict[str, tuple[float, float]] = {
+    # name: (centre um, Gaussian sigma in ln lambda)
+    "PAH3.3": (3.29, 0.012),
+    "PAH6.2": (6.22, 0.020),
+    "PAH7.7": (7.70, 0.045),
+    "PAH8.6": (8.60, 0.020),
+    "PAH11.3": (11.25, 0.015),
+}
+
+
+class _FourierField(torch.nn.Module):
+    """Small neural field u -> R^K: Fourier features of u, two hidden layers, linear head."""
+
+    def __init__(
+        self,
+        n_out: int,
+        u_lo: float,
+        u_hi: float,
+        *,
+        n_freq: int = 24,
+        hidden: int = 64,
+        dtype: torch.dtype = torch.float64,
+    ) -> None:
+        super().__init__()
+        span = max(u_hi - u_lo, 1e-6)
+        # Octave-spaced frequencies from one period over the domain to the kernel scale
+        freqs = (2.0 * math.pi / span) * (2.0 ** torch.linspace(0.0, 6.0, n_freq))
+        self.register_buffer("freqs", freqs.to(dtype))
+        self.u_mid = 0.5 * (u_lo + u_hi)
+        self.net = torch.nn.Sequential(
+            torch.nn.Linear(2 * n_freq + 1, hidden, dtype=dtype),
+            torch.nn.SiLU(),
+            torch.nn.Linear(hidden, hidden, dtype=dtype),
+            torch.nn.SiLU(),
+            torch.nn.Linear(hidden, n_out, dtype=dtype),
+        )
+
+    def forward(self, u: torch.Tensor) -> torch.Tensor:
+        x = (u - self.u_mid)[:, None]
+        ph = x * self.freqs[None, :]
+        feats = torch.cat([x, torch.sin(ph), torch.cos(ph)], dim=-1)
+        return self.net(feats).transpose(0, 1)  # (K, U)
+
+
+class LearnedRestFrameSpectra(RestFrameSpectralModel):
+    """Learnable continuous rest-frame densities with the `RestFrameSpectralModel` interface.
+
+    Components j = 0..J_c-1 are the continuum kernels (uniform in u), the rest are narrow lines and PAH
+    features at fixed physical wavelengths. `latent_comb_weights()` returns (K, J) non-negative weights that
+    sum to one per latent, as in the parent class, so `normalized_observed_spectra` and everything that
+    consumes it are unchanged.
+    """
+
+    def __init__(
+        self,
+        n_latents: int,
+        *,
+        rest_lo_um: float = 0.09,
+        rest_hi_um: float = 12.5,
+        spacing_ln: float = 0.02,
+        line_sigma_ln: float = 0.004,
+        lines_um: dict[str, float] | None = None,
+        pah_um: dict[str, tuple[float, float]] | None = None,
+        parameterization: str = "direct",
+        field_hidden: int = 64,
+        field_freqs: int = 24,
+        dtype: torch.dtype = torch.float64,
+        device: str = "cpu",
+    ) -> None:
+        if parameterization not in ("direct", "field"):
+            raise ValueError("parameterization must be 'direct' or 'field'")
+        lines_um = PHYSICAL_LINES_UM if lines_um is None else lines_um
+        pah_um = PAH_FEATURES_UM if pah_um is None else pah_um
+        u_lo, u_hi = math.log(rest_lo_um), math.log(rest_hi_um)
+        n_cont = 1 + int(round((u_hi - u_lo) / spacing_ln))
+        cont_c = torch.linspace(u_lo, u_hi, n_cont, dtype=dtype)
+        step = float(cont_c[1] - cont_c[0]) if n_cont > 1 else spacing_ln
+        cont_w = torch.full((n_cont,), step, dtype=dtype)
+        line_names = [k for k, v in lines_um.items() if rest_lo_um <= v <= rest_hi_um]
+        pah_names = [k for k, v in pah_um.items() if rest_lo_um <= v[0] <= rest_hi_um]
+        narrow_c = [math.log(lines_um[k]) for k in line_names] + [
+            math.log(pah_um[k][0]) for k in pah_names
+        ]
+        narrow_w = [line_sigma_ln] * len(line_names) + [pah_um[k][1] for k in pah_names]
+        centres = torch.cat([cont_c, torch.tensor(narrow_c, dtype=dtype)])
+        widths = torch.cat([cont_w, torch.tensor(narrow_w, dtype=dtype)])
+        super().__init__(
+            n_latents,
+            centres,
+            widths,
+            init_latent_logits=torch.zeros((n_latents, centres.numel()), dtype=dtype),
+            dtype=dtype,
+            device=device,
+        )
+        self.n_cont = n_cont
+        self.spacing_ln = step
+        self.component_names = (
+            [f"cont{j}" for j in range(n_cont)] + line_names + pah_names
+        )
+        self.parameterization = parameterization
+        # Attenuation curve is held fixed by default (its shape and tau trade off against the templates)
+        self.atten_raw.requires_grad_(False)
+        if parameterization == "field":
+            self.field = _FourierField(
+                n_latents,
+                u_lo,
+                u_hi,
+                n_freq=field_freqs,
+                hidden=field_hidden,
+                dtype=dtype,
+            ).to(torch.device(device))
+            # The continuum logits come from the field; the line logits stay free parameters
+            self.line_logits = torch.nn.Parameter(
+                torch.full(
+                    (n_latents, centres.numel() - n_cont),
+                    -8.0,
+                    dtype=dtype,
+                    device=device,
+                )
+            )
+            self.field_offset = torch.nn.Parameter(
+                torch.zeros((n_latents, 1), dtype=dtype, device=device)
+            )
+            self.latent_logits.requires_grad_(False)
+
+    # ------------------------------------------------------------------ weights
+    def all_logits(self) -> torch.Tensor:
+        if self.parameterization == "field":
+            cont = self.field(self.comb_centers[: self.n_cont]) + self.field_offset
+            return torch.cat([cont, self.line_logits], dim=1)
+        return self.latent_logits
+
+    def latent_comb_weights(self) -> torch.Tensor:
+        return F.softmax(self.all_logits(), dim=-1)
+
+    def template_parameters(self) -> list[torch.nn.Parameter]:
+        if self.parameterization == "field":
+            return [*self.field.parameters(), self.line_logits, self.field_offset]
+        return [self.latent_logits]
+
+    # ------------------------------------------------------------------ densities and priors
+    def rest_density(
+        self, u: torch.Tensor, *, continuum_only: bool = False
+    ) -> torch.Tensor:
+        """rho_k(u) >= 0 on rest ln-wavelengths u, (K, U); each integrates to one over the real line
+        (`continuum_only`: the continuum part alone, which integrates to its share of the template)."""
+        j = self.n_cont if continuum_only else self.comb_centers.numel()
+        s = self.latent_comb_weights()[:, :j]
+        d = u[None, :] - self.comb_centers[:j, None]
+        w = self.comb_widths[:j, None]
+        g = torch.exp(-0.5 * (d / w) ** 2) / (w * math.sqrt(2.0 * math.pi))
+        return s @ g
+
+    def roughness(self) -> torch.Tensor:
+        """Mean squared second difference of the continuum log-weights (a log-GP smoothness prior)."""
+        lg = F.log_softmax(self.all_logits(), dim=-1)[:, : self.n_cont]
+        d2 = lg[:, 2:] - 2.0 * lg[:, 1:-1] + lg[:, :-2]
+        return (d2 * d2).mean()
+
+    # ------------------------------------------------------------------ construction from a fixed template set
+    @classmethod
+    def from_templates(
+        cls,
+        src: RestFrameSpectralModel,
+        *,
+        narrow_ln: float = 0.03,
+        snap_ln: float = 0.02,
+        floor: float = 1e-4,
+        **kwargs: Any,
+    ) -> LearnedRestFrameSpectra:
+        """Map each of `src`'s K rest densities onto the learnable basis, smoothly, so learning starts from the
+        hand-typed guess and the log-GP prior starts near zero.
+
+        Components of `src` narrower than `narrow_ln` go to the nearest pinned narrow component within
+        `snap_ln` (their mass becomes its weight); the rest, and any narrow one without a partner, make a
+        continuum density whose value at each kernel centre times the spacing is that kernel's weight
+        (kernels as wide as their spacing reproduce the density, smoothed at that scale). Matched narrow
+        components take the source component's width. A floor of
+        `floor` times each template's largest weight keeps every log-weight finite."""
+        dtype = src.comb_centers.dtype
+        model = cls(src.K, dtype=dtype, device=str(src.comb_centers.device), **kwargs)
+        dev = src.comb_centers.device
+        with torch.no_grad():
+            s_src = src.latent_comb_weights()  # (K, J_src)
+            c_src, w_src = src.comb_centers, src.comb_widths
+            nc = model.n_cont
+            narrow_c = model.comb_centers[nc:]
+            to_narrow = torch.full((c_src.numel(),), -1, dtype=torch.long, device=dev)
+            for j in range(c_src.numel()):
+                if float(w_src[j]) < narrow_ln and narrow_c.numel():
+                    dj = (narrow_c - c_src[j]).abs()
+                    i = int(dj.argmin())
+                    if float(dj[i]) <= snap_ln:
+                        to_narrow[j] = i
+            broad = to_narrow < 0
+            u = model.comb_centers[:nc]
+            g = torch.exp(
+                -0.5 * ((u[None, :] - c_src[broad, None]) / w_src[broad, None]) ** 2
+            ) / (w_src[broad, None] * math.sqrt(2.0 * math.pi))
+            cont = (s_src[:, broad] @ g) * model.spacing_ln  # (K, nc) mass per kernel
+            narrow = torch.zeros((src.K, narrow_c.numel()), dtype=dtype, device=dev)
+            for j in torch.nonzero(~broad).flatten().tolist():
+                narrow[:, int(to_narrow[j])] += s_src[:, j]
+                # the pinned component takes the source's width too, so the start reproduces the source
+                model.comb_widths[nc + int(to_narrow[j])] = w_src[j]
+            wk = torch.cat([cont, narrow], dim=1)
+            wk = wk / wk.sum(1, keepdim=True).clamp(min=1e-300)
+            wk = torch.maximum(wk, floor * wk.amax(1, keepdim=True))
+            logits = torch.log(wk / wk.sum(1, keepdim=True))
+        lt = logits
+        # Same attenuation curve as the source, so a comparison isolates the templates
+        with torch.no_grad():
+            model.atten_knots = src.atten_knots.detach().clone()
+            model.atten_raw = torch.nn.Parameter(
+                src.atten_raw.detach().clone(), requires_grad=False
+            )
+        if model.parameterization == "field":
+            model.fit_field_to_logits(lt)
+        else:
+            with torch.no_grad():
+                model.latent_logits.copy_(lt)
+        return model
+
+    def fit_field_to_logits(self, logits: torch.Tensor, steps: int = 1500) -> float:
+        """Regress the neural field (and free line logits) onto given log-weights; returns final MSE."""
+        target_c = (
+            logits[:, : self.n_cont] - logits[:, : self.n_cont].mean(1, keepdim=True)
+        ).detach()
+        with torch.no_grad():
+            self.line_logits.copy_(
+                logits[:, self.n_cont :]
+                - logits[:, : self.n_cont].mean(1, keepdim=True)
+            )
+            self.field_offset.zero_()
+        opt = torch.optim.Adam(self.field.parameters(), lr=3e-3)
+        u = self.comb_centers[: self.n_cont]
+        mse = float("nan")
+        for _ in range(steps):
+            opt.zero_grad()
+            loss = ((self.field(u) - target_c) ** 2).mean()
+            loss.backward()
+            opt.step()
+            mse = float(loss.detach())
+        return mse
+
+
+# ============================================================================== gauge
+@dataclass
+class ShiftGauge:
+    """Penalty on the component of the template change along the shift generator d rho_k / du.
+
+    Measured on the continuum: the narrow components are pinned at physical wavelengths and cannot shift, so
+    the near-symmetry (template shifted in u, redshifts shifted back) lives in the continuum alone."""
+
+    u: torch.Tensor  # (U,) rest grid
+    rho0: torch.Tensor  # (K, U) starting densities
+    gen: torch.Tensor  # (K, U) unit-norm generators
+
+    @classmethod
+    def from_model(cls, model: LearnedRestFrameSpectra, n: int = 1024) -> ShiftGauge:
+        c = model.comb_centers[: model.n_cont]
+        u = torch.linspace(
+            float(c.min()), float(c.max()), n, dtype=c.dtype, device=c.device
+        )
+        with torch.no_grad():
+            rho0 = model.rest_density(u, continuum_only=True)
+            g = torch.gradient(rho0, spacing=(u,), dim=1)[0]
+            g = g / g.norm(dim=1, keepdim=True).clamp(min=1e-30)
+        return cls(u=u, rho0=rho0, gen=g)
+
+    def coefficient(self, model: LearnedRestFrameSpectra) -> torch.Tensor:
+        """Per-template coefficient of the change along the generator, in units of the density norm."""
+        rho = model.rest_density(self.u, continuum_only=True)
+        return ((rho - self.rho0) * self.gen).sum(1) / self.rho0.norm(dim=1).clamp(
+            min=1e-30
+        )
+
+    def shift_equivalent(self, model: LearnedRestFrameSpectra) -> np.ndarray:
+        """First-order shift in u each template has taken: <rho - rho0, d rho0/du> / ||d rho0/du||^2."""
+        with torch.no_grad():
+            rho = model.rest_density(self.u, continuum_only=True)
+            g = torch.gradient(self.rho0, spacing=(self.u,), dim=1)[0]
+            return (
+                (-((rho - self.rho0) * g).sum(1) / (g * g).sum(1).clamp(min=1e-30))
+                .cpu()
+                .numpy()
+            )
+
+    def penalty(self, model: LearnedRestFrameSpectra) -> torch.Tensor:
+        c = self.coefficient(model)
+        return (c * c).sum()
+
+
+# ============================================================================== likelihood
+@dataclass
+class WhitenedSystem:
+    """Stacked whitened normal equations of E exposures: loss = sum_e ||L_e f_e - y_e||^2 (+ const).
+
+    f_e[n] = sum_k w_nk int s_nk(ln lambda) T_en(ln lambda) d ln lambda is atom n's flux in exposure e.
+    """
+
+    L: torch.Tensor  # (R, N) stacked whitened factor rows
+    y: torch.Tensor  # (R,)
+    row_e: torch.Tensor  # (R,) exposure index of each row
+    wtrans: torch.Tensor  # (E, N, L) transmission x quadrature weight
+    gdiag: torch.Tensor  # (E, N) diag of G_e = L_e^T L_e
+    names: list[str]
+    kinds: list[str]
+    const: torch.Tensor  # (E,) chi2 of the background-only model minus ||y_e||^2 offset, if known (else 0)
+
+    @property
+    def n_atoms(self) -> int:
+        return int(self.L.shape[1])
+
+    @property
+    def n_exp(self) -> int:
+        return int(self.wtrans.shape[0])
+
+    @classmethod
+    def from_normal_eqs(
+        cls,
+        eqs: list[Any],
+        d_ln_lam: torch.Tensor,
+        *,
+        device: str | torch.device = "cpu",
+    ) -> WhitenedSystem:
+        """Build from `ExposureNormalEq`s (spherex_joint_operator), keeping exposures with positive curvature."""
+        dev = torch.device(device)
+        dt = d_ln_lam.dtype
+        keep = [eq for eq in eqs if eq.L_factor.shape[0] > 0]
+        if not keep:
+            raise ValueError("no exposure with positive Fisher curvature")
+        L = torch.as_tensor(
+            np.concatenate([eq.L_factor for eq in keep], 0), dtype=dt, device=dev
+        )
+        y = torch.as_tensor(
+            np.concatenate([eq.y_target for eq in keep], 0), dtype=dt, device=dev
+        )
+        row_e = torch.as_tensor(
+            np.concatenate(
+                [np.full(eq.L_factor.shape[0], i) for i, eq in enumerate(keep)]
+            ),
+            device=dev,
+        )
+        wt = torch.stack(
+            [
+                eq.trans_nl.to(device=dev, dtype=dt) * d_ln_lam.to(dev)[None, :]
+                for eq in keep
+            ]
+        )
+        gd = torch.stack(
+            [torch.as_tensor(np.diag(eq.G).copy(), dtype=dt, device=dev) for eq in keep]
+        )
+        return cls(
+            L=L,
+            y=y,
+            row_e=row_e,
+            wtrans=wt,
+            gdiag=gd,
+            names=[eq.name for eq in keep],
+            kinds=[eq.kind for eq in keep],
+            const=torch.zeros(len(keep), dtype=dt, device=dev),
+        )
+
+    def fluxes(self, S_nke: torch.Tensor, w: torch.Tensor) -> torch.Tensor:
+        return torch.einsum("nk,nke->ne", w, S_nke)
+
+    def residual(self, f_ne: torch.Tensor) -> torch.Tensor:
+        # r_row = sum_n L[row, n] f[n, e(row)] - y[row]
+        return (self.L * f_ne[:, self.row_e].T).sum(1) - self.y
+
+    def per_exposure_loss(self, f_ne: torch.Tensor) -> torch.Tensor:
+        r = self.residual(f_ne)
+        out = torch.zeros(self.n_exp, dtype=r.dtype, device=r.device)
+        return out.index_add(0, self.row_e, r * r)
+
+
+def _grid_bandpass(ln_lam: torch.Tensor, d_ln_lam: torch.Tensor) -> BandpassSet:
+    return BandpassSet(
+        ln_lam=ln_lam,
+        d_ln_lam=d_ln_lam,
+        trans=torch.ones((1, ln_lam.numel()), dtype=ln_lam.dtype, device=ln_lam.device),
+        names=["_grid"],
+    )
+
+
+def atom_responses(
+    model: RestFrameSpectralModel,
+    system: WhitenedSystem,
+    z: torch.Tensor,
+    tau: torch.Tensor,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+) -> torch.Tensor:
+    """S[n, k, e]: band-integrated unit-normalised template k of atom n in exposure e."""
+    s_nkl, _ = model.normalized_observed_spectra(
+        _grid_bandpass(ln_lam, d_ln_lam), z, tau_atom=tau, ref_rest_ln_grid=ref_rest
+    )
+    return torch.einsum("nkl,enl->nke", s_nkl, system.wtrans)
+
+
+# ============================================================================== exact small NNLS, batched
+def _subset_masks(K: int, device: torch.device) -> torch.Tensor:
+    rows = [m for m in itertools.product([0, 1], repeat=K)]
+    return torch.tensor(rows, dtype=torch.bool, device=device)  # (2^K, K)
+
+
+def batched_nnls_quadratic(
+    Q: torch.Tensor, b: torch.Tensor, ridge: float = 1e-12
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Exactly minimise q(w) = w^T Q w - 2 b^T w over w >= 0 for a batch of small K x K problems.
+
+    The minimiser of a convex QP over the orthant is the unconstrained minimiser on its support; it is the
+    best feasible point among the 2^K supports. Returns (w (B, K), q_min (B,)). Q must be PSD.
+    """
+    B, K = b.shape
+    if K > 8:
+        raise ValueError("batched_nnls_quadratic enumerates supports: K <= 8")
+    masks = _subset_masks(K, Q.device)  # (M, K)
+    mf = masks.to(Q.dtype)
+    eye = torch.eye(K, dtype=Q.dtype, device=Q.device)
+    scale = Q.diagonal(dim1=-2, dim2=-1).abs().amax(-1).clamp(min=1e-300)  # (B,)
+    # Restricted system: on the support Q_SS w_S = b_S, off the support w = 0
+    Qm = Q[:, None] * (mf[None, :, :, None] * mf[None, :, None, :])  # (B, M, K, K)
+    Qm = Qm + eye * ((1.0 - mf)[None, :, :, None] + ridge) * scale[:, None, None, None]
+    bm = b[:, None, :] * mf[None]
+    w = torch.linalg.solve(Qm, bm.unsqueeze(-1)).squeeze(-1) * mf[None]  # (B, M, K)
+    feas = (w >= 0).all(-1)
+    q = torch.einsum("bmk,bkj,bmj->bm", w, Q, w) - 2.0 * (b[:, None] * w).sum(-1)
+    q = torch.where(feas, q, torch.full_like(q, float("inf")))
+    best = q.argmin(1)
+    ar = torch.arange(B, device=Q.device)
+    return w[ar, best], q[ar, best]
+
+
+# ============================================================================== coordinate sweep over atoms
+def grid_sweep(
+    model: RestFrameSpectralModel,
+    system: WhitenedSystem,
+    z: torch.Tensor,
+    tau: torch.Tensor,
+    w: torch.Tensor,
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+    z_grid: np.ndarray,
+    tau_grid: np.ndarray,
+    anchors: dict[int, float] | None = None,
+    order: np.ndarray | None = None,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, int]:
+    """One Gauss-Seidel pass: each atom moves to the exact conditional optimum over (z, tau) grid x (w >= 0).
+
+    Returns updated (z, tau, w) and the number of atoms that moved.
+    """
+    anchors = anchors or {}
+    dev, dt = system.L.device, system.L.dtype
+    N = w.shape[0]
+    zz, tt = np.meshgrid(z_grid, tau_grid, indexing="ij")
+    zg = torch.as_tensor(zz.ravel(), dtype=dt, device=dev)
+    tg = torch.as_tensor(tt.ravel(), dtype=dt, device=dev)
+    gb = _grid_bandpass(ln_lam, d_ln_lam)
+    with torch.no_grad():
+        s_gkl, _ = model.normalized_observed_spectra(
+            gb, zg, tau_atom=tg, ref_rest_ln_grid=ref_rest
+        )
+        S = atom_responses(model, system, z, tau, ln_lam, d_ln_lam, ref_rest)
+        f = system.fluxes(S, w)
+        r = system.residual(f)
+        moved = 0
+        for n in range(N) if order is None else order:
+            n = int(n)
+            Ln = system.L[:, n]
+            r_minus = r - Ln * f[n, system.row_e]
+            # h_e = sum_{rows of e} L[r, n] r_minus[r];  d_e = G_e[n, n]
+            h = torch.zeros(system.n_exp, dtype=dt, device=dev).index_add(
+                0, system.row_e, Ln * r_minus
+            )
+            d = system.gdiag[:, n]
+            if n in anchors:
+                za = float(anchors[n])
+                s_akl, _ = model.normalized_observed_spectra(
+                    gb,
+                    torch.full((tg.numel(),), za, dtype=dt, device=dev),
+                    tau_atom=tg,
+                    ref_rest_ln_grid=ref_rest,
+                )
+                Sg = torch.einsum("gkl,el->gke", s_akl, system.wtrans[:, n])
+                cand_z = torch.full_like(tg, za)
+            else:
+                Sg = torch.einsum(
+                    "gkl,el->gke", s_gkl, system.wtrans[:, n]
+                )  # (G, K, E)
+                cand_z = zg
+            Q = torch.einsum("gke,e,gje->gkj", Sg, d, Sg)
+            b = -torch.einsum("gke,e->gk", Sg, h)
+            wg, qg = batched_nnls_quadratic(Q, b)
+            # current value of atom n's conditional objective, for a strict-improvement test
+            Sc = S[n]  # (K, E)
+            Qc = torch.einsum("ke,e,je->kj", Sc, d, Sc)
+            bc = -torch.einsum("ke,e->k", Sc, h)
+            qc = w[n] @ Qc @ w[n] - 2.0 * bc @ w[n]
+            gi = int(torch.argmin(qg))
+            if float(qg[gi]) < float(qc) - 1e-9 * max(1.0, abs(float(qc))):
+                z[n] = cand_z[gi]
+                tau[n] = tg[gi]
+                w[n] = wg[gi]
+                S[n] = Sg[gi]
+                moved += 1
+            f[n] = w[n] @ S[n]
+            r = r_minus + Ln * f[n, system.row_e]
+    return z, tau, w, moved
+
+
+# ============================================================================== population fit
+@dataclass
+class PopulationFitConfig:
+    rounds: int = 4
+    learn_templates: bool = True
+    polish_steps: int = 300
+    lr_template: float = 0.02
+    lr_atoms: float = 0.01
+    roughness: float = (
+        1.0  # weight of the log-GP prior, relative to the mean chi2 per whitened row
+    )
+    gauge: float = 10.0  # weight of the shift-gauge penalty (0 = off)
+    z_grid: np.ndarray = field(default_factory=lambda: np.linspace(-0.02, 2.5, 127))
+    tau_grid: np.ndarray = field(default_factory=lambda: np.array([0.0, 0.3, 0.7, 1.2]))
+    z_bounds: tuple[float, float] = (-0.05, 6.0)
+    final_sweep: bool = True
+    anchor_warmup: int = (
+        2  # with anchors, rounds in which the templates learn from anchored atoms only
+    )
+    seed: int = 0
+    verbose: bool = True
+
+
+def _softplus_inv(x: torch.Tensor) -> torch.Tensor:
+    x = x.clamp(min=1e-12)
+    return torch.where(x > 20, x, torch.log(torch.expm1(x)))
+
+
+def polish(
+    model: RestFrameSpectralModel,
+    system: WhitenedSystem,
+    z: torch.Tensor,
+    tau: torch.Tensor,
+    w: torch.Tensor,
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+    cfg: PopulationFitConfig,
+    learn_templates: bool,
+    gauge: ShiftGauge | None,
+    anchors: dict[int, float] | None = None,
+    anchors_only: bool = False,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, dict[str, float]]:
+    """Joint continuous descent on (templates, z, tau, w) of the exact whitened chi2 plus priors.
+
+    `anchors_only`: the templates take gradient from the anchored atoms only; the other atoms still fit their
+    own (z, tau, w) and still enter every blend, but see the templates as constants. This keeps atoms whose
+    redshift is unknown (and possibly wrong) from shaping the templates around their wrong redshifts."""
+    import copy
+
+    anchors = anchors or {}
+    zp = torch.nn.Parameter(z.clone())
+    tp = torch.nn.Parameter(_softplus_inv(tau.clone() + 1e-6))
+    # w scale: parametrise as softplus(raw) * scale_n so that steps are relative
+    scale = w.sum(1, keepdim=True).clamp(min=1e-30).detach()
+    wp = torch.nn.Parameter(_softplus_inv(w / scale + 1e-6))
+    groups: list[dict[str, Any]] = [{"params": [zp, tp, wp], "lr": cfg.lr_atoms}]
+    learn = learn_templates and isinstance(model, LearnedRestFrameSpectra)
+    if learn:
+        groups.append({"params": model.template_parameters(), "lr": cfg.lr_template})
+    opt = torch.optim.Adam(groups)
+    fixed = torch.zeros_like(z, dtype=torch.bool)
+    for n, za in anchors.items():
+        fixed[n] = True
+        with torch.no_grad():
+            zp[n] = za
+    n_rows = float(system.L.shape[0])
+    lo, hi = cfg.z_bounds
+    rec: dict[str, float] = {}
+    for step in range(cfg.polish_steps):
+        opt.zero_grad()
+        zc = zp.clamp(lo, hi)
+        S = atom_responses(
+            model, system, zc, F.softplus(tp), ln_lam, d_ln_lam, ref_rest
+        )
+        if learn and anchors_only and fixed.any():
+            frozen = copy.deepcopy(model).requires_grad_(False)
+            S_free = atom_responses(
+                frozen, system, zc, F.softplus(tp), ln_lam, d_ln_lam, ref_rest
+            )
+            S = torch.where(fixed[:, None, None], S, S_free)
+        f = system.fluxes(S, F.softplus(wp) * scale)
+        chi2 = (system.residual(f) ** 2).sum()
+        loss = chi2 / n_rows
+        if learn:
+            rough = model.roughness()
+            loss = loss + cfg.roughness * rough
+            if gauge is not None and cfg.gauge > 0:
+                loss = loss + cfg.gauge * gauge.penalty(model)
+        loss.backward()
+        if fixed.any():
+            zp.grad[fixed] = 0.0
+        opt.step()
+        if step == 0:
+            rec["chi2_start"] = float(chi2.detach())
+    with torch.no_grad():
+        zc = zp.clamp(lo, hi)
+        zc[fixed] = z[fixed]
+        S = atom_responses(
+            model, system, zc, F.softplus(tp), ln_lam, d_ln_lam, ref_rest
+        )
+        wn = F.softplus(wp) * scale
+        rec["chi2_end"] = float((system.residual(system.fluxes(S, wn)) ** 2).sum())
+    return (
+        zc.detach().clone(),
+        F.softplus(tp).detach().clone(),
+        wn.detach().clone(),
+        rec,
+    )
+
+
+def system_chi2(
+    model: RestFrameSpectralModel,
+    system: WhitenedSystem,
+    z: torch.Tensor,
+    tau: torch.Tensor,
+    w: torch.Tensor,
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+) -> torch.Tensor:
+    """Per-exposure whitened chi2 (up to each exposure's constant) of the given fit."""
+    with torch.no_grad():
+        S = atom_responses(model, system, z, tau, ln_lam, d_ln_lam, ref_rest)
+        return system.per_exposure_loss(system.fluxes(S, w))
+
+
+def refit_weights(
+    model: RestFrameSpectralModel,
+    system: WhitenedSystem,
+    z: torch.Tensor,
+    tau: torch.Tensor,
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+) -> torch.Tensor:
+    """Exact joint NNLS of all w_nk >= 0 given (templates, z, tau) (scipy; one call)."""
+    from scipy.optimize import nnls
+
+    with torch.no_grad():
+        S = atom_responses(
+            model, system, z, tau, ln_lam, d_ln_lam, ref_rest
+        )  # (N, K, E)
+        N, K, _ = S.shape
+        A = system.L[:, :, None] * S[:, :, system.row_e].permute(2, 0, 1)  # (R, N, K)
+        A_np = A.reshape(A.shape[0], N * K).cpu().numpy()
+        wv, _ = nnls(A_np, system.y.cpu().numpy(), maxiter=50 * N * K)
+    return torch.as_tensor(wv.reshape(N, K), dtype=z.dtype, device=z.device)
+
+
+def fit_population(
+    model: RestFrameSpectralModel,
+    system: WhitenedSystem,
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None = None,
+    cfg: PopulationFitConfig | None = None,
+    anchors: dict[int, float] | None = None,
+    init: dict[str, torch.Tensor] | None = None,
+    log=print,
+) -> dict[str, Any]:
+    """Fit (z_n, tau_n, w_nk) of every atom, and the templates when `cfg.learn_templates` and the model is
+    learnable, on the exact likelihood of `system`. Same algorithm with frozen templates is the baseline."""
+    cfg = cfg or PopulationFitConfig()
+    dev, dt = system.L.device, system.L.dtype
+    N, K = system.n_atoms, model.K
+    if init is None:
+        z = torch.zeros(N, dtype=dt, device=dev)
+        tau = torch.zeros(N, dtype=dt, device=dev)
+        w = torch.zeros((N, K), dtype=dt, device=dev)
+    else:
+        z, tau, w = (init[k].to(dev, dt).clone() for k in ("z", "tau", "w"))
+    learn = cfg.learn_templates and isinstance(model, LearnedRestFrameSpectra)
+    gauge = ShiftGauge.from_model(model) if (learn and cfg.gauge > 0) else None
+    rng = np.random.default_rng(cfg.seed)
+    hist: list[dict[str, Any]] = []
+    for rd in range(cfg.rounds):
+        order = rng.permutation(N)
+        z, tau, w, moved = grid_sweep(
+            model,
+            system,
+            z,
+            tau,
+            w,
+            ln_lam=ln_lam,
+            d_ln_lam=d_ln_lam,
+            ref_rest=ref_rest,
+            z_grid=cfg.z_grid,
+            tau_grid=cfg.tau_grid,
+            anchors=anchors,
+            order=order,
+        )
+        chi_sweep = float(
+            system_chi2(
+                model,
+                system,
+                z,
+                tau,
+                w,
+                ln_lam=ln_lam,
+                d_ln_lam=d_ln_lam,
+                ref_rest=ref_rest,
+            ).sum()
+        )
+        z, tau, w, prec = polish(
+            model,
+            system,
+            z,
+            tau,
+            w,
+            ln_lam=ln_lam,
+            d_ln_lam=d_ln_lam,
+            ref_rest=ref_rest,
+            cfg=cfg,
+            learn_templates=learn,
+            gauge=gauge,
+            anchors=anchors,
+            anchors_only=bool(anchors) and rd < cfg.anchor_warmup,
+        )
+        h = {"round": rd, "moved": moved, "chi2_after_sweep": chi_sweep, **prec}
+        if learn:
+            with torch.no_grad():
+                h["roughness"] = float(model.roughness())
+            if gauge is not None:
+                h["shift_equivalent_ln"] = [
+                    float(v) for v in gauge.shift_equivalent(model)
+                ]
+        hist.append(h)
+        if cfg.verbose:
+            log(
+                f"[population] round {rd}: moved {moved}/{N}, chi2 sweep {chi_sweep:.6g} -> polish {prec['chi2_end']:.6g}"
+            )
+    if cfg.final_sweep:
+        # Templates frozen: settle every atom on them (discrete then continuous) for the record
+        z, tau, w, moved = grid_sweep(
+            model,
+            system,
+            z,
+            tau,
+            w,
+            ln_lam=ln_lam,
+            d_ln_lam=d_ln_lam,
+            ref_rest=ref_rest,
+            z_grid=cfg.z_grid,
+            tau_grid=cfg.tau_grid,
+            anchors=anchors,
+            order=rng.permutation(N),
+        )
+        z, tau, w, prec = polish(
+            model,
+            system,
+            z,
+            tau,
+            w,
+            ln_lam=ln_lam,
+            d_ln_lam=d_ln_lam,
+            ref_rest=ref_rest,
+            cfg=cfg,
+            learn_templates=False,
+            gauge=None,
+            anchors=anchors,
+        )
+        hist.append({"round": "final", "moved": moved, **prec})
+    chi_e = system_chi2(
+        model, system, z, tau, w, ln_lam=ln_lam, d_ln_lam=d_ln_lam, ref_rest=ref_rest
+    )
+    return {
+        "z": z,
+        "tau": tau,
+        "w": w,
+        "chi2_train_total": float(chi_e.sum()),
+        "history": hist,
+        "learned": learn,
+    }
+
+
+def cross_fit_anchored(
+    make_model,
+    system: WhitenedSystem,
+    known_z: dict[int, float],
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None = None,
+    cfg: PopulationFitConfig | None = None,
+    n_folds: int = 2,
+    seed: int = 0,
+    log=print,
+) -> dict[str, Any]:
+    """Fix the shift gauge with known redshifts, scored honestly by cross-fitting.
+
+    The atoms with a known redshift are split into `n_folds` folds. Fit f learns the templates with the known
+    redshifts of every other fold held fixed (anchors) and reports the redshifts of fold f, which it never saw.
+    Atoms without a known redshift take the median over the fits. `make_model()` returns a fresh model.
+    """
+    cfg = cfg or PopulationFitConfig()
+    idx = np.array(sorted(known_z), dtype=np.int64)
+    rng = np.random.default_rng(seed)
+    fold_of = {
+        int(i): int(f)
+        for i, f in zip(rng.permutation(idx), itertools.cycle(range(n_folds)))
+    }
+    N = system.n_atoms
+    z_out = torch.full((N,), float("nan"), dtype=system.L.dtype, device=system.L.device)
+    fits = []
+    for f in range(n_folds):
+        anchors = {i: float(known_z[i]) for i in idx.tolist() if fold_of[int(i)] != f}
+        model = make_model()
+        log(
+            f"[cross-fit] fold {f}: {len(anchors)} anchors, {sum(1 for v in fold_of.values() if v == f)} scored"
+        )
+        fit = fit_population(
+            model,
+            system,
+            ln_lam=ln_lam,
+            d_ln_lam=d_ln_lam,
+            ref_rest=ref_rest,
+            cfg=cfg,
+            anchors=anchors,
+            log=log,
+        )
+        fit["model"] = model
+        fit["anchors"] = anchors
+        fits.append(fit)
+        for i, ff in fold_of.items():
+            if ff == f:
+                z_out[i] = fit["z"][i]
+    unknown = torch.ones(N, dtype=torch.bool, device=z_out.device)
+    unknown[torch.as_tensor(idx, device=z_out.device, dtype=torch.long)] = False
+    if unknown.any():
+        z_out[unknown] = torch.stack([ft["z"] for ft in fits]).median(0).values[unknown]
+    return {"z": z_out, "fold_of": fold_of, "fits": fits}

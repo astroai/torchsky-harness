@@ -99,3 +99,36 @@ canfar logs wtzr9ugo | tail -n 20
    - Verified live: **Euclid DR1-Foundation** already has `1,330` calibrated frames on COSMOS (`464 VIS`, `288 Y`, `289 J`, `289 H`) to pair with COSMOS-Web JWST, HST ACS, Spitzer, SPHEREx, Chandra/XMM, and VLA/MeerKAT radio visibilities (`InterferometerF6`).
 8. **Public `torchsky` Upstream Candidate (User Review Required):**
    - `pixel_integration="quadrature"` in public `torchsky/src/torchsky/scene/gaussians.py` (`8,000×` more accurate at $\sigma = 0.5$ px, `60 passed`, `typecheck` + `api-manifest-check` clean, zero One Sky jargon) remains uncommitted on `torchsky` `main` awaiting user review/PR approval.
+
+---
+
+## 5. Learned Continuous Rest-Frame Spectra (2 Dec 2026, roadmap item 2)
+
+Code: `test3_spectra/learned_rest_frame.py` (model, exact whitened likelihood, batched exact small NNLS,
+coordinate sweep, population fit, shift gauge, cross-fitted anchors), `test3_spectra/sim_rest_frame.py`,
+`test3_spectra/run_sim_learned.py`, `test3_spectra/smacs_templates.py` (the hand-typed four templates, moved
+unchanged), `stage_s2_union/run_stage_s2_spherex_learned.py` (real SMACS runner), `stage_s2_union/specz_xmatch.py`
+(NED spec-z matched with xmatcher), launcher `stage_s2_union/run_stage_s2_spherex_learned_v1.sh`, staging
+`stage_s2_union/stage_s2_learned_scripts.sh`.
+
+Simulated blended field (30 atoms, 12 at z = 0.39, 10 broadband + 48 SPHEREx train, held-out F200W + 12
+SPHEREx; truth old-population bump at 1.6 um; `run_sim_learned.py --rounds 3-4 --steps 200-400`):
+
+| Arm | cluster median dz/(1+z) | galaxies NMAD | held-out chi2 (truth 400) |
+|---|---:|---:|---:|
+| frozen hand templates | +0.454 | 0.31 | 49,315 |
+| learned, blind (shift-gauge prior) | +0.411 | 0.28 | 10,586 |
+| learned, true z for every atom (oracle) | n/a | n/a | 1,303 |
+| learned, spec-z anchors, 2-fold cross-fit, scored out of fold | +0.005 | 0.036 | 8,777 |
+
+Findings: (1) template learning works when redshifts are pinned (oracle). (2) Blind learning fits the data
+far better but keeps the redshift bias: a template shifted in ln(lambda) trades exactly against ln(1+z) for
+continuum-dominated sources, so the data alone cannot fix it. (3) With anchors, letting every atom shape the
+templates from the start locks in a self-consistent wrong-z mode (unanchored members sat at z ~ 0.96 using a
+star + old-population mix, with lower chi2 than at the true z). Learning the templates from anchored atoms
+only for the first `anchor_warmup = 2` rounds removes it. Atoms with no spec-z in either fold remain poorly
+constrained in this small simulation (median -0.15, 46 % outliers): more atoms and anchors per template needed.
+
+Real run: not submitted yet. `run_stage_s2_spherex_learned_v1.sh` runs frozen / learned / learned_anchored
+(direct parameterisation) then learned / learned_anchored with the neural-field parameterisation, 48 atoms,
+16 SPHEREx train cutouts per detector, one 40 GB MIG slice.
