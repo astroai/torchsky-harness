@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Flatten the scripts of the learned rest-frame Stage S2 job into one directory, for upload with vcp:
-#   bash stage_s2_learned_scripts.sh /tmp/s2_learned_v1
-#   vcp /tmp/s2_learned_v1/* arc:projects/astroai/torchsky/onesky/scripts/v7/s2_learned_v1/
+#   bash stage_s2_learned_scripts.sh /tmp/s2_learned_v2
+#   vcp /tmp/s2_learned_v2/* arc:projects/astroai/torchsky/onesky/scripts/v7/s2_learned_v2/
 # Runs on any machine with the torchsky-lab checkout (onesky branch); reads no data.
 set -euo pipefail
 DEST=${1:?destination directory}
@@ -14,6 +14,6 @@ for d in protocol_v2 test1_f6 test2_solver test3_spectra stage_s2_union test6_me
     cp "$f" "$DEST/"
   done
 done
-cp "$HERE/run_stage_s2_spherex_learned_v1.sh" "$DEST/"
+cp "$HERE"/run_stage_s2_spherex_learned_v*.sh "$DEST/"
 (cd "$DEST" && sha256sum ./*.py > scripts.sha256)
 echo "staged $(ls "$DEST"/*.py | wc -l) scripts in $DEST (commit $(git -C "$V7" rev-parse --short HEAD))"

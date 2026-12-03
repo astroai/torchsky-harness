@@ -55,11 +55,84 @@ from space_loaders import SpherexExposureBundle  # noqa: E402
 from specz_xmatch import match_atoms_to_specz, redshift_scores  # noqa: E402
 from spherex_joint_operator import (  # noqa: E402
     build_broadband_bandpass_set,
-    build_exposure_normal_eq,
     build_spherex_atom_lvf_trans,
     make_shared_ln_lambda_grid,
     predict_exposure_from_spectral_fit,
 )
+
+
+def normal_eq_torch(
+    atoms, exp, trans_nl, *, kind: str, device: str, chunk: int = 1 << 18
+):
+    """Background-profiled normal equations of one exposure: the algebra of `build_exposure_normal_eq`, with
+    the unit-flux columns rendered and reduced on `device`.
+
+    The columns are kept in the renderer's precision (N x pixels, 4 bytes each in float32: 700 atoms over a
+    1550^2 JWST cutout is 6.7 GB) and every product is accumulated in float64 over pixel chunks. Profiling
+    the constant background uses the exact identity G = M^T W M - (M^T w)(w^T M) / sum(w) (and the same for
+    b), so the columns are never modified."""
+    from candidate_b_freeform import FreeFormFFTF6
+    from spherex_joint_operator import ExposureNormalEq
+    from stage1_solver import _atoms_to_detector
+
+    H, W = exp.y.shape
+    N = atoms.n_atoms
+    op = exp.f6_op or FreeFormFFTF6(exp.basis, H, W, device=device)
+    exp.f6_op = op
+    p_xy, C_det, _, f_fac = _atoms_to_detector(atoms, exp, 0.0)
+    f64 = torch.float64
+    dev = op.device
+    valid = torch.as_tensor(np.asarray(exp.mask, bool).ravel(), device=dev)
+    var = torch.as_tensor(np.asarray(exp.var0, np.float64).ravel(), device=dev)
+    w = torch.where(valid, 1.0 / var.clamp(min=1e-30), torch.zeros_like(var))
+    y = torch.as_tensor(np.asarray(exp.y, np.float64).ravel(), device=dev)
+    y = torch.where(valid, y, torch.zeros_like(y))
+    M = torch.empty((N, H * W), dtype=op.dtype, device=dev)
+    S1 = torch.zeros((1, op.Q1), device=dev, dtype=op.dtype)
+    S1[0, 0] = 1.0
+    with torch.no_grad():
+        for n in range(N):
+            img = op.forward(
+                torch.as_tensor(p_xy[n : n + 1], device=dev, dtype=op.dtype),
+                torch.as_tensor(C_det[n : n + 1], device=dev, dtype=op.dtype),
+                S1,
+            )
+            M[n] = img.reshape(-1) * float(f_fac[n])
+        G = torch.zeros((N, N), dtype=f64, device=dev)
+        b = torch.zeros((N,), dtype=f64, device=dev)
+        mw = torch.zeros((N,), dtype=f64, device=dev)
+        for c0 in range(0, H * W, chunk):
+            Mc = M[:, c0 : c0 + chunk].to(f64)
+            WMc = Mc * w[None, c0 : c0 + chunk]
+            G += WMc @ Mc.T
+            b += WMc @ y[c0 : c0 + chunk]
+            mw += WMc.sum(1)
+        del M
+        ws = float(w.sum())
+        if exp.bg_free and ws > 1e-30:
+            G -= torch.outer(mw, mw) / ws
+            b -= mw * (float((w * y).sum()) / ws)
+    G_np = 0.5 * (G + G.T).cpu().numpy()
+    b_np = b.cpu().numpy()
+    ev, U = np.linalg.eigh(G_np)
+    ev_max = float(ev.max()) if ev.size else 0.0
+    if ev_max > 1e-24:
+        keep = ev > 1e-12 * ev_max
+        sq = np.sqrt(ev[keep])
+        L_fac = sq[:, None] * U[:, keep].T
+        y_tgt = (U[:, keep].T @ b_np) / sq
+    else:
+        L_fac = np.zeros((0, N))
+        y_tgt = np.zeros((0,))
+    return ExposureNormalEq(
+        name=exp.name,
+        kind=kind,
+        G=G_np,
+        b=b_np,
+        trans_nl=trans_nl,
+        L_factor=L_fac,
+        y_target=y_tgt,
+    )
 
 
 def build_normal_eqs(atoms, bb, spx, ln_lam, d_ln_lam, device: str) -> list[Any]:
@@ -74,17 +147,16 @@ def build_normal_eqs(atoms, bb, spx, ln_lam, d_ln_lam, device: str) -> list[Any]
     )
     for exp, f in bb:
         t = bp.trans[filters.index(f.upper())][None, :].expand(N, -1).contiguous()
-        eqs.append(
-            build_exposure_normal_eq(atoms, exp, t, kind="broadband", device=device)
+        eqs.append(normal_eq_torch(atoms, exp, t, kind="broadband", device=device))
+        exp.f6_op = (
+            None  # the operator of a large cutout holds GPU memory; rebuilt on demand
         )
     for b in spx:
         t, _, _ = build_spherex_atom_lvf_trans(
             b, atoms.pos_sky, ln_lam, d_ln_lam, vel_sky=atoms.vel_sky
         )
         eqs.append(
-            build_exposure_normal_eq(
-                atoms, b.exposure, t, kind="spherex_lvf", device=device
-            )
+            normal_eq_torch(atoms, b.exposure, t, kind="spherex_lvf", device=device)
         )
     return eqs
 
@@ -142,8 +214,27 @@ def heldout_pixel_chi2(
         "spherex_median_null": med("spherex_lvf", "chi2_bg_null"),
         "f200w_median_chi2": med("broadband", "chi2_model"),
         "f200w_median_null": med("broadband", "chi2_bg_null"),
+        "broadband_median_chi2": med("broadband", "chi2_model"),
+        "broadband_median_null": med("broadband", "chi2_bg_null"),
         "exposures": rows,
     }
+
+
+def stage1_fit_quality(exposures, models) -> list[dict[str, Any]]:
+    """Reduced chi2 of Stage One's model of each of its exposures, on the unmasked pixels."""
+    rows = []
+    for e, m in zip(exposures, models):
+        ok = np.asarray(e.mask, bool)
+        wp = 1.0 / np.maximum(np.asarray(e.var0, np.float64)[ok], 1e-30)
+        r = np.asarray(e.y, np.float64)[ok] - np.asarray(m, np.float64)[ok]
+        rows.append(
+            {
+                "name": e.name,
+                "n_pix": int(ok.sum()),
+                "chi2_model": float(np.mean(wp * r * r)),
+            }
+        )
+    return rows
 
 
 def main() -> None:
@@ -161,7 +252,17 @@ def main() -> None:
     ap.add_argument("--max-bb-per-filter", type=int, default=3)
     ap.add_argument("--max-spx-per-det", type=int, default=16)
     ap.add_argument("--max-spx-tune-per-det", type=int, default=4)
-    ap.add_argument("--max-atoms", type=int, default=48)
+    ap.add_argument("--max-atoms", type=int, default=0, help="0: every Stage-One atom")
+    ap.add_argument(
+        "--bb-margin-arcsec",
+        type=float,
+        default=8.0,
+        help="broadband cutouts (Stage One) extend this far beyond the scored box",
+    )
+    ap.add_argument("--s1-rounds", type=int, default=12)
+    ap.add_argument(
+        "--s1-births", type=int, default=0, help="births per Stage-One round, 0: no cap"
+    )
     ap.add_argument(
         "--arms", nargs="+", default=["frozen", "learned", "learned_anchored"]
     )
@@ -186,6 +287,7 @@ def main() -> None:
         dec0=a.dec0,
         half_arcsec=a.half_arcsec,
         psflib=psflib,
+        bb_margin_arcsec=a.bb_margin_arcsec,
         max_bb_per_filter=a.max_bb_per_filter,
         max_spx_per_det=a.max_spx_per_det,
         max_spx_tune_per_det=a.max_spx_tune_per_det,
@@ -198,7 +300,26 @@ def main() -> None:
     if not stage1_exps or not spx_train:
         raise SystemExit("Insufficient overlapping JWST or SPHEREx cutouts.")
     reg_bb, res_s1, atoms = register_and_pin(
-        stage1_exps, bb_f200, max_atoms=a.max_atoms, device=dev
+        stage1_exps,
+        bb_f200,
+        max_atoms=a.max_atoms if a.max_atoms > 0 else 10**9,
+        device=dev,
+        max_rounds=a.s1_rounds,
+        max_births_per_round=a.s1_births if a.s1_births > 0 else None,
+    )
+    cert = res_s1.stopping_certificate or {}
+    s1 = {
+        "converged": bool(res_s1.converged),
+        "rounds": int(res_s1.rounds),
+        "stop_reason": cert.get("stop_reason"),
+        "wall_s": float(res_s1.wall_s),
+        # Stage One's own pixel fit (free flux per band): the floor the spectral fit can reach on these pixels
+        "exposures": stage1_fit_quality(stage1_exps, res_s1.models),
+    }
+    print(
+        f"[learned] Stage One converged={s1['converged']} after {s1['rounds']} rounds; median broadband "
+        f"reduced chi2 {np.median([r['chi2_model'] for r in s1['exposures']]):.2f}",
+        flush=True,
     )
     print(
         f"[learned] Stage One: {res_s1.atoms.n_atoms} atoms, kept {atoms.n_atoms}",
@@ -235,6 +356,7 @@ def main() -> None:
     )
     kw = dict(ln_lam=ln_lam, d_ln_lam=d_ln, ref_rest=ref_rest)
     heldout_targets = [(b, None) for b in spx_tune] + [(e, "F200W") for e in bb_f200]
+    train_targets = [(b, None) for b in spx_train] + list(bb_train)
 
     matches: dict[int, dict[str, float]] = {}
     if a.truth:
@@ -268,6 +390,7 @@ def main() -> None:
         "experiment": "stage_s2_spherex_learned_rest_frame",
         "args": vars(a),
         "n_stage1_atoms": res_s1.atoms.n_atoms,
+        "stage1": s1,
         "n_atoms": atoms.n_atoms,
         "registration_bb": reg_bb,
         "train_exposures": tr_sys.names,
@@ -348,6 +471,10 @@ def main() -> None:
         )
         rec["heldout_pixels"] = heldout_pixel_chi2(
             model, atoms, fit, heldout_targets, ln_lam, d_ln, ref_rest, dev
+        )
+        # the same on the training pixels: how far the scene model is from the noise where it was fitted
+        rec["train_pixels"] = heldout_pixel_chi2(
+            model, atoms, fit, train_targets, ln_lam, d_ln, ref_rest, dev
         )
         zs = z_scored.detach().cpu().numpy()
         rec["atoms"] = [

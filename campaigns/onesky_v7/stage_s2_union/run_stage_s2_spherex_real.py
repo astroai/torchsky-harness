@@ -98,6 +98,7 @@ def load_s2_spherex_inputs(
     dec0: float,
     half_arcsec: float,
     psflib: str | None,
+    bb_margin_arcsec: float = 0.0,
     max_bb_per_filter: int,
     max_spx_per_det: int,
     max_spx_tune_per_det: int,
@@ -109,7 +110,10 @@ def load_s2_spherex_inputs(
     list[SpherexExposureBundle],
 ]:
     """Load the SMACS core cutouts of one split file: JWST/MIRI train broadband (with filter names), the same
-    as Stage-One inputs, unseen F200W tune, SPHEREx LVF train and tune (masked to the JWST-pinned box)."""
+    as Stage-One inputs, unseen F200W tune, SPHEREx LVF train and tune (masked to the JWST-pinned box).
+
+    `bb_margin_arcsec` widens the broadband cutouts beyond the scored box, so Stage One also pins the sources
+    just outside it whose light reaches the box's SPHEREx pixels; the SPHEREx masks keep `half_arcsec`."""
     tr_set = set(sp["splits"]["train"])
     tu_set = set(sp["splits"]["tune"])
     obs_bb_specs = [
@@ -145,7 +149,10 @@ def load_s2_spherex_inputs(
                 store_dtype="float32",
             )
             cropped = crop_exposure_around_sky(
-                loaded, ra_deg=ra0, dec_deg=dec0, half_arcsec=half_arcsec
+                loaded,
+                ra_deg=ra0,
+                dec_deg=dec0,
+                half_arcsec=half_arcsec + bb_margin_arcsec,
             )
             if (
                 isinstance(cropped, ExposureSpec)
@@ -210,8 +217,11 @@ def register_and_pin(
     *,
     max_atoms: int,
     device: str,
+    max_rounds: int = 6,
+    max_births_per_round: int | None = 64,
 ) -> tuple[Any, Any, SkyAtoms]:
-    """Register the sharp broadband exposures (held-out ones too) and pin the brightest atoms by Stage One."""
+    """Register the sharp broadband exposures (held-out ones too) and pin the brightest atoms by Stage One
+    (`max_births_per_round=None`: no cap, the criterion stops births; defaults are the 28 Nov settings)."""
     # 1. Register sharp broadband exposures (including held-out F200W) to ref_idx=0
     reg_bb = register_exposures_xcorr(
         stage1_exps + bb_held,
@@ -224,8 +234,8 @@ def register_and_pin(
     # 2. Pin sub-pixel positions & shapes from sharp JWST Stage-One (zero catalogue prior!)
     cfg_s1 = Stage1Config(
         k_sigma=6.0,
-        max_rounds=6,
-        max_births_per_round=64,
+        max_rounds=max_rounds,
+        max_births_per_round=max_births_per_round,
         trial_orders_pix=(8.0, 4.0, 2.0, 1.0, 0.0),
         enable_exposure_shift=True,
         allow_anisotropic_cov=True,

@@ -55,11 +55,18 @@ def run(args: argparse.Namespace) -> dict:
         n_cluster=args.n_cluster,
         n_spx_train=args.n_spx,
         seed=args.seed,
+        n_hidden=args.n_hidden,
+        fit_hidden=args.fit_hidden,
     )
     tr = WhitenedSystem.from_normal_eqs(sim.train, sim.d_ln_lam)
     ho = WhitenedSystem.from_normal_eqs(sim.heldout, sim.d_ln_lam)
     kw = dict(ln_lam=sim.ln_lam, d_ln_lam=sim.d_ln_lam, ref_rest=sim.ref_rest)
-    gal = ~sim.is_star
+    primary = (
+        sim.is_primary if sim.is_primary is not None else np.ones(len(sim.z), bool)
+    )
+    gal = (
+        ~sim.is_star & primary
+    )  # scored galaxies: fitted faint neighbours are not scored
 
     def held_chi2(model, fit) -> dict[str, float]:
         c = system_chi2(model, ho, fit["z"], fit["tau"], fit["w"], **kw).numpy()
@@ -143,6 +150,8 @@ def run(args: argparse.Namespace) -> dict:
         else:
             raise ValueError(label)
         zh = fit["z"].numpy() if label != "learned_anchored" else zh
+        S_tr = system_chi2(model, tr, fit["z"], fit["tau"], fit["w"], **kw).numpy()
+        bb_tr = np.array([k == "broadband" for k in tr.kinds])
         out.setdefault(label, {}).update(
             {
                 "cluster": redshift_metrics(zh, sim.z, sim.is_cluster),
@@ -151,6 +160,10 @@ def run(args: argparse.Namespace) -> dict:
                 if sim.is_star.any()
                 else None,
                 "train_chi2": fit["chi2_train_total"],
+                "train_chi2_split": {
+                    "broadband": float(S_tr[bb_tr].sum()),
+                    "spherex": float(S_tr[~bb_tr].sum()),
+                },
                 "heldout_chi2": held_chi2(model, fit),
                 "history": fit["history"],
                 "wall_s": time.perf_counter() - t0,
@@ -167,6 +180,17 @@ def main() -> None:
     ap.add_argument("--n-atoms", type=int, default=30)
     ap.add_argument("--n-cluster", type=int, default=12)
     ap.add_argument("--n-spx", type=int, default=48)
+    ap.add_argument(
+        "--n-hidden",
+        type=int,
+        default=0,
+        help="faint neighbours whose light is in every exposure",
+    )
+    ap.add_argument(
+        "--fit-hidden",
+        action="store_true",
+        help="fit the neighbours too (default: left out of the fitted atoms)",
+    )
     ap.add_argument("--rounds", type=int, default=4)
     ap.add_argument("--steps", type=int, default=250)
     ap.add_argument("--gauge", type=float, default=10.0)

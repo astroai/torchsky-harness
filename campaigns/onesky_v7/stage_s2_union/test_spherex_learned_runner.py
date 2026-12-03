@@ -24,11 +24,16 @@ from learned_rest_frame import (  # noqa: E402
     fit_population,
 )
 from psf_models import make_gaussian_optical_psf  # noqa: E402
-from run_stage_s2_spherex_learned import build_normal_eqs, heldout_pixel_chi2  # noqa: E402
+from run_stage_s2_spherex_learned import (  # noqa: E402
+    build_normal_eqs,
+    heldout_pixel_chi2,
+    normal_eq_torch,
+)
 from smacs_templates import make_smacs_four_latent_spectral_model  # noqa: E402
 from space_loaders import SpherexExposureBundle, TorchskyTangentWCS  # noqa: E402
 from specz_xmatch import redshift_scores, tangent_to_radec  # noqa: E402
 from spherex_joint_operator import (  # noqa: E402
+    build_exposure_normal_eq,
     make_shared_ln_lambda_grid,
     predict_exposure_from_spectral_fit,
 )
@@ -154,6 +159,29 @@ def test_runner_pieces_on_synthetic_exposures():
         hp["f200w_median_chi2"]
     )
     assert hp["f200w_median_chi2"] < hp["f200w_median_null"]
+
+
+def test_chunked_normal_equations_match_the_reference():
+    """The chunked builder (exact background-profiling identity) gives the reference builder's G and b."""
+    rng = np.random.default_rng(3)
+    atoms = _atoms()
+    e = ExposureSpec(
+        name="bb",
+        y=rng.normal(0.5, 0.3, (40, 40)),
+        mask=rng.uniform(size=(40, 40)) > 0.1,
+        var0=rng.uniform(0.02, 0.08, (40, 40)),
+        basis=make_gaussian_optical_psf(sigma_pix=1.0, oversample=4, half_native=5),
+        wcs=LinearTangentWCS(H=40, W=40, pix_scale_arcsec=0.3),
+        surface_brightness=False,
+    )
+    t = torch.ones((atoms.n_atoms, 8), dtype=torch.float64)
+    ref = build_exposure_normal_eq(atoms, e, t)
+    new = normal_eq_torch(atoms, e, t, kind="broadband", device="cpu", chunk=333)
+    assert np.allclose(new.G, ref.G, rtol=1e-9, atol=1e-9 * np.abs(ref.G).max())
+    assert np.allclose(new.b, ref.b, rtol=1e-9, atol=1e-9 * np.abs(ref.b).max())
+    f = rng.uniform(0, 3, atoms.n_atoms)
+    lw = lambda q: float(np.sum((q.L_factor @ f - q.y_target) ** 2))  # noqa: E731
+    assert lw(new) == pytest.approx(lw(ref), rel=1e-8)
 
 
 def test_tangent_round_trip_and_scores():

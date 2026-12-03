@@ -647,8 +647,13 @@ def polish(
     n_rows = float(system.L.shape[0])
     lo, hi = cfg.z_bounds
     rec: dict[str, float] = {}
-    for step in range(cfg.polish_steps):
-        opt.zero_grad()
+    # cosine decay to a tenth of each group's rate: Adam at a fixed rate keeps oscillating about the minimum
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt,
+        lambda k: 0.1 + 0.45 * (1.0 + math.cos(math.pi * k / max(cfg.polish_steps, 1))),
+    )
+
+    def objective() -> tuple[torch.Tensor, torch.Tensor]:
         zc = zp.clamp(lo, hi)
         S = atom_responses(
             model, system, zc, F.softplus(tp), ln_lam, d_ln_lam, ref_rest
@@ -663,17 +668,50 @@ def polish(
         chi2 = (system.residual(f) ** 2).sum()
         loss = chi2 / n_rows
         if learn:
-            rough = model.roughness()
-            loss = loss + cfg.roughness * rough
+            loss = loss + cfg.roughness * model.roughness()
             if gauge is not None and cfg.gauge > 0:
                 loss = loss + cfg.gauge * gauge.penalty(model)
+        return loss, chi2
+
+    # keep the best state seen: the descent is not monotone, and returning a worse state than the one it
+    # started from would undo the grid sweep before it
+    best: dict[str, Any] = {"loss": math.inf}
+
+    def snapshot(loss: float) -> None:
+        if loss < best["loss"]:
+            best["loss"] = loss
+            best["atoms"] = (
+                zp.detach().clone(),
+                tp.detach().clone(),
+                wp.detach().clone(),
+            )
+            best["model"] = (
+                {k: v.detach().clone() for k, v in model.state_dict().items()}
+                if learn
+                else None
+            )
+
+    for step in range(cfg.polish_steps):
+        opt.zero_grad()
+        loss, chi2 = objective()
+        snapshot(float(loss.detach()))
         loss.backward()
         if fixed.any():
             zp.grad[fixed] = 0.0
         opt.step()
+        sched.step()
         if step == 0:
             rec["chi2_start"] = float(chi2.detach())
+            rec["objective_start"] = float(loss.detach())
     with torch.no_grad():
+        snapshot(float(objective()[0]))
+        zb, tb, wb = best["atoms"]
+        zp.copy_(zb)
+        tp.copy_(tb)
+        wp.copy_(wb)
+        if best["model"] is not None:
+            model.load_state_dict(best["model"])
+        rec["objective_end"] = float(objective()[0])
         zc = zp.clamp(lo, hi)
         zc[fixed] = z[fixed]
         S = atom_responses(
@@ -681,6 +719,7 @@ def polish(
         )
         wn = F.softplus(wp) * scale
         rec["chi2_end"] = float((system.residual(system.fluxes(S, wn)) ** 2).sum())
+        rec["objective_best"] = best["loss"]
     return (
         zc.detach().clone(),
         F.softplus(tp).detach().clone(),

@@ -160,6 +160,74 @@ def test_system_matches_direct_residual(small_sim):
         assert lw(fe2) - lw(fe) == pytest.approx(quad(fe2) - quad(fe), rel=1e-6)
 
 
+def test_polish_returns_its_best_state(small_sim):
+    """A too-large template rate makes Adam overshoot; the polish still never ends above where it started."""
+    from learned_rest_frame import ShiftGauge, polish
+
+    sim = small_sim
+    tr = WhitenedSystem.from_normal_eqs(sim.train, sim.d_ln_lam)
+    kw = dict(ln_lam=sim.ln_lam, d_ln_lam=sim.d_ln_lam, ref_rest=sim.ref_rest)
+    model = LearnedRestFrameSpectra.from_templates(
+        make_smacs_four_latent_spectral_model()
+    )
+    N = tr.n_atoms
+    z = torch.as_tensor(sim.z)
+    tau = torch.as_tensor(sim.tau)
+    w = torch.full((N, 4), float(np.median(sim.w.sum(1))) / 4, dtype=torch.float64)
+    cfg = PopulationFitConfig(polish_steps=40, lr_template=0.5, lr_atoms=0.2)
+    zp, tp, wp, rec = polish(
+        model,
+        tr,
+        z,
+        tau,
+        w,
+        cfg=cfg,
+        learn_templates=True,
+        gauge=ShiftGauge.from_model(model),
+        **kw,
+    )
+    assert rec["objective_end"] == pytest.approx(rec["objective_best"], rel=1e-9)
+    assert rec["objective_end"] <= rec["objective_start"]
+
+
+def test_neighbour_field_keeps_the_scored_sources():
+    a = make_sim_field(
+        n_atoms=8,
+        n_cluster=3,
+        n_star=1,
+        n_spx_train=4,
+        n_spx_held=2,
+        seed=5,
+        n_grid=256,
+    )
+    b = make_sim_field(
+        n_atoms=8,
+        n_cluster=3,
+        n_star=1,
+        n_spx_train=4,
+        n_spx_held=2,
+        seed=5,
+        n_grid=256,
+        n_hidden=20,
+    )
+    c = make_sim_field(
+        n_atoms=8,
+        n_cluster=3,
+        n_star=1,
+        n_spx_train=4,
+        n_spx_held=2,
+        seed=5,
+        n_grid=256,
+        n_hidden=20,
+        fit_hidden=True,
+    )
+    assert np.allclose(a.z, b.z) and np.allclose(a.w, b.w) and len(b.z) == 8
+    assert len(c.z) == 28 and c.is_primary.sum() == 8 and np.allclose(c.z[:8], a.z)
+    assert b.train[0].G.shape == (8, 8) and c.train[0].G.shape == (28, 28)
+    # the neighbours' light is in the data: the same pixels, a different target
+    assert not np.allclose(a.train[0].b, b.train[0].b)
+
+
 def test_anchored_learning_removes_the_template_bias(small_sim):
     """Frozen hand-typed templates bias the z = 0.39 cluster high (bump too blue); learning the templates with
     cross-fitted anchors removes most of it on members it never saw, and lowers the held-out chi2."""

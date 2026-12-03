@@ -129,6 +129,8 @@ class SimField:
     d_ln_lam: torch.Tensor
     ref_rest: torch.Tensor
     truth: RestFrameSpectralModel
+    # the atoms the scores are taken over (the faint neighbours, when fitted, are not scored)
+    is_primary: np.ndarray | None = None
 
 
 def make_sim_field(
@@ -144,7 +146,16 @@ def make_sim_field(
     half_arcsec: float = 16.0,
     seed: int = 0,
     n_grid: int = 768,
+    n_hidden: int = 0,
+    fit_hidden: bool = False,
 ) -> SimField:
+    """A blended field of `n_atoms` scored sources (cluster members, stars, field galaxies) seen by broadband
+    and SPHEREx-like exposures, as exact whitened normal equations.
+
+    `n_hidden` faint neighbours (a decade fainter than the scored sources, anywhere in the box) add their light
+    to every exposure. With `fit_hidden=False` they are left out of the fitted atoms, as the real 3 Dec run
+    left out the Stage-One atoms below its flux cut; with `fit_hidden=True` they are fitted too (and returned
+    after the scored atoms, `is_primary` False)."""
     rng = np.random.default_rng(seed)
     dt = torch.float64
     lo, hi = math.log(0.72), math.log(11.5)
@@ -177,6 +188,27 @@ def make_sim_field(
     w = w / w.sum(1, keepdims=True)
     amp = 10 ** rng.uniform(0.0, 1.0, N)  # one decade of brightness
     w = w * amp[:, None]
+    if n_hidden > 0:
+        # drawn after the scored sources, so a field with neighbours has the same scored sources
+        rng_h = np.random.default_rng(seed + 7919)
+        pos = np.concatenate(
+            [pos, rng_h.uniform(-half_arcsec, half_arcsec, (n_hidden, 2))]
+        )
+        z = np.concatenate([z, rng_h.uniform(0.15, 2.2, n_hidden)])
+        tau = np.concatenate([tau, rng_h.choice([0.0, 0.3, 0.7], n_hidden)])
+        w_h = rng_h.dirichlet(np.ones(K) * 0.6, n_hidden)
+        w_h[:, 3] = 0.0  # galaxies
+        w_h = (
+            w_h
+            / w_h.sum(1, keepdims=True)
+            * 10 ** rng_h.uniform(-1.0, 0.0, n_hidden)[:, None]
+        )
+        w = np.concatenate([w, w_h])
+        is_cluster = np.concatenate([is_cluster, np.zeros(n_hidden, bool)])
+        is_star = np.concatenate([is_star, np.zeros(n_hidden, bool)])
+    n_scored = N
+    N = N + n_hidden
+    n_fit = N if fit_hidden else n_scored
 
     gb = BandpassSet(
         ln_lam=ln_lam,
@@ -228,13 +260,18 @@ def make_sim_field(
         px = _grid_pixels(half_arcsec, pix, rng_e)
         M = _gauss_cols(px, pos, psf, pix)
         f = flux_of(trans_nl)
-        # noise: a median-brightness source at its peak pixel has the requested SNR
-        peak = float(np.median(f)) * float(M.max(0).mean())
+        # noise: a median-brightness scored source at its peak pixel has the requested SNR
+        peak = float(np.median(f[:n_scored])) * float(M[:, :n_scored].max(0).mean())
         sig = max(peak / snr, 1e-12)
         bg = rng_e.normal(0.0, 5 * sig)
         y = M @ f + bg + rng_e.normal(0.0, sig, M.shape[0])
         return whitened_normal_eq(
-            M, y, np.full(M.shape[0], sig * sig), trans_nl, name=name, kind=kind
+            M[:, :n_fit],
+            y,
+            np.full(M.shape[0], sig * sig),
+            trans_nl[:n_fit].contiguous(),
+            name=name,
+            kind=kind,
         )
 
     train: list[SimNormalEq] = []
@@ -248,17 +285,19 @@ def make_sim_field(
         train.append(exposure(spx_trans(rng), "spherex_lvf", f"spx_train_{i}", rng))
     for i in range(n_spx_held):
         held.append(exposure(spx_trans(rng), "spherex_lvf", f"spx_held_{i}", rng))
+    sl = slice(0, n_fit)
     return SimField(
-        pos=pos,
-        z=z,
-        tau=tau,
-        w=w,
-        is_cluster=is_cluster,
-        is_star=is_star,
+        pos=pos[sl],
+        z=z[sl],
+        tau=tau[sl],
+        w=w[sl],
+        is_cluster=is_cluster[sl],
+        is_star=is_star[sl],
         train=train,
         heldout=held,
         ln_lam=ln_lam,
         d_ln_lam=d_ln,
         ref_rest=ref_rest,
         truth=truth,
+        is_primary=np.arange(n_fit) < n_scored,
     )
