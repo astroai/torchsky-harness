@@ -132,3 +132,29 @@ constrained in this small simulation (median -0.15, 46 % outliers): more atoms a
 Real run: not submitted yet. `run_stage_s2_spherex_learned_v1.sh` runs frozen / learned / learned_anchored
 (direct parameterisation) then learned / learned_anchored with the neural-field parameterisation, 48 atoms,
 16 SPHEREx train cutouts per detector, one 40 GB MIG slice.
+
+### 5.1 First real SMACS run (job b1dkzgr5, 3 Dec 2026): negative
+
+`run_stage_s2_spherex_learned_v1.sh` at 76b8b9b on an H100 MIG 3g.47gb slice (queued ~14 h, ran 12:04-12:29Z, rc=0 both
+passes). Stage One found 325 atoms (329 in the field pass), 48 kept, 18 with a NED spec-z within 0.8". Train: 15
+broadband + 96 SPHEREx; held out: 24 SPHEREx tune, 3 unseen F200W. Output
+`/arc/projects/astroai/torchsky/onesky/v7/stage_s2_spherex_learned_v1/{direct,field}.json`.
+
+Held-out median reduced chi2 (null = constant background) and spec-z (n / median |dz|/(1+z) / NMAD / outliers > 0.15):
+
+| Arm | SPHEREx tune (null 9.39) | F200W (null 1475) | train chi2 | galaxies | cluster |
+|---|---:|---:|---:|---|---|
+| frozen | 3.78 | 756 | 4.13e8 | 14 / 0.144 / 0.083 / 0.57 | 9 / 0.171 / 0.043 / 0.56 |
+| learned (direct) | 6.45 | 1144 | 3.94e8 | 14 / 0.398 / 0.254 / 0.93 | 9 / 0.302 / 0.256 / 0.89 |
+| learned_anchored (direct) | 3.96 | 1869 | 3.94e8 | 14 / 0.320 / 0.694 / 0.64 | 9 / 0.277 / 0.385 / 0.56 |
+| learned (field) | 6.33 | 1059 | 4.07e8 | 14 / 0.706 / 0.438 / 0.86 | 9 / 0.729 / 0.166 / 0.89 |
+| learned_anchored (field) | 7.43 | 761 | 4.07e8 | 14 / 0.280 / 0.332 / 0.79 | 9 / 0.307 / 0.337 / 0.78 |
+
+Reading: the frozen templates win every held-out test. Learning lowers train chi2 by ~5 % and loses out of sample.
+Every arm is far from the noise (F200W reduced chi2 ~ 750, train chi2 4e8): the model misses most of the light.
+Likely cause (inference, not yet checked): 277 of 325 Stage-One atoms are left out of the spectral fit, so their
+light (blended into every 6" SPHEREx pixel) projects onto the 48 kept atoms, and the learned templates bend to
+absorb it. Stage One also hit its 64-birth cap every round, some rounds ending "weights-not-converged". The field
+arm's polish is not monotone (fold 0 round 1: 4.16e8 -> 4.78e8). Learning spectra is only meaningful once the
+scene model reaches the noise; next: all Stage-One atoms in the spectral system (or the left-out atoms' light as a
+fixed nuisance), a train-fit gate against the noise before any template learning, keep-best/line-search in polish.
