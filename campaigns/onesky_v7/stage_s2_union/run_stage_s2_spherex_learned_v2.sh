@@ -5,7 +5,8 @@
 # (NED spec-z anchors, 2-fold cross-fitted). Then a second pass with the neural-field parameterisation.
 # v2 (after the negative v1 of 3 Dec): every Stage-One atom enters the spectral fit (v1 kept the 48 brightest
 # of 325), the broadband cutouts reach 8" beyond the scored box so neighbours are pinned, Stage One has no
-# birth cap and up to 12 rounds, the polish keeps its best state, and the runner reports train-pixel chi2.
+# birth cap and up to 12 rounds, the population fit runs 8 rounds (4 do not converge with ~150 blended atoms in
+# simulation), the polish keeps its best state, and the runner reports train-pixel chi2.
 # Scripts: onesky/scripts/v7/s2_learned_v2 (staged by stage_s2_learned_scripts.sh). Inputs, scripts
 # and outputs under /arc/projects/astroai/torchsky/ only.
 set -uo pipefail
@@ -39,7 +40,7 @@ run () {
   "$PY" -u /scratch/job/run_stage_s2_spherex_learned.py \
     --splits "$SPLITS" --psflib-dir "$ROOT/calib/psflib/v1" --truth "$TRUTH" \
     --half-arcsec 16.0 --max-bb-per-filter 3 --max-spx-per-det 16 --max-spx-tune-per-det 4 \
-    --max-atoms 0 --bb-margin-arcsec 8 --s1-rounds 12 --s1-births 0 --rounds 4 --steps 300 --device cuda \
+    --max-atoms 0 --bb-margin-arcsec 8 --s1-rounds 12 --s1-births 0 --rounds 8 --steps 300 --device cuda \
     --out "$OUT/$TAG.json" "$@"
   local rc=$?
   echo "=== $TAG rc=$rc $(date -u +%FT%TZ) ==="
