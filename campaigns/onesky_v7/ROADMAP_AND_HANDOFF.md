@@ -158,3 +158,33 @@ absorb it. Stage One also hit its 64-birth cap every round, some rounds ending "
 arm's polish is not monotone (fold 0 round 1: 4.16e8 -> 4.78e8). Learning spectra is only meaningful once the
 scene model reaches the noise; next: all Stage-One atoms in the spectral system (or the left-out atoms' light as a
 fixed nuisance), a train-fit gate against the noise before any template learning, keep-best/line-search in polish.
+
+### 5.2 v2 changes and the faint-neighbour simulation (3 Dec 2026)
+
+v2 (`run_stage_s2_spherex_learned_v2.sh`, commits 4be32b0, fca7cdb; staged at
+`onesky/scripts/v7/s2_learned_v2/`, not yet submitted): every Stage-One atom in the spectral fit, broadband
+cutouts 8" beyond the scored box, Stage One without birth cap (12 rounds), 8 population rounds, polish with
+cosine decay and keep-best, normal equations rendered and reduced on the GPU (`normal_eq_torch`, parity-tested),
+Stage One's own pixel chi2 and every arm's train-pixel chi2 in the output.
+
+Simulation (`run_sim_learned.py --n-hidden 120 [--fit-hidden]`): the 30 scored sources of section 5 plus 120
+neighbours a decade fainter. Cluster: out-of-fold anchored members (n = 6); galaxies: scored anchored galaxies
+(n = 14), median dz/(1+z) / NMAD / outliers > 0.15. Held-out whitened chi2 has a different constant per field.
+
+| Field | Arm | cluster | galaxies | held-out (truth) |
+|---|---|---|---|---:|
+| no neighbours | frozen | +0.454 / 0.013 | +0.252 / 0.309 / 0.63 | 49,558 (400) |
+| no neighbours | anchored | +0.027 / 0.062 | -0.001 / 0.023 / 0.14 | 2,597 (400) |
+| neighbours left out | frozen | +0.451 / 0.042 | +0.197 / 0.337 / 0.59 | 44,229 (4,429) |
+| neighbours left out | anchored | +0.099 / 0.156 | +0.002 / 0.020 / 0.14 | 16,330 (4,429) |
+| neighbours fitted, 4 rounds | anchored | +0.080 / 0.142 | +0.013 / 0.113 / 0.36 | 24,546 (690) |
+| neighbours fitted, 8 rounds | frozen | +0.465 / 0.017 | +0.196 / 0.360 / 0.59 | 50,815 (690) |
+| neighbours fitted, 8 rounds | anchored | +0.081 / 0.143 | +0.010 / 0.110 / 0.36 | 19,539 (690) |
+
+Reading: left-out neighbours degrade the anchored fit (cluster bias x4, held-out x6) but learning still beats
+the frozen templates, so they do not explain the full real-data reversal of 5.1. Fitting the neighbours with free
+redshifts does not restore the clean result: 8 rounds bring the train chi2 to the noise (3,824 and 2,998 per fold
+vs truth 3,118; 4 rounds leave 118 of 150 atoms moving), yet the 120 free faint spectra trade light with the
+bright sources inside the 6" SPHEREx pixels. Next, if v2 confirms: a population prior on the faint atoms'
+(z, tau, w) (shrinkage to the distribution of the well-measured atoms) instead of free values. The v2 Stage-One
+chi2 tells whether the real gap is the scene model (PSF, morphology) rather than the spectra.
