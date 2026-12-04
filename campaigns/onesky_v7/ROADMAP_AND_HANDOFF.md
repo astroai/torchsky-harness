@@ -188,3 +188,23 @@ vs truth 3,118; 4 rounds leave 118 of 150 atoms moving), yet the 120 free faint 
 bright sources inside the 6" SPHEREx pixels. Next, if v2 confirms: a population prior on the faint atoms'
 (z, tau, w) (shrinkage to the distribution of the well-measured atoms) instead of free values. The v2 Stage-One
 chi2 tells whether the real gap is the scene model (PSF, morphology) rather than the spectra.
+
+### 5.3 Review fixes (4 Dec 2026, commit 3db9a43)
+
+An external review of the learned-spectra code led to: measured JWST throughputs (`stage_s2_union/filter_curves/`,
+read with `torchsky.filter_profiles`; band fluxes move up to 5 % from the top-hats); projected polish steps on a
+Fisher flux scale (zero-weight atoms come back, z stays in bounds); one forward pass instead of a model deepcopy
+per step; anchored atoms try only the distinct tau values; the anchored arm's held-out and pixel scores from
+spec-z-free refits of each fold (fold means). The blind arm's shift gauge holding the hand-typed feature
+positions is kept and documented: it is a control, not a candidate.
+
+Simulation without neighbours, same seed, after the fixes (cluster bias / NMAD, scored galaxies bias / NMAD /
+outliers, held-out total; the anchored held-out now comes from the stricter spec-z-free refits):
+
+| Arm | before | after |
+|---|---|---|
+| frozen | +0.454 / 0.013; +0.252 / 0.309 / 0.63; 49,558 | +0.455 / 0.015; +0.251 / 0.337 / 0.59; 47,501 |
+| learned | +0.405 / 0.113; +0.250 / 0.264 / 0.70; 10,497 | +0.418 / 0.076; +0.235 / 0.316 / 0.67; 7,938 |
+| learned_anchored | +0.027 / 0.062; -0.001 / 0.023 / 0.14; 2,597 | +0.014 / 0.026; +0.000 / 0.010 / 0.21; 3,161 |
+
+Wall time per arm fell 2.3-2.8x (anchored 2,004 s -> 836 s on 4 CPU threads).
