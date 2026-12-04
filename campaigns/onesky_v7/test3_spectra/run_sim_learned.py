@@ -136,9 +136,24 @@ def run(args: argparse.Namespace) -> dict:
                 ),
                 **kw,
             )
-            # held-out chi2 and train chi2 from fold 0's fit; redshifts scored on the never-anchored folds
-            fit = dict(cf["fits"][0])
-            model = fit["model"]
+            # held-out and train chi2 from refits of every atom without any anchor on each fold's learned
+            # templates (fold means), so no arm's scores use spec-z; redshifts scored on the never-anchored folds
+            refits = [
+                fit_population(
+                    f["model"],
+                    tr,
+                    cfg=PopulationFitConfig(learn_templates=False, **cfg_common),
+                    **kw,
+                )
+                for f in cf["fits"]
+            ]
+            fit = dict(refits[0])
+            fit["history"] = cf["fits"][0]["history"]
+            fit["chi2_train_total"] = float(
+                np.mean([r["chi2_train_total"] for r in refits])
+            )
+            model = cf["fits"][0]["model"]
+            ho_folds = [held_chi2(f["model"], r) for f, r in zip(cf["fits"], refits)]
             zh = cf["z"].numpy()
             scored = np.zeros(len(zh), bool)
             scored[known] = True
@@ -164,7 +179,11 @@ def run(args: argparse.Namespace) -> dict:
                     "broadband": float(S_tr[bb_tr].sum()),
                     "spherex": float(S_tr[~bb_tr].sum()),
                 },
-                "heldout_chi2": held_chi2(model, fit),
+                "heldout_chi2": (
+                    {k: float(np.mean([h[k] for h in ho_folds])) for k in ho_folds[0]}
+                    if label == "learned_anchored"
+                    else held_chi2(model, fit)
+                ),
                 "history": fit["history"],
                 "wall_s": time.perf_counter() - t0,
             }

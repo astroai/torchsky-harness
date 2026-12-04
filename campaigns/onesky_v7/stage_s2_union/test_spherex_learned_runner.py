@@ -221,3 +221,35 @@ def test_xmatcher_matching():
     )
     assert set(m) == {0, 2}  # atom 2 is nearer object 1 than atom 1; atom 3 has none
     assert m[0]["z_spec"] == pytest.approx(0.39)
+
+
+def test_measured_filter_curves():
+    """Measured JWST throughputs: unit-normalised in d ln(lambda), centred where the filters are, and a missing
+    curve fails closed instead of falling back to a top-hat."""
+    from spherex_joint_operator import FILTER_CURVE_DIR, build_broadband_bandpass_set
+
+    pytest.importorskip("torchsky.filter_profiles")
+    ln, d = make_shared_ln_lambda_grid(lam_min_um=0.72, lam_max_um=11.5, n_grid=1024)
+    names = ["F090W", "F150W", "F200W", "F277W", "F444W", "F1000W"]
+    bp = build_broadband_bandpass_set(
+        names, ln_lam=ln, d_ln_lam=d, curve_dir=FILTER_CURVE_DIR
+    )
+    centre_um = {
+        "F090W": 0.90,
+        "F150W": 1.49,
+        "F200W": 1.98,
+        "F277W": 2.76,
+        "F444W": 4.38,
+        "F1000W": 9.92,
+    }
+    for i, n in enumerate(names):
+        t = bp.trans[i]
+        assert float((t * d).sum()) == pytest.approx(1.0, rel=1e-12)
+        assert (t >= 0).all()
+        assert math.exp(float((t * d * ln).sum())) == pytest.approx(
+            centre_um[n], rel=0.01
+        )
+    with pytest.raises(FileNotFoundError):
+        build_broadband_bandpass_set(
+            ["F182M"], ln_lam=ln, d_ln_lam=d, curve_dir=FILTER_CURVE_DIR
+        )

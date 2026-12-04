@@ -314,7 +314,14 @@ class ShiftGauge:
     """Penalty on the component of the template change along the shift generator d rho_k / du.
 
     Measured on the continuum: the narrow components are pinned at physical wavelengths and cannot shift, so
-    the near-symmetry (template shifted in u, redshifts shifted back) lives in the continuum alone."""
+    the near-symmetry (template shifted in u, redshifts shifted back) lives in the continuum alone.
+
+    The penalty holds the continuum features where the starting templates put them, wrong positions included
+    (the hand-typed quiescent bump sits near 1.35 um instead of 1.6 um). That is the point: for line-free
+    continua the data cannot tell a feature shift from a redshift shift, so a blind fit (no spec-z) must take
+    its gauge from somewhere, and its redshifts inherit the starting templates' bias whatever the penalty
+    weight (zero weight leaves the shift free to drift instead). Only spec-z anchors (`cross_fit_anchored`)
+    or a physical continuum prior (stellar-population spectra) can move the features."""
 
     u: torch.Tensor  # (U,) rest grid
     rho0: torch.Tensor  # (K, U) starting densities
@@ -456,12 +463,17 @@ def atom_responses(
     ln_lam: torch.Tensor,
     d_ln_lam: torch.Tensor,
     ref_rest: torch.Tensor | None,
+    idx: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    """S[n, k, e]: band-integrated unit-normalised template k of atom n in exposure e."""
+    """S[n, k, e]: band-integrated unit-normalised template k of atom n in exposure e (for the atoms `idx`
+    only when given; each atom's spectrum depends on its own (z, tau) alone)."""
+    wt = system.wtrans
+    if idx is not None:
+        z, tau, wt = z[idx], tau[idx], wt[:, idx]
     s_nkl, _ = model.normalized_observed_spectra(
         _grid_bandpass(ln_lam, d_ln_lam), z, tau_atom=tau, ref_rest_ln_grid=ref_rest
     )
-    return torch.einsum("nkl,enl->nke", s_nkl, system.wtrans)
+    return torch.einsum("nkl,enl->nke", s_nkl, wt)
 
 
 # ============================================================================== exact small NNLS, batched
@@ -524,6 +536,7 @@ def grid_sweep(
     zz, tt = np.meshgrid(z_grid, tau_grid, indexing="ij")
     zg = torch.as_tensor(zz.ravel(), dtype=dt, device=dev)
     tg = torch.as_tensor(tt.ravel(), dtype=dt, device=dev)
+    tu = torch.as_tensor(np.asarray(tau_grid, np.float64), dtype=dt, device=dev)
     gb = _grid_bandpass(ln_lam, d_ln_lam)
     with torch.no_grad():
         s_gkl, _ = model.normalized_observed_spectra(
@@ -543,20 +556,23 @@ def grid_sweep(
             )
             d = system.gdiag[:, n]
             if n in anchors:
+                # redshift known: only the distinct tau values are candidates
                 za = float(anchors[n])
                 s_akl, _ = model.normalized_observed_spectra(
                     gb,
-                    torch.full((tg.numel(),), za, dtype=dt, device=dev),
-                    tau_atom=tg,
+                    torch.full((tu.numel(),), za, dtype=dt, device=dev),
+                    tau_atom=tu,
                     ref_rest_ln_grid=ref_rest,
                 )
                 Sg = torch.einsum("gkl,el->gke", s_akl, system.wtrans[:, n])
-                cand_z = torch.full_like(tg, za)
+                cand_z = torch.full_like(tu, za)
+                cand_t = tu
             else:
                 Sg = torch.einsum(
                     "gkl,el->gke", s_gkl, system.wtrans[:, n]
                 )  # (G, K, E)
                 cand_z = zg
+                cand_t = tg
             Q = torch.einsum("gke,e,gje->gkj", Sg, d, Sg)
             b = -torch.einsum("gke,e->gk", Sg, h)
             wg, qg = batched_nnls_quadratic(Q, b)
@@ -568,7 +584,7 @@ def grid_sweep(
             gi = int(torch.argmin(qg))
             if float(qg[gi]) < float(qc) - 1e-9 * max(1.0, abs(float(qc))):
                 z[n] = cand_z[gi]
-                tau[n] = tg[gi]
+                tau[n] = cand_t[gi]
                 w[n] = wg[gi]
                 S[n] = Sg[gi]
                 moved += 1
@@ -600,9 +616,12 @@ class PopulationFitConfig:
     verbose: bool = True
 
 
-def _softplus_inv(x: torch.Tensor) -> torch.Tensor:
-    x = x.clamp(min=1e-12)
-    return torch.where(x > 20, x, torch.log(torch.expm1(x)))
+def flux_scale(system: WhitenedSystem, S: torch.Tensor) -> torch.Tensor:
+    """sigma_n: the change of atom n's total weight (at its current spectral shape, latents mixed equally)
+    that moves the whitened chi2 by one, from the diagonal Fisher information sum_e G_e[n, n] S_ne^2."""
+    s_ne = S.mean(1)  # (N, E)
+    info = (system.gdiag.T * s_ne * s_ne).sum(1)
+    return info.clamp(min=1e-300).rsqrt()
 
 
 def polish(
@@ -623,29 +642,47 @@ def polish(
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, dict[str, float]]:
     """Joint continuous descent on (templates, z, tau, w) of the exact whitened chi2 plus priors.
 
+    Projected Adam: after every step z is put back in `cfg.z_bounds`, tau >= 0 and w >= 0, so an atom on a
+    bound keeps a useful gradient and an atom at zero weight can come back. Weights move in units of
+    max(current total weight, Fisher 1-sigma flux) per atom (`flux_scale`), so steps are relative for bright
+    atoms and a fraction of a sigma for faint or empty ones.
+
     `anchors_only`: the templates take gradient from the anchored atoms only; the other atoms still fit their
-    own (z, tau, w) and still enter every blend, but see the templates as constants. This keeps atoms whose
-    redshift is unknown (and possibly wrong) from shaping the templates around their wrong redshifts."""
+    own (z, tau, w) and still enter every blend, but see the templates as constants (a copy synchronised
+    with the live templates before each step). This keeps atoms whose redshift is unknown (and possibly
+    wrong) from shaping the templates around their wrong redshifts."""
     import copy
 
     anchors = anchors or {}
-    zp = torch.nn.Parameter(z.clone())
-    tp = torch.nn.Parameter(_softplus_inv(tau.clone() + 1e-6))
-    # w scale: parametrise as softplus(raw) * scale_n so that steps are relative
-    scale = w.sum(1, keepdim=True).clamp(min=1e-30).detach()
-    wp = torch.nn.Parameter(_softplus_inv(w / scale + 1e-6))
+    dev = z.device
+    lo, hi = cfg.z_bounds
+    fixed = torch.zeros_like(z, dtype=torch.bool)
+    for n in anchors:
+        fixed[n] = True
+    z0 = z.clone()
+    z0[fixed] = torch.as_tensor(
+        [float(anchors[int(n)]) for n in torch.nonzero(fixed).flatten()],
+        dtype=z.dtype,
+        device=dev,
+    )
+    with torch.no_grad():
+        S0 = atom_responses(model, system, z0, tau, ln_lam, d_ln_lam, ref_rest)
+        scale = torch.maximum(w.sum(1), flux_scale(system, S0))[:, None]
+    zp = torch.nn.Parameter(z0.clamp(lo, hi))
+    tp = torch.nn.Parameter(tau.clone().clamp(min=0.0))
+    wp = torch.nn.Parameter((w / scale).clamp(min=0.0))
     groups: list[dict[str, Any]] = [{"params": [zp, tp, wp], "lr": cfg.lr_atoms}]
     learn = learn_templates and isinstance(model, LearnedRestFrameSpectra)
     if learn:
         groups.append({"params": model.template_parameters(), "lr": cfg.lr_template})
     opt = torch.optim.Adam(groups)
-    fixed = torch.zeros_like(z, dtype=torch.bool)
-    for n, za in anchors.items():
-        fixed[n] = True
-        with torch.no_grad():
-            zp[n] = za
+    split = learn and anchors_only and bool(fixed.any()) and not bool(fixed.all())
+    if split:
+        idx_a = torch.nonzero(fixed).flatten()
+        idx_f = torch.nonzero(~fixed).flatten()
+        inv = torch.argsort(torch.cat([idx_a, idx_f]))
+        frozen = copy.deepcopy(model).requires_grad_(False)
     n_rows = float(system.L.shape[0])
-    lo, hi = cfg.z_bounds
     rec: dict[str, float] = {}
     # cosine decay to a tenth of each group's rate: Adam at a fixed rate keeps oscillating about the minimum
     sched = torch.optim.lr_scheduler.LambdaLR(
@@ -653,18 +690,18 @@ def polish(
         lambda k: 0.1 + 0.45 * (1.0 + math.cos(math.pi * k / max(cfg.polish_steps, 1))),
     )
 
+    def responses() -> torch.Tensor:
+        if not split:
+            return atom_responses(model, system, zp, tp, ln_lam, d_ln_lam, ref_rest)
+        with torch.no_grad():
+            for pf, pm in zip(frozen.parameters(), model.parameters()):
+                pf.copy_(pm)
+        S_a = atom_responses(model, system, zp, tp, ln_lam, d_ln_lam, ref_rest, idx_a)
+        S_f = atom_responses(frozen, system, zp, tp, ln_lam, d_ln_lam, ref_rest, idx_f)
+        return torch.cat([S_a, S_f])[inv]
+
     def objective() -> tuple[torch.Tensor, torch.Tensor]:
-        zc = zp.clamp(lo, hi)
-        S = atom_responses(
-            model, system, zc, F.softplus(tp), ln_lam, d_ln_lam, ref_rest
-        )
-        if learn and anchors_only and fixed.any():
-            frozen = copy.deepcopy(model).requires_grad_(False)
-            S_free = atom_responses(
-                frozen, system, zc, F.softplus(tp), ln_lam, d_ln_lam, ref_rest
-            )
-            S = torch.where(fixed[:, None, None], S, S_free)
-        f = system.fluxes(S, F.softplus(wp) * scale)
+        f = system.fluxes(responses(), wp * scale)
         chi2 = (system.residual(f) ** 2).sum()
         loss = chi2 / n_rows
         if learn:
@@ -700,6 +737,11 @@ def polish(
             zp.grad[fixed] = 0.0
         opt.step()
         sched.step()
+        with torch.no_grad():  # projection onto the feasible set
+            zp.clamp_(lo, hi)
+            zp[fixed] = z0[fixed]
+            tp.clamp_(min=0.0)
+            wp.clamp_(min=0.0)
         if step == 0:
             rec["chi2_start"] = float(chi2.detach())
             rec["objective_start"] = float(loss.detach())
@@ -711,19 +753,14 @@ def polish(
         wp.copy_(wb)
         if best["model"] is not None:
             model.load_state_dict(best["model"])
-        rec["objective_end"] = float(objective()[0])
-        zc = zp.clamp(lo, hi)
-        zc[fixed] = z[fixed]
-        S = atom_responses(
-            model, system, zc, F.softplus(tp), ln_lam, d_ln_lam, ref_rest
-        )
-        wn = F.softplus(wp) * scale
-        rec["chi2_end"] = float((system.residual(system.fluxes(S, wn)) ** 2).sum())
+        loss_end, chi2_end = objective()
+        rec["objective_end"] = float(loss_end)
+        rec["chi2_end"] = float(chi2_end)
         rec["objective_best"] = best["loss"]
     return (
-        zc.detach().clone(),
-        F.softplus(tp).detach().clone(),
-        wn.detach().clone(),
+        zp.detach().clone(),
+        tp.detach().clone(),
+        (wp * scale).detach().clone(),
         rec,
     )
 

@@ -7,6 +7,8 @@
 # of 325), the broadband cutouts reach 8" beyond the scored box so neighbours are pinned, Stage One has no
 # birth cap and up to 12 rounds, the population fit runs 8 rounds (4 do not converge with ~150 blended atoms in
 # simulation), the polish keeps its best state, and the runner reports train-pixel chi2.
+# After the 4 Dec review: measured JWST throughputs instead of top-hats, projected polish steps (zero-weight
+# atoms can return), anchored arm scored on spec-z-free refits of each fold.
 # Scripts: onesky/scripts/v7/s2_learned_v2 (staged by stage_s2_learned_scripts.sh). Inputs, scripts
 # and outputs under /arc/projects/astroai/torchsky/ only.
 set -uo pipefail
@@ -21,9 +23,9 @@ exec > >(tee -a "$OUT/session.log") 2>&1
 
 echo "start $(date -u +%FT%TZ) host=$(hostname)"
 nvidia-smi -L || true
-cp "$SCRIPTS"/*.py /scratch/job/
+cp "$SCRIPTS"/*.py "$SCRIPTS"/*.par /scratch/job/
 cp "$0" "$OUT/"
-(cd /scratch/job && sha256sum ./*.py) > "$OUT/scripts.sha256"
+(cd /scratch/job && sha256sum ./*.py ./*.par) > "$OUT/scripts.sha256"
 
 export PIP_CACHE_DIR=/scratch/pip-cache TMPDIR=/scratch/tmp PYTHONUNBUFFERED=1 PYTHONNOUSERSITE=1
 mkdir -p "$PIP_CACHE_DIR" "$TMPDIR"

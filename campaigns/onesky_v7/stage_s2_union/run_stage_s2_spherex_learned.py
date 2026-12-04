@@ -8,7 +8,16 @@ atoms and the same exact background-profiled likelihood (`learned_rest_frame.fit
   learned           shared continuous rest-frame densities learned with every atom's (z, tau, w); gauge held by
                     the shift penalty against the hand-typed feature positions (blind: no spec-z used)
   learned_anchored  learned, with the gauge fixed by spec-z anchors; cross-fitted over folds so every scored
-                    redshift comes from a fit that never saw it
+                    redshift comes from a fit that never saw it. Its pixel and held-out scores come from refits
+                    of every atom without any anchor on each fold's learned templates (fold means), so the arms
+                    are compared on fits that use no spec-z
+
+The blind `learned` arm cannot place the continuum features: a shift of a line-free continuum in ln(lambda)
+trades exactly against ln(1+z), so its shift gauge holds them at the hand-typed positions (biased ones
+included). It is a control for how much the shapes alone improve the fit; only spec-z anchors (or a physical
+continuum prior) can move the features.
+
+Broadband transmissions are the measured JWST system throughputs in `filter_curves/` (`--filter-curves`).
 
 Writes `<out>` (JSON: per-arm held-out pixel chi2, whitened held-out chi2, spec-z scores, fit history),
 `<out>.templates.npz` (rest densities per arm) and, when matplotlib is present, `<out>.templates.png`.
@@ -54,6 +63,7 @@ from smacs_templates import make_smacs_four_latent_spectral_model  # noqa: E402
 from space_loaders import SpherexExposureBundle  # noqa: E402
 from specz_xmatch import match_atoms_to_specz, redshift_scores  # noqa: E402
 from spherex_joint_operator import (  # noqa: E402
+    FILTER_CURVE_DIR,
     build_broadband_bandpass_set,
     build_spherex_atom_lvf_trans,
     make_shared_ln_lambda_grid,
@@ -135,13 +145,17 @@ def normal_eq_torch(
     )
 
 
-def build_normal_eqs(atoms, bb, spx, ln_lam, d_ln_lam, device: str) -> list[Any]:
+def build_normal_eqs(
+    atoms, bb, spx, ln_lam, d_ln_lam, device: str, curve_dir=None
+) -> list[Any]:
     """Background-profiled normal equations of broadband [(exposure, filter)] and SPHEREx bundles."""
     N = atoms.n_atoms
     eqs = []
     filters = sorted({f.upper() for _, f in bb})
     bp = (
-        build_broadband_bandpass_set(filters, ln_lam=ln_lam, d_ln_lam=d_ln_lam)
+        build_broadband_bandpass_set(
+            filters, ln_lam=ln_lam, d_ln_lam=d_ln_lam, curve_dir=curve_dir
+        )
         if filters
         else None
     )
@@ -162,7 +176,7 @@ def build_normal_eqs(atoms, bb, spx, ln_lam, d_ln_lam, device: str) -> list[Any]
 
 
 def heldout_pixel_chi2(
-    model, atoms, fit, targets, ln_lam, d_ln_lam, ref_rest, device
+    model, atoms, fit, targets, ln_lam, d_ln_lam, ref_rest, device, curve_dir=None
 ) -> dict[str, Any]:
     """Reduced chi2 per held-out exposure on its pixels (background profiled), vs a constant-background null."""
     rows = []
@@ -183,6 +197,7 @@ def heldout_pixel_chi2(
             ref_rest_ln_grid=ref_rest,
             profile_background=True,
             device=device,
+            curve_dir=curve_dir,
         )
         e = tgt.exposure if isinstance(tgt, SpherexExposureBundle) else tgt
         ok = e.mask
@@ -273,12 +288,23 @@ def main() -> None:
     ap.add_argument("--gauge", type=float, default=10.0)
     ap.add_argument("--folds", type=int, default=2)
     ap.add_argument("--match-radius", type=float, default=0.8)
+    ap.add_argument(
+        "--filter-curves",
+        default="measured",
+        help="'measured' (filter_curves/ next to the scripts), 'tophat', or a directory of throughput files",
+    )
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     t_all = time.perf_counter()
     dev = a.device if (a.device != "cuda" or torch.cuda.is_available()) else "cpu"
 
+    if a.filter_curves == "tophat":
+        curve_dir = None
+    elif a.filter_curves == "measured":
+        curve_dir = FILTER_CURVE_DIR
+    else:
+        curve_dir = Path(a.filter_curves)
     sp = json.loads(Path(a.splits).read_text())
     psflib = a.psflib_dir if os.path.isdir(a.psflib_dir) else None
     bb_train, stage1_exps, bb_f200, spx_train, spx_tune = load_s2_spherex_inputs(
@@ -338,13 +364,19 @@ def main() -> None:
     )
     t0 = time.perf_counter()
     tr_sys = WhitenedSystem.from_normal_eqs(
-        build_normal_eqs(atoms, bb_train, spx_train, ln_lam, d_ln, dev),
+        build_normal_eqs(atoms, bb_train, spx_train, ln_lam, d_ln, dev, curve_dir),
         d_ln,
         device=dev,
     )
     ho_sys = WhitenedSystem.from_normal_eqs(
         build_normal_eqs(
-            atoms, [(e, "F200W") for e in bb_f200], spx_tune, ln_lam, d_ln, dev
+            atoms,
+            [(e, "F200W") for e in bb_f200],
+            spx_tune,
+            ln_lam,
+            d_ln,
+            dev,
+            curve_dir,
         ),
         d_ln,
         device=dev,
@@ -398,6 +430,58 @@ def main() -> None:
         "n_specz_matched": len(matches),
         "arms": {},
     }
+
+    def score(model, fit) -> dict[str, Any]:
+        """Train and held-out scores of one fit: whitened chi2 and per-exposure pixel chi2."""
+        return {
+            "train_chi2_whitened": fit["chi2_train_total"],
+            "heldout_chi2_whitened": system_chi2(
+                model, ho_sys, fit["z"], fit["tau"], fit["w"], **kw
+            )
+            .cpu()
+            .numpy()
+            .tolist(),
+            "heldout_pixels": heldout_pixel_chi2(
+                model,
+                atoms,
+                fit,
+                heldout_targets,
+                ln_lam,
+                d_ln,
+                ref_rest,
+                dev,
+                curve_dir,
+            ),
+            # the same on the training pixels: how far the scene model is from the noise where it was fitted
+            "train_pixels": heldout_pixel_chi2(
+                model, atoms, fit, train_targets, ln_lam, d_ln, ref_rest, dev, curve_dir
+            ),
+        }
+
+    def mean_scores(rows: list[dict[str, Any]]) -> dict[str, Any]:
+        """Fold means of the scores (medians averaged; per-exposure lists averaged element-wise)."""
+        out_m: dict[str, Any] = {
+            "train_chi2_whitened": float(
+                np.mean([r["train_chi2_whitened"] for r in rows])
+            ),
+            "heldout_chi2_whitened": np.mean(
+                [r["heldout_chi2_whitened"] for r in rows], 0
+            ).tolist(),
+        }
+        for key in ("heldout_pixels", "train_pixels"):
+            first = rows[0][key]
+            out_m[key] = {
+                k: (
+                    float(np.mean([r[key][k] for r in rows]))
+                    if first[k] is not None and k != "exposures"
+                    else first[k]
+                )
+                for k in first
+            }
+            out_m[key]["fold_mean_of"] = len(rows)
+        return out_m
+
+    out["filter_curves"] = str(curve_dir) if curve_dir is not None else "tophat"
     for arm in a.arms:
         t_arm = time.perf_counter()
         print(f"[learned] === arm {arm} ===", flush=True)
@@ -436,7 +520,31 @@ def main() -> None:
                 n_folds=a.folds,
                 **kw,
             )
-            fit, model, z_scored = cf["fits"][0], cf["fits"][0]["model"], cf["z"]
+            z_scored = cf["z"]
+            # every atom refitted without any anchor on each fold's learned templates: the held-out and
+            # pixel scores then use no spec-z, like the other arms
+            refits = [
+                fit_population(
+                    f["model"],
+                    tr_sys,
+                    cfg=PopulationFitConfig(learn_templates=False, **common),
+                    **kw,
+                )
+                for f in cf["fits"]
+            ]
+            fold_scores = [score(f["model"], r) for f, r in zip(cf["fits"], refits)]
+            rec.update(mean_scores(fold_scores))
+            rec["scores_by_fold"] = fold_scores
+            fit, model = refits[0], cf["fits"][0]["model"]
+            if matches:
+                # each matched atom's redshift from the refit of the fold that did not anchor it
+                z_ref = {}
+                for i in matches:
+                    for f, r in zip(cf["fits"], refits):
+                        if i not in f["anchors"]:
+                            z_ref[i] = float(r["z"][i])
+                            break
+                rec["specz_refit"] = redshift_scores(z_ref, matches)
             rec["folds"] = [
                 {
                     "anchors": sorted(f["anchors"]),
@@ -462,20 +570,8 @@ def main() -> None:
                     .cpu()
                     .numpy()
                 )
-        rec["train_chi2_whitened"] = fit["chi2_train_total"]
-        rec["heldout_chi2_whitened"] = (
-            system_chi2(model, ho_sys, fit["z"], fit["tau"], fit["w"], **kw)
-            .cpu()
-            .numpy()
-            .tolist()
-        )
-        rec["heldout_pixels"] = heldout_pixel_chi2(
-            model, atoms, fit, heldout_targets, ln_lam, d_ln, ref_rest, dev
-        )
-        # the same on the training pixels: how far the scene model is from the noise where it was fitted
-        rec["train_pixels"] = heldout_pixel_chi2(
-            model, atoms, fit, train_targets, ln_lam, d_ln, ref_rest, dev
-        )
+        if "heldout_pixels" not in rec:
+            rec.update(score(model, fit))
         zs = z_scored.detach().cpu().numpy()
         rec["atoms"] = [
             {

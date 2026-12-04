@@ -273,3 +273,46 @@ def test_anchored_learning_removes_the_template_bias(small_sim):
     )
     ho_l = float(system_chi2(f0["model"], ho, f0["z"], f0["tau"], f0["w"], **kw).sum())
     assert ho_l < ho_f
+
+
+def test_atom_responses_of_a_subset(small_sim):
+    sim = small_sim
+    tr = WhitenedSystem.from_normal_eqs(sim.train, sim.d_ln_lam)
+    kw = dict(ln_lam=sim.ln_lam, d_ln_lam=sim.d_ln_lam, ref_rest=sim.ref_rest)
+    z = torch.as_tensor(sim.z)
+    tau = torch.as_tensor(sim.tau)
+    idx = torch.tensor([5, 0, 3])
+    with torch.no_grad():
+        full = atom_responses(sim.truth, tr, z, tau, **kw)
+        part = atom_responses(sim.truth, tr, z, tau, **kw, idx=idx)
+    assert torch.allclose(part, full[idx], rtol=1e-12, atol=0)
+
+
+def test_polish_revives_a_zero_weight_atom_and_keeps_z_in_bounds(small_sim):
+    """An atom entering the polish at zero weight comes back (projected steps on a Fisher flux scale); z stays
+    inside its bounds."""
+    from learned_rest_frame import polish
+
+    sim = small_sim
+    tr = WhitenedSystem.from_normal_eqs(sim.train, sim.d_ln_lam)
+    kw = dict(ln_lam=sim.ln_lam, d_ln_lam=sim.d_ln_lam, ref_rest=sim.ref_rest)
+    model = make_smacs_four_latent_spectral_model()
+    z = torch.as_tensor(sim.z).clone()
+    tau = torch.as_tensor(sim.tau).clone()
+    w = torch.as_tensor(sim.w).clone()
+    n = int(np.argmax(sim.w.sum(1)))
+    w[n] = 0.0
+    z[0] = 0.0  # on the lower bound below: the descent must not push it outside
+    cfg = PopulationFitConfig(polish_steps=150, z_bounds=(0.0, 6.0), lr_atoms=0.05)
+    zp, tp, wp, rec = polish(
+        model, tr, z, tau, w, cfg=cfg, learn_templates=False, gauge=None, **kw
+    )
+    # steps are a fraction of the atom's 1-sigma flux: it climbs many sigma (the grid sweep makes large moves)
+    from learned_rest_frame import flux_scale
+
+    with torch.no_grad():
+        sig = flux_scale(tr, atom_responses(model, tr, z, tau, **kw))
+    assert float(wp[n].sum()) > 10 * float(sig[n])
+    assert float(zp.min()) >= 0.0 and float(zp.max()) <= 6.0
+    assert (tp >= 0).all() and (wp >= 0).all()
+    assert rec["objective_end"] <= rec["objective_start"]
