@@ -177,6 +177,9 @@ def test_chunked_normal_equations_match_the_reference():
     t = torch.ones((atoms.n_atoms, 8), dtype=torch.float64)
     ref = build_exposure_normal_eq(atoms, e, t)
     new = normal_eq_torch(atoms, e, t, kind="broadband", device="cpu", chunk=333)
+    # a tiny work budget forces the smallest chunks: same result
+    tiny = normal_eq_torch(atoms, e, t, kind="broadband", device="cpu", work_bytes=1.0)
+    assert np.allclose(tiny.G, ref.G, rtol=1e-9, atol=1e-9 * np.abs(ref.G).max())
     assert np.allclose(new.G, ref.G, rtol=1e-9, atol=1e-9 * np.abs(ref.G).max())
     assert np.allclose(new.b, ref.b, rtol=1e-9, atol=1e-9 * np.abs(ref.b).max())
     f = rng.uniform(0, 3, atoms.n_atoms)

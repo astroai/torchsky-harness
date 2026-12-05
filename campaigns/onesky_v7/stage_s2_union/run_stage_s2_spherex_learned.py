@@ -72,7 +72,15 @@ from spherex_joint_operator import (  # noqa: E402
 
 
 def normal_eq_torch(
-    atoms, exp, trans_nl, *, kind: str, device: str, chunk: int = 1 << 18
+    atoms,
+    exp,
+    trans_nl,
+    *,
+    kind: str,
+    device: str,
+    chunk: int = 1 << 18,
+    work_bytes: float = 2e9,
+    columns_frac: float = 0.5,
 ):
     """Background-profiled normal equations of one exposure: the algebra of `build_exposure_normal_eq`, with
     the unit-flux columns rendered and reduced on `device`.
@@ -80,7 +88,12 @@ def normal_eq_torch(
     The columns are kept in the renderer's precision (N x pixels, 4 bytes each in float32: 700 atoms over a
     1550^2 JWST cutout is 6.7 GB) and every product is accumulated in float64 over pixel chunks. Profiling
     the constant background uses the exact identity G = M^T W M - (M^T w)(w^T M) / sum(w) (and the same for
-    b), so the columns are never modified."""
+    b), so the columns are never modified.
+
+    Memory is bounded before anything is allocated: the columns stay on the device only when they take less
+    than `columns_frac` of its free memory (else they are kept in host memory and streamed chunk by chunk),
+    and the pixel chunk is shrunk so that its two float64 copies take at most `work_bytes`. The 5 Dec v2
+    run, with 3,200 atoms, ran out of GPU memory without these bounds."""
     from candidate_b_freeform import FreeFormFFTF6
     from spherex_joint_operator import ExposureNormalEq
     from stage1_solver import _atoms_to_detector
@@ -97,7 +110,15 @@ def normal_eq_torch(
     w = torch.where(valid, 1.0 / var.clamp(min=1e-30), torch.zeros_like(var))
     y = torch.as_tensor(np.asarray(exp.y, np.float64).ravel(), device=dev)
     y = torch.where(valid, y, torch.zeros_like(y))
-    M = torch.empty((N, H * W), dtype=op.dtype, device=dev)
+    P = H * W
+    elem = torch.finfo(op.dtype).bits // 8
+    col_dev = dev
+    if dev.type == "cuda":
+        free, _ = torch.cuda.mem_get_info(dev)
+        if N * P * elem > columns_frac * free:
+            col_dev = torch.device("cpu")
+    chunk = int(max(1024, min(chunk, work_bytes // max(2 * 8 * N, 1))))
+    M = torch.empty((N, P), dtype=op.dtype, device=col_dev)
     S1 = torch.zeros((1, op.Q1), device=dev, dtype=op.dtype)
     S1[0, 0] = 1.0
     with torch.no_grad():
@@ -107,12 +128,12 @@ def normal_eq_torch(
                 torch.as_tensor(C_det[n : n + 1], device=dev, dtype=op.dtype),
                 S1,
             )
-            M[n] = img.reshape(-1) * float(f_fac[n])
+            M[n] = (img.reshape(-1) * float(f_fac[n])).to(col_dev)
         G = torch.zeros((N, N), dtype=f64, device=dev)
         b = torch.zeros((N,), dtype=f64, device=dev)
         mw = torch.zeros((N,), dtype=f64, device=dev)
-        for c0 in range(0, H * W, chunk):
-            Mc = M[:, c0 : c0 + chunk].to(f64)
+        for c0 in range(0, P, chunk):
+            Mc = M[:, c0 : c0 + chunk].to(dev, f64)
             WMc = Mc * w[None, c0 : c0 + chunk]
             G += WMc @ Mc.T
             b += WMc @ y[c0 : c0 + chunk]

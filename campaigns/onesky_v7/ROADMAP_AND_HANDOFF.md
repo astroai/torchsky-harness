@@ -208,3 +208,16 @@ outliers, held-out total; the anchored held-out now comes from the stricter spec
 | learned_anchored | +0.027 / 0.062; -0.001 / 0.023 / 0.14; 2,597 | +0.014 / 0.026; +0.000 / 0.010 / 0.21; 3,161 |
 
 Wall time per arm fell 2.3-2.8x (anchored 2,004 s -> 836 s on 4 CPU threads).
+
+### 5.4 v2 on real SMACS (job nrfkijbk, 5 Dec 2026): failed, no results
+
+Submitted 16:06Z from 8705bf4, started 16:19Z on an H100 NVL MIG 3g.47gb slice. Without a birth cap Stage One
+never settled: 12 rounds, 3,200 atoms at the end (v1: 325), every round "weights-not-converged", round 12 born
+2,781 and removed 3,318 (1,992 births undone). Median broadband reduced chi2 of Stage One's own fit: 321, so the
+scene model (PSF, shapes) is far from the noise on JWST pixels whatever the spectra. The direct pass then ran
+out of GPU memory building the broadband normal equations for 3,200 atoms (columns 30 GB plus 6 GB chunk
+copies); the field pass would fail the same way.
+
+v3 (`run_stage_s2_spherex_learned_v3.sh`): v1's 64-birth cap, 12 rounds for the 2.25x larger broadband area,
+every kept atom in the spectral fit, and `normal_eq_torch` bounds its memory before allocating (columns in host
+memory when they would take more than half of the free GPU memory, pixel chunks sized to a 2 GB work budget).
