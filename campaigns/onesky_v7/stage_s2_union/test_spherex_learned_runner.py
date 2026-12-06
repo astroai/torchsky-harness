@@ -160,6 +160,43 @@ def test_runner_pieces_on_synthetic_exposures():
     )
     assert hp["f200w_median_chi2"] < hp["f200w_median_null"]
 
+    # flux floor on the real normal equations: two exposures per filter merge into one, the ML floor is
+    # bounded, and the unseen filter's flux ratios are scored on its merged exposures
+    from learned_rest_frame import estimate_flux_floor, heldout_flux_ratios
+
+    filters = ("F090W", "F150W", "F277W", "F444W")
+    eqs = build_normal_eqs(
+        atoms,
+        bb_train + [(bb(f, 2), f) for f in filters],
+        spx_train,
+        ln_lam,
+        d_ln,
+        "cpu",
+    )
+    hand = make_smacs_four_latent_spectral_model()
+    floor, trace = estimate_flux_floor(
+        eqs,
+        lambda s: fit_population(hand, s, cfg=cfg, **kw),
+        hand,
+        iters=1,
+        **kw,
+    )
+    assert set(floor) == set(filters) and len(trace) == 1
+    assert all(1e-4 <= v <= 1.0 for v in floor.values())
+    floored = WhitenedSystem.from_normal_eqs(eqs, d_ln, flux_floor=floor)
+    assert floored.n_exp == 4 + 10 and floored.names[:4] == sorted(filters)
+    ho_eqs = build_normal_eqs(
+        atoms,
+        [(e, "F200W") for e in f200 + [bb("F200W", 3)]],
+        spx_tune,
+        ln_lam,
+        d_ln,
+        "cpu",
+    )
+    ho = WhitenedSystem.from_normal_eqs(ho_eqs, d_ln)
+    ratio = heldout_flux_ratios(model, ho, ho_eqs, fit, **kw)
+    assert ratio["F200W"]["n"] >= 1 and np.isfinite(ratio["F200W"]["median_ln_ratio"])
+
 
 def test_chunked_normal_equations_match_the_reference():
     """The chunked builder (exact background-profiling identity) gives the reference builder's G and b."""

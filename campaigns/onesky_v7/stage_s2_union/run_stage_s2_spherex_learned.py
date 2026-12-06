@@ -342,7 +342,8 @@ def main() -> None:
         "--flux-floor",
         default="0",
         help="fractional flux error per broadband filter, shared by its exposures and marginalised in the "
-        "training likelihood: a number, or 'ml' (maximum likelihood, alternated with frozen-template fits)",
+        "training likelihood: a number; 'ml' (maximum likelihood, alternated with frozen-template fits, for "
+        "every arm); 'ml-arm' (the learned arms estimate their own, alternated with learned fits)",
     )
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out", required=True)
@@ -417,11 +418,11 @@ def main() -> None:
     tr_eqs = build_normal_eqs(atoms, bb_train, spx_train, ln_lam, d_ln, dev, curve_dir)
     kw = dict(ln_lam=ln_lam, d_ln_lam=d_ln, ref_rest=ref_rest)
     common = dict(rounds=a.rounds, polish_steps=a.steps, roughness=a.roughness)
-    floor: float | dict[str, float] = 0.0
-    floor_trace: list[dict[str, float]] = []
-    if a.flux_floor == "ml":
+    floors: dict[str, Any] = {}
+    floor_traces: dict[str, list[dict[str, float]]] = {}
+    if a.flux_floor in ("ml", "ml-arm"):
         frozen0 = make_smacs_four_latent_spectral_model(dtype=torch.float64, device=dev)
-        floor, floor_trace = estimate_flux_floor(
+        floors["frozen"], floor_traces["frozen"] = estimate_flux_floor(
             tr_eqs,
             lambda s: fit_population(
                 frozen0,
@@ -434,11 +435,18 @@ def main() -> None:
             discrepancy=a.discrepancy,
             **kw,
         )
-        print(f"[learned] flux floor (ML): {json.dumps(floor_trace)}", flush=True)
-    elif float(a.flux_floor) > 0:
-        floor = float(a.flux_floor)
+        print(
+            f"[learned] flux floor (ML, frozen): {json.dumps(floor_traces['frozen'])}",
+            flush=True,
+        )
+    else:
+        floors["frozen"] = float(a.flux_floor)
     tr_sys = WhitenedSystem.from_normal_eqs(
-        tr_eqs, d_ln, device=dev, discrepancy=a.discrepancy, flux_floor=floor
+        tr_eqs,
+        d_ln,
+        device=dev,
+        discrepancy=a.discrepancy,
+        flux_floor=floors["frozen"],
     )
     # free-flux reduced chi2 per exposure: the floor any spectral model can reach on its pixels
     free_fit = [
@@ -517,8 +525,8 @@ def main() -> None:
         "free_flux_fit": free_fit,
         "discrepancy": bool(a.discrepancy),
         "var_scale": dict(zip(tr_sys.names, tr_sys.var_scale.cpu().numpy().tolist())),
-        "flux_floor": floor,
-        "flux_floor_trace": floor_trace,
+        "flux_floor": floors,
+        "flux_floor_trace": floor_traces,
         "arms": {},
     }
 
@@ -582,6 +590,42 @@ def main() -> None:
         return out_m
 
     out["filter_curves"] = str(curve_dir) if curve_dir is not None else "tophat"
+
+    def learned_system(model: LearnedRestFrameSpectra) -> WhitenedSystem:
+        """Training system of the learned arms. Under 'ml-arm' the flux floor is estimated by alternating
+        with fits of the learned model itself (warm-started in place) from the frozen floor, once; the
+        anchored arm reuses it (anchors fix the gauge, not how closely the spectra can match the fluxes)."""
+        if a.flux_floor != "ml-arm":
+            return tr_sys
+        if "learned" not in floors:
+            floors["learned"], floor_traces["learned"] = estimate_flux_floor(
+                tr_eqs,
+                lambda s: fit_population(
+                    model,
+                    s,
+                    cfg=PopulationFitConfig(
+                        learn_templates=True, gauge=a.gauge, **common
+                    ),
+                    **kw,
+                ),
+                model,
+                eps0=floors["frozen"],
+                device=dev,
+                discrepancy=a.discrepancy,
+                **kw,
+            )
+            print(
+                f"[learned] flux floor (ML, learned): {json.dumps(floor_traces['learned'])}",
+                flush=True,
+            )
+        return WhitenedSystem.from_normal_eqs(
+            tr_eqs,
+            d_ln,
+            device=dev,
+            discrepancy=a.discrepancy,
+            flux_floor=floors["learned"],
+        )
+
     for arm in a.arms:
         t_arm = time.perf_counter()
         print(f"[learned] === arm {arm} ===", flush=True)
@@ -597,9 +641,10 @@ def main() -> None:
             z_scored = fit["z"]
         elif arm == "learned":
             model = learned_model()
+            arm_sys = learned_system(model)
             fit = fit_population(
                 model,
-                tr_sys,
+                arm_sys,
                 cfg=PopulationFitConfig(learn_templates=True, gauge=a.gauge, **common),
                 **kw,
             )
@@ -612,9 +657,10 @@ def main() -> None:
                     flush=True,
                 )
                 continue
+            arm_sys = learned_system(learned_model())
             cf = cross_fit_anchored(
                 learned_model,
-                tr_sys,
+                arm_sys,
                 known,
                 cfg=PopulationFitConfig(learn_templates=True, gauge=0.0, **common),
                 n_folds=a.folds,
@@ -626,7 +672,7 @@ def main() -> None:
             refits = [
                 fit_population(
                     f["model"],
-                    tr_sys,
+                    arm_sys,
                     cfg=PopulationFitConfig(learn_templates=False, **common),
                     **kw,
                 )
@@ -670,6 +716,9 @@ def main() -> None:
                     .cpu()
                     .numpy()
                 )
+        rec["flux_floor"] = floors[
+            "learned" if arm != "frozen" and "learned" in floors else "frozen"
+        ]
         if "heldout_pixels" not in rec:
             rec.update(score(model, fit))
         zs = z_scored.detach().cpu().numpy()

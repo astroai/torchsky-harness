@@ -257,3 +257,56 @@ broadband columns (reproduce the F200W blow-up, show the scale removes it). (2) 
 brackets (e.g. F277W with F200W in training) so the held-out test probes interpolation, not the gap.
 (3) Stage One's broadband chi2 of ~360 is the bottleneck for every arm: PSF and morphology work (exposure_fit,
 PSF threads) decides how far this formulation can go on JWST.
+
+### 5.6 Model discrepancy: a marginalised flux floor per filter (6 Dec 2026, commit 17d1b2e and after)
+
+Simulation first (`test3_spectra/run_sim_learned.py --bb-shape-error 0.6 --bb-snr 600`): 30 blended atoms
+(12 cluster members at z = 0.39, 3 stars), two exposures per broadband filter, galaxy sizes that change with
+wavelength in the broadband data (r = r_2um exp(g ln(lambda / 2 um)), g ~ N(0, 0.6)) while the fitted columns
+keep the 2 um size. Free-flux reduced chi2 per filter: F090W 387, F150W 70, F277W 75, F444W 235, F1000W 786,
+unseen F200W 1.1 (no mismatch at 2 um): the SMACS regime (Stage One ~360). Every arm's unseen-F200W chi2 is
+then 10^3-10^4 x the truth's (872), as on real data.
+
+Two remedies:
+
+- `WhitenedSystem.from_normal_eqs(discrepancy=True)`: each filter / instrument's pixel variances scaled by its
+  pooled free-flux reduced chi2 (ML, floored at 1). Helps a little; flux biases stay hundreds of sigma.
+- `flux_floor`: every atom's flux in filter g is off by delta ~ N(0, (eps_g f_n)^2), the same in every exposure
+  of g (a morphology error does not average down over dithers). The filter's exposures are merged exactly and
+  delta is marginalised in closed form (Woodbury: G' = (G^-1 + D)^-1 without inverting G). eps_g by maximum
+  likelihood (`fit_flux_floor`: exact Gaussian marginal in the whitened coordinates, 1-D in ln eps), alternated
+  with fits (`estimate_flux_floor`); `ml-arm`: frozen alternates with frozen fits, the learned arms with
+  learned fits, the anchored arm reuses the learned eps. New held-out score `heldout_flux_ratios`:
+  ln(model / free flux) of the unseen filter's atoms at S/N >= 20, which the morphology misfit cannot swamp.
+
+Held-out whitened chi2 (truth: SPHEREx 362 on 359 rows, F200W 872), F200W flux-ratio NMAD, cluster median dz
+(all 12, out of fold for anchored), galaxies NMAD / outliers > 0.15; one seed:
+
+| Likelihood | Arm | SPHEREx held | F200W held | F200W flux NMAD | cluster dz | galaxies |
+|---|---|---:|---:|---:|---:|---|
+| pixel noise | frozen | 10,671 | 8.06e6 | | +0.453 | 0.227 / 0.56 |
+| | learned | 3,905 | 6.58e6 | | +0.324 | 0.315 / 0.59 |
+| | anchored | 9,707 | 3.81e6 | | +0.035 | 0.106 / 0.26 |
+| discrepancy scale | frozen | 8,614 | 6.73e6 | | +0.451 | 0.198 / 0.52 |
+| | anchored | 2,308 | 1.21e6 | | +0.088 | 0.023 / 0.26 |
+| floor, eps from frozen | frozen | 2,805 | 2.35e6 | 0.218 | +0.058 | 0.135 / 0.41 |
+| | learned | 3,082 | 2.02e6 | | +0.224 | 0.225 / 0.56 |
+| | anchored | 2,307 | 1.72e6 | | +0.017 | 0.084 / 0.44 |
+| floor, eps per arm (`ml-arm`) | learned | 2,312 | 7.41e5 | 0.108 | +0.261 | 0.452 / 0.74 |
+| | anchored | **2,216** | 1.39e6 | **0.101** | **-0.015** | **0.024 / 0.22** |
+| floor, true eps (reference) | frozen | 3,669 | 3.98e6 | 0.163 | +0.139 | 0.304 / 0.52 |
+| | anchored | 2,956 | 6.80e5 | 0.105 | 0.000 | 0.039 / 0.19 |
+
+eps (F090W, F150W, F277W, F444W, F1000W): frozen ML 0.89 / 0.41 / 0.48 / 0.48 / 1.00 (template error
+included), learned ML 0.99 / 0.41 / 0.11 / 0.28 / 0.52, true 0.86 / 0.10 / 0.075 / 0.21 / 1.00. At S/N 6000
+(eps from frozen) the ordering holds: anchored SPHEREx 1,938 vs frozen 2,488, cluster +0.010 vs +0.058.
+
+Reading. The floor is what makes the spectra matter again: frozen templates alone drop their cluster bias from
++0.45 to +0.06 (JWST fluxes no longer outvote SPHEREx), and the anchored learned spectra beat frozen on every
+held-out score (SPHEREx 2,216 vs 2,805, F200W flux scatter 0.10 vs 0.22, cluster -0.015, galaxy NMAD 0.024 vs
+0.135). The blind learned arm stays gauge-biased (section 5). Open: held-out SPHEREx stays ~6x the truth's in
+every arm (likely flux traded between atoms blended in 6" pixels); anchored never-anchored galaxies (13) have
+median |dz| 0.07, outliers 0.31.
+
+v4 on SMACS (`run_stage_s2_spherex_learned_v4.sh`, scripts `onesky/scripts/v7/s2_learned_v4`): v3's settings,
+direct parameterisation, `--flux-floor ml-arm`; awaiting seb's go.
