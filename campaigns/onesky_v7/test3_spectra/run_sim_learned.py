@@ -26,7 +26,11 @@ from learned_rest_frame import (  # noqa: E402
     cross_fit_anchored,
     PopulationFitConfig,
     WhitenedSystem,
+    estimate_flux_floor,
+    fit_flux_floor,
     fit_population,
+    group_model_fluxes,
+    heldout_flux_ratios,
     system_chi2,
 )
 from sim_rest_frame import make_sim_field  # noqa: E402
@@ -57,10 +61,96 @@ def run(args: argparse.Namespace) -> dict:
         seed=args.seed,
         n_hidden=args.n_hidden,
         fit_hidden=args.fit_hidden,
+        bb_shape_error=args.bb_shape_error,
+        bb_snr=args.bb_snr,
     )
-    tr = WhitenedSystem.from_normal_eqs(sim.train, sim.d_ln_lam)
-    ho = WhitenedSystem.from_normal_eqs(sim.heldout, sim.d_ln_lam)
     kw = dict(ln_lam=sim.ln_lam, d_ln_lam=sim.d_ln_lam, ref_rest=sim.ref_rest)
+    cfg_common = dict(
+        rounds=args.rounds,
+        polish_steps=args.steps,
+        lr_template=args.lr_template,
+        verbose=True,
+    )
+    truth_fit = {
+        "z": torch.as_tensor(sim.z),
+        "tau": torch.as_tensor(sim.tau),
+        "w": torch.as_tensor(sim.w),
+    }
+
+    def system(eps) -> WhitenedSystem:
+        return WhitenedSystem.from_normal_eqs(
+            sim.train, sim.d_ln_lam, discrepancy=args.discrepancy, flux_floor=eps
+        )
+
+    floors: dict[str, dict | float] = {}
+    floor_traces: dict[str, list] = {}
+    mode = args.flux_floor
+    if mode in ("ml", "ml-arm"):
+        hand0 = make_smacs_four_latent_spectral_model()
+        floors["frozen"], floor_traces["frozen"] = estimate_flux_floor(
+            sim.train,
+            lambda s: fit_population(
+                hand0,
+                s,
+                cfg=PopulationFitConfig(learn_templates=False, **cfg_common),
+                **kw,
+            ),
+            hand0,
+            discrepancy=args.discrepancy,
+            **kw,
+        )
+        print("flux floor (ML, frozen)", json.dumps(floor_traces["frozen"]), flush=True)
+    elif mode == "oracle":
+        # the error the shape mismatch actually puts on each filter's fluxes (true spectra): a reference only
+        s0 = system(0.0)
+        floors["frozen"] = fit_flux_floor(
+            sim.train, group_model_fluxes(sim.truth, s0, sim.train, truth_fit, **kw)
+        )
+        print("flux floor (oracle)", json.dumps(floors["frozen"]), flush=True)
+    else:
+        floors["frozen"] = float(mode)
+    tr = system(floors["frozen"])
+    print(f"train rows {tr.L.shape[0]}", flush=True)
+
+    def learned_system(model) -> WhitenedSystem:
+        """The learned arms' training system: under 'ml-arm' the floor is estimated by alternating with
+        fits of the learned model itself (warm-started in place), from the frozen floor; the anchored arm
+        reuses it (anchors fix the gauge, not how closely the spectra can match the fluxes)."""
+        if mode != "ml-arm":
+            return tr
+        if "learned" not in floors:
+            floors["learned"], floor_traces["learned"] = estimate_flux_floor(
+                sim.train,
+                lambda s: fit_population(
+                    model,
+                    s,
+                    cfg=PopulationFitConfig(
+                        learn_templates=True,
+                        gauge=args.gauge,
+                        roughness=args.roughness,
+                        **cfg_common,
+                    ),
+                    **kw,
+                ),
+                model,
+                eps0=floors["frozen"],
+                discrepancy=args.discrepancy,
+                **kw,
+            )
+            print(
+                "flux floor (ML, learned)",
+                json.dumps(floor_traces["learned"]),
+                flush=True,
+            )
+        return system(floors["learned"])
+
+    free = {}
+    for eq in sim.train + sim.heldout:
+        c, d = free.get(eq.group, (0.0, 0))
+        free[eq.group] = (c + eq.chi2_free, d + eq.dof_free)
+    free_rchi2 = {g: c / d for g, (c, d) in sorted(free.items()) if d > 0}
+    print("free-flux reduced chi2", json.dumps(free_rchi2), flush=True)
+    ho = WhitenedSystem.from_normal_eqs(sim.heldout, sim.d_ln_lam)
     primary = (
         sim.is_primary if sim.is_primary is not None else np.ones(len(sim.z), bool)
     )
@@ -71,28 +161,26 @@ def run(args: argparse.Namespace) -> dict:
     def held_chi2(model, fit) -> dict[str, float]:
         c = system_chi2(model, ho, fit["z"], fit["tau"], fit["w"], **kw).numpy()
         f200 = np.array([k == "broadband" for k in ho.kinds])
+        ratio = heldout_flux_ratios(model, ho, sim.heldout, fit, **kw)
         return {
             "f200w": float(c[f200].sum()),
             "spherex": float(c[~f200].sum()),
             "total": float(c.sum()),
+            "f200w_ln_flux_ratio_median": ratio["F200W"]["median_ln_ratio"],
+            "f200w_ln_flux_ratio_nmad": ratio["F200W"]["nmad_ln_ratio"],
+            "f200w_n_ratio": ratio["F200W"]["n"],
         }
 
-    out: dict = {"config": vars(args)}
-    truth_fit = {
-        "z": torch.as_tensor(sim.z),
-        "tau": torch.as_tensor(sim.tau),
-        "w": torch.as_tensor(sim.w),
+    out: dict = {
+        "config": vars(args),
+        "free_flux_rchi2": free_rchi2,
+        "flux_floor": floors,
+        "flux_floor_trace": floor_traces,
     }
     out["truth"] = {
         "heldout_chi2": held_chi2(sim.truth, truth_fit),
         "train_chi2": float(system_chi2(sim.truth, tr, **truth_fit, **kw).sum()),
     }
-    cfg_common = dict(
-        rounds=args.rounds,
-        polish_steps=args.steps,
-        lr_template=args.lr_template,
-        verbose=True,
-    )
     for label in args.arms:
         t0 = time.perf_counter()
         hand = make_smacs_four_latent_spectral_model()
@@ -102,6 +190,7 @@ def run(args: argparse.Namespace) -> dict:
             roughness=args.roughness,
             **cfg_common,
         )
+        arm_sys = tr
         if label == "frozen":
             model = hand
             fit = fit_population(
@@ -113,7 +202,8 @@ def run(args: argparse.Namespace) -> dict:
         elif label in ("learned", "learned_field"):
             param = "field" if label == "learned_field" else "direct"
             model = LearnedRestFrameSpectra.from_templates(hand, parameterization=param)
-            fit = fit_population(model, tr, cfg=learn_cfg, **kw)
+            arm_sys = learned_system(model)
+            fit = fit_population(model, arm_sys, cfg=learn_cfg, **kw)
         elif label == "learned_anchored":
             # spec-z known for a random fraction of the galaxies; gauge fixed by cross-fitted anchors
             rng = np.random.default_rng(args.seed + 1)
@@ -122,11 +212,16 @@ def run(args: argparse.Namespace) -> dict:
                 gidx, int(round(args.known_frac * gidx.size)), replace=False
             )
             known_z = {int(i): float(sim.z[i]) for i in known}
+            arm_sys = learned_system(
+                LearnedRestFrameSpectra.from_templates(
+                    make_smacs_four_latent_spectral_model()
+                )
+            )
             cf = cross_fit_anchored(
                 lambda: LearnedRestFrameSpectra.from_templates(
                     make_smacs_four_latent_spectral_model()
                 ),
-                tr,
+                arm_sys,
                 known_z,
                 cfg=PopulationFitConfig(
                     learn_templates=True,
@@ -141,7 +236,7 @@ def run(args: argparse.Namespace) -> dict:
             refits = [
                 fit_population(
                     f["model"],
-                    tr,
+                    arm_sys,
                     cfg=PopulationFitConfig(learn_templates=False, **cfg_common),
                     **kw,
                 )
@@ -165,8 +260,8 @@ def run(args: argparse.Namespace) -> dict:
         else:
             raise ValueError(label)
         zh = fit["z"].numpy() if label != "learned_anchored" else zh
-        S_tr = system_chi2(model, tr, fit["z"], fit["tau"], fit["w"], **kw).numpy()
-        bb_tr = np.array([k == "broadband" for k in tr.kinds])
+        S_tr = system_chi2(model, arm_sys, fit["z"], fit["tau"], fit["w"], **kw).numpy()
+        bb_tr = np.array([k == "broadband" for k in arm_sys.kinds])
         out.setdefault(label, {}).update(
             {
                 "cluster": redshift_metrics(zh, sim.z, sim.is_cluster),
@@ -219,6 +314,31 @@ def main() -> None:
     ap.add_argument("--lr-template", type=float, default=0.05)
     ap.add_argument(
         "--arms", nargs="+", default=["frozen", "learned", "learned_anchored"]
+    )
+    ap.add_argument(
+        "--bb-shape-error",
+        type=float,
+        default=0.0,
+        help="scatter of the galaxies' size-wavelength gradients the fitted columns miss",
+    )
+    ap.add_argument(
+        "--bb-snr",
+        type=float,
+        default=60.0,
+        help="peak SNR of a median source in a broadband exposure",
+    )
+    ap.add_argument(
+        "--discrepancy",
+        action="store_true",
+        help="weigh each filter / instrument by its free-flux reduced chi2",
+    )
+    ap.add_argument(
+        "--flux-floor",
+        default="0",
+        help="fractional broadband flux error per filter marginalised in the training likelihood: "
+        "a number; 'ml' (maximum likelihood alternated with frozen-template fits, every arm); 'ml-arm' "
+        "(learned arms estimate their own by alternating with learned fits); 'oracle' (from the true "
+        "spectra: a reference)",
     )
     ap.add_argument("--out", default="")
     a = ap.parse_args()

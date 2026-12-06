@@ -287,6 +287,11 @@ class ExposureNormalEq:
     # Low-rank whitened factor L_e (r_e, N) and target y_e (r_e,) such that ||L_e f - y_e||^2 == f^T G f - 2 b^T f + const
     L_factor: np.ndarray
     y_target: np.ndarray
+    # free-flux fit of this exposure alone (every atom its own flux): residual chi2 and degrees of freedom,
+    # and the group whose variance scale it shares (`learned_rest_frame.discrepancy_scales`)
+    chi2_free: float = float("nan")
+    dof_free: int = 0
+    group: str = ""
 
 
 def build_exposure_normal_eq(

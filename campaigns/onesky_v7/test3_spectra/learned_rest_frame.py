@@ -378,6 +378,8 @@ class WhitenedSystem:
     names: list[str]
     kinds: list[str]
     const: torch.Tensor  # (E,) chi2 of the background-only model minus ||y_e||^2 offset, if known (else 0)
+    # (E,) variance scale each exposure's rows were divided by (1: pixel noise only)
+    var_scale: torch.Tensor | None = None
 
     @property
     def n_atoms(self) -> int:
@@ -394,13 +396,38 @@ class WhitenedSystem:
         d_ln_lam: torch.Tensor,
         *,
         device: str | torch.device = "cpu",
+        discrepancy: bool = False,
+        flux_floor: float | dict[str, float] = 0.0,
     ) -> WhitenedSystem:
-        """Build from `ExposureNormalEq`s (spherex_joint_operator), keeping exposures with positive curvature."""
+        """Build from `ExposureNormalEq`s (spherex_joint_operator), keeping exposures with positive curvature.
+
+        `discrepancy`: weigh each exposure by its actual residual scatter instead of its pixel noise. The
+        pixel variances of a group of exposures (`eq.group`: a filter, or an instrument) are scaled by the
+        maximum-likelihood factor s_g = sum chi2_free / sum dof_free of the free-flux fits (every atom its own
+        flux in every exposure: any spectral model is a restriction of it, so s_g measures the misfit the
+        spectra cannot fix: PSF, shapes, calibration), floored at 1. The free-flux fit is the most flexible
+        model in flux, so s_g never charges the spectral model for its own misfit. Without it, a group whose
+        pixels the scene model misses at reduced chi2 ~350 (SMACS JWST) weighs ~350x too much against the
+        others, and learned spectra bend to fit its flux biases (handoff 5.5).
+
+        `flux_floor` eps (one value, or per filter): every atom's flux in every broadband filter carries an
+        extra, unknown fractional error delta ~ N(0, (eps f_n)^2), shared by the filter's exposures and
+        marginalised exactly (`marginalise_flux_floor`; the exposures of a filter become one equation). A
+        scene model with the wrong shapes biases each filter's fluxes by its own few per cent; at JWST depth
+        those biases are hundreds of sigma, the whitened chi2 per row is ~1e5 (v3), and the spectral priors
+        weigh nothing against it."""
         dev = torch.device(device)
         dt = d_ln_lam.dtype
         keep = [eq for eq in eqs if eq.L_factor.shape[0] > 0]
         if not keep:
             raise ValueError("no exposure with positive Fisher curvature")
+        if (isinstance(flux_floor, dict) and flux_floor) or (
+            not isinstance(flux_floor, dict) and flux_floor > 0
+        ):
+            keep = marginalise_flux_floor(keep, flux_floor)
+        scale = np.ones(len(keep))
+        if discrepancy:
+            scale = discrepancy_scales(keep)
         L = torch.as_tensor(
             np.concatenate([eq.L_factor for eq in keep], 0), dtype=dt, device=dev
         )
@@ -422,6 +449,11 @@ class WhitenedSystem:
         gd = torch.stack(
             [torch.as_tensor(np.diag(eq.G).copy(), dtype=dt, device=dev) for eq in keep]
         )
+        sc = torch.as_tensor(scale, dtype=dt, device=dev)
+        rs = sc[row_e].rsqrt()
+        L = L * rs[:, None]
+        y = y * rs
+        gd = gd / sc[:, None]
         return cls(
             L=L,
             y=y,
@@ -431,6 +463,7 @@ class WhitenedSystem:
             names=[eq.name for eq in keep],
             kinds=[eq.kind for eq in keep],
             const=torch.zeros(len(keep), dtype=dt, device=dev),
+            var_scale=sc,
         )
 
     def fluxes(self, S_nke: torch.Tensor, w: torch.Tensor) -> torch.Tensor:
@@ -444,6 +477,247 @@ class WhitenedSystem:
         r = self.residual(f_ne)
         out = torch.zeros(self.n_exp, dtype=r.dtype, device=r.device)
         return out.index_add(0, self.row_e, r * r)
+
+
+def _whiten(eq: Any, G: np.ndarray, b: np.ndarray, **fields: Any) -> Any:
+    """`eq` with normal equations (G, b) and the whitened factor rebuilt from them (as in
+    `build_exposure_normal_eq`: ||L f - y||^2 = f^T G f - 2 b^T f + const)."""
+    import dataclasses
+
+    G = 0.5 * (G + G.T)
+    ev, U = np.linalg.eigh(G)
+    ok = ev > 1e-12 * max(float(ev.max()), 1e-300)
+    sq = np.sqrt(ev[ok])
+    return dataclasses.replace(
+        eq,
+        G=G,
+        b=b,
+        L_factor=sq[:, None] * U[:, ok].T,
+        y_target=(U[:, ok].T @ b) / sq,
+        **fields,
+    )
+
+
+def merge_broadband_groups(eqs: list[Any]) -> list[Any]:
+    """One normal equation per broadband group (filter): G = sum_e G_e, b = sum_e b_e.
+
+    Exact when every exposure of a group sees the same atom fluxes, i.e. shares `trans_nl` (to 1e-6; fails
+    closed otherwise). Other exposures are returned unchanged; a merged group takes the place of its first exposure."""
+    groups: dict[str, list[int]] = {}
+    for i, eq in enumerate(eqs):
+        if eq.kind == "broadband":
+            groups.setdefault(getattr(eq, "group", "") or eq.name, []).append(i)
+    first = {idx[0]: g for g, idx in groups.items()}
+    out = []
+    for i, eq in enumerate(eqs):
+        if eq.kind != "broadband":
+            out.append(eq)
+            continue
+        if i not in first:
+            continue
+        g = first[i]
+        idx = groups[g]
+        for k in idx[1:]:
+            if not torch.allclose(eqs[k].trans_nl, eq.trans_nl, rtol=1e-6, atol=0.0):
+                raise ValueError(f"group {g}: exposures see different bandpasses")
+        out.append(
+            _whiten(
+                eq,
+                sum(eqs[k].G for k in idx),
+                sum(eqs[k].b for k in idx),
+                name=g,
+                chi2_free=float(sum(float(eqs[k].chi2_free) for k in idx)),
+                dof_free=int(sum(int(eqs[k].dof_free) for k in idx)),
+                group=g,
+            )
+        )
+    return out
+
+
+def flux_floor_reference(eq: Any) -> np.ndarray:
+    """|free flux| of each atom in a (merged) exposure: the scale of its fractional flux error."""
+    return np.abs(np.linalg.lstsq(eq.L_factor, eq.y_target, rcond=None)[0])
+
+
+def _floor_update(
+    G: np.ndarray, b: np.ndarray, d: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Woodbury marginal of f -> f + delta, delta ~ N(0, diag d^2): (G', b', I + D^1/2 G D^1/2)."""
+    GD = G * d[None, :]
+    A = np.eye(d.size) + d[:, None] * GD
+    return G - GD @ np.linalg.solve(A, GD.T), b - GD @ np.linalg.solve(A, d * b), A
+
+
+def marginalise_flux_floor(eqs: list[Any], eps: float | dict[str, float]) -> list[Any]:
+    """Broadband normal equations with a fractional flux error per atom and filter marginalised exactly.
+
+    Each atom's flux in filter g is off by delta_n ~ N(0, (eps_g f_n)^2), the same in every exposure of g:
+    a scene model with the wrong shapes or PSF biases a filter's fluxes coherently, so the error must not
+    average down over exposures. The exposures of a filter are merged (`merge_broadband_groups`) and
+        G' = G - G D^1/2 (I + D^1/2 G D^1/2)^-1 D^1/2 G,    b' = b - G D^1/2 (I + D^1/2 G D^1/2)^-1 D^1/2 b
+    (Woodbury: (G^-1 + D)^-1 without inverting a possibly singular G), D = diag(eps_g f_ref)^2, f_ref the
+    atom's |free flux| in the merged filter. `eps` is one value for every filter or a per-filter dict
+    (`fit_flux_floor`); SPHEREx-like exposures are returned unchanged."""
+    out = []
+    for eq in merge_broadband_groups(eqs):
+        e = eps.get(eq.group, 0.0) if isinstance(eps, dict) else float(eps)
+        if eq.kind != "broadband" or e <= 0:
+            out.append(eq)
+            continue
+        Gn, bn, _ = _floor_update(eq.G, eq.b, e * flux_floor_reference(eq))
+        out.append(_whiten(eq, Gn, bn))
+    return out
+
+
+def flux_floor_nll(eq: Any, f: np.ndarray, eps: float) -> float:
+    """-2 ln of the marginal likelihood of a merged broadband exposure given model fluxes f, up to a constant
+    that does not depend on eps: r^T (I + L D L^T)^-1 r + ln det(I + D^1/2 G D^1/2), r = y - L f, computed in
+    the whitened (column-space) coordinates, where the flux error lives."""
+    d = eps * flux_floor_reference(eq)
+    L, y = eq.L_factor, eq.y_target
+    r = y - L @ f
+    C = np.eye(L.shape[0]) + (L * d[None, :] ** 2) @ L.T
+    _, logdet = np.linalg.slogdet(C)
+    return float(r @ np.linalg.solve(C, r) + logdet)
+
+
+def fit_flux_floor(
+    eqs: list[Any], fluxes: dict[str, np.ndarray], *, lo: float = 1e-4, hi: float = 1.0
+) -> dict[str, float]:
+    """Maximum-likelihood eps per broadband filter given model fluxes (filter -> (N,) fluxes, e.g. from a
+    frozen-template fit): a 1-D bounded minimisation of `flux_floor_nll` in ln eps per merged filter."""
+    from scipy.optimize import minimize_scalar
+
+    out = {}
+    for eq in merge_broadband_groups(eqs):
+        if eq.kind != "broadband" or eq.group not in fluxes:
+            continue
+        f = np.asarray(fluxes[eq.group], dtype=float)
+        res = minimize_scalar(
+            lambda u: flux_floor_nll(eq, f, math.exp(u)),
+            bounds=(math.log(lo), math.log(hi)),
+            method="bounded",
+            options={"xatol": 1e-3},
+        )
+        out[eq.group] = float(math.exp(res.x))
+    return out
+
+
+def group_model_fluxes(
+    model: RestFrameSpectralModel,
+    system: WhitenedSystem,
+    eqs: list[Any],
+    fit: dict[str, Any],
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+) -> dict[str, np.ndarray]:
+    """Each broadband filter's model fluxes (N,) of a fit on `system` (merged or per-exposure equations)."""
+    with torch.no_grad():
+        S = atom_responses(
+            model, system, fit["z"], fit["tau"], ln_lam, d_ln_lam, ref_rest
+        )
+        F = system.fluxes(S, fit["w"]).cpu().numpy()
+    out = {}
+    for eq in eqs:
+        g = getattr(eq, "group", "") or eq.name
+        if eq.kind != "broadband" or g in out:
+            continue
+        i = system.names.index(g if g in system.names else eq.name)
+        out[g] = F[:, i]
+    return out
+
+
+def estimate_flux_floor(
+    eqs: list[Any],
+    fit_fn: Any,
+    model: RestFrameSpectralModel,
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+    eps0: float | dict[str, float] = 0.1,
+    iters: int = 2,
+    device: str | torch.device = "cpu",
+    discrepancy: bool = False,
+) -> tuple[dict[str, float], list[dict[str, float]]]:
+    """Maximum-likelihood flux floor per filter, alternated with a fit of `model` (`fit_fn(system) -> fit`,
+    e.g. frozen hand templates): start every filter at eps0, fit, re-estimate eps by `fit_flux_floor` on
+    the fit's model fluxes, `iters` times. Returns the last eps and the sequence of estimates."""
+    eps: float | dict[str, float] = eps0
+    trace = []
+    for _ in range(iters):
+        sys_ = WhitenedSystem.from_normal_eqs(
+            eqs, d_ln_lam, device=device, discrepancy=discrepancy, flux_floor=eps
+        )
+        fit = fit_fn(sys_)
+        fl = group_model_fluxes(
+            model,
+            sys_,
+            eqs,
+            fit,
+            ln_lam=ln_lam,
+            d_ln_lam=d_ln_lam,
+            ref_rest=ref_rest,
+        )
+        eps = fit_flux_floor(eqs, fl)
+        trace.append(dict(eps))
+    return dict(eps), trace
+
+
+def heldout_flux_ratios(
+    model: RestFrameSpectralModel,
+    system: WhitenedSystem,
+    eqs: list[Any],
+    fit: dict[str, Any],
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+    min_snr: float = 20.0,
+) -> dict[str, dict[str, float]]:
+    """Per held-out broadband filter: ln(model flux / free flux) of the atoms the filter measures at S/N >=
+    `min_snr` (free flux of the merged exposures, sigma from the inverse Fisher matrix): median and NMAD.
+
+    A pixel chi2 in a filter the scene model misses at reduced chi2 ~100s (SMACS JWST) mostly scores the
+    morphology; the free fluxes carry the same morphology bias for every spectral model, so the flux ratios
+    compare the spectra alone."""
+    fl = group_model_fluxes(
+        model, system, eqs, fit, ln_lam=ln_lam, d_ln_lam=d_ln_lam, ref_rest=ref_rest
+    )
+    out = {}
+    for eq in merge_broadband_groups(eqs):
+        if eq.kind != "broadband" or eq.group not in fl:
+            continue
+        f_free = np.linalg.lstsq(eq.L_factor, eq.y_target, rcond=None)[0]
+        sig = np.sqrt(np.clip(np.diag(np.linalg.pinv(eq.G)), 1e-300, None))
+        fm = fl[eq.group]
+        sel = (f_free > min_snr * sig) & (fm > 0)
+        r = np.log(fm[sel] / f_free[sel])
+        med = float(np.median(r)) if r.size else float("nan")
+        out[eq.group] = {
+            "n": int(r.size),
+            "median_ln_ratio": med,
+            "nmad_ln_ratio": float(1.4826 * np.median(np.abs(r - med)))
+            if r.size
+            else float("nan"),
+        }
+    return out
+
+
+def discrepancy_scales(eqs: list[Any]) -> np.ndarray:
+    """Per-exposure variance scale: the pooled free-flux reduced chi2 of the exposure's group (`eq.group`,
+    else `eq.kind`), floored at 1; 1 for a group without residual degrees of freedom."""
+    groups = [getattr(eq, "group", "") or eq.kind for eq in eqs]
+    out = np.ones(len(eqs))
+    for g in set(groups):
+        idx = [i for i, gi in enumerate(groups) if gi == g]
+        chi2 = sum(float(getattr(eqs[i], "chi2_free", float("nan"))) for i in idx)
+        dof = sum(int(getattr(eqs[i], "dof_free", 0)) for i in idx)
+        if dof > 0 and math.isfinite(chi2):
+            out[idx] = max(1.0, chi2 / dof)
+    return out
 
 
 def _grid_bandpass(ln_lam: torch.Tensor, d_ln_lam: torch.Tensor) -> BandpassSet:

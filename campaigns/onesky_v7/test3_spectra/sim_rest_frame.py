@@ -41,6 +41,10 @@ class SimNormalEq:
     trans_nl: torch.Tensor
     L_factor: np.ndarray
     y_target: np.ndarray
+    # free-flux fit of this exposure alone (every atom its own flux): residual chi2 and degrees of freedom
+    chi2_free: float = float("nan")
+    dof_free: int = 0
+    group: str = ""
 
 
 def whitened_normal_eq(
@@ -52,9 +56,12 @@ def whitened_normal_eq(
     name: str,
     kind: str,
     bg_free: bool = True,
+    group: str = "",
 ) -> SimNormalEq:
-    """Background-profiled normal equations of one exposure (same algebra as `build_exposure_normal_eq`)."""
+    """Background-profiled normal equations of one exposure (same algebra as `build_exposure_normal_eq`), with
+    the residual chi2 and degrees of freedom of the free-flux fit (`chi2_free`, `dof_free`)."""
     wv = 1.0 / np.maximum(var, 1e-30)
+    n_pix = int(np.count_nonzero(wv > 0))
     if bg_free:
         ws = wv.sum()
         M = M - (wv[:, None] * M).sum(0)[None, :] / ws
@@ -65,6 +72,7 @@ def whitened_normal_eq(
     ev, U = np.linalg.eigh(G)
     keep = ev > 1e-12 * max(float(ev.max()), 1e-300)
     sq = np.sqrt(ev[keep])
+    y_t = (U[:, keep].T @ b) / sq
     return SimNormalEq(
         name=name,
         kind=kind,
@@ -72,7 +80,10 @@ def whitened_normal_eq(
         b=b,
         trans_nl=trans_nl,
         L_factor=sq[:, None] * U[:, keep].T,
-        y_target=(U[:, keep].T @ b) / sq,
+        y_target=y_t,
+        chi2_free=float(wv @ (y * y) - y_t @ y_t),
+        dof_free=n_pix - int(bg_free) - int(keep.sum()),
+        group=group,
     )
 
 
@@ -101,11 +112,12 @@ def make_truth_templates(dtype: torch.dtype = torch.float64) -> RestFrameSpectra
 
 
 def _gauss_cols(
-    px: np.ndarray, pos: np.ndarray, sigma: float, pix: float
+    px: np.ndarray, pos: np.ndarray, sigma: float | np.ndarray, pix: float
 ) -> np.ndarray:
-    """Unit-flux Gaussian PSF columns (P, N), pixel-integrated by midpoint (sigma >> pixel not required)."""
+    """Unit-flux Gaussian columns (P, N) of width `sigma` (scalar or per atom), pixel-integrated by midpoint."""
     d2 = ((px[:, None, :] - pos[None, :, :]) ** 2).sum(-1)
-    return (pix * pix) * np.exp(-0.5 * d2 / sigma**2) / (2.0 * math.pi * sigma**2)
+    s2 = np.broadcast_to(np.asarray(sigma, np.float64) ** 2, (pos.shape[0],))[None, :]
+    return (pix * pix) * np.exp(-0.5 * d2 / s2) / (2.0 * math.pi * s2)
 
 
 def _grid_pixels(half: float, pix: float, rng: np.random.Generator) -> np.ndarray:
@@ -148,6 +160,7 @@ def make_sim_field(
     n_grid: int = 768,
     n_hidden: int = 0,
     fit_hidden: bool = False,
+    bb_shape_error: float = 0.0,
 ) -> SimField:
     """A blended field of `n_atoms` scored sources (cluster members, stars, field galaxies) seen by broadband
     and SPHEREx-like exposures, as exact whitened normal equations.
@@ -155,7 +168,13 @@ def make_sim_field(
     `n_hidden` faint neighbours (a decade fainter than the scored sources, anywhere in the box) add their light
     to every exposure. With `fit_hidden=False` they are left out of the fitted atoms, as the real 3 Dec run
     left out the Stage-One atoms below its flux cut; with `fit_hidden=True` they are fitted too (and returned
-    after the scored atoms, `is_primary` False)."""
+    after the scored atoms, `is_primary` False).
+
+    `bb_shape_error` > 0 gives the galaxies sizes (0.1-0.4" Gaussian sigma) that change with wavelength in
+    the broadband data, r_nb = r_n exp(g_n ln(lambda_b / 2 um)) with g_n ~ N(0, bb_shape_error), while the
+    fitted columns keep each galaxy's size at 2 um: a scene model with the right mean shape but wrong colour
+    gradients, so every band's free-flux fit is biased by its own factor (as the SMACS JWST fits, at reduced
+    chi2 ~350). SPHEREx pixels (6") do not resolve the sizes."""
     rng = np.random.default_rng(seed)
     dt = torch.float64
     lo, hi = math.log(0.72), math.log(11.5)
@@ -209,6 +228,12 @@ def make_sim_field(
     n_scored = N
     N = N + n_hidden
     n_fit = N if fit_hidden else n_scored
+    size = np.zeros(N)
+    grad = np.zeros(N)
+    if bb_shape_error > 0:
+        rng_s = np.random.default_rng(seed + 104729)
+        size = rng_s.uniform(0.1, 0.4, N) * ~is_star
+        grad = rng_s.normal(0.0, bb_shape_error, N)
 
     gb = BandpassSet(
         ln_lam=ln_lam,
@@ -251,20 +276,28 @@ def make_sim_field(
         return t / (t * d_ln).sum(-1, keepdim=True)
 
     def exposure(
-        trans_nl: torch.Tensor, kind: str, name: str, rng_e: np.random.Generator
+        trans_nl: torch.Tensor,
+        kind: str,
+        name: str,
+        rng_e: np.random.Generator,
+        lam_um: float = 2.0,
     ) -> SimNormalEq:
         if kind == "broadband":
             pix, psf, snr = 0.5, 0.35, bb_snr
         else:
             pix, psf, snr = 6.2, 3.0, spx_snr
         px = _grid_pixels(half_arcsec, pix, rng_e)
-        M = _gauss_cols(px, pos, psf, pix)
+        M = _gauss_cols(px, pos, np.sqrt(psf**2 + size**2), pix)  # fitted columns
+        M_data = M
+        if kind == "broadband" and bb_shape_error > 0:
+            r_b = size * np.exp(grad * math.log(lam_um / 2.0))
+            M_data = _gauss_cols(px, pos, np.sqrt(psf**2 + r_b**2), pix)
         f = flux_of(trans_nl)
         # noise: a median-brightness scored source at its peak pixel has the requested SNR
         peak = float(np.median(f[:n_scored])) * float(M[:, :n_scored].max(0).mean())
         sig = max(peak / snr, 1e-12)
         bg = rng_e.normal(0.0, 5 * sig)
-        y = M @ f + bg + rng_e.normal(0.0, sig, M.shape[0])
+        y = M_data @ f + bg + rng_e.normal(0.0, sig, M.shape[0])
         return whitened_normal_eq(
             M[:, :n_fit],
             y,
@@ -272,15 +305,36 @@ def make_sim_field(
             trans_nl[:n_fit].contiguous(),
             name=name,
             kind=kind,
+            group=name.rsplit("_", 1)[0] if kind == "broadband" else kind,
         )
 
     train: list[SimNormalEq] = []
     held: list[SimNormalEq] = []
     for fname in ("F090W", "F150W", "F277W", "F444W", "F1000W"):
         for i in range(bb_per_filter):
-            train.append(exposure(bb_trans(fname), "broadband", f"{fname}_{i}", rng))
+            train.append(
+                exposure(
+                    bb_trans(fname),
+                    "broadband",
+                    f"{fname}_{i}",
+                    rng,
+                    math.sqrt(
+                        BROADBAND_EDGES_UM[fname][0] * BROADBAND_EDGES_UM[fname][1]
+                    ),
+                )
+            )
     for i in range(bb_per_filter):
-        held.append(exposure(bb_trans("F200W"), "broadband", f"F200W_{i}", rng))
+        held.append(
+            exposure(
+                bb_trans("F200W"),
+                "broadband",
+                f"F200W_{i}",
+                rng,
+                math.sqrt(
+                    BROADBAND_EDGES_UM["F200W"][0] * BROADBAND_EDGES_UM["F200W"][1]
+                ),
+            )
+        )
     for i in range(n_spx_train):
         train.append(exposure(spx_trans(rng), "spherex_lvf", f"spx_train_{i}", rng))
     for i in range(n_spx_held):

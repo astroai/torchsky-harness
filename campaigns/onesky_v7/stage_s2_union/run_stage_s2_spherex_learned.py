@@ -52,7 +52,9 @@ from learned_rest_frame import (  # noqa: E402
     PopulationFitConfig,
     WhitenedSystem,
     cross_fit_anchored,
+    estimate_flux_floor,
     fit_population,
+    heldout_flux_ratios,
     system_chi2,
 )
 from run_stage_s2_spherex_real import (  # noqa: E402
@@ -81,6 +83,7 @@ def normal_eq_torch(
     chunk: int = 1 << 18,
     work_bytes: float = 2e9,
     columns_frac: float = 0.5,
+    group: str = "",
 ):
     """Background-profiled normal equations of one exposure: the algebra of `build_exposure_normal_eq`, with
     the unit-flux columns rendered and reduced on `device`.
@@ -140,9 +143,11 @@ def normal_eq_torch(
             mw += WMc.sum(1)
         del M
         ws = float(w.sum())
+        yWy = float((w * y * y).sum())
         if exp.bg_free and ws > 1e-30:
             G -= torch.outer(mw, mw) / ws
             b -= mw * (float((w * y).sum()) / ws)
+            yWy -= float((w * y).sum()) ** 2 / ws
     G_np = 0.5 * (G + G.T).cpu().numpy()
     b_np = b.cpu().numpy()
     ev, U = np.linalg.eigh(G_np)
@@ -163,6 +168,9 @@ def normal_eq_torch(
         trans_nl=trans_nl,
         L_factor=L_fac,
         y_target=y_tgt,
+        chi2_free=yWy - float(y_tgt @ y_tgt),
+        dof_free=int(valid.sum()) - int(bool(exp.bg_free)) - int(L_fac.shape[0]),
+        group=group,
     )
 
 
@@ -182,7 +190,11 @@ def build_normal_eqs(
     )
     for exp, f in bb:
         t = bp.trans[filters.index(f.upper())][None, :].expand(N, -1).contiguous()
-        eqs.append(normal_eq_torch(atoms, exp, t, kind="broadband", device=device))
+        eqs.append(
+            normal_eq_torch(
+                atoms, exp, t, kind="broadband", device=device, group=f.upper()
+            )
+        )
         exp.f6_op = (
             None  # the operator of a large cutout holds GPU memory; rebuilt on demand
         )
@@ -191,7 +203,14 @@ def build_normal_eqs(
             b, atoms.pos_sky, ln_lam, d_ln_lam, vel_sky=atoms.vel_sky
         )
         eqs.append(
-            normal_eq_torch(atoms, b.exposure, t, kind="spherex_lvf", device=device)
+            normal_eq_torch(
+                atoms,
+                b.exposure,
+                t,
+                kind="spherex_lvf",
+                device=device,
+                group="spherex_lvf",
+            )
         )
     return eqs
 
@@ -314,6 +333,17 @@ def main() -> None:
         default="measured",
         help="'measured' (filter_curves/ next to the scripts), 'tophat', or a directory of throughput files",
     )
+    ap.add_argument(
+        "--discrepancy",
+        action="store_true",
+        help="weigh each filter / instrument by its free-flux reduced chi2 (model-discrepancy variance)",
+    )
+    ap.add_argument(
+        "--flux-floor",
+        default="0",
+        help="fractional flux error per broadband filter, shared by its exposures and marginalised in the "
+        "training likelihood: a number, or 'ml' (maximum likelihood, alternated with frozen-template fits)",
+    )
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -384,30 +414,66 @@ def main() -> None:
         device=dev,
     )
     t0 = time.perf_counter()
+    tr_eqs = build_normal_eqs(atoms, bb_train, spx_train, ln_lam, d_ln, dev, curve_dir)
+    kw = dict(ln_lam=ln_lam, d_ln_lam=d_ln, ref_rest=ref_rest)
+    common = dict(rounds=a.rounds, polish_steps=a.steps, roughness=a.roughness)
+    floor: float | dict[str, float] = 0.0
+    floor_trace: list[dict[str, float]] = []
+    if a.flux_floor == "ml":
+        frozen0 = make_smacs_four_latent_spectral_model(dtype=torch.float64, device=dev)
+        floor, floor_trace = estimate_flux_floor(
+            tr_eqs,
+            lambda s: fit_population(
+                frozen0,
+                s,
+                cfg=PopulationFitConfig(learn_templates=False, **common),
+                **kw,
+            ),
+            frozen0,
+            device=dev,
+            discrepancy=a.discrepancy,
+            **kw,
+        )
+        print(f"[learned] flux floor (ML): {json.dumps(floor_trace)}", flush=True)
+    elif float(a.flux_floor) > 0:
+        floor = float(a.flux_floor)
     tr_sys = WhitenedSystem.from_normal_eqs(
-        build_normal_eqs(atoms, bb_train, spx_train, ln_lam, d_ln, dev, curve_dir),
-        d_ln,
-        device=dev,
+        tr_eqs, d_ln, device=dev, discrepancy=a.discrepancy, flux_floor=floor
     )
-    ho_sys = WhitenedSystem.from_normal_eqs(
-        build_normal_eqs(
-            atoms,
-            [(e, "F200W") for e in bb_f200],
-            spx_tune,
-            ln_lam,
-            d_ln,
-            dev,
-            curve_dir,
-        ),
+    # free-flux reduced chi2 per exposure: the floor any spectral model can reach on its pixels
+    free_fit = [
+        {
+            "name": eq.name,
+            "group": eq.group,
+            "chi2_free": eq.chi2_free,
+            "dof_free": eq.dof_free,
+        }
+        for eq in tr_eqs
+    ]
+    groups = sorted({r["group"] for r in free_fit})
+    for g in groups:
+        rows = [r for r in free_fit if r["group"] == g and r["dof_free"] > 0]
+        if rows:
+            print(
+                f"[learned] free-flux reduced chi2 {g}: "
+                f"{sum(r['chi2_free'] for r in rows) / sum(r['dof_free'] for r in rows):.3g}",
+                flush=True,
+            )
+    ho_eqs = build_normal_eqs(
+        atoms,
+        [(e, "F200W") for e in bb_f200],
+        spx_tune,
+        ln_lam,
         d_ln,
-        device=dev,
+        dev,
+        curve_dir,
     )
+    ho_sys = WhitenedSystem.from_normal_eqs(ho_eqs, d_ln, device=dev)
     print(
         f"[learned] normal equations: train {tr_sys.n_exp} exposures / {tr_sys.L.shape[0]} rows, held-out "
         f"{ho_sys.n_exp} ({time.perf_counter() - t0:.0f}s)",
         flush=True,
     )
-    kw = dict(ln_lam=ln_lam, d_ln_lam=d_ln, ref_rest=ref_rest)
     heldout_targets = [(b, None) for b in spx_tune] + [(e, "F200W") for e in bb_f200]
     train_targets = [(b, None) for b in spx_train] + list(bb_train)
 
@@ -434,7 +500,6 @@ def main() -> None:
             hand(), parameterization=a.parameterization
         )
 
-    common = dict(rounds=a.rounds, polish_steps=a.steps, roughness=a.roughness)
     u_grid = torch.linspace(
         math.log(0.1), math.log(12.0), 1200, dtype=torch.float64, device=dev
     )
@@ -449,6 +514,11 @@ def main() -> None:
         "train_exposures": tr_sys.names,
         "heldout_exposures": ho_sys.names,
         "n_specz_matched": len(matches),
+        "free_flux_fit": free_fit,
+        "discrepancy": bool(a.discrepancy),
+        "var_scale": dict(zip(tr_sys.names, tr_sys.var_scale.cpu().numpy().tolist())),
+        "flux_floor": floor,
+        "flux_floor_trace": floor_trace,
         "arms": {},
     }
 
@@ -473,6 +543,8 @@ def main() -> None:
                 dev,
                 curve_dir,
             ),
+            # unseen F200W fluxes against its free fluxes: the spectra alone, without the morphology misfit
+            "heldout_flux_ratio": heldout_flux_ratios(model, ho_sys, ho_eqs, fit, **kw),
             # the same on the training pixels: how far the scene model is from the noise where it was fitted
             "train_pixels": heldout_pixel_chi2(
                 model, atoms, fit, train_targets, ln_lam, d_ln, ref_rest, dev, curve_dir
@@ -488,6 +560,13 @@ def main() -> None:
             "heldout_chi2_whitened": np.mean(
                 [r["heldout_chi2_whitened"] for r in rows], 0
             ).tolist(),
+        }
+        out_m["heldout_flux_ratio"] = {
+            g: {
+                k: float(np.mean([r["heldout_flux_ratio"][g][k] for r in rows]))
+                for k in rows[0]["heldout_flux_ratio"][g]
+            }
+            for g in rows[0]["heldout_flux_ratio"]
         }
         for key in ("heldout_pixels", "train_pixels"):
             first = rows[0][key]
@@ -618,7 +697,8 @@ def main() -> None:
         print(
             f"[learned] {arm}: SPHEREx tune chi2 {hp['spherex_median_chi2']} (null {hp['spherex_median_null']}), "
             f"F200W {hp['f200w_median_chi2']} (null {hp['f200w_median_null']}), spec-z galaxies {sz.get('galaxies')}, "
-            f"cluster {sz.get('cluster')}, {rec['wall_s']:.0f}s",
+            f"cluster {sz.get('cluster')}, F200W ln(model/free flux) {rec['heldout_flux_ratio'].get('F200W')}, "
+            f"{rec['wall_s']:.0f}s",
             flush=True,
         )
         # write as we go: a later arm failing keeps the earlier ones

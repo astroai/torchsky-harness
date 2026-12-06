@@ -316,3 +316,113 @@ def test_polish_revives_a_zero_weight_atom_and_keeps_z_in_bounds(small_sim):
     assert float(zp.min()) >= 0.0 and float(zp.max()) <= 6.0
     assert (tp >= 0).all() and (wp >= 0).all()
     assert rec["objective_end"] <= rec["objective_start"]
+
+
+def test_discrepancy_scales_weigh_exposures_by_their_misfit():
+    """With a scene model that misses the galaxies' colour gradients, the broadband free-flux fits sit far
+    above the noise; the pooled maximum-likelihood scale divides those rows, SPHEREx (unresolved) keeps 1, and
+    a clean field keeps every scale at 1."""
+    from learned_rest_frame import discrepancy_scales
+
+    kw = dict(n_atoms=10, n_cluster=3, n_star=1, n_spx_train=6, n_spx_held=2, seed=4)
+    clean = make_sim_field(n_grid=256, **kw)
+    assert np.allclose(discrepancy_scales(clean.train), 1.0, atol=0.25)
+    sim = make_sim_field(n_grid=256, bb_shape_error=0.6, bb_snr=600, **kw)
+    sc = discrepancy_scales(sim.train)
+    bb = np.array([eq.kind == "broadband" for eq in sim.train])
+    assert sc[bb].min() > 5.0 and np.allclose(sc[~bb], 1.0, atol=0.25)
+    plain = WhitenedSystem.from_normal_eqs(sim.train, sim.d_ln_lam)
+    scaled = WhitenedSystem.from_normal_eqs(sim.train, sim.d_ln_lam, discrepancy=True)
+    f = torch.rand(plain.n_atoms, plain.n_exp, dtype=torch.float64)
+    ratio = scaled.per_exposure_loss(f) / plain.per_exposure_loss(f)
+    assert torch.allclose(ratio, torch.as_tensor(1.0 / sc), rtol=1e-10)
+    assert torch.allclose(scaled.gdiag * scaled.var_scale[:, None], plain.gdiag)
+
+
+def _pixel_eq(A, y, name, group, kind="broadband"):
+    """Whitened normal equation of unit-variance pixels y ~ A f."""
+    from sim_rest_frame import SimNormalEq
+
+    G = A.T @ A
+    b = A.T @ y
+    ev, U = np.linalg.eigh(G)
+    sq = np.sqrt(ev)
+    return SimNormalEq(
+        name=name,
+        kind=kind,
+        G=G,
+        b=b,
+        trans_nl=torch.ones(A.shape[1], 3),
+        L_factor=sq[:, None] * U.T,
+        y_target=(U.T @ b) / sq,
+        group=group,
+    )
+
+
+def test_flux_floor_is_the_exact_marginal():
+    """The floor is one flux error per atom shared by the exposures of a filter: the merged, marginalised
+    equation equals (G^-1 + D)^-1 of the summed information, and its -2 ln likelihood changes with eps
+    exactly as the pixel-space Gaussian with covariance I + A D A^T does."""
+    import dataclasses
+
+    from learned_rest_frame import (
+        flux_floor_nll,
+        flux_floor_reference,
+        marginalise_flux_floor,
+    )
+
+    rng = np.random.default_rng(2)
+    N = 6
+    A1, A2 = rng.normal(size=(40, N)), rng.normal(size=(30, N))
+    f = rng.uniform(1, 5, N)
+    y1, y2 = A1 @ f + rng.normal(size=40), A2 @ f + rng.normal(size=30)
+    e1 = _pixel_eq(A1, y1, "F150W_0", "F150W")
+    e2 = _pixel_eq(A2, y2, "F150W_1", "F150W")
+    spx = dataclasses.replace(e1, kind="spherex_lvf", name="spx", group="spherex_lvf")
+    out = marginalise_flux_floor([e1, spx, e2], 0.1)
+    assert [o.name for o in out] == ["F150W", "spx"] and out[1] is spx
+    Gs, bs = e1.G + e2.G, e1.b + e2.b
+    d = 0.1 * np.abs(np.linalg.solve(Gs, bs))
+    assert np.allclose(flux_floor_reference(out[0]), d / 0.1)
+    G_ref = np.linalg.inv(np.linalg.inv(Gs) + np.diag(d**2))
+    assert np.allclose(out[0].G, G_ref, rtol=1e-8, atol=1e-10)
+    assert np.allclose(out[0].b, G_ref @ np.linalg.solve(Gs, bs), rtol=1e-8)
+
+    A = np.concatenate([A1, A2])
+    y = np.concatenate([y1, y2])
+    fm = f * rng.uniform(0.9, 1.1, N)
+
+    def pixel_nll(eps):
+        D = np.diag((eps / 0.1 * d) ** 2)
+        C = np.eye(A.shape[0]) + A @ D @ A.T
+        r = y - A @ fm
+        return r @ np.linalg.solve(C, r) + np.linalg.slogdet(C)[1]
+
+    from learned_rest_frame import merge_broadband_groups
+
+    merged = merge_broadband_groups([e1, e2])[0]
+    for ea, eb in [(0.01, 0.1), (0.05, 0.3)]:
+        assert np.isclose(
+            flux_floor_nll(merged, fm, eb) - flux_floor_nll(merged, fm, ea),
+            pixel_nll(eb) - pixel_nll(ea),
+            rtol=1e-7,
+        )
+
+
+def test_fit_flux_floor_recovers_the_injected_error():
+    """Fluxes biased by a shared fractional error of 5 % in one filter and none in another, at S/N ~ 1000:
+    maximum likelihood finds ~0.05 and a floor at its lower bound."""
+    from learned_rest_frame import fit_flux_floor
+
+    rng = np.random.default_rng(5)
+    N = 200
+    f = rng.uniform(300, 3000, N)
+    eqs = []
+    for g, eps in [("F090W", 0.05), ("F444W", 0.0)]:
+        fb = f * (1 + eps * rng.normal(size=N))
+        for k in range(2):
+            A = np.diag(rng.uniform(0.5, 1.5, N))
+            eqs.append(_pixel_eq(A, A @ fb + rng.normal(size=N), f"{g}_{k}", g))
+    got = fit_flux_floor(eqs, {"F090W": f, "F444W": f})
+    assert 0.04 < got["F090W"] < 0.06
+    assert got["F444W"] < 2e-3
