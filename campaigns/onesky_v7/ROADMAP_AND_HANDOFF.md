@@ -221,3 +221,39 @@ copies); the field pass would fail the same way.
 v3 (`run_stage_s2_spherex_learned_v3.sh`): v1's 64-birth cap, 12 rounds for the 2.25x larger broadband area,
 every kept atom in the spectral fit, and `normal_eq_torch` bounds its memory before allocating (columns in host
 memory when they would take more than half of the free GPU memory, pixel chunks sized to a 2 GB work budget).
+
+### 5.5 v3 on real SMACS (job wj94ewef, 6 Dec 2026): ran, still negative
+
+1cc745b, 12:05-13:11Z on an H100 NVL MIG 3g.47gb slice, rc=0 both passes, measured filter curves. Stage One:
+64-birth cap hit every round, stopped at the 12-round limit still adding ~20 atoms per round; 464 atoms (field
+pass 469), all fitted, 36 with a NED spec-z. Stage One's own median broadband reduced chi2: 360. Normal
+equations 104 s for 8.8k rows.
+
+Median reduced pixel chi2 (null = constant background), held-out (24 SPHEREx tune, 3 unseen F200W) and train,
+and spec-z (n / median |dz|/(1+z) / NMAD / outliers > 0.15). Anchored arm: held-out from spec-z-free refits
+(fold means); spec-z out of fold (refits in brackets).
+
+| Arm | SPHEREx held (null 9.39) | F200W held (null 1172) | SPHEREx train (8.47) | bb train (618) | galaxies | cluster |
+|---|---:|---:|---:|---:|---|---|
+| frozen | 4.02 | 870 | 4.97 | 353 | 31 / 0.167 / 0.266 / 0.74 | 17 / 0.169 / 0.054 / 0.88 |
+| learned (direct) | 4.43 | 3,341 | 6.02 | 351 | 31 / 0.385 / 0.379 / 0.77 | 17 / 0.407 / 0.457 / 0.82 |
+| anchored (direct) | 5.88 | 9,654 | 5.87 | 351 | 31 / 0.283 / 0.406 / 0.65 (0.235 / 0.390 / 0.61) | 17 / 0.297 / 0.501 / 0.59 (0.233 / 0.387 / 0.53) |
+| learned (field) | 5.95 | 2,262 | 6.27 | 342 | 33 / 0.508 / 0.642 / 0.85 | 17 / 0.655 / 0.768 / 0.88 |
+| anchored (field) | 6.24 | 93,419 | 5.96 | 342 | 33 / 0.220 / 0.583 / 0.82 (0.199 / 0.456 / 0.70) | 17 / 0.619 / 0.592 / 0.82 (0.392 / 0.549 / 0.65) |
+
+Reading. Fitting every atom did not change the verdict: learned spectra lower the whitened train chi2 by 4 %
+(8.55e8 -> 8.18e8) while the SPHEREx train pixels get worse (4.97 -> 6.0) and the unseen F200W predictions blow
+up (3-80x the null). The JWST pixels sit at reduced chi2 ~350 in every arm, Stage One included: the scene model
+(PSF, shapes) misses most of the JWST signal, and with pixel-noise weights the JWST rows dominate the whitened
+chi2 ~70x more than the SPHEREx rows. The learned templates then fit the band-to-band flux errors that the wrong
+morphology leaves in each JWST band, and nothing in training constrains 1.67-2.42 um observed (between F150W
+and F277W, SPHEREx only), where F200W sits. Frozen cluster redshifts are tight but offset (NMAD 0.054, median
+|dz| 0.169): the hand-template bias of section 5, as in simulation.
+
+Next (proposed): (1) model-discrepancy likelihood: a per-exposure variance scale s_e estimated by maximum
+likelihood (Stage One's reduced chi2 per exposure) dividing each exposure's whitened rows, so JWST and SPHEREx
+weigh by their actual residual scatter; test first in simulation with a deliberate PSF/shape mismatch in the
+broadband columns (reproduce the F200W blow-up, show the scale removes it). (2) Hold out a band that training
+brackets (e.g. F277W with F200W in training) so the held-out test probes interpolation, not the gap.
+(3) Stage One's broadband chi2 of ~360 is the bottleneck for every arm: PSF and morphology work (exposure_fit,
+PSF threads) decides how far this formulation can go on JWST.
