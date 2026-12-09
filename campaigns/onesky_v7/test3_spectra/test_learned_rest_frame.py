@@ -426,3 +426,75 @@ def test_fit_flux_floor_recovers_the_injected_error():
     got = fit_flux_floor(eqs, {"F090W": f, "F444W": f})
     assert 0.04 < got["F090W"] < 0.06
     assert got["F444W"] < 2e-3
+
+
+def test_robust_flux_errors_flag_the_outliers():
+    """Fluxes with a 3 % shared error, and 10 % of the atoms off by a factor 2-4: the Student-t EM keeps eps
+    near 0.03 and gives the outliers small weights, where one Gaussian scale per filter is pulled up by them
+    (the v4 failure)."""
+    from learned_rest_frame import fit_flux_floor, fit_robust_flux_errors
+
+    rng = np.random.default_rng(11)
+    N = 300
+    f = rng.uniform(300, 3000, N)
+    fb = f * (1 + 0.03 * rng.normal(size=N))
+    bad = rng.choice(N, 30, replace=False)
+    fb[bad] *= rng.choice([0.25, 0.5, 2.0, 4.0], bad.size)
+    eqs = []
+    for k in range(2):
+        A = np.diag(rng.uniform(0.5, 1.5, N))
+        eqs.append(_pixel_eq(A, A @ fb + rng.normal(size=N), f"F150W_{k}", "F150W"))
+    gauss = fit_flux_floor(eqs, {"F150W": f})["F150W"]
+    rob = fit_robust_flux_errors(eqs, {"F150W": f}, nu=4.0)
+    assert gauss > 0.2
+    assert 0.02 < rob.eps["F150W"] < 0.045
+    u = rob.u["F150W"]
+    good = np.setdiff1d(np.arange(N), bad)
+    assert np.median(u[good]) > 0.8 and np.max(u[bad]) < 0.05
+    # nu = inf: Gaussian EM on the model-flux scale, every weight 1
+    g_inf = fit_robust_flux_errors(eqs, {"F150W": f}, nu=float("inf"))
+    assert np.all(g_inf.u["F150W"] == 1.0) and g_inf.eps["F150W"] > 0.2
+
+
+def test_sub_system_and_roughness_cv():
+    """sub_system keeps the chi2 of its exposures; select_roughness returns a grid value and one row per
+    value, scored on every SPHEREx-like exposure once."""
+    from learned_rest_frame import (
+        LearnedRestFrameSpectra,
+        PopulationFitConfig,
+        WhitenedSystem,
+        select_roughness,
+        sub_system,
+        system_chi2,
+    )
+    from sim_rest_frame import make_sim_field
+    from smacs_templates import make_smacs_four_latent_spectral_model
+
+    sim = make_sim_field(n_atoms=8, n_cluster=3, n_spx_train=8, seed=3)
+    tr = WhitenedSystem.from_normal_eqs(sim.train, sim.d_ln_lam)
+    kw = dict(ln_lam=sim.ln_lam, d_ln_lam=sim.d_ln_lam, ref_rest=sim.ref_rest)
+    fit = {
+        "z": torch.as_tensor(sim.z),
+        "tau": torch.as_tensor(sim.tau),
+        "w": torch.as_tensor(sim.w),
+    }
+    full = system_chi2(sim.truth, tr, **fit, **kw)
+    keep = np.arange(tr.n_exp) % 3 == 0
+    part = system_chi2(sim.truth, sub_system(tr, keep), **fit, **kw)
+    assert torch.allclose(part, full[torch.as_tensor(keep)])
+    cfg = PopulationFitConfig(rounds=1, polish_steps=5, verbose=False)
+    best, table = select_roughness(
+        lambda: LearnedRestFrameSpectra.from_templates(
+            make_smacs_four_latent_spectral_model()
+        ),
+        tr,
+        [0.1, 10.0],
+        cfg=cfg,
+        log=lambda *a: None,
+        **kw,
+    )
+    n_spx_rows = sum(
+        int((tr.row_e == e).sum()) for e, k in enumerate(tr.kinds) if k != "broadband"
+    )
+    assert best in (0.1, 10.0) and len(table) == 2
+    assert all(t["held_rows"] == n_spx_rows for t in table)

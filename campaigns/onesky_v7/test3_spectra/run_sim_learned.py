@@ -12,6 +12,7 @@ import argparse
 import json
 import sys
 import time
+from typing import Any
 from pathlib import Path
 
 import numpy as np
@@ -26,10 +27,13 @@ from learned_rest_frame import (  # noqa: E402
     cross_fit_anchored,
     PopulationFitConfig,
     WhitenedSystem,
+    RobustFluxErrors,
     estimate_flux_floor,
+    estimate_robust_flux_errors,
     fit_flux_floor,
     fit_population,
     group_model_fluxes,
+    select_roughness,
     heldout_flux_ratios,
     system_chi2,
 )
@@ -78,16 +82,30 @@ def run(args: argparse.Namespace) -> dict:
     }
 
     def system(eps) -> WhitenedSystem:
+        """Training system with a Gaussian floor (number or per-filter dict) or Student-t errors."""
+        if isinstance(eps, RobustFluxErrors):
+            return WhitenedSystem.from_normal_eqs(
+                sim.train,
+                sim.d_ln_lam,
+                discrepancy=args.discrepancy,
+                flux_sd=eps.sd(),
+            )
         return WhitenedSystem.from_normal_eqs(
             sim.train, sim.d_ln_lam, discrepancy=args.discrepancy, flux_floor=eps
         )
 
-    floors: dict[str, dict | float] = {}
+    floors: dict[str, Any] = {}
     floor_traces: dict[str, list] = {}
     mode = args.flux_floor
+    robust = args.flux_nu > 0
+    estimate = (
+        (lambda *a, **k: estimate_robust_flux_errors(*a, nu=args.flux_nu, **k))
+        if robust
+        else estimate_flux_floor
+    )
     if mode in ("ml", "ml-arm"):
         hand0 = make_smacs_four_latent_spectral_model()
-        floors["frozen"], floor_traces["frozen"] = estimate_flux_floor(
+        floors["frozen"], floor_traces["frozen"] = estimate(
             sim.train,
             lambda s: fit_population(
                 hand0,
@@ -119,7 +137,7 @@ def run(args: argparse.Namespace) -> dict:
         if mode != "ml-arm":
             return tr
         if "learned" not in floors:
-            floors["learned"], floor_traces["learned"] = estimate_flux_floor(
+            floors["learned"], floor_traces["learned"] = estimate(
                 sim.train,
                 lambda s: fit_population(
                     model,
@@ -133,7 +151,9 @@ def run(args: argparse.Namespace) -> dict:
                     **kw,
                 ),
                 model,
-                eps0=floors["frozen"],
+                **(
+                    {"init": floors["frozen"]} if robust else {"eps0": floors["frozen"]}
+                ),
                 discrepancy=args.discrepancy,
                 **kw,
             )
@@ -174,13 +194,36 @@ def run(args: argparse.Namespace) -> dict:
     out: dict = {
         "config": vars(args),
         "free_flux_rchi2": free_rchi2,
-        "flux_floor": floors,
+        "flux_floor": {
+            k: (v.summary() if isinstance(v, RobustFluxErrors) else v)
+            for k, v in floors.items()
+        },
         "flux_floor_trace": floor_traces,
     }
     out["truth"] = {
         "heldout_chi2": held_chi2(sim.truth, truth_fit),
         "train_chi2": float(system_chi2(sim.truth, tr, **truth_fit, **kw).sum()),
     }
+    if args.roughness_cv and any(a != "frozen" for a in args.arms):
+        # one smoothness weight for both learned arms, by cross-validation over the SPHEREx training exposures
+        # on the learned arms' training system (blind learned model, gauge prior on)
+        cv_sys = learned_system(
+            LearnedRestFrameSpectra.from_templates(
+                make_smacs_four_latent_spectral_model()
+            )
+        )
+        args.roughness, out["roughness_cv"] = select_roughness(
+            lambda: LearnedRestFrameSpectra.from_templates(
+                make_smacs_four_latent_spectral_model()
+            ),
+            cv_sys,
+            args.roughness_cv,
+            cfg=PopulationFitConfig(
+                learn_templates=True, gauge=args.gauge, **cfg_common
+            ),
+            **kw,
+        )
+        print(f"roughness by CV: {args.roughness:g}", flush=True)
     for label in args.arms:
         t0 = time.perf_counter()
         hand = make_smacs_four_latent_spectral_model()
@@ -339,6 +382,20 @@ def main() -> None:
         "a number; 'ml' (maximum likelihood alternated with frozen-template fits, every arm); 'ml-arm' "
         "(learned arms estimate their own by alternating with learned fits); 'oracle' (from the true "
         "spectra: a reference)",
+    )
+    ap.add_argument(
+        "--flux-nu",
+        type=float,
+        default=0.0,
+        help="> 0: Student-t flux errors per atom with this many degrees of freedom (with --flux-floor ml or "
+        "ml-arm), instead of one Gaussian scale per filter",
+    )
+    ap.add_argument(
+        "--roughness-cv",
+        type=float,
+        nargs="*",
+        default=[],
+        help="choose the learned arms' roughness from these values by 2-fold CV over SPHEREx training exposures",
     )
     ap.add_argument("--out", default="")
     a = ap.parse_args()

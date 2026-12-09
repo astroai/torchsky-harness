@@ -398,6 +398,7 @@ class WhitenedSystem:
         device: str | torch.device = "cpu",
         discrepancy: bool = False,
         flux_floor: float | dict[str, float] = 0.0,
+        flux_sd: dict[str, np.ndarray] | None = None,
     ) -> WhitenedSystem:
         """Build from `ExposureNormalEq`s (spherex_joint_operator), keeping exposures with positive curvature.
 
@@ -415,16 +416,24 @@ class WhitenedSystem:
         marginalised exactly (`marginalise_flux_floor`; the exposures of a filter become one equation). A
         scene model with the wrong shapes biases each filter's fluxes by its own few per cent; at JWST depth
         those biases are hundreds of sigma, the whitened chi2 per row is ~1e5 (v3), and the spectral priors
-        weigh nothing against it."""
+        weigh nothing against it.
+
+        `flux_sd` (filter -> (N,) absolute standard deviations, e.g. `RobustFluxErrors.sd()`): the same
+        marginalisation with a per-atom error, so atoms the scene model misses lose their constraint alone."""
         dev = torch.device(device)
         dt = d_ln_lam.dtype
         keep = [eq for eq in eqs if eq.L_factor.shape[0] > 0]
         if not keep:
             raise ValueError("no exposure with positive Fisher curvature")
-        if (isinstance(flux_floor, dict) and flux_floor) or (
+        use_floor = (isinstance(flux_floor, dict) and bool(flux_floor)) or (
             not isinstance(flux_floor, dict) and flux_floor > 0
-        ):
+        )
+        if use_floor and flux_sd:
+            raise ValueError("give flux_floor or flux_sd, not both")
+        if use_floor:
             keep = marginalise_flux_floor(keep, flux_floor)
+        elif flux_sd:
+            keep = marginalise_flux_errors(keep, flux_sd)
         scale = np.ones(len(keep))
         if discrepancy:
             scale = discrepancy_scales(keep)
@@ -558,15 +567,166 @@ def marginalise_flux_floor(eqs: list[Any], eps: float | dict[str, float]) -> lis
     (Woodbury: (G^-1 + D)^-1 without inverting a possibly singular G), D = diag(eps_g f_ref)^2, f_ref the
     atom's |free flux| in the merged filter. `eps` is one value for every filter or a per-filter dict
     (`fit_flux_floor`); SPHEREx-like exposures are returned unchanged."""
-    out = []
+    sd = {}
     for eq in merge_broadband_groups(eqs):
         e = eps.get(eq.group, 0.0) if isinstance(eps, dict) else float(eps)
-        if eq.kind != "broadband" or e <= 0:
+        if eq.kind == "broadband" and e > 0:
+            sd[eq.group] = e * flux_floor_reference(eq)
+    return marginalise_flux_errors(eqs, sd)
+
+
+def marginalise_flux_errors(eqs: list[Any], sd: dict[str, np.ndarray]) -> list[Any]:
+    """Broadband normal equations with an independent flux error delta_n ~ N(0, sd_n^2) per atom, shared by
+    the exposures of each filter, marginalised exactly (Woodbury, as `marginalise_flux_floor`). `sd` maps a
+    filter (group) to the (N,) absolute standard deviations; the exposures of every broadband filter are
+    merged, filters without an entry keep their information unchanged, other exposures are returned as is."""
+    out = []
+    for eq in merge_broadband_groups(eqs):
+        d = sd.get(eq.group) if eq.kind == "broadband" else None
+        if d is None:
             out.append(eq)
             continue
-        Gn, bn, _ = _floor_update(eq.G, eq.b, e * flux_floor_reference(eq))
+        Gn, bn, _ = _floor_update(eq.G, eq.b, np.asarray(d, dtype=float))
         out.append(_whiten(eq, Gn, bn))
     return out
+
+
+def flux_error_scale(eq: Any, f_model: np.ndarray) -> np.ndarray:
+    """Scale s_n of atom n's fractional flux error in a merged broadband exposure: sqrt(f_n^2 + var_n), the
+    model flux with the Fisher marginal variance var_n = (G^+)_nn added, so an atom the model gives no flux
+    can still carry an error of the size the data resolve."""
+    var = np.clip(np.diag(np.linalg.pinv(eq.G, hermitian=True)), 0.0, None)
+    return np.sqrt(np.asarray(f_model, dtype=float) ** 2 + var)
+
+
+@dataclass
+class RobustFluxErrors:
+    """Heavy-tailed flux errors per atom and broadband filter: delta_n | u_n ~ N(0, (eps_g s_n)^2 / u_n),
+    u_n ~ Gamma(nu/2, rate nu/2), i.e. a Student-t of nu degrees of freedom and scale eps_g s_n
+    (`fit_robust_flux_errors`). nu = inf is the Gaussian floor with the model-flux scale."""
+
+    nu: float
+    eps: dict[str, float]
+    u: dict[
+        str, np.ndarray
+    ]  # posterior mean precision weight E[u_n] (small: an outlier atom)
+    scale: dict[str, np.ndarray]  # s_n
+
+    def sd(self) -> dict[str, np.ndarray]:
+        """Plug-in standard deviations eps_g s_n / sqrt(E[u_n]) for `marginalise_flux_errors`."""
+        return {g: self.eps[g] * self.scale[g] / np.sqrt(self.u[g]) for g in self.eps}
+
+    def summary(self) -> dict[str, Any]:
+        return {
+            "nu": self.nu,
+            "eps": dict(self.eps),
+            "median_u": {g: float(np.median(u)) for g, u in self.u.items()},
+            "frac_u_below_0p25": {
+                g: float(np.mean(u < 0.25)) for g, u in self.u.items()
+            },
+        }
+
+
+def fit_robust_flux_errors(
+    eqs: list[Any],
+    fluxes: dict[str, np.ndarray],
+    *,
+    nu: float = 4.0,
+    eps0: float = 0.1,
+    prev: RobustFluxErrors | None = None,
+    iters: int = 200,
+    tol: float = 1e-5,
+) -> RobustFluxErrors:
+    """EM for the Student-t flux errors of each broadband filter given model fluxes f (filter -> (N,)).
+
+    In the whitened coordinates the merged filter's data are b = G (f + delta) + noise, so with the current
+    D = diag(eps^2 s^2 / u) the flux errors have the exact Gaussian posterior
+        S = D^1/2 (I + D^1/2 G D^1/2)^-1 D^1/2,    m = S (b - G f).
+    E-step: E[delta_n^2] = m_n^2 + S_nn and E[u_n] = (nu + 1) / (nu + E[delta_n^2] / (eps s_n)^2);
+    M-step: eps^2 = mean_n E[u_n] E[delta_n^2] / s_n^2. Iterated to a fixed point (ECM: every step raises
+    the marginal likelihood). Well-modelled atoms keep u ~ 1 and their information; an atom the scene model
+    misses by a factor gets u << 1 and loses its constraint, instead of inflating eps for every atom (v4)."""
+    out = RobustFluxErrors(nu=float(nu), eps={}, u={}, scale={})
+    for eq in merge_broadband_groups(eqs):
+        g = eq.group
+        if eq.kind != "broadband" or g not in fluxes:
+            continue
+        f = np.asarray(fluxes[g], dtype=float)
+        s = flux_error_scale(eq, f)
+        ok = s > 0
+        r = eq.b - eq.G @ f
+        eps = prev.eps[g] if prev is not None and g in prev.eps else eps0
+        u = prev.u[g].copy() if prev is not None and g in prev.u else np.ones(f.size)
+        for _ in range(iters):
+            d = np.where(ok, eps * s / np.sqrt(u), 0.0)
+            A = np.eye(f.size) + d[:, None] * eq.G * d[None, :]
+            Ainv = np.linalg.inv(A)
+            m = d * (Ainv @ (d * r))
+            e2 = m**2 + d**2 * np.diag(Ainv)
+            q = np.where(ok, e2 / np.where(ok, (eps * s) ** 2, 1.0), 0.0)
+            u_new = (
+                np.where(ok, (nu + 1.0) / (nu + q), 1.0)
+                if math.isfinite(nu)
+                else np.ones(f.size)
+            )
+            eps_new = math.sqrt(
+                float(np.mean(u_new[ok] * e2[ok] / s[ok] ** 2)) if ok.any() else 0.0
+            )
+            done = abs(eps_new - eps) <= tol * max(eps, 1e-12) and np.allclose(
+                u_new, u, rtol=tol, atol=tol
+            )
+            eps, u = eps_new, u_new
+            if done:
+                break
+        out.eps[g] = float(eps)
+        out.u[g] = u
+        out.scale[g] = s
+    return out
+
+
+def estimate_robust_flux_errors(
+    eqs: list[Any],
+    fit_fn: Any,
+    model: RestFrameSpectralModel,
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+    nu: float = 4.0,
+    eps0: float = 0.1,
+    init: RobustFluxErrors | None = None,
+    iters: int = 2,
+    device: str | torch.device = "cpu",
+    discrepancy: bool = False,
+) -> tuple[RobustFluxErrors, list[dict[str, Any]]]:
+    """Student-t flux errors alternated with fits of `model` (`fit_fn(system) -> fit`): the first fit uses
+    `init` (else a Gaussian floor eps0 on the free-flux scale), then EM on the fit's model fluxes, refit,
+    `iters` times. Returns the last errors and a summary per iteration."""
+    errs = init
+    trace = []
+    for _ in range(iters):
+        sys_ = WhitenedSystem.from_normal_eqs(
+            eqs,
+            d_ln_lam,
+            device=device,
+            discrepancy=discrepancy,
+            flux_floor=0.0 if errs is not None else eps0,
+            flux_sd=errs.sd() if errs is not None else None,
+        )
+        fit = fit_fn(sys_)
+        fl = group_model_fluxes(
+            model,
+            sys_,
+            eqs,
+            fit,
+            ln_lam=ln_lam,
+            d_ln_lam=d_ln_lam,
+            ref_rest=ref_rest,
+        )
+        errs = fit_robust_flux_errors(eqs, fl, nu=nu, eps0=eps0, prev=errs)
+        trace.append(errs.summary())
+    assert errs is not None
+    return errs, trace
 
 
 def flux_floor_nll(eq: Any, f: np.ndarray, eps: float) -> float:
@@ -1263,3 +1423,86 @@ def cross_fit_anchored(
     if unknown.any():
         z_out[unknown] = torch.stack([ft["z"] for ft in fits]).median(0).values[unknown]
     return {"z": z_out, "fold_of": fold_of, "fits": fits}
+
+
+def sub_system(system: WhitenedSystem, keep: np.ndarray) -> WhitenedSystem:
+    """The exposures `keep` ((E,) bool) of a system, rows and exposure indices renumbered."""
+    keep_t = torch.as_tensor(np.asarray(keep, dtype=bool), device=system.L.device)
+    new_index = torch.cumsum(keep_t.long(), 0) - 1
+    rows = keep_t[system.row_e]
+    idx = keep_t.nonzero().squeeze(1).tolist()
+    return WhitenedSystem(
+        L=system.L[rows],
+        y=system.y[rows],
+        row_e=new_index[system.row_e[rows]],
+        wtrans=system.wtrans[keep_t],
+        gdiag=system.gdiag[keep_t],
+        names=[system.names[i] for i in idx],
+        kinds=[system.kinds[i] for i in idx],
+        const=system.const[keep_t],
+        var_scale=None if system.var_scale is None else system.var_scale[keep_t],
+    )
+
+
+def select_roughness(
+    make_model,
+    system: WhitenedSystem,
+    grid: list[float],
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None = None,
+    cfg: PopulationFitConfig | None = None,
+    n_folds: int = 2,
+    seed: int = 0,
+    log=print,
+) -> tuple[float, list[dict[str, Any]]]:
+    """Smoothness weight of the learned templates by K-fold cross-validation over the SPHEREx-like exposures.
+
+    The non-broadband exposures of `system` are split into `n_folds` folds; for each weight in `grid` and each
+    fold, a fresh model (`make_model()`) learns its templates and every atom's (z, tau, w) on all broadband
+    exposures and the other folds, and is scored by the whitened chi2 of the held fold (the same atoms seen
+    through new bandpasses: what the held-out SPHEREx score measures). Returns the weight with the lowest
+    total held chi2 and the table. The broadband data stay in every fit: a band missing from training is what
+    the unseen-F200W score tests, not this."""
+    import dataclasses
+
+    cfg = cfg or PopulationFitConfig()
+    other = np.array([k != "broadband" for k in system.kinds])
+    idx = np.flatnonzero(other)
+    rng = np.random.default_rng(seed)
+    fold = np.full(system.n_exp, -1)
+    fold[rng.permutation(idx)] = np.arange(idx.size) % n_folds
+    table = []
+    for r in grid:
+        held_chi2 = 0.0
+        rows = 0
+        for k in range(n_folds):
+            tr = sub_system(system, fold != k)
+            ho = sub_system(system, fold == k)
+            model = make_model()
+            fit = fit_population(
+                model,
+                tr,
+                ln_lam=ln_lam,
+                d_ln_lam=d_ln_lam,
+                ref_rest=ref_rest,
+                cfg=dataclasses.replace(cfg, roughness=float(r)),
+                log=log,
+            )
+            c = system_chi2(
+                model,
+                ho,
+                fit["z"],
+                fit["tau"],
+                fit["w"],
+                ln_lam=ln_lam,
+                d_ln_lam=d_ln_lam,
+                ref_rest=ref_rest,
+            )
+            held_chi2 += float(c.sum())
+            rows += int(ho.L.shape[0])
+        table.append({"roughness": float(r), "held_chi2": held_chi2, "held_rows": rows})
+        log(f"[roughness-cv] {r:g}: held chi2 {held_chi2:.6g} on {rows} rows")
+    best = min(table, key=lambda t: t["held_chi2"])["roughness"]
+    return best, table
