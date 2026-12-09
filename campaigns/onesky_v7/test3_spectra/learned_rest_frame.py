@@ -543,6 +543,94 @@ def merge_broadband_groups(eqs: list[Any]) -> list[Any]:
     return out
 
 
+@dataclass
+class NuisanceBlock:
+    """Raw normal equations of an exposure whose model has per-atom nuisance columns D beside the unit-flux
+    columns M (all background-projected, metric W): G_ff = M^T W M, b_f = M^T W y, G_fd = M^T W D,
+    G_dd = D^T W D, b_d = D^T W y, yWy = y^T W y over `n_pix` pixels with `n_bg` profiled background terms.
+
+    The nuisance columns are shape modes of each atom (derivatives of its unit-flux profile with respect to
+    size, position, ...), which integrate to zero flux: profiling their amplitudes absorbs a scene model's
+    shape errors while each atom's flux stays the amplitude of its own column. Summing the blocks of a
+    group's exposures shares the amplitudes across them (`profile_nuisance`)."""
+
+    G_ff: np.ndarray
+    b_f: np.ndarray
+    G_fd: np.ndarray
+    G_dd: np.ndarray
+    b_d: np.ndarray
+    yWy: float
+    n_pix: int
+    n_bg: int
+
+    def __add__(self, other: "NuisanceBlock") -> "NuisanceBlock":
+        return NuisanceBlock(
+            self.G_ff + other.G_ff,
+            self.b_f + other.b_f,
+            self.G_fd + other.G_fd,
+            self.G_dd + other.G_dd,
+            self.b_d + other.b_d,
+            self.yWy + other.yWy,
+            self.n_pix + other.n_pix,
+            self.n_bg + other.n_bg,
+        )
+
+    def profile(self) -> tuple[np.ndarray, np.ndarray, float, int]:
+        """Exact profile over the nuisance amplitudes (Schur complement, pseudo-inverse of G_dd on its range):
+        G = G_ff - G_fd G_dd^+ G_df, b = b_f - G_fd G_dd^+ b_d, and the free-flux fit's residual chi2 and
+        degrees of freedom."""
+        G_dd = 0.5 * (self.G_dd + self.G_dd.T)
+        ev, U = np.linalg.eigh(G_dd)
+        ok = ev > 1e-12 * max(float(ev.max()) if ev.size else 0.0, 1e-300)
+        Uk = U[:, ok] / np.sqrt(ev[ok])[None, :]  # G_dd^+ = Uk Uk^T
+        Fd = self.G_fd @ Uk
+        bd = Uk.T @ self.b_d
+        G = self.G_ff - Fd @ Fd.T
+        G = 0.5 * (G + G.T)
+        b = self.b_f - Fd @ bd
+        evf, Uf = np.linalg.eigh(G)
+        okf = evf > 1e-12 * max(float(evf.max()), 1e-300)
+        yf = (Uf[:, okf].T @ b) / np.sqrt(evf[okf])
+        chi2 = float(self.yWy - bd @ bd - yf @ yf)
+        dof = self.n_pix - self.n_bg - int(ok.sum()) - int(okf.sum())
+        return G, b, chi2, dof
+
+
+def profile_nuisance(eqs: list[Any]) -> list[Any]:
+    """Exposures that carry a `nuisance` block, merged per group with the nuisance amplitudes shared by the
+    group's exposures and profiled exactly (`NuisanceBlock.profile`). A filter's shape errors (an atom's
+    colour gradient, a band's PSF) are the same in each of its exposures, so sharing them is the exact model;
+    each exposure's own `G`, `b` already profile its nuisance alone. Exposures without a block are returned
+    unchanged; a merged group takes the place of its first exposure (fails closed on unequal bandpasses)."""
+    groups: dict[str, list[int]] = {}
+    for i, eq in enumerate(eqs):
+        if getattr(eq, "nuisance", None) is not None:
+            groups.setdefault(getattr(eq, "group", "") or eq.name, []).append(i)
+    first = {idx[0]: g for g, idx in groups.items()}
+    out = []
+    for i, eq in enumerate(eqs):
+        if getattr(eq, "nuisance", None) is None:
+            out.append(eq)
+            continue
+        if i not in first:
+            continue
+        g = first[i]
+        idx = groups[g]
+        for k in idx[1:]:
+            if not torch.allclose(eqs[k].trans_nl, eq.trans_nl, rtol=1e-6, atol=0.0):
+                raise ValueError(f"group {g}: exposures see different bandpasses")
+        nb = eqs[idx[0]].nuisance
+        for k in idx[1:]:
+            nb = nb + eqs[k].nuisance
+        G, b, chi2, dof = nb.profile()
+        out.append(
+            _whiten(
+                eq, G, b, name=g, chi2_free=chi2, dof_free=dof, group=g, nuisance=nb
+            )
+        )
+    return out
+
+
 def flux_floor_reference(eq: Any) -> np.ndarray:
     """|free flux| of each atom in a (merged) exposure: the scale of its fractional flux error."""
     return np.abs(np.linalg.lstsq(eq.L_factor, eq.y_target, rcond=None)[0])

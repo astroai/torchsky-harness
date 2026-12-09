@@ -55,6 +55,7 @@ from learned_rest_frame import (  # noqa: E402
     estimate_flux_floor,
     fit_population,
     heldout_flux_ratios,
+    profile_nuisance,
     system_chi2,
 )
 from run_stage_s2_spherex_real import (  # noqa: E402
@@ -175,9 +176,21 @@ def normal_eq_torch(
 
 
 def build_normal_eqs(
-    atoms, bb, spx, ln_lam, d_ln_lam, device: str, curve_dir=None
+    atoms,
+    bb,
+    spx,
+    ln_lam,
+    d_ln_lam,
+    device: str,
+    curve_dir=None,
+    shape_modes: tuple[str, ...] = (),
 ) -> list[Any]:
-    """Background-profiled normal equations of broadband [(exposure, filter)] and SPHEREx bundles."""
+    """Background-profiled normal equations of broadband [(exposure, filter)] and SPHEREx bundles.
+
+    With `shape_modes`, each broadband atom's shape modes are nuisance columns
+    (`shape_mode_normal_eqs.normal_eq_shape_modes`): each exposure's `G`, `b` profile them for that exposure
+    alone, and `learned_rest_frame.profile_nuisance` shares them over a filter's exposures. SPHEREx pixels do
+    not resolve the shapes and get none."""
     N = atoms.n_atoms
     eqs = []
     filters = sorted({f.upper() for _, f in bb})
@@ -190,11 +203,26 @@ def build_normal_eqs(
     )
     for exp, f in bb:
         t = bp.trans[filters.index(f.upper())][None, :].expand(N, -1).contiguous()
-        eqs.append(
-            normal_eq_torch(
-                atoms, exp, t, kind="broadband", device=device, group=f.upper()
+        if shape_modes:
+            from shape_mode_normal_eqs import normal_eq_shape_modes
+
+            eqs.append(
+                normal_eq_shape_modes(
+                    atoms,
+                    exp,
+                    t,
+                    kind="broadband",
+                    device=device,
+                    modes=tuple(shape_modes),
+                    group=f.upper(),
+                )
             )
-        )
+        else:
+            eqs.append(
+                normal_eq_torch(
+                    atoms, exp, t, kind="broadband", device=device, group=f.upper()
+                )
+            )
         exp.f6_op = (
             None  # the operator of a large cutout holds GPU memory; rebuilt on demand
         )
@@ -345,6 +373,22 @@ def main() -> None:
         "training likelihood: a number; 'ml' (maximum likelihood, alternated with frozen-template fits, for "
         "every arm); 'ml-arm' (the learned arms estimate their own, alternated with learned fits)",
     )
+    ap.add_argument(
+        "--learned-floor-init",
+        choices=["frozen", "eps0"],
+        default="frozen",
+        help="ml-arm: start the learned arms' floor estimate from the frozen arm's floor, or from 0.1 as the "
+        "frozen arm does (the frozen floor also absorbs the hand templates' mismatch)",
+    )
+    ap.add_argument(
+        "--shape-modes",
+        nargs="*",
+        default=[],
+        choices=["shift", "cov", "size2"],
+        help="per-atom shape modes profiled in every broadband filter (shared by its exposures): position "
+        "(shift), intrinsic covariance (cov), second-order size (size2); the scene model fits each atom's "
+        "shape per filter, so morphology errors stay out of its fluxes",
+    )
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -415,7 +459,21 @@ def main() -> None:
         device=dev,
     )
     t0 = time.perf_counter()
-    tr_eqs = build_normal_eqs(atoms, bb_train, spx_train, ln_lam, d_ln, dev, curve_dir)
+    shape_modes = tuple(a.shape_modes)
+    tr_eqs = build_normal_eqs(
+        atoms, bb_train, spx_train, ln_lam, d_ln, dev, curve_dir, shape_modes
+    )
+    support_leak = max(
+        (float(getattr(eq, "support_leak_max", 0.0)) for eq in tr_eqs), default=0.0
+    )
+    if shape_modes:
+        # each filter's shape modes shared by its exposures and profiled exactly: one equation per filter
+        tr_eqs = profile_nuisance(tr_eqs)
+        print(
+            f"[learned] shape modes {list(shape_modes)} profiled per filter "
+            f"({time.perf_counter() - t0:.0f} s, max support leak {support_leak:.1e})",
+            flush=True,
+        )
     kw = dict(ln_lam=ln_lam, d_ln_lam=d_ln, ref_rest=ref_rest)
     common = dict(rounds=a.rounds, polish_steps=a.steps, roughness=a.roughness)
     floors: dict[str, Any] = {}
@@ -475,7 +533,10 @@ def main() -> None:
         d_ln,
         dev,
         curve_dir,
+        shape_modes,
     )
+    if shape_modes:
+        ho_eqs = profile_nuisance(ho_eqs)
     ho_sys = WhitenedSystem.from_normal_eqs(ho_eqs, d_ln, device=dev)
     print(
         f"[learned] normal equations: train {tr_sys.n_exp} exposures / {tr_sys.L.shape[0]} rows, held-out "
@@ -527,6 +588,8 @@ def main() -> None:
         "var_scale": dict(zip(tr_sys.names, tr_sys.var_scale.cpu().numpy().tolist())),
         "flux_floor": floors,
         "flux_floor_trace": floor_traces,
+        "shape_modes": list(shape_modes),
+        "shape_mode_support_leak_max": support_leak,
         "arms": {},
     }
 
@@ -593,7 +656,8 @@ def main() -> None:
 
     def learned_system(model: LearnedRestFrameSpectra) -> WhitenedSystem:
         """Training system of the learned arms. Under 'ml-arm' the flux floor is estimated by alternating
-        with fits of the learned model itself (warm-started in place) from the frozen floor, once; the
+        with fits of the learned model itself (warm-started in place) from the frozen floor or from 0.1
+        (`--learned-floor-init`), once; the
         anchored arm reuses it (anchors fix the gauge, not how closely the spectra can match the fluxes)."""
         if a.flux_floor != "ml-arm":
             return tr_sys
@@ -609,7 +673,7 @@ def main() -> None:
                     **kw,
                 ),
                 model,
-                eps0=floors["frozen"],
+                eps0=floors["frozen"] if a.learned_floor_init == "frozen" else 0.1,
                 device=dev,
                 discrepancy=a.discrepancy,
                 **kw,

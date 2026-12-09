@@ -197,6 +197,47 @@ def test_runner_pieces_on_synthetic_exposures():
     ratio = heldout_flux_ratios(model, ho, ho_eqs, fit, **kw)
     assert ratio["F200W"]["n"] >= 1 and np.isfinite(ratio["F200W"]["median_ln_ratio"])
 
+    # shape modes (--shape-modes): broadband exposures carry them, SPHEREx none; per filter they merge into
+    # one equation, which the floor and the held-out scores take as they take the merged floor equations
+    from learned_rest_frame import profile_nuisance
+
+    modes = ("shift", "cov", "size2")
+    eqs_m = build_normal_eqs(
+        atoms,
+        bb_train + [(bb(f, 2), f) for f in filters],
+        spx_train,
+        ln_lam,
+        d_ln,
+        "cpu",
+        shape_modes=modes,
+    )
+    assert all((eq.nuisance is not None) == (eq.kind == "broadband") for eq in eqs_m)
+    merged = profile_nuisance(eqs_m)
+    assert [eq.name for eq in merged if eq.kind == "broadband"] == list(filters)
+    floor_m, _ = estimate_flux_floor(
+        merged,
+        lambda s: fit_population(hand, s, cfg=cfg, **kw),
+        hand,
+        iters=1,
+        **kw,
+    )
+    assert set(floor_m) == set(filters)
+    ho_m = profile_nuisance(
+        build_normal_eqs(
+            atoms,
+            [(e, "F200W") for e in f200 + [bb("F200W", 3)]],
+            spx_tune,
+            ln_lam,
+            d_ln,
+            "cpu",
+            shape_modes=modes,
+        )
+    )
+    ho_sys_m = WhitenedSystem.from_normal_eqs(ho_m, d_ln)
+    assert ho_sys_m.n_exp == 1 + len(spx_tune)
+    ratio_m = heldout_flux_ratios(model, ho_sys_m, ho_m, fit, **kw)
+    assert np.isfinite(ratio_m["F200W"]["median_ln_ratio"])
+
 
 def test_chunked_normal_equations_match_the_reference():
     """The chunked builder (exact background-profiling identity) gives the reference builder's G and b."""

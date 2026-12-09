@@ -17,7 +17,7 @@ import numpy as np
 import torch
 
 from rest_frame_spectra import BandpassSet, RestFrameSpectralModel
-from learned_rest_frame import LearnedRestFrameSpectra
+from learned_rest_frame import LearnedRestFrameSpectra, NuisanceBlock
 from smacs_templates import make_smacs_four_latent_spectral_model
 
 BROADBAND_EDGES_UM = {
@@ -45,6 +45,8 @@ class SimNormalEq:
     chi2_free: float = float("nan")
     dof_free: int = 0
     group: str = ""
+    # raw blocks when the model has per-atom shape nuisance columns (`learned_rest_frame.profile_nuisance`)
+    nuisance: NuisanceBlock | None = None
 
 
 def whitened_normal_eq(
@@ -57,15 +59,50 @@ def whitened_normal_eq(
     kind: str,
     bg_free: bool = True,
     group: str = "",
+    D: np.ndarray | None = None,
 ) -> SimNormalEq:
     """Background-profiled normal equations of one exposure (same algebra as `build_exposure_normal_eq`), with
-    the residual chi2 and degrees of freedom of the free-flux fit (`chi2_free`, `dof_free`)."""
+    the residual chi2 and degrees of freedom of the free-flux fit (`chi2_free`, `dof_free`).
+
+    With nuisance columns `D` (P, K) the returned (G, b) profile their amplitudes for this exposure alone and
+    `nuisance` keeps the raw blocks, so that a group's exposures can share them (`profile_nuisance`)."""
     wv = 1.0 / np.maximum(var, 1e-30)
     n_pix = int(np.count_nonzero(wv > 0))
     if bg_free:
         ws = wv.sum()
         M = M - (wv[:, None] * M).sum(0)[None, :] / ws
         y = y - float(wv @ y) / ws
+        if D is not None:
+            D = D - (wv[:, None] * D).sum(0)[None, :] / ws
+    if D is not None:
+        WD = D * wv[:, None]
+        nb = NuisanceBlock(
+            G_ff=M.T @ (M * wv[:, None]),
+            b_f=(M * wv[:, None]).T @ y,
+            G_fd=M.T @ WD,
+            G_dd=D.T @ WD,
+            b_d=WD.T @ y,
+            yWy=float(wv @ (y * y)),
+            n_pix=n_pix,
+            n_bg=int(bg_free),
+        )
+        G, b, chi2, dof = nb.profile()
+        ev, U = np.linalg.eigh(G)
+        keep = ev > 1e-12 * max(float(ev.max()), 1e-300)
+        sq = np.sqrt(ev[keep])
+        return SimNormalEq(
+            name=name,
+            kind=kind,
+            G=G,
+            b=b,
+            trans_nl=trans_nl,
+            L_factor=sq[:, None] * U[:, keep].T,
+            y_target=(U[:, keep].T @ b) / sq,
+            chi2_free=chi2,
+            dof_free=dof,
+            group=group,
+            nuisance=nb,
+        )
     WM = M * wv[:, None]
     G = 0.5 * (M.T @ WM + WM.T @ M)
     b = WM.T @ y
@@ -120,6 +157,23 @@ def _gauss_cols(
     return (pix * pix) * np.exp(-0.5 * d2 / s2) / (2.0 * math.pi * s2)
 
 
+def _gauss_size_modes(
+    px: np.ndarray, pos: np.ndarray, sigma: np.ndarray, pix: float, order: int
+) -> np.ndarray:
+    """Derivatives of the unit-flux Gaussian columns with respect to t = ln sigma^2, orders 1..`order`
+    (P, N * order, atom-major per order): g (u - 1) and g ((u - 1)^2 - u), u = d^2 / (2 sigma^2). Each
+    integrates to zero flux, so their amplitudes change an atom's size, not its flux."""
+    if order not in (1, 2):
+        raise ValueError("size modes of order 1 or 2")
+    g = _gauss_cols(px, pos, sigma, pix)
+    d2 = ((px[:, None, :] - pos[None, :, :]) ** 2).sum(-1)
+    u = 0.5 * d2 / (np.asarray(sigma, np.float64) ** 2)[None, :]
+    modes = [g * (u - 1.0)]
+    if order == 2:
+        modes.append(g * ((u - 1.0) ** 2 - u))
+    return np.concatenate(modes, axis=1)
+
+
 def _grid_pixels(half: float, pix: float, rng: np.random.Generator) -> np.ndarray:
     off = rng.uniform(-0.5, 0.5, 2) * pix
     c = np.arange(-half, half + 1e-9, pix)
@@ -161,6 +215,7 @@ def make_sim_field(
     n_hidden: int = 0,
     fit_hidden: bool = False,
     bb_shape_error: float = 0.0,
+    bb_size_modes: int = 0,
 ) -> SimField:
     """A blended field of `n_atoms` scored sources (cluster members, stars, field galaxies) seen by broadband
     and SPHEREx-like exposures, as exact whitened normal equations.
@@ -174,7 +229,10 @@ def make_sim_field(
     the broadband data, r_nb = r_n exp(g_n ln(lambda_b / 2 um)) with g_n ~ N(0, bb_shape_error), while the
     fitted columns keep each galaxy's size at 2 um: a scene model with the right mean shape but wrong colour
     gradients, so every band's free-flux fit is biased by its own factor (as the SMACS JWST fits, at reduced
-    chi2 ~350). SPHEREx pixels (6") do not resolve the sizes."""
+    chi2 ~350). SPHEREx pixels (6") do not resolve the sizes.
+
+    `bb_size_modes` = 1 or 2 gives every fitted atom's broadband columns size modes of that order
+    (`_gauss_size_modes`) as nuisance columns: a scene model that fits each atom's size per filter."""
     rng = np.random.default_rng(seed)
     dt = torch.float64
     lo, hi = math.log(0.72), math.log(11.5)
@@ -298,6 +356,11 @@ def make_sim_field(
         sig = max(peak / snr, 1e-12)
         bg = rng_e.normal(0.0, 5 * sig)
         y = M_data @ f + bg + rng_e.normal(0.0, sig, M.shape[0])
+        D = None
+        if kind == "broadband" and bb_size_modes > 0:
+            D = _gauss_size_modes(
+                px, pos[:n_fit], np.sqrt(psf**2 + size[:n_fit] ** 2), pix, bb_size_modes
+            )
         return whitened_normal_eq(
             M[:, :n_fit],
             y,
@@ -306,6 +369,7 @@ def make_sim_field(
             name=name,
             kind=kind,
             group=name.rsplit("_", 1)[0] if kind == "broadband" else kind,
+            D=D,
         )
 
     train: list[SimNormalEq] = []

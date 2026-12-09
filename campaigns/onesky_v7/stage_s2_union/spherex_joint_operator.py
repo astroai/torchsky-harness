@@ -292,6 +292,9 @@ class ExposureNormalEq:
     chi2_free: float = float("nan")
     dof_free: int = 0
     group: str = ""
+    # raw normal-equation blocks when each atom has shape-mode nuisance columns
+    # (`learned_rest_frame.NuisanceBlock`; merged per filter by `learned_rest_frame.profile_nuisance`)
+    nuisance: Any = None
 
 
 def build_exposure_normal_eq(

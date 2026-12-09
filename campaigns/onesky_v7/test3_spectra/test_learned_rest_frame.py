@@ -498,3 +498,97 @@ def test_sub_system_and_roughness_cv():
     )
     assert best in (0.1, 10.0) and len(table) == 2
     assert all(t["held_rows"] == n_spx_rows for t in table)
+
+
+def test_profile_nuisance_is_the_exact_shared_fit():
+    """Shape-mode nuisance columns shared by a group's exposures and profiled out leave the flux block of the
+    joint least-squares fit: the profiled free flux equals the stacked fit's flux coefficients, its inverse
+    G equals the flux block of the joint covariance, and the free-fit chi2 and dof match."""
+    from sim_rest_frame import whitened_normal_eq
+
+    from learned_rest_frame import profile_nuisance
+
+    rng = np.random.default_rng(3)
+    N, K, P = 4, 3, 60
+    trans = torch.ones(N, 5, dtype=torch.float64)
+    exps, Ms, Ds, ys = [], [], [], []
+    for e in range(2):
+        M = rng.normal(size=(P, N))
+        D = rng.normal(size=(P, K))
+        y = (
+            M @ np.array([1.0, 2.0, 0.5, 3.0])
+            + D @ np.array([0.3, -0.2, 0.1])
+            + rng.normal(size=P)
+        )
+        exps.append(
+            whitened_normal_eq(
+                M,
+                y,
+                np.ones(P),
+                trans,
+                name=f"F1_{e}",
+                kind="broadband",
+                bg_free=False,
+                group="F1",
+                D=D,
+            )
+        )
+        Ms.append(M)
+        Ds.append(D)
+        ys.append(y)
+    (merged,) = profile_nuisance(exps)
+    A = np.hstack([np.vstack(Ms), np.vstack(Ds)])
+    y = np.concatenate(ys)
+    coef, *_ = np.linalg.lstsq(A, y, rcond=None)
+    f_free = np.linalg.solve(merged.G, merged.b)
+    np.testing.assert_allclose(f_free, coef[:N], rtol=1e-10)
+    np.testing.assert_allclose(
+        np.linalg.inv(merged.G), np.linalg.inv(A.T @ A)[:N, :N], rtol=1e-10
+    )
+    resid = y - A @ coef
+    assert merged.chi2_free == pytest.approx(float(resid @ resid), rel=1e-9)
+    assert merged.dof_free == 2 * P - N - K
+    assert merged.name == "F1" and merged.group == "F1"
+    # per exposure, each profiles its own amplitudes
+    c0, *_ = np.linalg.lstsq(np.hstack([Ms[0], Ds[0]]), ys[0], rcond=None)
+    np.testing.assert_allclose(
+        np.linalg.solve(exps[0].G, exps[0].b), c0[:N], rtol=1e-10
+    )
+
+
+def test_size_modes_remove_the_size_bias():
+    """A galaxy whose true size differs from the fitted one: its free flux is biased by 10-40 % without shape
+    modes; size modes (zero-flux derivatives in ln size) cut the bias at every order, and second order
+    recovers it to < 0.5 % for |d ln sigma^2| ~ 0.2 (5 % at 0.7: large mismatches need a refit of the size)."""
+    from sim_rest_frame import _gauss_cols, _gauss_size_modes, whitened_normal_eq
+
+    c = np.arange(-4.0, 4.0 + 1e-9, 0.1)
+    xx, yy = np.meshgrid(c, c, indexing="xy")
+    px = np.stack([xx.ravel(), yy.ravel()], -1)
+    pos = np.zeros((1, 2))
+    s_fit = np.array([0.45])
+    trans = torch.ones(1, 5, dtype=torch.float64)
+    for s_true, tol in ((0.4, 0.005), (0.5, 0.005), (0.65, 0.06), (0.33, 0.04)):
+        y = 100.0 * _gauss_cols(px, pos, s_true, 0.1)[:, 0]
+        M = _gauss_cols(px, pos, s_fit, 0.1)
+        f = {}
+        for order in (0, 1, 2):
+            D = _gauss_size_modes(px, pos, s_fit, 0.1, order) if order else None
+            eq = whitened_normal_eq(
+                M,
+                y,
+                np.full(y.size, 1e-4),
+                trans,
+                name="x_0",
+                kind="broadband",
+                group="x",
+                D=D,
+            )
+            f[order] = float(np.linalg.solve(eq.G, eq.b)[0])
+        bias = [abs(f[k] / 100.0 - 1.0) for k in (0, 1, 2)]
+        assert bias[0] > 0.1
+        assert bias[2] < bias[1] < bias[0]
+        assert bias[2] < tol
+    # every mode carries zero flux (pixel-summed, on a grid that holds the profile)
+    D = _gauss_size_modes(px, pos, s_fit, 0.1, 2)
+    np.testing.assert_allclose(D.sum(0), 0.0, atol=1e-6)

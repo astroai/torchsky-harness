@@ -35,6 +35,7 @@ from learned_rest_frame import (  # noqa: E402
     group_model_fluxes,
     select_roughness,
     heldout_flux_ratios,
+    profile_nuisance,
     system_chi2,
 )
 from sim_rest_frame import make_sim_field  # noqa: E402
@@ -67,7 +68,12 @@ def run(args: argparse.Namespace) -> dict:
         fit_hidden=args.fit_hidden,
         bb_shape_error=args.bb_shape_error,
         bb_snr=args.bb_snr,
+        bb_size_modes=args.bb_size_modes,
     )
+    if args.bb_size_modes:
+        # each filter's size modes shared by its exposures, profiled exactly (one equation per filter)
+        sim.train = profile_nuisance(sim.train)
+        sim.heldout = profile_nuisance(sim.heldout)
     kw = dict(ln_lam=sim.ln_lam, d_ln_lam=sim.d_ln_lam, ref_rest=sim.ref_rest)
     cfg_common = dict(
         rounds=args.rounds,
@@ -152,7 +158,13 @@ def run(args: argparse.Namespace) -> dict:
                 ),
                 model,
                 **(
-                    {"init": floors["frozen"]} if robust else {"eps0": floors["frozen"]}
+                    {}
+                    if args.learned_floor_init == "eps0"
+                    else (
+                        {"init": floors["frozen"]}
+                        if robust
+                        else {"eps0": floors["frozen"]}
+                    )
                 ),
                 discrepancy=args.discrepancy,
                 **kw,
@@ -396,6 +408,21 @@ def main() -> None:
         nargs="*",
         default=[],
         help="choose the learned arms' roughness from these values by 2-fold CV over SPHEREx training exposures",
+    )
+    ap.add_argument(
+        "--learned-floor-init",
+        choices=("frozen", "eps0"),
+        default="frozen",
+        help="ml-arm: start the learned arms' floor estimate from the frozen arm's floor, or from the default "
+        "eps0 (0.1) as the frozen arm does: the frozen floor also absorbs the hand templates' mismatch",
+    )
+    ap.add_argument(
+        "--bb-size-modes",
+        type=int,
+        default=0,
+        choices=(0, 1, 2),
+        help="per-atom size modes (derivatives of the profile in ln size, this order) profiled per filter: "
+        "a scene model that fits each atom's size in every filter",
     )
     ap.add_argument("--out", default="")
     a = ap.parse_args()
