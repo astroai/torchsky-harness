@@ -310,3 +310,43 @@ median |dz| 0.07, outliers 0.31.
 
 v4 on SMACS (`run_stage_s2_spherex_learned_v4.sh`, scripts `onesky/scripts/v7/s2_learned_v4`): v3's settings,
 direct parameterisation, `--flux-floor ml-arm`; awaiting seb's go.
+
+### 5.7 v4 on real SMACS (job ll33e9ik, 8-9 Dec 2026): ran, still negative
+
+6668bf8, `--flux-floor ml-arm`, direct parameterisation. Queued ~12 h, ran 06:03-06:43Z on an H100 MIG 3g.47gb
+slice, rc=0 (torchfits 1.4.0, torch 2.14.0, torchsky 0.6.0, xmatcher 0.7.2). Stage One: 473 atoms, all fitted,
+not converged after 12 rounds, median broadband reduced chi2 338; 40 atoms with a NED spec-z. Training has 101
+exposures (v3: 111) because the floor merges each filter's 3 exposures into one equation (96 SPHEREx + 5).
+
+Free-flux reduced chi2 per filter: F090W 53, F150W 117, F277W 734, F444W 322, F1000W 5.2. SPHEREx dof_free is 0
+in every exposure (473 atoms, ~25 valid 6.2" pixels per cutout: the free fit is saturated, not a bug).
+
+ML flux floor (F090W, F150W, F277W, F444W, F1000W): frozen 0.85 / 1.00 / 0.77 / 0.68 / 0.56, learned
+0.68 / 0.89 / 0.58 / 0.50 / 0.40.
+
+| Arm | SPHEREx held (null 9.39) | F200W held (null 1172) | SPHEREx train | bb train | F200W ln(model/free) med / NMAD | galaxies | cluster |
+|---|---:|---:|---:|---:|---|---|---|
+| frozen | **2.14** | 1,484 | 2.13 | 552 | -0.64 / 1.70 | 34 / 0.311 / 0.300 / 0.79 | 19 / 0.304 / 0.299 / 0.74 |
+| learned | 2.68 | 1.42e6 | 1.41 | 386 | +0.50 / 2.63 | 34 / 0.447 / 0.987 / 0.91 | 19 / 1.220 / 0.276 / 0.95 |
+| anchored | 2.40 | 2.92e6 | 1.50 | 373 | -0.17 / 2.57 | 34 / 0.248 / 0.449 / 0.76 (refit 0.335 / 0.586 / 0.82) | 19 / 0.248 / 0.746 / 0.79 (refit 0.551 / 0.867 / 0.84) |
+
+Spec-z columns: n / median |dz|/(1+z) / NMAD / outliers > 0.15.
+
+Reading. The likelihood is now calibrated (frozen whitened train chi2 8,555 on ~4.8k rows) and held-out SPHEREx
+improves in every arm (frozen 4.02 -> 2.14), but the ML floors of 40-100 % throw away almost all JWST flux
+information: redshifts rest on SPHEREx alone (473 atoms in 6" pixels), get worse than v3, and nothing pins the
+spectra between F150W and F277W, so the learned arms predict F200W 10^3x worse than the null. Learned spectra
+also overfit SPHEREx (train 1.41 vs held 2.68; frozen 2.13 / 2.14): with the priors now weighing, roughness 1.0
+is too weak.
+
+Why the floor is so large: one Gaussian fractional error per filter must cover the worst-modelled atoms
+(extended or mis-split galaxies, off by factors) as well as the compact ones the scene model fits; the ML scale
+is set by the tail. The F200W free fluxes carry the same morphology errors, so the flux-ratio score is
+confounded on SMACS too (frozen NMAD 1.7, vs 0.22 in simulation).
+
+Next (proposed): (1) a heavy-tailed flux error per atom and filter (Gaussian scale mixture / Student-t, EM:
+per-atom latent variance scales, each M-step an exact Woodbury marginal as now), so well-fitted atoms keep their
+JWST information and outliers lose theirs; flux reference from the model, not the blended free flux. Test in
+simulation with a fraction of atoms mis-split by factors. (2) Roughness / template smoothness chosen by K-fold
+cross-validation over SPHEREx training exposures (the tune split stays for scoring). (3) The scene model (PSF,
+morphology: F277W free-flux chi2 734) remains the bottleneck for any use of the JWST fluxes.
