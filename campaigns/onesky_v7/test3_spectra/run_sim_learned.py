@@ -80,6 +80,7 @@ def run(args: argparse.Namespace) -> dict:
         rounds=args.rounds,
         polish_steps=args.steps,
         lr_template=args.lr_template,
+        start=args.start,
         verbose=True,
     )
     truth_fit = {
@@ -371,6 +372,13 @@ def main() -> None:
         help="fit the neighbours too (default: left out of the fitted atoms)",
     )
     ap.add_argument("--rounds", type=int, default=4)
+    ap.add_argument(
+        "--start",
+        choices=["zero", "deblended"],
+        default="zero",
+        help="where the population fit starts: every atom at zero flux (the first sweep fits each against the "
+        "others' current fluxes), or every atom from its own deblended fluxes with all neighbours free",
+    )
     ap.add_argument("--steps", type=int, default=250)
     ap.add_argument("--gauge", type=float, default=10.0)
     ap.add_argument("--roughness", type=float, default=1.0)

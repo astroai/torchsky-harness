@@ -1128,6 +1128,99 @@ def grid_sweep(
     return z, tau, w, moved
 
 
+def marginal_free_fluxes(
+    system: WhitenedSystem, rel_tol: float = 1e-12
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Each atom's flux in each exposure with every other atom's flux in that exposure free (profiled).
+
+    Exposure e's chi2 is f^T G_e f - 2 b_e^T f + const with G_e = L_e^T L_e, b_e = L_e^T y_e. Profiling all
+    other atoms leaves atom n a quadratic p_ne (f_n - fhat_ne)^2 with fhat_e = G_e^{-1} b_e and profile
+    precision p_ne = 1 / [G_e^{-1}]_nn: exactly what the exposure says about atom n alone, however blended.
+    Returns (fhat (N, E), p (N, E)). An atom the exposure does not see, or cannot tell from a neighbour, gets
+    p = 0. G_e is inverted on its numerical range (eigenvalues above `rel_tol` x the largest): a direction
+    outside it is unconstrained, so an atom with weight there has p = 0."""
+    N, E = system.n_atoms, system.n_exp
+    dt, dev = system.L.dtype, system.L.device
+    fhat = torch.zeros((N, E), dtype=dt, device=dev)
+    prec = torch.zeros((N, E), dtype=dt, device=dev)
+    for e in range(E):
+        rows = system.row_e == e
+        Le, ye = system.L[rows], system.y[rows]
+        G = Le.T @ Le
+        b = Le.T @ ye
+        ev, U = torch.linalg.eigh(0.5 * (G + G.T))
+        top = float(ev.max()) if ev.numel() else 0.0
+        if top <= 0.0:
+            continue
+        ok = ev > rel_tol * top
+        Ur, er = U[:, ok], ev[ok]
+        fhat[:, e] = Ur @ ((Ur.T @ b) / er)
+        var = (Ur * Ur / er).sum(1)  # [G^+]_nn
+        null = 1.0 - (Ur * Ur).sum(1)  # weight of e_n outside the range of G
+        seen = (null < 1e-6) & (var > 0)
+        prec[:, e] = torch.where(
+            seen, 1.0 / var.clamp(min=1e-300), torch.zeros_like(var)
+        )
+    return fhat, prec
+
+
+def deblended_start(
+    model: RestFrameSpectralModel,
+    system: WhitenedSystem,
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+    z_grid: np.ndarray,
+    tau_grid: np.ndarray,
+    anchors: dict[int, float] | None = None,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Starting (z, tau, w) of every atom from its own deblended fluxes (`marginal_free_fluxes`).
+
+    Each atom takes the exact optimum over the (z, tau) grid x (w >= 0) of sum_e p_ne (f_ne - fhat_ne)^2:
+    its likelihood when every neighbour is free in every exposure. No atom depends on the order the others
+    were fitted in, so none starts by absorbing a neighbour's light, which a Gauss-Seidel sweep from zero
+    does in blends (the first atom of a pair to be visited takes the pair's summed fluxes at the pair's
+    blended redshift, and a single-atom move never undoes it)."""
+    anchors = anchors or {}
+    dev, dt = system.L.device, system.L.dtype
+    N, K = system.n_atoms, model.K
+    fhat, prec = marginal_free_fluxes(system)
+    zz, tt = np.meshgrid(z_grid, tau_grid, indexing="ij")
+    zg = torch.as_tensor(zz.ravel(), dtype=dt, device=dev)
+    tg = torch.as_tensor(tt.ravel(), dtype=dt, device=dev)
+    tu = torch.as_tensor(np.asarray(tau_grid, np.float64), dtype=dt, device=dev)
+    gb = _grid_bandpass(ln_lam, d_ln_lam)
+    z = torch.zeros(N, dtype=dt, device=dev)
+    tau = torch.zeros(N, dtype=dt, device=dev)
+    w = torch.zeros((N, K), dtype=dt, device=dev)
+    with torch.no_grad():
+        s_gkl, _ = model.normalized_observed_spectra(
+            gb, zg, tau_atom=tg, ref_rest_ln_grid=ref_rest
+        )
+        for n in range(N):
+            if n in anchors:
+                za = float(anchors[n])
+                s_akl, _ = model.normalized_observed_spectra(
+                    gb,
+                    torch.full((tu.numel(),), za, dtype=dt, device=dev),
+                    tau_atom=tu,
+                    ref_rest_ln_grid=ref_rest,
+                )
+                Sg = torch.einsum("gkl,el->gke", s_akl, system.wtrans[:, n])
+                cand_z, cand_t = torch.full_like(tu, za), tu
+            else:
+                Sg = torch.einsum("gkl,el->gke", s_gkl, system.wtrans[:, n])
+                cand_z, cand_t = zg, tg
+            p = prec[n]
+            Q = torch.einsum("gke,e,gje->gkj", Sg, p, Sg)
+            b = torch.einsum("gke,e->gk", Sg, p * fhat[n])
+            wg, qg = batched_nnls_quadratic(Q, b)
+            gi = int(torch.argmin(qg))
+            z[n], tau[n], w[n] = cand_z[gi], cand_t[gi], wg[gi]
+    return z, tau, w
+
+
 # ============================================================================== population fit
 @dataclass
 class PopulationFitConfig:
@@ -1147,6 +1240,10 @@ class PopulationFitConfig:
     anchor_warmup: int = (
         2  # with anchors, rounds in which the templates learn from anchored atoms only
     )
+    # where the atoms start when no `init` is given: 'zero' (w = 0, z = tau = 0; the first sweep fits each
+    # atom against the others' current fluxes) or 'deblended' (`deblended_start`: every atom from its own
+    # deblended fluxes, every neighbour free)
+    start: str = "zero"
     seed: int = 0
     verbose: bool = True
 
@@ -1358,7 +1455,32 @@ def fit_population(
     cfg = cfg or PopulationFitConfig()
     dev, dt = system.L.device, system.L.dtype
     N, K = system.n_atoms, model.K
-    if init is None:
+    if init is None and cfg.start == "deblended":
+        z, tau, w = deblended_start(
+            model,
+            system,
+            ln_lam=ln_lam,
+            d_ln_lam=d_ln_lam,
+            ref_rest=ref_rest,
+            z_grid=cfg.z_grid,
+            tau_grid=cfg.tau_grid,
+            anchors=anchors,
+        )
+        if cfg.verbose:
+            c0 = system_chi2(
+                model,
+                system,
+                z,
+                tau,
+                w,
+                ln_lam=ln_lam,
+                d_ln_lam=d_ln_lam,
+                ref_rest=ref_rest,
+            )
+            log(f"[population] deblended start: chi2 {float(c0.sum()):.6g}")
+    elif init is None:
+        if cfg.start != "zero":
+            raise ValueError(f"start must be 'zero' or 'deblended', not {cfg.start!r}")
         z = torch.zeros(N, dtype=dt, device=dev)
         tau = torch.zeros(N, dtype=dt, device=dev)
         w = torch.zeros((N, K), dtype=dt, device=dev)

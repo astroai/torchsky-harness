@@ -350,3 +350,55 @@ JWST information and outliers lose theirs; flux reference from the model, not th
 simulation with a fraction of atoms mis-split by factors. (2) Roughness / template smoothness chosen by K-fold
 cross-validation over SPHEREx training exposures (the tune split stays for scoring). (3) The scene model (PSF,
 morphology: F277W free-flux chi2 734) remains the bottleneck for any use of the JWST fluxes.
+
+### 5.8 v4 reproduced in simulation; scene-model and optimizer fixes (9 Dec 2026)
+
+Simulation at SMACS density (`run_sim_learned.py --n-atoms 130 --n-cluster 20 --rounds 8 --bb-snr 600
+--bb-shape-error 0.6`): 130 atoms, 20 at z = 0.39, 48 SPHEREx train exposures, held-out F200W + SPHEREx;
+the galaxies' size-wavelength gradients scatter by 0.6 beyond what the fitted columns hold, so every filter's
+fluxes carry morphology errors as on SMACS. It reproduces v4: ML floors of 40-100 %, frozen beats learned.
+
+1. Student-t flux errors per atom and filter (8ea8489): refuted. The errors are broad morphology errors in
+   most atoms, not a tail of outliers, so a heavy-tailed scale mixture leaves them in.
+2. Scene model. Shape modes per atom and broadband filter (`--shape-modes shift cov size2`, e94dac9):
+   position, intrinsic covariance and second-order size, rendered through the exposure PSF, shared by the
+   filter's exposures and profiled exactly (Schur complement), carrying no flux. Then a Gauss-Newton refit of
+   each atom's own shape per filter before the modes (`--shape-iters`, 9728c11b; template-free, a step that
+   worsens the filter's fit is undone). Free-flux reduced chi2 per filter drops to ~1 (F1000W 14, from 442).
+3. No flux floor. With modes on, an ML floor still climbs to ~100 %: it absorbs the hand templates' mismatch,
+   not the scene's. Roughness 1.0 is negligible against the data.
+4. Optimizer fault. With the true spectra (oracle) the population fit stalled at 26x the truth's chi2 with
+   19 % of galaxies at wrong redshifts. Every fit started all atoms at zero, and the Gauss-Seidel sweep let the
+   first atom of a blend take the blend's light at the blend's redshift; no single-atom move undoes that.
+   Fix: `deblended_start` (`PopulationFitConfig.start = "deblended"`, `--start deblended` in both runners).
+   Each atom starts from the exact optimum over the (z, tau) grid and w >= 0 of its own marginal free fluxes
+   in every exposure, all neighbours free (`marginal_free_fluxes`: fhat_e = G_e^-1 b_e, precision
+   1 / [G_e^-1]_nn; zero for atoms an exposure cannot see or separate). **Every earlier comparison, simulated
+   and real (v1-v4), used the zero start, so its verdict on learned vs frozen is confounded.**
+
+SMACS-density simulation, shape modes, no floor, 8 rounds (rows marked "modes" lack the Gauss-Newton refit):
+
+| Arm | start | train chi2 | held F200W chi2 | held SPHEREx chi2 | F200W ln ratio NMAD | galaxies NMAD / outliers | cluster median dz |
+|---|---|---:|---:|---:|---:|---|---:|
+| truth | | 13,335 | 118 | 369 | 0.002 | | |
+| true spectra (oracle) | zero | 349,385 | 280,134 | 49,969 | 0.018 | 0.016 / 0.19 | +0.006 |
+| true spectra (oracle) | deblended | 7,370 | 42,663 | 7,902 | 0.005 | 0.004 / 0.05 | +0.003 |
+| frozen hand templates | zero | 1,175,727 | 7.77e6 | 131,562 | 0.143 | 0.215 / 0.50 | +0.465 |
+| frozen hand templates | deblended | 638,633 | 7.94e6 | 218,344 | 0.159 | 0.159 / 0.40 | +0.458 |
+| learned, blind | zero, modes | 158,595 | 2.64e7 | 53,242 | 0.409 | 0.329 / 0.54 | +0.409 |
+| learned, blind | deblended | **47,810** | **1.58e6** | **22,110** | **0.111** | 0.154 / 0.42 | +0.445 |
+| learned, anchored | zero, modes | 226,000 | 1.25e7 | 91,394 | 0.219 | 0.191 / 0.40 | +0.153 |
+| learned, anchored | deblended | (running) | | | | | |
+
+The oracle's train chi2 falls below the truth's because each atom's shapes are profiled. Galaxies: 127,
+outliers |dz|/(1+z) > 0.15.
+
+Reading. From the deblended start, blind learned spectra beat the hand templates on every held-out score:
+F200W pixel chi2 5x lower, held-out SPHEREx 10x, F200W flux-ratio scatter 0.159 -> 0.111, train chi2 13x.
+Blind redshifts do not improve (shift gauge: cluster +0.445), as in the first simulation of section 5; anchors are needed for them. The
+frozen arm's held-out SPHEREx gets worse with the better start (131.6k -> 218k) while its train chi2 halves:
+with misspecified templates a better training optimum need not predict better (open). Learned spectra remain
+37x above the oracle on held-out F200W: template capacity (K = 4) and roughness are the next levers.
+
+v5 (`run_stage_s2_spherex_learned_v5.sh`, scripts `onesky/scripts/v7/s2_learned_v5`): shape modes, 3
+Gauss-Newton shape iterations, no floor, deblended start; frozen / learned / anchored on the v4 atoms setup.

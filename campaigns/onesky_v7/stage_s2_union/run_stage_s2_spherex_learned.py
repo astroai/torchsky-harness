@@ -401,6 +401,13 @@ def main() -> None:
     )
     ap.add_argument("--parameterization", choices=["direct", "field"], default="direct")
     ap.add_argument("--rounds", type=int, default=4)
+    ap.add_argument(
+        "--start",
+        choices=["zero", "deblended"],
+        default="zero",
+        help="where every population fit starts: all atoms at zero flux, or each atom from its own "
+        "deblended fluxes with all neighbours free (learned_rest_frame.deblended_start)",
+    )
     ap.add_argument("--steps", type=int, default=300)
     ap.add_argument("--roughness", type=float, default=1.0)
     ap.add_argument("--gauge", type=float, default=10.0)
@@ -540,7 +547,9 @@ def main() -> None:
             flush=True,
         )
     kw = dict(ln_lam=ln_lam, d_ln_lam=d_ln, ref_rest=ref_rest)
-    common = dict(rounds=a.rounds, polish_steps=a.steps, roughness=a.roughness)
+    common = dict(
+        rounds=a.rounds, polish_steps=a.steps, roughness=a.roughness, start=a.start
+    )
     floors: dict[str, Any] = {}
     floor_traces: dict[str, list[dict[str, float]]] = {}
     if a.flux_floor in ("ml", "ml-arm"):
@@ -656,6 +665,7 @@ def main() -> None:
         "flux_floor_trace": floor_traces,
         "shape_modes": list(shape_modes),
         "shape_iters": a.shape_iters,
+        "start": a.start,
         "shape_mode_support_leak_max": support_leak,
         "arms": {},
     }

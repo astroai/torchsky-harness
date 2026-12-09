@@ -592,3 +592,99 @@ def test_size_modes_remove_the_size_bias():
     # every mode carries zero flux (pixel-summed, on a grid that holds the profile)
     D = _gauss_size_modes(px, pos, s_fit, 0.1, 2)
     np.testing.assert_allclose(D.sum(0), 0.0, atol=1e-6)
+
+
+def _toy_system(blocks: list[tuple[np.ndarray, np.ndarray]]) -> WhitenedSystem:
+    """A WhitenedSystem straight from per-exposure whitened factors (L_e, y_e) (no spectra involved)."""
+    N = blocks[0][0].shape[1]
+    L = torch.as_tensor(np.concatenate([b[0] for b in blocks]))
+    y = torch.as_tensor(np.concatenate([b[1] for b in blocks]))
+    row_e = torch.as_tensor(
+        np.concatenate([np.full(len(b[1]), e) for e, b in enumerate(blocks)])
+    )
+    E = len(blocks)
+    gd = torch.stack([torch.as_tensor(np.sum(b[0] ** 2, 0)) for b in blocks])
+    return WhitenedSystem(
+        L=L,
+        y=y,
+        row_e=row_e,
+        wtrans=torch.ones((E, N, 3), dtype=torch.float64),
+        gdiag=gd,
+        names=[f"e{e}" for e in range(E)],
+        kinds=["broadband"] * E,
+        const=torch.zeros(E, dtype=torch.float64),
+    )
+
+
+def test_marginal_free_fluxes_is_the_exact_profile():
+    """fhat and p are the minimiser and curvature of each atom's chi2 with every other atom's flux profiled
+    (brute-force projection); an atom an exposure does not see, or cannot tell from a neighbour, has p = 0."""
+    from learned_rest_frame import marginal_free_fluxes
+
+    rng = np.random.default_rng(0)
+    L0 = rng.normal(size=(7, 4))
+    y0 = rng.normal(size=7)
+    L1 = rng.normal(size=(6, 4))
+    L1[:, 1] = L1[:, 0]  # atoms 0 and 1 identical in exposure 1
+    L1[:, 3] = 0.0  # atom 3 unseen by exposure 1
+    y1 = rng.normal(size=6)
+    fhat, p = marginal_free_fluxes(_toy_system([(L0, y0), (L1, y1)]))
+    for e, (Le, ye) in enumerate([(L0, y0), (L1, y1)]):
+        for n in range(4):
+            c = Le[:, n]
+            others = np.delete(Le, n, axis=1)
+            Q, _ = np.linalg.qr(others)
+            rank = np.linalg.matrix_rank(others)
+            Q = Q[:, :rank]
+            c_perp = c - Q @ (Q.T @ c)
+            y_perp = ye - Q @ (Q.T @ ye)
+            p_ref = float(c_perp @ c_perp)
+            if p_ref < 1e-12 * float(c @ c + 1.0):
+                assert float(p[n, e]) == 0.0
+                continue
+            assert float(p[n, e]) == pytest.approx(p_ref, rel=1e-9)
+            assert float(fhat[n, e]) == pytest.approx(
+                float(c_perp @ y_perp) / p_ref, rel=1e-8
+            )
+    assert float(p[0, 1]) == 0.0 and float(p[1, 1]) == 0.0 and float(p[3, 1]) == 0.0
+    assert float(p[2, 1]) > 0.0
+
+
+def test_deblended_start_beats_the_zero_start_in_blends():
+    """A dense field (24 sources in 8"), true spectra: from the deblended start two rounds reach a chi2 several
+    times lower, with no more redshift outliers, than from zero, where the first atom of each blend visited
+    takes the blend's light (seed 1: 3.1e3 vs 6.0e4, 9 % vs 32 % outliers)."""
+    sim = make_sim_field(
+        n_atoms=24,
+        n_cluster=8,
+        n_star=2,
+        n_spx_train=16,
+        n_spx_held=4,
+        seed=1,
+        n_grid=512,
+        half_arcsec=4.0,
+        bb_snr=300.0,
+    )
+    tr = WhitenedSystem.from_normal_eqs(sim.train, sim.d_ln_lam)
+    kw = dict(ln_lam=sim.ln_lam, d_ln_lam=sim.d_ln_lam, ref_rest=sim.ref_rest)
+    gal = ~sim.is_star
+    out = {}
+    for start in ("zero", "deblended"):
+        cfg = PopulationFitConfig(
+            learn_templates=False,
+            rounds=2,
+            polish_steps=40,
+            z_grid=np.linspace(0, 2.5, 51),
+            tau_grid=np.array([0.0, 0.5]),
+            start=start,
+            verbose=False,
+        )
+        fit = fit_population(sim.truth, tr, cfg=cfg, **kw)
+        d = (fit["z"].numpy() - sim.z) / (1 + sim.z)
+        out[start] = (fit["chi2_train_total"], float(np.mean(np.abs(d[gal]) > 0.15)))
+    assert out["deblended"][0] < 0.25 * out["zero"][0]
+    assert out["deblended"][1] <= out["zero"][1]
+    with pytest.raises(ValueError):
+        fit_population(
+            sim.truth, tr, cfg=PopulationFitConfig(start="nope", verbose=False), **kw
+        )

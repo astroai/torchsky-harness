@@ -238,6 +238,15 @@ def test_runner_pieces_on_synthetic_exposures():
     ratio_m = heldout_flux_ratios(model, ho_sys_m, ho_m, fit, **kw)
     assert np.isfinite(ratio_m["F200W"]["median_ln_ratio"])
 
+    # --start deblended on the runner's own systems (background profiled; shape modes merged per filter):
+    # every atom starts from its exact marginal fluxes, and the fit ends finite
+    from dataclasses import replace
+
+    for sys_d in (tr, WhitenedSystem.from_normal_eqs(merged, d_ln)):
+        fit_d = fit_population(model, sys_d, cfg=replace(cfg, start="deblended"), **kw)
+        assert torch.isfinite(fit_d["z"]).all() and torch.isfinite(fit_d["w"]).all()
+        assert np.isfinite(fit_d["chi2_train_total"])
+
     # --shape-iters: each filter's shapes refitted first; still one equation per filter, and the refit can
     # only lower the merged free-flux chi2 (the data were drawn from these shapes, so it stays close)
     with pytest.raises(ValueError):
