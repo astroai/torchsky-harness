@@ -388,17 +388,22 @@ SMACS-density simulation, shape modes, no floor, 8 rounds (rows marked "modes" l
 | learned, blind | zero, modes | 158,595 | 2.64e7 | 53,242 | 0.409 | 0.329 / 0.54 | +0.409 |
 | learned, blind | deblended | **47,810** | **1.58e6** | **22,110** | **0.111** | 0.154 / 0.42 | +0.445 |
 | learned, anchored | zero, modes | 226,000 | 1.25e7 | 91,394 | 0.219 | 0.191 / 0.40 | +0.153 |
-| learned, anchored | deblended | (running) | | | | | |
+| learned, anchored | deblended | 44,021 | 2.43e6 | 40,473 | 0.110 | **0.067 / 0.20** | **+0.214** |
 
 The oracle's train chi2 falls below the truth's because each atom's shapes are profiled. Galaxies: 127,
-outliers |dz|/(1+z) > 0.15.
+outliers |dz|/(1+z) > 0.15. Anchored arm: 2-fold cross-fit, half of the galaxies with a spec-z, every z scored
+out of fold; the 63 galaxies never anchored score NMAD 0.071 / 17 % outliers.
 
 Reading. From the deblended start, blind learned spectra beat the hand templates on every held-out score:
 F200W pixel chi2 5x lower, held-out SPHEREx 10x, F200W flux-ratio scatter 0.159 -> 0.111, train chi2 13x.
-Blind redshifts do not improve (shift gauge: cluster +0.445), as in the first simulation of section 5; anchors are needed for them. The
+Blind redshifts do not improve (shift gauge: cluster +0.445), as in the first simulation of section 5. Anchors
+fix most of it: galaxy scatter 0.159 -> 0.067 and outliers 40 % -> 20 % against the hand templates, at a
+held-out cost of 1.5-2x against blind learning (still 3-5x better than frozen). The cluster's old population
+keeps a +0.21 bias (55 % outliers), worse than the zero-start anchored arm's +0.15; that is the remaining redshift problem. The
 frozen arm's held-out SPHEREx gets worse with the better start (131.6k -> 218k) while its train chi2 halves:
 with misspecified templates a better training optimum need not predict better (open). Learned spectra remain
 37x above the oracle on held-out F200W: template capacity (K = 4) and roughness are the next levers.
 
 v5 (`run_stage_s2_spherex_learned_v5.sh`, scripts `onesky/scripts/v7/s2_learned_v5`): shape modes, 3
 Gauss-Newton shape iterations, no floor, deblended start; frozen / learned / anchored on the v4 atoms setup.
+Submitted 9 Dec 20:2xZ on seb's "launch v5" (3bc9322e): session b4j9x4xm, torchsky-s2-learned-v5, queued.
