@@ -184,13 +184,19 @@ def build_normal_eqs(
     device: str,
     curve_dir=None,
     shape_modes: tuple[str, ...] = (),
+    shape_iters: int = 0,
 ) -> list[Any]:
     """Background-profiled normal equations of broadband [(exposure, filter)] and SPHEREx bundles.
 
     With `shape_modes`, each broadband atom's shape modes are nuisance columns
     (`shape_mode_normal_eqs.normal_eq_shape_modes`): each exposure's `G`, `b` profile them for that exposure
     alone, and `learned_rest_frame.profile_nuisance` shares them over a filter's exposures. SPHEREx pixels do
-    not resolve the shapes and get none."""
+    not resolve the shapes and get none.
+
+    With `shape_iters` > 0 each filter's atom shapes are first refitted by up to that many Gauss-Newton steps
+    on the filter's exposures (`shape_mode_normal_eqs.gauss_newton_shapes`, template-free), so the modes
+    expand about each atom's own shape in that filter. A step that raises the filter's free-flux chi2 (modes
+    shared) is undone and the next one halved."""
     N = atoms.n_atoms
     eqs = []
     filters = sorted({f.upper() for _, f in bb})
@@ -201,6 +207,50 @@ def build_normal_eqs(
         if filters
         else None
     )
+    if shape_iters > 0 and not shape_modes:
+        raise ValueError("shape_iters needs shape_modes")
+    atoms_by_filter = {f: atoms for f in filters}
+    if shape_iters > 0:
+        from shape_mode_normal_eqs import gauss_newton_shapes, normal_eq_shape_modes
+
+        from learned_rest_frame import profile_nuisance
+
+        for f in filters:
+            t = bp.trans[filters.index(f)][None, :].expand(N, -1).contiguous()
+            group = [exp for exp, g in bb if g.upper() == f]
+            a, best, scale = atoms, None, 1.0
+            for it in range(shape_iters + 1):
+                eqs_f = [
+                    normal_eq_shape_modes(
+                        a,
+                        exp,
+                        t,
+                        kind="broadband",
+                        device=device,
+                        modes=tuple(shape_modes),
+                        group=f,
+                    )
+                    for exp in group
+                ]
+                (m,) = profile_nuisance(eqs_f)
+                rchi2 = m.chi2_free / max(m.dof_free, 1)
+                if best is not None and m.chi2_free > best[1]:
+                    print(
+                        f"[shapes] {f} step {it}: free rchi2 {rchi2:.4g} > {best[1] / max(m.dof_free, 1):.4g}, "
+                        f"undone; step x{0.5 * scale:g}",
+                        flush=True,
+                    )
+                    a, eqs_f, scale = best[0], best[2], 0.5 * scale
+                else:
+                    best = (a, m.chi2_free, eqs_f)
+                    print(f"[shapes] {f} step {it}: free rchi2 {rchi2:.4g}", flush=True)
+                if it == shape_iters:
+                    break
+                a, info = gauss_newton_shapes(a, eqs_f, step_scale=scale)
+                print(f"[shapes] {f} step {it} -> {it + 1}: {info}", flush=True)
+            for exp in group:
+                exp.f6_op = None
+            atoms_by_filter[f] = best[0]
     for exp, f in bb:
         t = bp.trans[filters.index(f.upper())][None, :].expand(N, -1).contiguous()
         if shape_modes:
@@ -208,7 +258,7 @@ def build_normal_eqs(
 
             eqs.append(
                 normal_eq_shape_modes(
-                    atoms,
+                    atoms_by_filter[f.upper()],
                     exp,
                     t,
                     kind="broadband",
@@ -389,6 +439,13 @@ def main() -> None:
         "(shift), intrinsic covariance (cov), second-order size (size2); the scene model fits each atom's "
         "shape per filter, so morphology errors stay out of its fluxes",
     )
+    ap.add_argument(
+        "--shape-iters",
+        type=int,
+        default=0,
+        help="Gauss-Newton steps that refit each atom's shape per broadband filter before the shape modes are "
+        "taken (template-free; needs --shape-modes)",
+    )
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -461,7 +518,15 @@ def main() -> None:
     t0 = time.perf_counter()
     shape_modes = tuple(a.shape_modes)
     tr_eqs = build_normal_eqs(
-        atoms, bb_train, spx_train, ln_lam, d_ln, dev, curve_dir, shape_modes
+        atoms,
+        bb_train,
+        spx_train,
+        ln_lam,
+        d_ln,
+        dev,
+        curve_dir,
+        shape_modes,
+        shape_iters=a.shape_iters,
     )
     support_leak = max(
         (float(getattr(eq, "support_leak_max", 0.0)) for eq in tr_eqs), default=0.0
@@ -534,6 +599,7 @@ def main() -> None:
         dev,
         curve_dir,
         shape_modes,
+        shape_iters=a.shape_iters,
     )
     if shape_modes:
         ho_eqs = profile_nuisance(ho_eqs)
@@ -589,6 +655,7 @@ def main() -> None:
         "flux_floor": floors,
         "flux_floor_trace": floor_traces,
         "shape_modes": list(shape_modes),
+        "shape_iters": a.shape_iters,
         "shape_mode_support_leak_max": support_leak,
         "arms": {},
     }

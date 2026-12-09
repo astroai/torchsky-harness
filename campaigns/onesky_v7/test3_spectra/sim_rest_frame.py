@@ -197,6 +197,8 @@ class SimField:
     truth: RestFrameSpectralModel
     # the atoms the scores are taken over (the faint neighbours, when fitted, are not scored)
     is_primary: np.ndarray | None = None
+    # fitted Gaussian width of every fitted atom per broadband filter (with `bb_size_iters`)
+    bb_sigma: dict[str, np.ndarray] | None = None
 
 
 def make_sim_field(
@@ -216,6 +218,7 @@ def make_sim_field(
     fit_hidden: bool = False,
     bb_shape_error: float = 0.0,
     bb_size_modes: int = 0,
+    bb_size_iters: int = 0,
 ) -> SimField:
     """A blended field of `n_atoms` scored sources (cluster members, stars, field galaxies) seen by broadband
     and SPHEREx-like exposures, as exact whitened normal equations.
@@ -232,7 +235,9 @@ def make_sim_field(
     chi2 ~350). SPHEREx pixels (6") do not resolve the sizes.
 
     `bb_size_modes` = 1 or 2 gives every fitted atom's broadband columns size modes of that order
-    (`_gauss_size_modes`) as nuisance columns: a scene model that fits each atom's size per filter."""
+    (`_gauss_size_modes`) as nuisance columns: a scene model that fits each atom's size per filter.
+    `bb_size_iters` > 0 first recentres each atom's size per filter by that many Gauss-Newton steps, so the
+    modes expand around the fitted size, not the 2 um one (`SimField.bb_sigma` holds the fitted widths)."""
     rng = np.random.default_rng(seed)
     dt = torch.float64
     lo, hi = math.log(0.72), math.log(11.5)
@@ -333,19 +338,19 @@ def make_sim_field(
         )
         return t / (t * d_ln).sum(-1, keepdim=True)
 
-    def exposure(
+    def draw(
         trans_nl: torch.Tensor,
         kind: str,
-        name: str,
         rng_e: np.random.Generator,
         lam_um: float = 2.0,
-    ) -> SimNormalEq:
+    ) -> tuple[np.ndarray, np.ndarray, float, float, float]:
+        """Pixel centres, data and noise sigma of one exposure, and its pixel and PSF sizes."""
         if kind == "broadband":
             pix, psf, snr = 0.5, 0.35, bb_snr
         else:
             pix, psf, snr = 6.2, 3.0, spx_snr
         px = _grid_pixels(half_arcsec, pix, rng_e)
-        M = _gauss_cols(px, pos, np.sqrt(psf**2 + size**2), pix)  # fitted columns
+        M = _gauss_cols(px, pos, np.sqrt(psf**2 + size**2), pix)
         M_data = M
         if kind == "broadband" and bb_shape_error > 0:
             r_b = size * np.exp(grad * math.log(lam_um / 2.0))
@@ -356,13 +361,26 @@ def make_sim_field(
         sig = max(peak / snr, 1e-12)
         bg = rng_e.normal(0.0, 5 * sig)
         y = M_data @ f + bg + rng_e.normal(0.0, sig, M.shape[0])
+        return px, y, sig, pix, psf
+
+    def build(
+        trans_nl: torch.Tensor,
+        kind: str,
+        name: str,
+        px: np.ndarray,
+        y: np.ndarray,
+        sig: float,
+        pix: float,
+        sigma_fit: np.ndarray,
+    ) -> SimNormalEq:
+        """Normal equations of one exposure for fitted atoms of widths `sigma_fit` (with size modes on the
+        broadband exposures when asked)."""
+        M = _gauss_cols(px, pos[:n_fit], sigma_fit, pix)
         D = None
         if kind == "broadband" and bb_size_modes > 0:
-            D = _gauss_size_modes(
-                px, pos[:n_fit], np.sqrt(psf**2 + size[:n_fit] ** 2), pix, bb_size_modes
-            )
+            D = _gauss_size_modes(px, pos[:n_fit], sigma_fit, pix, bb_size_modes)
         return whitened_normal_eq(
-            M[:, :n_fit],
+            M,
             y,
             np.full(M.shape[0], sig * sig),
             trans_nl[:n_fit].contiguous(),
@@ -372,33 +390,56 @@ def make_sim_field(
             D=D,
         )
 
+    def exposure(
+        trans_nl: torch.Tensor,
+        kind: str,
+        name: str,
+        rng_e: np.random.Generator,
+        lam_um: float = 2.0,
+    ) -> SimNormalEq:
+        px, y, sig, pix, psf = draw(trans_nl, kind, rng_e, lam_um)
+        sigma_fit = np.sqrt(psf**2 + size[:n_fit] ** 2)
+        return build(trans_nl, kind, name, px, y, sig, pix, sigma_fit)
+
+    bb_sigma: dict[str, np.ndarray] = {}
+
+    def broadband_filter(fname: str) -> list[SimNormalEq]:
+        """A filter's exposures. With `bb_size_iters` > 0, each fitted atom's size in this filter is first
+        refined by Gauss-Newton steps on the filter's free-flux fit (size modes shared by its exposures):
+        t = ln sigma^2 moves by (order-1 mode amplitude) / flux, at most 1 per step, for atoms of positive
+        flux. Template-free: the scene model's own fit of each atom's shape per filter."""
+        lam = math.sqrt(BROADBAND_EDGES_UM[fname][0] * BROADBAND_EDGES_UM[fname][1])
+        trans = bb_trans(fname)
+        draws = [draw(trans, "broadband", rng, lam) for _ in range(bb_per_filter)]
+        psf = draws[0][4]
+        t = np.log(psf**2 + size[:n_fit] ** 2)
+        if bb_size_iters > 0 and bb_size_modes == 0:
+            raise ValueError("bb_size_iters needs bb_size_modes")
+        for _ in range(bb_size_iters):
+            eqs = [
+                build(
+                    trans, "broadband", f"{fname}_{i}", px, y, sig, pix, np.exp(0.5 * t)
+                )
+                for i, (px, y, sig, pix, _) in enumerate(draws)
+            ]
+            nb = eqs[0].nuisance
+            for e in eqs[1:]:
+                nb = nb + e.nuisance
+            flux, amp = nb.solve()
+            step = np.where(flux > 0, amp[:n_fit] / np.where(flux > 0, flux, 1.0), 0.0)
+            t = t + np.clip(step, -1.0, 1.0)
+            t = np.maximum(t, math.log(0.5 * psf**2))
+        bb_sigma[fname] = np.exp(0.5 * t)
+        return [
+            build(trans, "broadband", f"{fname}_{i}", px, y, sig, pix, np.exp(0.5 * t))
+            for i, (px, y, sig, pix, _) in enumerate(draws)
+        ]
+
     train: list[SimNormalEq] = []
     held: list[SimNormalEq] = []
     for fname in ("F090W", "F150W", "F277W", "F444W", "F1000W"):
-        for i in range(bb_per_filter):
-            train.append(
-                exposure(
-                    bb_trans(fname),
-                    "broadband",
-                    f"{fname}_{i}",
-                    rng,
-                    math.sqrt(
-                        BROADBAND_EDGES_UM[fname][0] * BROADBAND_EDGES_UM[fname][1]
-                    ),
-                )
-            )
-    for i in range(bb_per_filter):
-        held.append(
-            exposure(
-                bb_trans("F200W"),
-                "broadband",
-                f"F200W_{i}",
-                rng,
-                math.sqrt(
-                    BROADBAND_EDGES_UM["F200W"][0] * BROADBAND_EDGES_UM["F200W"][1]
-                ),
-            )
-        )
+        train.extend(broadband_filter(fname))
+    held.extend(broadband_filter("F200W"))
     for i in range(n_spx_train):
         train.append(exposure(spx_trans(rng), "spherex_lvf", f"spx_train_{i}", rng))
     for i in range(n_spx_held):
@@ -418,4 +459,5 @@ def make_sim_field(
         ref_rest=ref_rest,
         truth=truth,
         is_primary=np.arange(n_fit) < n_scored,
+        bb_sigma=bb_sigma,
     )

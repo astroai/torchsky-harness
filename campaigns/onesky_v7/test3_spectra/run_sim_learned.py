@@ -69,6 +69,7 @@ def run(args: argparse.Namespace) -> dict:
         bb_shape_error=args.bb_shape_error,
         bb_snr=args.bb_snr,
         bb_size_modes=args.bb_size_modes,
+        bb_size_iters=args.bb_size_iters,
     )
     if args.bb_size_modes:
         # each filter's size modes shared by its exposures, profiled exactly (one equation per filter)
@@ -254,6 +255,15 @@ def run(args: argparse.Namespace) -> dict:
                 cfg=PopulationFitConfig(learn_templates=False, **cfg_common),
                 **kw,
             )
+        elif label == "oracle":
+            # the true templates, frozen: what the population fit reaches when the spectra are right
+            model = sim.truth
+            fit = fit_population(
+                model,
+                tr,
+                cfg=PopulationFitConfig(learn_templates=False, **cfg_common),
+                **kw,
+            )
         elif label in ("learned", "learned_field"):
             param = "field" if label == "learned_field" else "direct"
             model = LearnedRestFrameSpectra.from_templates(hand, parameterization=param)
@@ -423,6 +433,13 @@ def main() -> None:
         choices=(0, 1, 2),
         help="per-atom size modes (derivatives of the profile in ln size, this order) profiled per filter: "
         "a scene model that fits each atom's size in every filter",
+    )
+    ap.add_argument(
+        "--bb-size-iters",
+        type=int,
+        default=0,
+        help="Gauss-Newton steps that refit each atom's size per filter before the size modes are taken "
+        "(template-free scene-model fit; needs --bb-size-modes)",
     )
     ap.add_argument("--out", default="")
     a = ap.parse_args()

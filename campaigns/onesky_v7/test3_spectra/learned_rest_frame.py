@@ -595,6 +595,19 @@ class NuisanceBlock:
         dof = self.n_pix - self.n_bg - int(ok.sum()) - int(okf.sum())
         return G, b, chi2, dof
 
+    def solve(self) -> tuple[np.ndarray, np.ndarray]:
+        """Joint free-flux solution: (fluxes, nuisance amplitudes) minimising the chi2 of the summed
+        exposures (minimum norm on directions the data do not constrain). The amplitudes over the fluxes are
+        the shape corrections a Gauss-Newton step of the scene model applies."""
+        n = self.G_ff.shape[0]
+        A = np.block([[self.G_ff, self.G_fd], [self.G_fd.T, self.G_dd]])
+        A = 0.5 * (A + A.T)
+        r = np.concatenate([self.b_f, self.b_d])
+        ev, U = np.linalg.eigh(A)
+        ok = ev > 1e-12 * max(float(ev.max()), 1e-300)
+        x = U[:, ok] @ ((U[:, ok].T @ r) / ev[ok])
+        return x[:n], x[n:]
+
 
 def profile_nuisance(eqs: list[Any]) -> list[Any]:
     """Exposures that carry a `nuisance` block, merged per group with the nuisance amplitudes shared by the

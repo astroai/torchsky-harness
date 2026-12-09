@@ -131,7 +131,7 @@ def normal_eq_shape_modes(
     f64 = torch.float64
     if leak_tol is None:
         leak_tol = max(1e-9, 1e3 * float(torch.finfo(op.dtype).eps))
-    p_xy, C_det, _, f_fac = _atoms_to_detector(atoms, exp, 0.0)
+    p_xy, C_det, J_det, f_fac = _atoms_to_detector(atoms, exp, 0.0)
 
     # supports: the render with the largest covariance a mode uses (C + 2 h I), one pixel more for shifts
     boxes = np.zeros((N, 4), np.int64)  # y0, y1, x0, x1 (clipped, half-open)
@@ -278,4 +278,101 @@ def normal_eq_shape_modes(
         nuisance=nb,
     )
     eq.support_leak_max = leak_max  # type: ignore[attr-defined]
+    v_all = np.array(
+        [
+            _placement_variance(op, torch.as_tensor(C_det[n], dtype=op.dtype))
+            for n in range(N)
+        ]
+    )
+    # what a Gauss-Newton shape step needs to turn mode amplitudes into position and covariance changes
+    eq.shape_frame = {  # type: ignore[attr-defined]
+        "modes": tuple(modes),
+        "h_p": 0.25 * np.sqrt(v_all),
+        "h_c": 0.25 * v_all,
+        "J": np.asarray(J_det, np.float64),
+    }
     return eq
+
+
+def gauss_newton_shapes(
+    atoms,
+    eqs: list[Any],
+    *,
+    snr_min: float = 10.0,
+    max_shift_px: float = 0.5,
+    max_cov_step: float = 1.5,
+    step_scale: float = 1.0,
+) -> tuple[Any, dict[str, float]]:
+    """One Gauss-Newton step of every atom's shape in one filter: `eqs` are the filter's exposures built by
+    `normal_eq_shape_modes` for `atoms` (same modes). Their blocks are summed (amplitudes shared, as in
+    `learned_rest_frame.profile_nuisance`) and solved jointly with the fluxes; a mode amplitude over its
+    atom's flux, times the mode's step, is the change of that parameter (shift: detector position; cov:
+    detector covariance; size2 stays a nuisance). Returns the atoms with these changes mapped back to the
+    sky frame through the first exposure's Jacobian, and a summary.
+
+    Template-free: the scene model's own fit of each atom's shape in this filter, so the modes are next
+    taken about the fitted shape, not about the shape fitted to other filters (a first-order expansion
+    breaks down for the large colour gradients of the MIRI and short NIRCam bands). Only atoms whose free
+    flux has SNR > `snr_min` move; a step moves an atom by at most `max_shift_px` and its covariance by at
+    most `max_cov_step` times its placement variance (spectral norm), and covariances stay positive
+    semi-definite. Point atoms (C = 0) only move. `step_scale` < 1 shortens the step (backtracking)."""
+    if not eqs:
+        raise ValueError("no exposures")
+    fr = eqs[0].shape_frame
+    modes = fr["modes"]
+    if any(e.shape_frame["modes"] != modes for e in eqs):
+        raise ValueError("exposures with different shape modes")
+    K = n_shape_modes(modes)
+    N = atoms.n_atoms
+    nb = eqs[0].nuisance
+    for e in eqs[1:]:
+        nb = nb + e.nuisance
+    flux, amp = nb.solve()
+    G, _, _, _ = nb.profile()
+    ev, U = np.linalg.eigh(G)
+    okv = ev > 1e-12 * max(float(ev.max()), 1e-300)
+    var_f = ((U[:, okv] ** 2) / ev[okv][None, :]).sum(1)
+    sig_f = np.sqrt(np.maximum(var_f, 1e-300))
+    move = flux > snr_min * sig_f
+    A = amp.reshape(N, K) if K else np.zeros((N, 0))
+    inv_f = np.where(move, 1.0 / np.where(move, flux, 1.0), 0.0)
+    h_p, h_c = fr["h_p"], fr["h_c"]
+    dp = np.zeros((N, 2))
+    dC = np.zeros((N, 2, 2))
+    k = 0
+    for m in modes:
+        if m == "shift":
+            dp[:, 0] = A[:, k] * h_p * inv_f
+            dp[:, 1] = A[:, k + 1] * h_p * inv_f
+        elif m == "cov":
+            c00 = A[:, k] * h_c * inv_f
+            c11 = A[:, k + 1] * h_c * inv_f
+            c01 = A[:, k + 2] * h_c * inv_f
+            dC = np.stack([np.stack([c00, c01], -1), np.stack([c01, c11], -1)], -2)
+        k += SHAPE_MODES[m]
+    shift = np.linalg.norm(dp, axis=1)
+    dp *= np.minimum(1.0, max_shift_px / np.maximum(shift, 1e-300))[:, None]
+    v = 4.0 * h_c  # placement variance
+    cnorm = np.abs(np.linalg.eigvalsh(dC)).max(-1) if N else np.zeros(0)
+    dC *= np.minimum(1.0, max_cov_step * v / np.maximum(cnorm, 1e-300))[:, None, None]
+    dp *= step_scale
+    dC *= step_scale
+    Jinv = np.linalg.inv(fr["J"])
+    out = atoms.copy()
+    out.pos_sky = atoms.pos_sky + np.einsum("nij,nj->ni", Jinv, dp)
+    dC_sky = np.einsum("nij,njk,nlk->nil", Jinv, dC, Jinv)
+    ext = ~np.asarray(atoms.is_point, bool)
+    C_new = atoms.cov_sky.copy()
+    C_new[ext] = atoms.cov_sky[ext] + dC_sky[ext]
+    w, V = np.linalg.eigh(0.5 * (C_new + np.swapaxes(C_new, 1, 2)))
+    C_new = np.einsum("nij,nj,nkj->nik", V, np.maximum(w, 0.0), V)
+    C_new[~ext] = atoms.cov_sky[~ext]
+    out.cov_sky = C_new
+    rel = cnorm / np.maximum(v, 1e-300)
+    info = {
+        "n_moved": int(move.sum()),
+        "median_shift_px": float(np.median(shift[move])) if move.any() else 0.0,
+        "median_cov_step": float(np.median(rel[move])) if move.any() else 0.0,
+        "max_cov_step": float(rel[move].max()) if move.any() else 0.0,
+    }
+    return out, info

@@ -238,6 +238,27 @@ def test_runner_pieces_on_synthetic_exposures():
     ratio_m = heldout_flux_ratios(model, ho_sys_m, ho_m, fit, **kw)
     assert np.isfinite(ratio_m["F200W"]["median_ln_ratio"])
 
+    # --shape-iters: each filter's shapes refitted first; still one equation per filter, and the refit can
+    # only lower the merged free-flux chi2 (the data were drawn from these shapes, so it stays close)
+    with pytest.raises(ValueError):
+        build_normal_eqs(atoms, bb_train, spx_train, ln_lam, d_ln, "cpu", shape_iters=1)
+    pairs = bb_train + [(bb(f, 3), f) for f in filters]
+    ref_eqs = profile_nuisance(
+        build_normal_eqs(atoms, pairs, [], ln_lam, d_ln, "cpu", shape_modes=modes)
+    )
+    eqs_g = profile_nuisance(
+        build_normal_eqs(
+            atoms, pairs, [], ln_lam, d_ln, "cpu", shape_modes=modes, shape_iters=2
+        )
+    )
+    assert [eq.name for eq in eqs_g] == list(filters)
+    by_name = {eq.name: eq for eq in ref_eqs}
+    for eq in eqs_g:
+        if eq.kind == "broadband":
+            ref = by_name[eq.name]
+            assert eq.dof_free == ref.dof_free
+            assert eq.chi2_free <= ref.chi2_free * (1 + 1e-9)
+
 
 def test_chunked_normal_equations_match_the_reference():
     """The chunked builder (exact background-profiling identity) gives the reference builder's G and b."""

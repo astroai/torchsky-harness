@@ -174,3 +174,48 @@ def test_filter_merge_on_exposure_normal_eqs():
     f_m = np.linalg.solve(m.G, m.b)
     f_0 = np.linalg.solve(eqs[0].G, eqs[0].b)
     assert np.abs(f_m / f_true - 1).mean() < np.abs(f_0 / f_true - 1).mean()
+
+
+def test_gauss_newton_recentres_shapes():
+    """Shapes far from the fitted ones (x0.3 to x4 in covariance, 0.3-pixel offset), two exposures of one
+    filter: modes about the starting shapes leave biases up to 14 % at reduced chi2 19; three Gauss-Newton
+    steps (`gauss_newton_shapes`) recover each covariance to 2 %, the fluxes to 0.5 % and reduced chi2 ~1.
+    The point atom keeps C = 0."""
+    from shape_mode_normal_eqs import gauss_newton_shapes
+
+    rng = np.random.default_rng(5)
+    f_true = np.array([100.0, 50.0, 80.0, 60.0, 40.0])
+    truth = _atoms(POS + np.array([0.09, -0.06]), scale=[4.0, 0.3, 3.0, 1.0, 0.35])
+    exps = []
+    for i in range(2):
+        e = _exposure(np.zeros((48, 48)), name=f"F150W_{i}")
+        e.y = _render(truth, e, f_true) + 2.0 + rng.normal(0, 1e-2, (48, 48))
+        exps.append(e)
+    atoms = _atoms()
+    t = torch.ones((atoms.n_atoms, 8), dtype=torch.float64)
+
+    def merged(a):
+        eqs = []
+        for e in exps:
+            e.f6_op = None
+            eqs.append(
+                normal_eq_shape_modes(
+                    a, e, t, kind="broadband", device="cpu", group="F150W"
+                )
+            )
+        (m,) = profile_nuisance(eqs)
+        return eqs, np.linalg.solve(m.G, m.b) / f_true - 1.0, m.chi2_free / m.dof_free
+
+    eqs, b0, r0 = merged(atoms)
+    assert np.abs(b0).max() > 0.1 and r0 > 10.0
+    for _ in range(3):
+        atoms, info = gauss_newton_shapes(atoms, eqs)
+        assert info["n_moved"] == atoms.n_atoms
+        eqs, b, r = merged(atoms)
+    assert np.abs(b).max() < 0.005
+    assert r < 1.1
+    tr_fit = np.trace(atoms.cov_sky, axis1=1, axis2=2)
+    tr_true = np.trace(truth.cov_sky, axis1=1, axis2=2)
+    ext = ~truth.is_point
+    np.testing.assert_allclose(tr_fit[ext], tr_true[ext], rtol=0.02)
+    assert np.all(atoms.cov_sky[truth.is_point] == 0.0)
