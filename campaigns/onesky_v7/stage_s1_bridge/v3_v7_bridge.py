@@ -170,6 +170,7 @@ def score_v3_vs_v7_protocol_v2(
     unit_kind: str = "dither_position",
     n_boot: int = 1000,
     seed: int = 0,
+    snr_reference_method: str | None = None,
 ) -> dict[str, Any]:
     """Score saved `onesky_v3` runs and `onesky_v7` runs head-to-head on identical held-out pixels.
 
@@ -182,7 +183,11 @@ def score_v3_vs_v7_protocol_v2(
         Mapping `{method_label: {rootname: (mean, var) or MethodPrediction}}`. Arrays may be
         full-detector (automatically sliced via `[y0:y0+h, x0:x0+w]`) or pre-sliced.
     reference_method:
-        Label of the baseline method used as both frozen SNR reference and paired-delta baseline.
+        Label of the baseline method for the paired deltas, and the frozen SNR reference unless
+        `snr_reference_method` is given.
+    snr_reference_method:
+        Optional label of the method whose mean and sigma fix the SNR classes, so the classes
+        can stay on one model (e.g. v3) while deltas are taken against another (e.g. a control).
     readout_by_root:
         Optional `{rootname: (readout_mode, has_rare_tail)}` from Protocol v2 header audit.
     """
@@ -192,6 +197,11 @@ def score_v3_vs_v7_protocol_v2(
     if reference_method not in all_method_names:
         raise ValueError(
             f"reference_method {reference_method!r} not in methods {all_method_names}"
+        )
+    snr_ref = snr_reference_method or reference_method
+    if snr_ref not in all_method_names:
+        raise ValueError(
+            f"snr_reference_method {snr_ref!r} not in methods {all_method_names}"
         )
 
     # Intersect common held-out exposure rootnames across ALL methods
@@ -208,11 +218,7 @@ def score_v3_vs_v7_protocol_v2(
             "No overlapping held-out exposure rootnames across v3 and v7 runs."
         )
 
-    anchor_v3 = (
-        v3_runs[reference_method]
-        if reference_method in v3_runs
-        else next(iter(v3_runs.values()))
-    )
+    anchor_v3 = v3_runs[snr_ref] if snr_ref in v3_runs else next(iter(v3_runs.values()))
     rmap = readout_by_root or {}
 
     data_items: list[ExposureDatum] = []
@@ -226,12 +232,12 @@ def score_v3_vs_v7_protocol_v2(
     for root in roots:
         ref = anchor_v3[root]
         rmode, has_rare = rmap.get(root, ("UNKNOWN", False))
-        # Frozen common SNR reference: use reference_method's model if v3, else anchor_v3 model
-        if reference_method in v3_runs:
-            ref_model = v3_runs[reference_method][root].model
-            ref_sigma = v3_runs[reference_method][root].sigma
+        # Frozen common SNR reference: the SNR method's model (v3 or v7)
+        if snr_ref in v3_runs:
+            ref_model = v3_runs[snr_ref][root].model
+            ref_sigma = v3_runs[snr_ref][root].sigma
         else:
-            raw_r = v7_predictions[reference_method][root]
+            raw_r = v7_predictions[snr_ref][root]
             mp_r = (
                 raw_r
                 if isinstance(raw_r, MethodPrediction)
@@ -335,6 +341,7 @@ def score_v3_vs_v7_protocol_v2(
     return {
         "bridge": "onesky_v3_vs_v7_protocol_v2",
         "reference_method": reference_method,
+        "snr_reference_method": snr_ref,
         "methods": all_method_names,
         "n_common_exposures": len(roots),
         "common_roots": roots,
@@ -428,6 +435,11 @@ def main() -> None:
     )
     ap.add_argument("--ref", default="", help="Reference baseline method label.")
     ap.add_argument(
+        "--snr-ref",
+        default="",
+        help="Method fixing the SNR classes (default: --ref).",
+    )
+    ap.add_argument(
         "--splits",
         default="",
         help="Optional Protocol v2 splits JSON for readout-mode flags.",
@@ -463,6 +475,7 @@ def main() -> None:
         reference_method=ref,
         readout_by_root=readout_by_root,
         n_boot=a.n_boot,
+        snr_reference_method=a.snr_ref or None,
     )
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w") as f:

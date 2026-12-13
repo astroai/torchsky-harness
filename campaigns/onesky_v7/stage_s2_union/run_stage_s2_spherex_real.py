@@ -42,8 +42,8 @@ for _p in (str(_HERE), str(_P2_DIR), str(_T1_DIR), str(_T2_DIR), str(_T3_DIR)):
 
 from audit_headers_s2 import SMACS_DEC0_DEG, SMACS_RA0_DEG  # noqa: E402
 from real_loader import register_exposures_xcorr  # noqa: E402
-from rest_frame_spectra import RestFrameSpectralModel  # noqa: E402
 from run_stage_s2_union import crop_exposure_around_sky  # noqa: E402
+from smacs_templates import make_smacs_four_latent_spectral_model  # noqa: E402,F401
 from space_loaders import SpherexExposureBundle, load_space_exposure  # noqa: E402
 from spherex_joint_operator import (  # noqa: E402
     fit_joint_broadband_and_spherex_lvf,
@@ -56,129 +56,6 @@ from stage1_solver import (  # noqa: E402
     Stage1Config,
     run_stage1_solver,
 )
-
-
-def make_smacs_four_latent_spectral_model(
-    dtype: torch.dtype = torch.float64,
-    device: str = "cpu",
-) -> RestFrameSpectralModel:
-    """Physically motivated 4-latent rest-frame comb spanning UV through MIRI (0.20-10 um rest):
-    - Latent 0: Old elliptical / BCG stellar population (4000 A break + 1.6 um H- bump)
-    - Latent 1: Star-forming galaxy (blue UV/optical continuum + [OII]/[OIII]/Ha/Pa-a lines)
-    - Latent 2: Dusty / PAH mid-IR galaxy (red continuum + 3.3 / 6.2 / 7.7 um PAH bumps)
-    - Latent 3: Foreground stellar Rayleigh-Jeans continuum (peaks 0.5-0.9 um, drops to mid-IR)
-    """
-    # Comb centers [um]: 6 broad continuum nodes + 4 narrow emission lines + 3 PAH mid-IR features
-    centers_um = [
-        0.25,
-        0.45,
-        0.75,
-        1.25,
-        1.65,
-        2.60,
-        4.50,
-        0.3727,  # [OII]
-        0.5007,  # [OIII]
-        0.6563,  # H-alpha
-        1.8751,  # Pa-alpha
-        3.30,  # PAH 3.3 um
-        7.70,  # PAH 7.7 um
-    ]
-    widths_ln = [
-        0.35,
-        0.32,
-        0.32,
-        0.30,
-        0.26,
-        0.38,
-        0.45,
-        0.014,
-        0.014,
-        0.014,
-        0.016,
-        0.055,
-        0.095,
-    ]
-    comb_c = torch.tensor([math.log(c) for c in centers_um], dtype=dtype)
-    comb_w = torch.tensor(widths_ln, dtype=dtype)
-    # Non-negative relative comb weights per latent (normalized by softmax inside model)
-    w_lat = torch.tensor(
-        [
-            # L0: Elliptical / BCG (strong 1.25-1.65 um stellar bump, very weak UV/lines)
-            [
-                0.01,
-                0.08,
-                0.20,
-                0.28,
-                0.30,
-                0.09,
-                0.02,
-                0.002,
-                0.002,
-                0.003,
-                0.003,
-                0.005,
-                0.005,
-            ],
-            # L1: Star-forming galaxy (blue continuum + strong emission lines)
-            [
-                0.18,
-                0.20,
-                0.14,
-                0.08,
-                0.06,
-                0.04,
-                0.02,
-                0.05,
-                0.08,
-                0.10,
-                0.03,
-                0.01,
-                0.01,
-            ],
-            # L2: Dusty / PAH mid-IR emitter
-            [
-                0.01,
-                0.03,
-                0.08,
-                0.12,
-                0.14,
-                0.16,
-                0.14,
-                0.005,
-                0.005,
-                0.02,
-                0.02,
-                0.10,
-                0.17,
-            ],
-            # L3: Foreground star (peaks 0.45-0.75 um, smooth Rayleigh-Jeans decline into IR)
-            [
-                0.06,
-                0.28,
-                0.34,
-                0.18,
-                0.09,
-                0.03,
-                0.01,
-                0.001,
-                0.001,
-                0.002,
-                0.002,
-                0.002,
-                0.002,
-            ],
-        ],
-        dtype=dtype,
-    )
-    return RestFrameSpectralModel(
-        n_latents=4,
-        comb_centers_ln=comb_c,
-        comb_widths_ln=comb_w,
-        init_latent_logits=torch.log(w_lat.clamp(min=1e-6)),
-        dtype=dtype,
-        device=device,
-    )
 
 
 def mask_exposure_to_sky_box(exp: ExposureSpec, half_arcsec: float) -> ExposureSpec:
@@ -214,31 +91,31 @@ def select_top_flux_atoms(atoms: SkyAtoms, max_atoms: int) -> SkyAtoms:
     )
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(
-        description="Real SMACS 0723 JWST broadband + spatially-varying SPHEREx LVF spectral deblending."
-    )
-    ap.add_argument("--splits", required=True, help="splits_s2_SMACS_UNION.json")
-    ap.add_argument(
-        "--psflib-dir", default="/arc/projects/astroai/torchsky/calib/psflib/v1"
-    )
-    ap.add_argument("--ra0", type=float, default=SMACS_RA0_DEG)
-    ap.add_argument("--dec0", type=float, default=SMACS_DEC0_DEG)
-    ap.add_argument("--half-arcsec", type=float, default=16.0)
-    ap.add_argument("--max-bb-per-filter", type=int, default=3)
-    ap.add_argument("--max-spx-per-det", type=int, default=8)
-    ap.add_argument("--max-spx-tune-per-det", type=int, default=3)
-    ap.add_argument("--max-atoms", type=int, default=18)
-    ap.add_argument("--device", default="cuda")
-    ap.add_argument("--out", required=True)
-    a = ap.parse_args()
+def load_s2_spherex_inputs(
+    sp: dict[str, Any],
+    *,
+    ra0: float,
+    dec0: float,
+    half_arcsec: float,
+    psflib: str | None,
+    bb_margin_arcsec: float = 0.0,
+    max_bb_per_filter: int,
+    max_spx_per_det: int,
+    max_spx_tune_per_det: int,
+) -> tuple[
+    list[tuple[ExposureSpec, str]],
+    list[ExposureSpec],
+    list[ExposureSpec],
+    list[SpherexExposureBundle],
+    list[SpherexExposureBundle],
+]:
+    """Load the SMACS core cutouts of one split file: JWST/MIRI train broadband (with filter names), the same
+    as Stage-One inputs, unseen F200W tune, SPHEREx LVF train and tune (masked to the JWST-pinned box).
 
-    t_all = time.perf_counter()
-    sp = json.loads(Path(a.splits).read_text())
+    `bb_margin_arcsec` widens the broadband cutouts beyond the scored box, so Stage One also pins the sources
+    just outside it whose light reaches the box's SPHEREx pixels; the SPHEREx masks keep `half_arcsec`."""
     tr_set = set(sp["splits"]["train"])
     tu_set = set(sp["splits"]["tune"])
-    psflib = a.psflib_dir if os.path.isdir(a.psflib_dir) else None
-
     obs_bb_specs = [
         ("NIRCAM", "F090W"),
         ("NIRCAM", "F150W"),
@@ -263,8 +140,8 @@ def main() -> None:
                 continue
             loaded = load_space_exposure(
                 r["path"],
-                ra0_deg=a.ra0,
-                dec0_deg=a.dec0,
+                ra0_deg=ra0,
+                dec0_deg=dec0,
                 chip_extver=int(r.get("chip_extver", 1)),
                 psflib_dir=psflib,
                 band_idx=bidx,
@@ -272,7 +149,10 @@ def main() -> None:
                 store_dtype="float32",
             )
             cropped = crop_exposure_around_sky(
-                loaded, ra_deg=a.ra0, dec_deg=a.dec0, half_arcsec=a.half_arcsec
+                loaded,
+                ra_deg=ra0,
+                dec_deg=dec0,
+                half_arcsec=half_arcsec + bb_margin_arcsec,
             )
             if (
                 isinstance(cropped, ExposureSpec)
@@ -284,7 +164,7 @@ def main() -> None:
     bb_train: list[tuple[ExposureSpec, str]] = []
     stage1_exps: list[ExposureSpec] = []
     for fi, (inst, filt) in enumerate(obs_bb_specs):
-        loaded_f = _load_bb(inst, filt, tr_set, fi, a.max_bb_per_filter)
+        loaded_f = _load_bb(inst, filt, tr_set, fi, max_bb_per_filter)
         for e in loaded_f:
             bb_train.append((e, filt))
             stage1_exps.append(e)
@@ -302,8 +182,8 @@ def main() -> None:
                 continue
             loaded = load_space_exposure(
                 r["path"],
-                ra0_deg=a.ra0,
-                dec0_deg=a.dec0,
+                ra0_deg=ra0,
+                dec0_deg=dec0,
                 band_idx=0,
                 unit_key=str(sp["exposure_unit"].get(r["rootname"], r["rootname"])),
                 store_dtype="float32",
@@ -313,21 +193,96 @@ def main() -> None:
             # Crop to 16x16 (~+-48") for clean FFT padding, then mask strictly to JWST-pinned box!
             cropped = crop_exposure_around_sky(
                 loaded,
-                ra_deg=a.ra0,
-                dec_deg=a.dec0,
-                half_arcsec=max(48.0, a.half_arcsec + 24.0),
+                ra_deg=ra0,
+                dec_deg=dec0,
+                half_arcsec=max(48.0, half_arcsec + 24.0),
                 min_pixels=12,
             )
             if not isinstance(cropped, SpherexExposureBundle):
                 continue
-            mask_exposure_to_sky_box(cropped.exposure, half_arcsec=a.half_arcsec - 1.5)
+            mask_exposure_to_sky_box(cropped.exposure, half_arcsec=half_arcsec - 1.5)
             if int(np.sum(cropped.exposure.mask)) >= 8:
                 out.append(cropped)
                 counts[f] = counts.get(f, 0) + 1
         return out
 
-    spx_train = _load_spx(tr_set, a.max_spx_per_det)
-    spx_tune = _load_spx(tu_set, a.max_spx_tune_per_det)
+    spx_train = _load_spx(tr_set, max_spx_per_det)
+    spx_tune = _load_spx(tu_set, max_spx_tune_per_det)
+    return bb_train, stage1_exps, bb_held_f200, spx_train, spx_tune
+
+
+def register_and_pin(
+    stage1_exps: list[ExposureSpec],
+    bb_held: list[ExposureSpec],
+    *,
+    max_atoms: int,
+    device: str,
+    max_rounds: int = 6,
+    max_births_per_round: int | None = 64,
+) -> tuple[Any, Any, SkyAtoms]:
+    """Register the sharp broadband exposures (held-out ones too) and pin the brightest atoms by Stage One
+    (`max_births_per_round=None`: no cap, the criterion stops births; defaults are the 28 Nov settings)."""
+    # 1. Register sharp broadband exposures (including held-out F200W) to ref_idx=0
+    reg_bb = register_exposures_xcorr(
+        stage1_exps + bb_held,
+        ref_idx=0,
+        search_radius_arcsec=2.5,
+        grid_pix_arcsec=0.063,
+        device=device,
+    )
+
+    # 2. Pin sub-pixel positions & shapes from sharp JWST Stage-One (zero catalogue prior!)
+    cfg_s1 = Stage1Config(
+        k_sigma=6.0,
+        max_rounds=max_rounds,
+        max_births_per_round=max_births_per_round,
+        trial_orders_pix=(8.0, 4.0, 2.0, 1.0, 0.0),
+        enable_exposure_shift=True,
+        allow_anisotropic_cov=True,
+        slide_steps=5,
+        weight_iters=100,
+        dtype="float32",
+        device=device,
+        verbose=True,
+    )
+    res_s1 = run_stage1_solver(stage1_exps, cfg=cfg_s1)
+    pinned = select_top_flux_atoms(res_s1.atoms, max_atoms)
+    return reg_bb, res_s1, pinned
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(
+        description="Real SMACS 0723 JWST broadband + spatially-varying SPHEREx LVF spectral deblending."
+    )
+    ap.add_argument("--splits", required=True, help="splits_s2_SMACS_UNION.json")
+    ap.add_argument(
+        "--psflib-dir", default="/arc/projects/astroai/torchsky/calib/psflib/v1"
+    )
+    ap.add_argument("--ra0", type=float, default=SMACS_RA0_DEG)
+    ap.add_argument("--dec0", type=float, default=SMACS_DEC0_DEG)
+    ap.add_argument("--half-arcsec", type=float, default=16.0)
+    ap.add_argument("--max-bb-per-filter", type=int, default=3)
+    ap.add_argument("--max-spx-per-det", type=int, default=8)
+    ap.add_argument("--max-spx-tune-per-det", type=int, default=3)
+    ap.add_argument("--max-atoms", type=int, default=18)
+    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+
+    t_all = time.perf_counter()
+    sp = json.loads(Path(a.splits).read_text())
+    psflib = a.psflib_dir if os.path.isdir(a.psflib_dir) else None
+
+    bb_train, stage1_exps, bb_held_f200, spx_train, spx_tune = load_s2_spherex_inputs(
+        sp,
+        ra0=a.ra0,
+        dec0=a.dec0,
+        half_arcsec=a.half_arcsec,
+        psflib=psflib,
+        max_bb_per_filter=a.max_bb_per_filter,
+        max_spx_per_det=a.max_spx_per_det,
+        max_spx_tune_per_det=a.max_spx_tune_per_det,
+    )
     print(
         f"[s2_spherex] Loaded {len(bb_train)} JWST/MIRI train + {len(bb_held_f200)} unseen F200W tune "
         f"+ {len(spx_train)} SPHEREx train + {len(spx_tune)} SPHEREx tune cutouts",
@@ -336,31 +291,9 @@ def main() -> None:
     if not stage1_exps or not spx_train:
         raise SystemExit("Insufficient overlapping JWST or SPHEREx cutouts.")
 
-    # 1. Register sharp broadband exposures (including held-out F200W) to ref_idx=0
-    reg_bb = register_exposures_xcorr(
-        stage1_exps + bb_held_f200,
-        ref_idx=0,
-        search_radius_arcsec=2.5,
-        grid_pix_arcsec=0.063,
-        device=a.device,
+    reg_bb, res_s1, pinned = register_and_pin(
+        stage1_exps, bb_held_f200, max_atoms=a.max_atoms, device=a.device
     )
-
-    # 2. Pin sub-pixel positions & shapes from sharp JWST Stage-One (zero catalogue prior!)
-    cfg_s1 = Stage1Config(
-        k_sigma=6.0,
-        max_rounds=6,
-        max_births_per_round=64,
-        trial_orders_pix=(8.0, 4.0, 2.0, 1.0, 0.0),
-        enable_exposure_shift=True,
-        allow_anisotropic_cov=True,
-        slide_steps=5,
-        weight_iters=100,
-        dtype="float32",
-        device=a.device,
-        verbose=True,
-    )
-    res_s1 = run_stage1_solver(stage1_exps, cfg=cfg_s1)
-    pinned = select_top_flux_atoms(res_s1.atoms, a.max_atoms)
     print(
         f"[s2_spherex] Stage-1 found {res_s1.atoms.n_atoms} atoms -> kept top {pinned.n_atoms} for joint spectral fit",
         flush=True,

@@ -1,0 +1,460 @@
+"""Frozen hand-typed templates vs learned continuous rest-frame spectra on a simulated blended field.
+
+    pixi run -e test -- python experiments/onesky_v7/test3_spectra/run_sim_learned.py --out /tmp/sim.json
+
+Prints and writes: redshift bias and scatter (cluster members, all galaxies), outliers, held-out chi2 (unseen
+F200W and held-out SPHEREx exposures) for both fits and for the truth.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from typing import Any
+from pathlib import Path
+
+import numpy as np
+import torch
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+from learned_rest_frame import (  # noqa: E402
+    LearnedRestFrameSpectra,
+    cross_fit_anchored,
+    PopulationFitConfig,
+    WhitenedSystem,
+    RobustFluxErrors,
+    estimate_flux_floor,
+    estimate_robust_flux_errors,
+    fit_flux_floor,
+    fit_population,
+    group_model_fluxes,
+    select_roughness,
+    heldout_flux_ratios,
+    profile_nuisance,
+    system_chi2,
+)
+from sim_rest_frame import make_sim_field  # noqa: E402
+from smacs_templates import make_smacs_four_latent_spectral_model  # noqa: E402
+
+
+def redshift_metrics(
+    z_hat: np.ndarray, z_true: np.ndarray, sel: np.ndarray
+) -> dict[str, float]:
+    d = (z_hat[sel] - z_true[sel]) / (1.0 + z_true[sel])
+    if d.size == 0:
+        return {}
+    return {
+        "n": int(d.size),
+        "median_dz": float(np.median(d)),
+        "nmad": float(1.4826 * np.median(np.abs(d - np.median(d)))),
+        "outlier_frac_0p15": float(np.mean(np.abs(d) > 0.15)),
+        "median_abs_dz": float(np.median(np.abs(d))),
+    }
+
+
+def run(args: argparse.Namespace) -> dict:
+    torch.manual_seed(args.seed)
+    sim = make_sim_field(
+        n_atoms=args.n_atoms,
+        n_cluster=args.n_cluster,
+        n_spx_train=args.n_spx,
+        seed=args.seed,
+        n_hidden=args.n_hidden,
+        fit_hidden=args.fit_hidden,
+        bb_shape_error=args.bb_shape_error,
+        bb_snr=args.bb_snr,
+        bb_size_modes=args.bb_size_modes,
+        bb_size_iters=args.bb_size_iters,
+    )
+    if args.bb_size_modes:
+        # each filter's size modes shared by its exposures, profiled exactly (one equation per filter)
+        sim.train = profile_nuisance(sim.train)
+        sim.heldout = profile_nuisance(sim.heldout)
+    kw = dict(ln_lam=sim.ln_lam, d_ln_lam=sim.d_ln_lam, ref_rest=sim.ref_rest)
+    cfg_common = dict(
+        rounds=args.rounds,
+        polish_steps=args.steps,
+        lr_template=args.lr_template,
+        start=args.start,
+        verbose=True,
+    )
+    truth_fit = {
+        "z": torch.as_tensor(sim.z),
+        "tau": torch.as_tensor(sim.tau),
+        "w": torch.as_tensor(sim.w),
+    }
+
+    def system(eps) -> WhitenedSystem:
+        """Training system with a Gaussian floor (number or per-filter dict) or Student-t errors."""
+        if isinstance(eps, RobustFluxErrors):
+            return WhitenedSystem.from_normal_eqs(
+                sim.train,
+                sim.d_ln_lam,
+                discrepancy=args.discrepancy,
+                flux_sd=eps.sd(),
+            )
+        return WhitenedSystem.from_normal_eqs(
+            sim.train, sim.d_ln_lam, discrepancy=args.discrepancy, flux_floor=eps
+        )
+
+    floors: dict[str, Any] = {}
+    floor_traces: dict[str, list] = {}
+    mode = args.flux_floor
+    robust = args.flux_nu > 0
+    estimate = (
+        (lambda *a, **k: estimate_robust_flux_errors(*a, nu=args.flux_nu, **k))
+        if robust
+        else estimate_flux_floor
+    )
+    if mode in ("ml", "ml-arm"):
+        hand0 = make_smacs_four_latent_spectral_model()
+        floors["frozen"], floor_traces["frozen"] = estimate(
+            sim.train,
+            lambda s: fit_population(
+                hand0,
+                s,
+                cfg=PopulationFitConfig(learn_templates=False, **cfg_common),
+                **kw,
+            ),
+            hand0,
+            discrepancy=args.discrepancy,
+            **kw,
+        )
+        print("flux floor (ML, frozen)", json.dumps(floor_traces["frozen"]), flush=True)
+    elif mode == "oracle":
+        # the error the shape mismatch actually puts on each filter's fluxes (true spectra): a reference only
+        s0 = system(0.0)
+        floors["frozen"] = fit_flux_floor(
+            sim.train, group_model_fluxes(sim.truth, s0, sim.train, truth_fit, **kw)
+        )
+        print("flux floor (oracle)", json.dumps(floors["frozen"]), flush=True)
+    else:
+        floors["frozen"] = float(mode)
+    tr = system(floors["frozen"])
+    print(f"train rows {tr.L.shape[0]}", flush=True)
+
+    def learned_system(model) -> WhitenedSystem:
+        """The learned arms' training system: under 'ml-arm' the floor is estimated by alternating with
+        fits of the learned model itself (warm-started in place), from the frozen floor; the anchored arm
+        reuses it (anchors fix the gauge, not how closely the spectra can match the fluxes)."""
+        if mode != "ml-arm":
+            return tr
+        if "learned" not in floors:
+            floors["learned"], floor_traces["learned"] = estimate(
+                sim.train,
+                lambda s: fit_population(
+                    model,
+                    s,
+                    cfg=PopulationFitConfig(
+                        learn_templates=True,
+                        gauge=args.gauge,
+                        roughness=args.roughness,
+                        **cfg_common,
+                    ),
+                    **kw,
+                ),
+                model,
+                **(
+                    {}
+                    if args.learned_floor_init == "eps0"
+                    else (
+                        {"init": floors["frozen"]}
+                        if robust
+                        else {"eps0": floors["frozen"]}
+                    )
+                ),
+                discrepancy=args.discrepancy,
+                **kw,
+            )
+            print(
+                "flux floor (ML, learned)",
+                json.dumps(floor_traces["learned"]),
+                flush=True,
+            )
+        return system(floors["learned"])
+
+    free = {}
+    for eq in sim.train + sim.heldout:
+        c, d = free.get(eq.group, (0.0, 0))
+        free[eq.group] = (c + eq.chi2_free, d + eq.dof_free)
+    free_rchi2 = {g: c / d for g, (c, d) in sorted(free.items()) if d > 0}
+    print("free-flux reduced chi2", json.dumps(free_rchi2), flush=True)
+    ho = WhitenedSystem.from_normal_eqs(sim.heldout, sim.d_ln_lam)
+    primary = (
+        sim.is_primary if sim.is_primary is not None else np.ones(len(sim.z), bool)
+    )
+    gal = (
+        ~sim.is_star & primary
+    )  # scored galaxies: fitted faint neighbours are not scored
+
+    def held_chi2(model, fit) -> dict[str, float]:
+        c = system_chi2(model, ho, fit["z"], fit["tau"], fit["w"], **kw).numpy()
+        f200 = np.array([k == "broadband" for k in ho.kinds])
+        ratio = heldout_flux_ratios(model, ho, sim.heldout, fit, **kw)
+        return {
+            "f200w": float(c[f200].sum()),
+            "spherex": float(c[~f200].sum()),
+            "total": float(c.sum()),
+            "f200w_ln_flux_ratio_median": ratio["F200W"]["median_ln_ratio"],
+            "f200w_ln_flux_ratio_nmad": ratio["F200W"]["nmad_ln_ratio"],
+            "f200w_n_ratio": ratio["F200W"]["n"],
+        }
+
+    out: dict = {
+        "config": vars(args),
+        "free_flux_rchi2": free_rchi2,
+        "flux_floor": {
+            k: (v.summary() if isinstance(v, RobustFluxErrors) else v)
+            for k, v in floors.items()
+        },
+        "flux_floor_trace": floor_traces,
+    }
+    out["truth"] = {
+        "heldout_chi2": held_chi2(sim.truth, truth_fit),
+        "train_chi2": float(system_chi2(sim.truth, tr, **truth_fit, **kw).sum()),
+    }
+    if args.roughness_cv and any(a != "frozen" for a in args.arms):
+        # one smoothness weight for both learned arms, by cross-validation over the SPHEREx training exposures
+        # on the learned arms' training system (blind learned model, gauge prior on)
+        cv_sys = learned_system(
+            LearnedRestFrameSpectra.from_templates(
+                make_smacs_four_latent_spectral_model()
+            )
+        )
+        args.roughness, out["roughness_cv"] = select_roughness(
+            lambda: LearnedRestFrameSpectra.from_templates(
+                make_smacs_four_latent_spectral_model()
+            ),
+            cv_sys,
+            args.roughness_cv,
+            cfg=PopulationFitConfig(
+                learn_templates=True, gauge=args.gauge, **cfg_common
+            ),
+            **kw,
+        )
+        print(f"roughness by CV: {args.roughness:g}", flush=True)
+    for label in args.arms:
+        t0 = time.perf_counter()
+        hand = make_smacs_four_latent_spectral_model()
+        learn_cfg = PopulationFitConfig(
+            learn_templates=True,
+            gauge=args.gauge,
+            roughness=args.roughness,
+            **cfg_common,
+        )
+        arm_sys = tr
+        if label == "frozen":
+            model = hand
+            fit = fit_population(
+                model,
+                tr,
+                cfg=PopulationFitConfig(learn_templates=False, **cfg_common),
+                **kw,
+            )
+        elif label == "oracle":
+            # the true templates, frozen: what the population fit reaches when the spectra are right
+            model = sim.truth
+            fit = fit_population(
+                model,
+                tr,
+                cfg=PopulationFitConfig(learn_templates=False, **cfg_common),
+                **kw,
+            )
+        elif label in ("learned", "learned_field"):
+            param = "field" if label == "learned_field" else "direct"
+            model = LearnedRestFrameSpectra.from_templates(hand, parameterization=param)
+            arm_sys = learned_system(model)
+            fit = fit_population(model, arm_sys, cfg=learn_cfg, **kw)
+        elif label == "learned_anchored":
+            # spec-z known for a random fraction of the galaxies; gauge fixed by cross-fitted anchors
+            rng = np.random.default_rng(args.seed + 1)
+            gidx = np.flatnonzero(gal)
+            known = rng.choice(
+                gidx, int(round(args.known_frac * gidx.size)), replace=False
+            )
+            known_z = {int(i): float(sim.z[i]) for i in known}
+            arm_sys = learned_system(
+                LearnedRestFrameSpectra.from_templates(
+                    make_smacs_four_latent_spectral_model()
+                )
+            )
+            cf = cross_fit_anchored(
+                lambda: LearnedRestFrameSpectra.from_templates(
+                    make_smacs_four_latent_spectral_model()
+                ),
+                arm_sys,
+                known_z,
+                cfg=PopulationFitConfig(
+                    learn_templates=True,
+                    gauge=0.0,
+                    roughness=args.roughness,
+                    **cfg_common,
+                ),
+                **kw,
+            )
+            # held-out and train chi2 from refits of every atom without any anchor on each fold's learned
+            # templates (fold means), so no arm's scores use spec-z; redshifts scored on the never-anchored folds
+            refits = [
+                fit_population(
+                    f["model"],
+                    arm_sys,
+                    cfg=PopulationFitConfig(learn_templates=False, **cfg_common),
+                    **kw,
+                )
+                for f in cf["fits"]
+            ]
+            fit = dict(refits[0])
+            fit["history"] = cf["fits"][0]["history"]
+            fit["chi2_train_total"] = float(
+                np.mean([r["chi2_train_total"] for r in refits])
+            )
+            model = cf["fits"][0]["model"]
+            ho_folds = [held_chi2(f["model"], r) for f, r in zip(cf["fits"], refits)]
+            zh = cf["z"].numpy()
+            scored = np.zeros(len(zh), bool)
+            scored[known] = True
+            out[label] = {
+                "cluster_scored": redshift_metrics(zh, sim.z, sim.is_cluster & scored),
+                "galaxies_scored": redshift_metrics(zh, sim.z, gal & scored),
+                "galaxies_unknown": redshift_metrics(zh, sim.z, gal & ~scored),
+            }
+        else:
+            raise ValueError(label)
+        zh = fit["z"].numpy() if label != "learned_anchored" else zh
+        S_tr = system_chi2(model, arm_sys, fit["z"], fit["tau"], fit["w"], **kw).numpy()
+        bb_tr = np.array([k == "broadband" for k in arm_sys.kinds])
+        out.setdefault(label, {}).update(
+            {
+                "cluster": redshift_metrics(zh, sim.z, sim.is_cluster),
+                "galaxies": redshift_metrics(zh, sim.z, gal),
+                "stars_median_z": float(np.median(zh[sim.is_star]))
+                if sim.is_star.any()
+                else None,
+                "train_chi2": fit["chi2_train_total"],
+                "train_chi2_split": {
+                    "broadband": float(S_tr[bb_tr].sum()),
+                    "spherex": float(S_tr[~bb_tr].sum()),
+                },
+                "heldout_chi2": (
+                    {k: float(np.mean([h[k] for h in ho_folds])) for k in ho_folds[0]}
+                    if label == "learned_anchored"
+                    else held_chi2(model, fit)
+                ),
+                "history": fit["history"],
+                "wall_s": time.perf_counter() - t0,
+            }
+        )
+        show = {k: v for k, v in out[label].items() if k not in ("history", "wall_s")}
+        print(label, json.dumps(show), flush=True)
+    print("truth", json.dumps(out["truth"]), flush=True)
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--n-atoms", type=int, default=30)
+    ap.add_argument("--n-cluster", type=int, default=12)
+    ap.add_argument("--n-spx", type=int, default=48)
+    ap.add_argument(
+        "--n-hidden",
+        type=int,
+        default=0,
+        help="faint neighbours whose light is in every exposure",
+    )
+    ap.add_argument(
+        "--fit-hidden",
+        action="store_true",
+        help="fit the neighbours too (default: left out of the fitted atoms)",
+    )
+    ap.add_argument("--rounds", type=int, default=4)
+    ap.add_argument(
+        "--start",
+        choices=["zero", "deblended"],
+        default="zero",
+        help="where the population fit starts: every atom at zero flux (the first sweep fits each against the "
+        "others' current fluxes), or every atom from its own deblended fluxes with all neighbours free",
+    )
+    ap.add_argument("--steps", type=int, default=250)
+    ap.add_argument("--gauge", type=float, default=10.0)
+    ap.add_argument("--roughness", type=float, default=1.0)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--known-frac", type=float, default=0.5)
+    ap.add_argument("--lr-template", type=float, default=0.05)
+    ap.add_argument(
+        "--arms", nargs="+", default=["frozen", "learned", "learned_anchored"]
+    )
+    ap.add_argument(
+        "--bb-shape-error",
+        type=float,
+        default=0.0,
+        help="scatter of the galaxies' size-wavelength gradients the fitted columns miss",
+    )
+    ap.add_argument(
+        "--bb-snr",
+        type=float,
+        default=60.0,
+        help="peak SNR of a median source in a broadband exposure",
+    )
+    ap.add_argument(
+        "--discrepancy",
+        action="store_true",
+        help="weigh each filter / instrument by its free-flux reduced chi2",
+    )
+    ap.add_argument(
+        "--flux-floor",
+        default="0",
+        help="fractional broadband flux error per filter marginalised in the training likelihood: "
+        "a number; 'ml' (maximum likelihood alternated with frozen-template fits, every arm); 'ml-arm' "
+        "(learned arms estimate their own by alternating with learned fits); 'oracle' (from the true "
+        "spectra: a reference)",
+    )
+    ap.add_argument(
+        "--flux-nu",
+        type=float,
+        default=0.0,
+        help="> 0: Student-t flux errors per atom with this many degrees of freedom (with --flux-floor ml or "
+        "ml-arm), instead of one Gaussian scale per filter",
+    )
+    ap.add_argument(
+        "--roughness-cv",
+        type=float,
+        nargs="*",
+        default=[],
+        help="choose the learned arms' roughness from these values by 2-fold CV over SPHEREx training exposures",
+    )
+    ap.add_argument(
+        "--learned-floor-init",
+        choices=("frozen", "eps0"),
+        default="frozen",
+        help="ml-arm: start the learned arms' floor estimate from the frozen arm's floor, or from the default "
+        "eps0 (0.1) as the frozen arm does: the frozen floor also absorbs the hand templates' mismatch",
+    )
+    ap.add_argument(
+        "--bb-size-modes",
+        type=int,
+        default=0,
+        choices=(0, 1, 2),
+        help="per-atom size modes (derivatives of the profile in ln size, this order) profiled per filter: "
+        "a scene model that fits each atom's size in every filter",
+    )
+    ap.add_argument(
+        "--bb-size-iters",
+        type=int,
+        default=0,
+        help="Gauss-Newton steps that refit each atom's size per filter before the size modes are taken "
+        "(template-free scene-model fit; needs --bb-size-modes)",
+    )
+    ap.add_argument("--out", default="")
+    a = ap.parse_args()
+    res = run(a)
+    if a.out:
+        Path(a.out).write_text(json.dumps(res, indent=1, default=float))
+
+
+if __name__ == "__main__":
+    main()

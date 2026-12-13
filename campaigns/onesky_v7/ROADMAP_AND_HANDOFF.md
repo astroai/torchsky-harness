@@ -99,3 +99,311 @@ canfar logs wtzr9ugo | tail -n 20
    - Verified live: **Euclid DR1-Foundation** already has `1,330` calibrated frames on COSMOS (`464 VIS`, `288 Y`, `289 J`, `289 H`) to pair with COSMOS-Web JWST, HST ACS, Spitzer, SPHEREx, Chandra/XMM, and VLA/MeerKAT radio visibilities (`InterferometerF6`).
 8. **Public `torchsky` Upstream Candidate (User Review Required):**
    - `pixel_integration="quadrature"` in public `torchsky/src/torchsky/scene/gaussians.py` (`8,000×` more accurate at $\sigma = 0.5$ px, `60 passed`, `typecheck` + `api-manifest-check` clean, zero One Sky jargon) remains uncommitted on `torchsky` `main` awaiting user review/PR approval.
+
+---
+
+## 5. Learned Continuous Rest-Frame Spectra (2 Dec 2026, roadmap item 2)
+
+Code: `test3_spectra/learned_rest_frame.py` (model, exact whitened likelihood, batched exact small NNLS,
+coordinate sweep, population fit, shift gauge, cross-fitted anchors), `test3_spectra/sim_rest_frame.py`,
+`test3_spectra/run_sim_learned.py`, `test3_spectra/smacs_templates.py` (the hand-typed four templates, moved
+unchanged), `stage_s2_union/run_stage_s2_spherex_learned.py` (real SMACS runner), `stage_s2_union/specz_xmatch.py`
+(NED spec-z matched with xmatcher), launcher `stage_s2_union/run_stage_s2_spherex_learned_v1.sh`, staging
+`stage_s2_union/stage_s2_learned_scripts.sh`.
+
+Simulated blended field (30 atoms, 12 at z = 0.39, 10 broadband + 48 SPHEREx train, held-out F200W + 12
+SPHEREx; truth old-population bump at 1.6 um; `run_sim_learned.py --rounds 3-4 --steps 200-400`):
+
+| Arm | cluster median dz/(1+z) | galaxies NMAD | held-out chi2 (truth 400) |
+|---|---:|---:|---:|
+| frozen hand templates | +0.454 | 0.31 | 49,315 |
+| learned, blind (shift-gauge prior) | +0.411 | 0.28 | 10,586 |
+| learned, true z for every atom (oracle) | n/a | n/a | 1,303 |
+| learned, spec-z anchors, 2-fold cross-fit, scored out of fold | +0.005 | 0.036 | 8,777 |
+
+Findings: (1) template learning works when redshifts are pinned (oracle). (2) Blind learning fits the data
+far better but keeps the redshift bias: a template shifted in ln(lambda) trades exactly against ln(1+z) for
+continuum-dominated sources, so the data alone cannot fix it. (3) With anchors, letting every atom shape the
+templates from the start locks in a self-consistent wrong-z mode (unanchored members sat at z ~ 0.96 using a
+star + old-population mix, with lower chi2 than at the true z). Learning the templates from anchored atoms
+only for the first `anchor_warmup = 2` rounds removes it. Atoms with no spec-z in either fold remain poorly
+constrained in this small simulation (median -0.15, 46 % outliers): more atoms and anchors per template needed.
+
+Real run: not submitted yet. `run_stage_s2_spherex_learned_v1.sh` runs frozen / learned / learned_anchored
+(direct parameterisation) then learned / learned_anchored with the neural-field parameterisation, 48 atoms,
+16 SPHEREx train cutouts per detector, one 40 GB MIG slice.
+
+### 5.1 First real SMACS run (job b1dkzgr5, 3 Dec 2026): negative
+
+`run_stage_s2_spherex_learned_v1.sh` at 76b8b9b on an H100 MIG 3g.47gb slice (queued ~14 h, ran 12:04-12:29Z, rc=0 both
+passes). Stage One found 325 atoms (329 in the field pass), 48 kept, 18 with a NED spec-z within 0.8". Train: 15
+broadband + 96 SPHEREx; held out: 24 SPHEREx tune, 3 unseen F200W. Output
+`/arc/projects/astroai/torchsky/onesky/v7/stage_s2_spherex_learned_v1/{direct,field}.json`.
+
+Held-out median reduced chi2 (null = constant background) and spec-z (n / median |dz|/(1+z) / NMAD / outliers > 0.15):
+
+| Arm | SPHEREx tune (null 9.39) | F200W (null 1475) | train chi2 | galaxies | cluster |
+|---|---:|---:|---:|---|---|
+| frozen | 3.78 | 756 | 4.13e8 | 14 / 0.144 / 0.083 / 0.57 | 9 / 0.171 / 0.043 / 0.56 |
+| learned (direct) | 6.45 | 1144 | 3.94e8 | 14 / 0.398 / 0.254 / 0.93 | 9 / 0.302 / 0.256 / 0.89 |
+| learned_anchored (direct) | 3.96 | 1869 | 3.94e8 | 14 / 0.320 / 0.694 / 0.64 | 9 / 0.277 / 0.385 / 0.56 |
+| learned (field) | 6.33 | 1059 | 4.07e8 | 14 / 0.706 / 0.438 / 0.86 | 9 / 0.729 / 0.166 / 0.89 |
+| learned_anchored (field) | 7.43 | 761 | 4.07e8 | 14 / 0.280 / 0.332 / 0.79 | 9 / 0.307 / 0.337 / 0.78 |
+
+Reading: the frozen templates win every held-out test. Learning lowers train chi2 by ~5 % and loses out of sample.
+Every arm is far from the noise (F200W reduced chi2 ~ 750, train chi2 4e8): the model misses most of the light.
+Likely cause (inference, not yet checked): 277 of 325 Stage-One atoms are left out of the spectral fit, so their
+light (blended into every 6" SPHEREx pixel) projects onto the 48 kept atoms, and the learned templates bend to
+absorb it. Stage One also hit its 64-birth cap every round, some rounds ending "weights-not-converged". The field
+arm's polish is not monotone (fold 0 round 1: 4.16e8 -> 4.78e8). Learning spectra is only meaningful once the
+scene model reaches the noise; next: all Stage-One atoms in the spectral system (or the left-out atoms' light as a
+fixed nuisance), a train-fit gate against the noise before any template learning, keep-best/line-search in polish.
+
+### 5.2 v2 changes and the faint-neighbour simulation (3 Dec 2026)
+
+v2 (`run_stage_s2_spherex_learned_v2.sh`, commits 4be32b0, fca7cdb; staged at
+`onesky/scripts/v7/s2_learned_v2/`, not yet submitted): every Stage-One atom in the spectral fit, broadband
+cutouts 8" beyond the scored box, Stage One without birth cap (12 rounds), 8 population rounds, polish with
+cosine decay and keep-best, normal equations rendered and reduced on the GPU (`normal_eq_torch`, parity-tested),
+Stage One's own pixel chi2 and every arm's train-pixel chi2 in the output.
+
+Simulation (`run_sim_learned.py --n-hidden 120 [--fit-hidden]`): the 30 scored sources of section 5 plus 120
+neighbours a decade fainter. Cluster: out-of-fold anchored members (n = 6); galaxies: scored anchored galaxies
+(n = 14), median dz/(1+z) / NMAD / outliers > 0.15. Held-out whitened chi2 has a different constant per field.
+
+| Field | Arm | cluster | galaxies | held-out (truth) |
+|---|---|---|---|---:|
+| no neighbours | frozen | +0.454 / 0.013 | +0.252 / 0.309 / 0.63 | 49,558 (400) |
+| no neighbours | anchored | +0.027 / 0.062 | -0.001 / 0.023 / 0.14 | 2,597 (400) |
+| neighbours left out | frozen | +0.451 / 0.042 | +0.197 / 0.337 / 0.59 | 44,229 (4,429) |
+| neighbours left out | anchored | +0.099 / 0.156 | +0.002 / 0.020 / 0.14 | 16,330 (4,429) |
+| neighbours fitted, 4 rounds | anchored | +0.080 / 0.142 | +0.013 / 0.113 / 0.36 | 24,546 (690) |
+| neighbours fitted, 8 rounds | frozen | +0.465 / 0.017 | +0.196 / 0.360 / 0.59 | 50,815 (690) |
+| neighbours fitted, 8 rounds | anchored | +0.081 / 0.143 | +0.010 / 0.110 / 0.36 | 19,539 (690) |
+
+Reading: left-out neighbours degrade the anchored fit (cluster bias x4, held-out x6) but learning still beats
+the frozen templates, so they do not explain the full real-data reversal of 5.1. Fitting the neighbours with free
+redshifts does not restore the clean result: 8 rounds bring the train chi2 to the noise (3,824 and 2,998 per fold
+vs truth 3,118; 4 rounds leave 118 of 150 atoms moving), yet the 120 free faint spectra trade light with the
+bright sources inside the 6" SPHEREx pixels. Next, if v2 confirms: a population prior on the faint atoms'
+(z, tau, w) (shrinkage to the distribution of the well-measured atoms) instead of free values. The v2 Stage-One
+chi2 tells whether the real gap is the scene model (PSF, morphology) rather than the spectra.
+
+### 5.3 Review fixes (4 Dec 2026, commit 3db9a43)
+
+An external review of the learned-spectra code led to: measured JWST throughputs (`stage_s2_union/filter_curves/`,
+read with `torchsky.filter_profiles`; band fluxes move up to 5 % from the top-hats); projected polish steps on a
+Fisher flux scale (zero-weight atoms come back, z stays in bounds); one forward pass instead of a model deepcopy
+per step; anchored atoms try only the distinct tau values; the anchored arm's held-out and pixel scores from
+spec-z-free refits of each fold (fold means). The blind arm's shift gauge holding the hand-typed feature
+positions is kept and documented: it is a control, not a candidate.
+
+Simulation without neighbours, same seed, after the fixes (cluster bias / NMAD, scored galaxies bias / NMAD /
+outliers, held-out total; the anchored held-out now comes from the stricter spec-z-free refits):
+
+| Arm | before | after |
+|---|---|---|
+| frozen | +0.454 / 0.013; +0.252 / 0.309 / 0.63; 49,558 | +0.455 / 0.015; +0.251 / 0.337 / 0.59; 47,501 |
+| learned | +0.405 / 0.113; +0.250 / 0.264 / 0.70; 10,497 | +0.418 / 0.076; +0.235 / 0.316 / 0.67; 7,938 |
+| learned_anchored | +0.027 / 0.062; -0.001 / 0.023 / 0.14; 2,597 | +0.014 / 0.026; +0.000 / 0.010 / 0.21; 3,161 |
+
+Wall time per arm fell 2.3-2.8x (anchored 2,004 s -> 836 s on 4 CPU threads).
+
+### 5.4 v2 on real SMACS (job nrfkijbk, 5 Dec 2026): failed, no results
+
+Submitted 16:06Z from 8705bf4, started 16:19Z on an H100 NVL MIG 3g.47gb slice. Without a birth cap Stage One
+never settled: 12 rounds, 3,200 atoms at the end (v1: 325), every round "weights-not-converged", round 12 born
+2,781 and removed 3,318 (1,992 births undone). Median broadband reduced chi2 of Stage One's own fit: 321, so the
+scene model (PSF, shapes) is far from the noise on JWST pixels whatever the spectra. The direct pass then ran
+out of GPU memory building the broadband normal equations for 3,200 atoms (columns 30 GB plus 6 GB chunk
+copies); the field pass would fail the same way.
+
+v3 (`run_stage_s2_spherex_learned_v3.sh`): v1's 64-birth cap, 12 rounds for the 2.25x larger broadband area,
+every kept atom in the spectral fit, and `normal_eq_torch` bounds its memory before allocating (columns in host
+memory when they would take more than half of the free GPU memory, pixel chunks sized to a 2 GB work budget).
+
+### 5.5 v3 on real SMACS (job wj94ewef, 6 Dec 2026): ran, still negative
+
+1cc745b, 12:05-13:11Z on an H100 NVL MIG 3g.47gb slice, rc=0 both passes, measured filter curves. Stage One:
+64-birth cap hit every round, stopped at the 12-round limit still adding ~20 atoms per round; 464 atoms (field
+pass 469), all fitted, 36 with a NED spec-z. Stage One's own median broadband reduced chi2: 360. Normal
+equations 104 s for 8.8k rows.
+
+Median reduced pixel chi2 (null = constant background), held-out (24 SPHEREx tune, 3 unseen F200W) and train,
+and spec-z (n / median |dz|/(1+z) / NMAD / outliers > 0.15). Anchored arm: held-out from spec-z-free refits
+(fold means); spec-z out of fold (refits in brackets).
+
+| Arm | SPHEREx held (null 9.39) | F200W held (null 1172) | SPHEREx train (8.47) | bb train (618) | galaxies | cluster |
+|---|---:|---:|---:|---:|---|---|
+| frozen | 4.02 | 870 | 4.97 | 353 | 31 / 0.167 / 0.266 / 0.74 | 17 / 0.169 / 0.054 / 0.88 |
+| learned (direct) | 4.43 | 3,341 | 6.02 | 351 | 31 / 0.385 / 0.379 / 0.77 | 17 / 0.407 / 0.457 / 0.82 |
+| anchored (direct) | 5.88 | 9,654 | 5.87 | 351 | 31 / 0.283 / 0.406 / 0.65 (0.235 / 0.390 / 0.61) | 17 / 0.297 / 0.501 / 0.59 (0.233 / 0.387 / 0.53) |
+| learned (field) | 5.95 | 2,262 | 6.27 | 342 | 33 / 0.508 / 0.642 / 0.85 | 17 / 0.655 / 0.768 / 0.88 |
+| anchored (field) | 6.24 | 93,419 | 5.96 | 342 | 33 / 0.220 / 0.583 / 0.82 (0.199 / 0.456 / 0.70) | 17 / 0.619 / 0.592 / 0.82 (0.392 / 0.549 / 0.65) |
+
+Reading. Fitting every atom did not change the verdict: learned spectra lower the whitened train chi2 by 4 %
+(8.55e8 -> 8.18e8) while the SPHEREx train pixels get worse (4.97 -> 6.0) and the unseen F200W predictions blow
+up (3-80x the null). The JWST pixels sit at reduced chi2 ~350 in every arm, Stage One included: the scene model
+(PSF, shapes) misses most of the JWST signal, and with pixel-noise weights the JWST rows dominate the whitened
+chi2 ~70x more than the SPHEREx rows. The learned templates then fit the band-to-band flux errors that the wrong
+morphology leaves in each JWST band, and nothing in training constrains 1.67-2.42 um observed (between F150W
+and F277W, SPHEREx only), where F200W sits. Frozen cluster redshifts are tight but offset (NMAD 0.054, median
+|dz| 0.169): the hand-template bias of section 5, as in simulation.
+
+Next (proposed): (1) model-discrepancy likelihood: a per-exposure variance scale s_e estimated by maximum
+likelihood (Stage One's reduced chi2 per exposure) dividing each exposure's whitened rows, so JWST and SPHEREx
+weigh by their actual residual scatter; test first in simulation with a deliberate PSF/shape mismatch in the
+broadband columns (reproduce the F200W blow-up, show the scale removes it). (2) Hold out a band that training
+brackets (e.g. F277W with F200W in training) so the held-out test probes interpolation, not the gap.
+(3) Stage One's broadband chi2 of ~360 is the bottleneck for every arm: PSF and morphology work (exposure_fit,
+PSF threads) decides how far this formulation can go on JWST.
+
+### 5.6 Model discrepancy: a marginalised flux floor per filter (6 Dec 2026, commit 17d1b2e and after)
+
+Simulation first (`test3_spectra/run_sim_learned.py --bb-shape-error 0.6 --bb-snr 600`): 30 blended atoms
+(12 cluster members at z = 0.39, 3 stars), two exposures per broadband filter, galaxy sizes that change with
+wavelength in the broadband data (r = r_2um exp(g ln(lambda / 2 um)), g ~ N(0, 0.6)) while the fitted columns
+keep the 2 um size. Free-flux reduced chi2 per filter: F090W 387, F150W 70, F277W 75, F444W 235, F1000W 786,
+unseen F200W 1.1 (no mismatch at 2 um): the SMACS regime (Stage One ~360). Every arm's unseen-F200W chi2 is
+then 10^3-10^4 x the truth's (872), as on real data.
+
+Two remedies:
+
+- `WhitenedSystem.from_normal_eqs(discrepancy=True)`: each filter / instrument's pixel variances scaled by its
+  pooled free-flux reduced chi2 (ML, floored at 1). Helps a little; flux biases stay hundreds of sigma.
+- `flux_floor`: every atom's flux in filter g is off by delta ~ N(0, (eps_g f_n)^2), the same in every exposure
+  of g (a morphology error does not average down over dithers). The filter's exposures are merged exactly and
+  delta is marginalised in closed form (Woodbury: G' = (G^-1 + D)^-1 without inverting G). eps_g by maximum
+  likelihood (`fit_flux_floor`: exact Gaussian marginal in the whitened coordinates, 1-D in ln eps), alternated
+  with fits (`estimate_flux_floor`); `ml-arm`: frozen alternates with frozen fits, the learned arms with
+  learned fits, the anchored arm reuses the learned eps. New held-out score `heldout_flux_ratios`:
+  ln(model / free flux) of the unseen filter's atoms at S/N >= 20, which the morphology misfit cannot swamp.
+
+Held-out whitened chi2 (truth: SPHEREx 362 on 359 rows, F200W 872), F200W flux-ratio NMAD, cluster median dz
+(all 12, out of fold for anchored), galaxies NMAD / outliers > 0.15; one seed:
+
+| Likelihood | Arm | SPHEREx held | F200W held | F200W flux NMAD | cluster dz | galaxies |
+|---|---|---:|---:|---:|---:|---|
+| pixel noise | frozen | 10,671 | 8.06e6 | | +0.453 | 0.227 / 0.56 |
+| | learned | 3,905 | 6.58e6 | | +0.324 | 0.315 / 0.59 |
+| | anchored | 9,707 | 3.81e6 | | +0.035 | 0.106 / 0.26 |
+| discrepancy scale | frozen | 8,614 | 6.73e6 | | +0.451 | 0.198 / 0.52 |
+| | anchored | 2,308 | 1.21e6 | | +0.088 | 0.023 / 0.26 |
+| floor, eps from frozen | frozen | 2,805 | 2.35e6 | 0.218 | +0.058 | 0.135 / 0.41 |
+| | learned | 3,082 | 2.02e6 | | +0.224 | 0.225 / 0.56 |
+| | anchored | 2,307 | 1.72e6 | | +0.017 | 0.084 / 0.44 |
+| floor, eps per arm (`ml-arm`) | learned | 2,312 | 7.41e5 | 0.108 | +0.261 | 0.452 / 0.74 |
+| | anchored | **2,216** | 1.39e6 | **0.101** | **-0.015** | **0.024 / 0.22** |
+| floor, true eps (reference) | frozen | 3,669 | 3.98e6 | 0.163 | +0.139 | 0.304 / 0.52 |
+| | anchored | 2,956 | 6.80e5 | 0.105 | 0.000 | 0.039 / 0.19 |
+
+eps (F090W, F150W, F277W, F444W, F1000W): frozen ML 0.89 / 0.41 / 0.48 / 0.48 / 1.00 (template error
+included), learned ML 0.99 / 0.41 / 0.11 / 0.28 / 0.52, true 0.86 / 0.10 / 0.075 / 0.21 / 1.00. At S/N 6000
+(eps from frozen) the ordering holds: anchored SPHEREx 1,938 vs frozen 2,488, cluster +0.010 vs +0.058.
+
+Reading. The floor is what makes the spectra matter again: frozen templates alone drop their cluster bias from
++0.45 to +0.06 (JWST fluxes no longer outvote SPHEREx), and the anchored learned spectra beat frozen on every
+held-out score (SPHEREx 2,216 vs 2,805, F200W flux scatter 0.10 vs 0.22, cluster -0.015, galaxy NMAD 0.024 vs
+0.135). The blind learned arm stays gauge-biased (section 5). Open: held-out SPHEREx stays ~6x the truth's in
+every arm (likely flux traded between atoms blended in 6" pixels); anchored never-anchored galaxies (13) have
+median |dz| 0.07, outliers 0.31.
+
+v4 on SMACS (`run_stage_s2_spherex_learned_v4.sh`, scripts `onesky/scripts/v7/s2_learned_v4`): v3's settings,
+direct parameterisation, `--flux-floor ml-arm`; awaiting seb's go.
+
+### 5.7 v4 on real SMACS (job ll33e9ik, 8-9 Dec 2026): ran, still negative
+
+6668bf8, `--flux-floor ml-arm`, direct parameterisation. Queued ~12 h, ran 06:03-06:43Z on an H100 MIG 3g.47gb
+slice, rc=0 (torchfits 1.4.0, torch 2.14.0, torchsky 0.6.0, xmatcher 0.7.2). Stage One: 473 atoms, all fitted,
+not converged after 12 rounds, median broadband reduced chi2 338; 40 atoms with a NED spec-z. Training has 101
+exposures (v3: 111) because the floor merges each filter's 3 exposures into one equation (96 SPHEREx + 5).
+
+Free-flux reduced chi2 per filter: F090W 53, F150W 117, F277W 734, F444W 322, F1000W 5.2. SPHEREx dof_free is 0
+in every exposure (473 atoms, ~25 valid 6.2" pixels per cutout: the free fit is saturated, not a bug).
+
+ML flux floor (F090W, F150W, F277W, F444W, F1000W): frozen 0.85 / 1.00 / 0.77 / 0.68 / 0.56, learned
+0.68 / 0.89 / 0.58 / 0.50 / 0.40.
+
+| Arm | SPHEREx held (null 9.39) | F200W held (null 1172) | SPHEREx train | bb train | F200W ln(model/free) med / NMAD | galaxies | cluster |
+|---|---:|---:|---:|---:|---|---|---|
+| frozen | **2.14** | 1,484 | 2.13 | 552 | -0.64 / 1.70 | 34 / 0.311 / 0.300 / 0.79 | 19 / 0.304 / 0.299 / 0.74 |
+| learned | 2.68 | 1.42e6 | 1.41 | 386 | +0.50 / 2.63 | 34 / 0.447 / 0.987 / 0.91 | 19 / 1.220 / 0.276 / 0.95 |
+| anchored | 2.40 | 2.92e6 | 1.50 | 373 | -0.17 / 2.57 | 34 / 0.248 / 0.449 / 0.76 (refit 0.335 / 0.586 / 0.82) | 19 / 0.248 / 0.746 / 0.79 (refit 0.551 / 0.867 / 0.84) |
+
+Spec-z columns: n / median |dz|/(1+z) / NMAD / outliers > 0.15.
+
+Reading. The likelihood is now calibrated (frozen whitened train chi2 8,555 on ~4.8k rows) and held-out SPHEREx
+improves in every arm (frozen 4.02 -> 2.14), but the ML floors of 40-100 % throw away almost all JWST flux
+information: redshifts rest on SPHEREx alone (473 atoms in 6" pixels), get worse than v3, and nothing pins the
+spectra between F150W and F277W, so the learned arms predict F200W 10^3x worse than the null. Learned spectra
+also overfit SPHEREx (train 1.41 vs held 2.68; frozen 2.13 / 2.14): with the priors now weighing, roughness 1.0
+is too weak.
+
+Why the floor is so large: one Gaussian fractional error per filter must cover the worst-modelled atoms
+(extended or mis-split galaxies, off by factors) as well as the compact ones the scene model fits; the ML scale
+is set by the tail. The F200W free fluxes carry the same morphology errors, so the flux-ratio score is
+confounded on SMACS too (frozen NMAD 1.7, vs 0.22 in simulation).
+
+Next (proposed): (1) a heavy-tailed flux error per atom and filter (Gaussian scale mixture / Student-t, EM:
+per-atom latent variance scales, each M-step an exact Woodbury marginal as now), so well-fitted atoms keep their
+JWST information and outliers lose theirs; flux reference from the model, not the blended free flux. Test in
+simulation with a fraction of atoms mis-split by factors. (2) Roughness / template smoothness chosen by K-fold
+cross-validation over SPHEREx training exposures (the tune split stays for scoring). (3) The scene model (PSF,
+morphology: F277W free-flux chi2 734) remains the bottleneck for any use of the JWST fluxes.
+
+### 5.8 v4 reproduced in simulation; scene-model and optimizer fixes (9 Dec 2026)
+
+Simulation at SMACS density (`run_sim_learned.py --n-atoms 130 --n-cluster 20 --rounds 8 --bb-snr 600
+--bb-shape-error 0.6`): 130 atoms, 20 at z = 0.39, 48 SPHEREx train exposures, held-out F200W + SPHEREx;
+the galaxies' size-wavelength gradients scatter by 0.6 beyond what the fitted columns hold, so every filter's
+fluxes carry morphology errors as on SMACS. It reproduces v4: ML floors of 40-100 %, frozen beats learned.
+
+1. Student-t flux errors per atom and filter (8ea8489): refuted. The errors are broad morphology errors in
+   most atoms, not a tail of outliers, so a heavy-tailed scale mixture leaves them in.
+2. Scene model. Shape modes per atom and broadband filter (`--shape-modes shift cov size2`, e94dac9):
+   position, intrinsic covariance and second-order size, rendered through the exposure PSF, shared by the
+   filter's exposures and profiled exactly (Schur complement), carrying no flux. Then a Gauss-Newton refit of
+   each atom's own shape per filter before the modes (`--shape-iters`, 9728c11b; template-free, a step that
+   worsens the filter's fit is undone). Free-flux reduced chi2 per filter drops to ~1 (F1000W 14, from 442).
+3. No flux floor. With modes on, an ML floor still climbs to ~100 %: it absorbs the hand templates' mismatch,
+   not the scene's. Roughness 1.0 is negligible against the data.
+4. Optimizer fault. With the true spectra (oracle) the population fit stalled at 26x the truth's chi2 with
+   19 % of galaxies at wrong redshifts. Every fit started all atoms at zero, and the Gauss-Seidel sweep let the
+   first atom of a blend take the blend's light at the blend's redshift; no single-atom move undoes that.
+   Fix: `deblended_start` (`PopulationFitConfig.start = "deblended"`, `--start deblended` in both runners).
+   Each atom starts from the exact optimum over the (z, tau) grid and w >= 0 of its own marginal free fluxes
+   in every exposure, all neighbours free (`marginal_free_fluxes`: fhat_e = G_e^-1 b_e, precision
+   1 / [G_e^-1]_nn; zero for atoms an exposure cannot see or separate). **Every earlier comparison, simulated
+   and real (v1-v4), used the zero start, so its verdict on learned vs frozen is confounded.**
+
+SMACS-density simulation, shape modes, no floor, 8 rounds (rows marked "modes" lack the Gauss-Newton refit):
+
+| Arm | start | train chi2 | held F200W chi2 | held SPHEREx chi2 | F200W ln ratio NMAD | galaxies NMAD / outliers | cluster median dz |
+|---|---|---:|---:|---:|---:|---|---:|
+| truth | | 13,335 | 118 | 369 | 0.002 | | |
+| true spectra (oracle) | zero | 349,385 | 280,134 | 49,969 | 0.018 | 0.016 / 0.19 | +0.006 |
+| true spectra (oracle) | deblended | 7,370 | 42,663 | 7,902 | 0.005 | 0.004 / 0.05 | +0.003 |
+| frozen hand templates | zero | 1,175,727 | 7.77e6 | 131,562 | 0.143 | 0.215 / 0.50 | +0.465 |
+| frozen hand templates | deblended | 638,633 | 7.94e6 | 218,344 | 0.159 | 0.159 / 0.40 | +0.458 |
+| learned, blind | zero, modes | 158,595 | 2.64e7 | 53,242 | 0.409 | 0.329 / 0.54 | +0.409 |
+| learned, blind | deblended | **47,810** | **1.58e6** | **22,110** | **0.111** | 0.154 / 0.42 | +0.445 |
+| learned, anchored | zero, modes | 226,000 | 1.25e7 | 91,394 | 0.219 | 0.191 / 0.40 | +0.153 |
+| learned, anchored | deblended | 44,021 | 2.43e6 | 40,473 | 0.110 | **0.067 / 0.20** | **+0.214** |
+
+The oracle's train chi2 falls below the truth's because each atom's shapes are profiled. Galaxies: 127,
+outliers |dz|/(1+z) > 0.15. Anchored arm: 2-fold cross-fit, half of the galaxies with a spec-z, every z scored
+out of fold; the 63 galaxies never anchored score NMAD 0.071 / 17 % outliers.
+
+Reading. From the deblended start, blind learned spectra beat the hand templates on every held-out score:
+F200W pixel chi2 5x lower, held-out SPHEREx 10x, F200W flux-ratio scatter 0.159 -> 0.111, train chi2 13x.
+Blind redshifts do not improve (shift gauge: cluster +0.445), as in the first simulation of section 5. Anchors
+fix most of it: galaxy scatter 0.159 -> 0.067 and outliers 40 % -> 20 % against the hand templates, at a
+held-out cost of 1.5-2x against blind learning (still 3-5x better than frozen). The cluster's old population
+keeps a +0.21 bias (55 % outliers), worse than the zero-start anchored arm's +0.15; that is the remaining redshift problem. The
+frozen arm's held-out SPHEREx gets worse with the better start (131.6k -> 218k) while its train chi2 halves:
+with misspecified templates a better training optimum need not predict better (open). Learned spectra remain
+37x above the oracle on held-out F200W: template capacity (K = 4) and roughness are the next levers.
+
+v5 (`run_stage_s2_spherex_learned_v5.sh`, scripts `onesky/scripts/v7/s2_learned_v5`): shape modes, 3
+Gauss-Newton shape iterations, no floor, deblended start; frozen / learned / anchored on the v4 atoms setup.
+Submitted 9 Dec 20:2xZ on seb's "launch v5" (3bc9322e): session b4j9x4xm, torchsky-s2-learned-v5, queued.
