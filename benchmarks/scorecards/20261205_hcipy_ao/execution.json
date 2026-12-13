@@ -1,0 +1,1773 @@
+{
+  "passed": true,
+  "subject": {
+    "install_record": {
+      "requested": "/private/tmp/psf-transfer-20261204-032000/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0",
+      "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "4eed86f80c868c33b5505efb4a873658086d74ad4fb7951e94fc9e1579d8012b",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0",
+        "hashes": {
+          "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0"
+        }
+      },
+      "url": "file:///private/tmp/psf-transfer-20261204-032000/torchsky.tar.gz"
+    },
+    "source": {
+      "requested": "/private/tmp/psf-transfer-20261204-032000/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "fitted_dm_gain": 0.7600151313470638,
+  "true_dm_gain": 0.76,
+  "optical_errors": {
+    "torchsky_dft_max_abs": 8.326672684688674e-17,
+    "hcipy_dft_max_abs": 3.7470027081099033e-16,
+    "torchsky_hcipy_max_abs": 3.7470027081099033e-16,
+    "energy_max_abs": 4.440892098500626e-16
+  },
+  "forecast_errors": {
+    "calibrated": {
+      "strehl_at_nominal_center": {
+        "max_abs": 8.565719010977801e-06,
+        "rmse": 3.2943648661411436e-06
+      },
+      "encircled_energy": {
+        "max_abs": 3.529664951484879e-06,
+        "rmse": 7.919074078816164e-07
+      }
+    },
+    "nominal": {
+      "strehl_at_nominal_center": {
+        "max_abs": 0.11521995306541322,
+        "rmse": 0.03932907656488148
+      },
+      "encircled_energy": {
+        "max_abs": 0.048097442124471756,
+        "rmse": 0.00980867472006925
+      }
+    },
+    "open_loop": {
+      "strehl_at_nominal_center": {
+        "max_abs": 0.4465526996333045,
+        "rmse": 0.2701822081192071
+      },
+      "encircled_energy": {
+        "max_abs": 0.1958780214835319,
+        "rmse": 0.07076255953249655
+      }
+    }
+  },
+  "off_axis_forecast_errors": {
+    "calibrated": {
+      "strehl_at_nominal_center": {
+        "max_abs": 8.565719010977801e-06,
+        "rmse": 3.260124770636559e-06
+      },
+      "encircled_energy": {
+        "max_abs": 3.529664951484879e-06,
+        "rmse": 7.824065764615901e-07
+      }
+    },
+    "nominal": {
+      "strehl_at_nominal_center": {
+        "max_abs": 0.11521995306541322,
+        "rmse": 0.04309517962388226
+      },
+      "encircled_energy": {
+        "max_abs": 0.048097442124471756,
+        "rmse": 0.01053994345376079
+      }
+    },
+    "open_loop": {
+      "strehl_at_nominal_center": {
+        "max_abs": 0.44031612783744584,
+        "rmse": 0.25394199110413157
+      },
+      "encircled_energy": {
+        "max_abs": 0.18886326849933377,
+        "rmse": 0.06726555893264184
+      }
+    }
+  },
+  "trials": [
+    {
+      "seed": 22001,
+      "wavelength_m": 1.65e-06,
+      "field_angle_xy_arcsec": [
+        0.0,
+        0.0
+      ],
+      "torchsky_dft_max_abs": 8.326672684688674e-17,
+      "hcipy_dft_max_abs": 2.983724378680108e-16,
+      "torchsky_hcipy_max_abs": 2.7755575615628914e-16,
+      "energy_max_abs": 4.440892098500626e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.717805381859215,
+          "encircled_energy": [
+            0.41303251656947887,
+            0.593703046375033,
+            0.7797740274704905,
+            0.9017963165073548
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.7178053818592149,
+          "encircled_energy": [
+            0.4130325165694789,
+            0.5937030463750335,
+            0.7797740274704907,
+            0.9017963165073548
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.7178053818592146,
+          "encircled_energy": [
+            0.4130325165694787,
+            0.5937030463750329,
+            0.7797740274704903,
+            0.9017963165073546
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.7178089877427908,
+          "encircled_energy": [
+            0.41303435475092126,
+            0.5937039583036325,
+            0.7797739166588621,
+            0.901796294193058
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.7519918866908817,
+          "encircled_energy": [
+            0.4310383628969072,
+            0.6031114334367396,
+            0.7754697671938942,
+            0.9011558904873698
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.3987531496517688,
+          "encircled_energy": [
+            0.25053703566050556,
+            0.49555155955741287,
+            0.7547821645324178,
+            0.8995546296593335
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22001,
+      "wavelength_m": 1.65e-06,
+      "field_angle_xy_arcsec": [
+        -2.714010608514426,
+        5.428021217028852
+      ],
+      "torchsky_dft_max_abs": 2.7755575615628914e-17,
+      "hcipy_dft_max_abs": 2.498001805406602e-16,
+      "torchsky_hcipy_max_abs": 2.42861286636753e-16,
+      "energy_max_abs": 4.440892098500626e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.6747058368599449,
+          "encircled_energy": [
+            0.39204067170724466,
+            0.5795792116742825,
+            0.7724643164028954,
+            0.9034963768054554
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.6747058368599449,
+          "encircled_energy": [
+            0.39204067170724466,
+            0.5795792116742828,
+            0.7724643164028955,
+            0.9034963768054556
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.6747058368599449,
+          "encircled_energy": [
+            0.39204067170724466,
+            0.5795792116742825,
+            0.7724643164028954,
+            0.9034963768054554
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.6747095748805323,
+          "encircled_energy": [
+            0.39204252665079387,
+            0.5795799923021446,
+            0.7724642278630639,
+            0.9034963667482453
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.7128571795526845,
+          "encircled_energy": [
+            0.41115330206907846,
+            0.5869252762776047,
+            0.7684360758686283,
+            0.9030473567214704
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.3694107512290916,
+          "encircled_energy": [
+            0.23725693882303747,
+            0.48731631410729725,
+            0.7459193563879045,
+            0.9005953422480071
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22001,
+      "wavelength_m": 1.65e-06,
+      "field_angle_xy_arcsec": [
+        16.284063651086555,
+        -10.856042434057704
+      ],
+      "torchsky_dft_max_abs": 1.3877787807814457e-17,
+      "hcipy_dft_max_abs": 2.7755575615628914e-16,
+      "torchsky_hcipy_max_abs": 2.914335439641036e-16,
+      "energy_max_abs": 4.440892098500626e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.68181825451878,
+          "encircled_energy": [
+            0.39247143059536294,
+            0.5853934490936115,
+            0.7801694426961563,
+            0.90396572363601
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.6818182545187809,
+          "encircled_energy": [
+            0.3924714305953634,
+            0.5853934490936121,
+            0.7801694426961567,
+            0.9039657236360104
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.68181825451878,
+          "encircled_energy": [
+            0.39247143059536294,
+            0.5853934490936115,
+            0.7801694426961563,
+            0.9039657236360101
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.6818206453353494,
+          "encircled_energy": [
+            0.3924729018970292,
+            0.5853948349885311,
+            0.780169565995045,
+            0.9039657392375811
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.6977451204654932,
+          "encircled_energy": [
+            0.4052020572372017,
+            0.6027133556894626,
+            0.7795753099046852,
+            0.9038213478010473
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.40318514703915315,
+          "encircled_energy": [
+            0.24473891204530604,
+            0.47964893652594814,
+            0.7437659100612323,
+            0.8996070555489994
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22001,
+      "wavelength_m": 1.65e-06,
+      "field_angle_xy_arcsec": [
+        18.998074259600983,
+        24.426095476629833
+      ],
+      "torchsky_dft_max_abs": 2.7755575615628914e-17,
+      "hcipy_dft_max_abs": 3.3306690738754696e-16,
+      "torchsky_hcipy_max_abs": 3.3306690738754696e-16,
+      "energy_max_abs": 2.220446049250313e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.6203245133064879,
+          "encircled_energy": [
+            0.38030931026544246,
+            0.61778057457213,
+            0.7807464016593619,
+            0.9020815230609585
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.6203245133064887,
+          "encircled_energy": [
+            0.3803093102654429,
+            0.6177805745721301,
+            0.7807464016593622,
+            0.9020815230609588
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.6203245133064876,
+          "encircled_energy": [
+            0.38030931026544246,
+            0.6177805745721299,
+            0.7807464016593619,
+            0.9020815230609586
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.6203241542576842,
+          "encircled_energy": [
+            0.38030914426183926,
+            0.6177802772776159,
+            0.7807458663034881,
+            0.902081474127018
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.5959063799198137,
+          "encircled_energy": [
+            0.36803574321747945,
+            0.6074943771728318,
+            0.7702780979504954,
+            0.9007999221298557
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.467248753689672,
+          "encircled_energy": [
+            0.2997221466654218,
+            0.5749422847942438,
+            0.7839669425847728,
+            0.9006755728533737
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22001,
+      "wavelength_m": 2.2e-06,
+      "field_angle_xy_arcsec": [
+        0.0,
+        0.0
+      ],
+      "torchsky_dft_max_abs": 2.7755575615628914e-17,
+      "hcipy_dft_max_abs": 3.400058012914542e-16,
+      "torchsky_hcipy_max_abs": 3.191891195797325e-16,
+      "energy_max_abs": 4.440892098500626e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.8302652204924057,
+          "encircled_energy": [
+            0.1544585200232454,
+            0.628308875188505,
+            0.7462973972238993,
+            0.872089303807541
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.8302652204924054,
+          "encircled_energy": [
+            0.15445852002324534,
+            0.6283088751885052,
+            0.7462973972238995,
+            0.8720893038075411
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.8302652204924056,
+          "encircled_energy": [
+            0.15445852002324537,
+            0.6283088751885049,
+            0.7462973972238993,
+            0.8720893038075409
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.8302675552609237,
+          "encircled_energy": [
+            0.15445895437227145,
+            0.6283102334692774,
+            0.7462973935978682,
+            0.8720892203011934
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.8521450468313795,
+          "encircled_energy": [
+            0.15852893693493925,
+            0.6416796366589839,
+            0.7442453328772412,
+            0.8706208327533258
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.5974657482290303,
+          "encircled_energy": [
+            0.11114963382581082,
+            0.494679396066965,
+            0.719866142169563,
+            0.8744292306965717
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22001,
+      "wavelength_m": 2.2e-06,
+      "field_angle_xy_arcsec": [
+        -2.714010608514426,
+        5.428021217028852
+      ],
+      "torchsky_dft_max_abs": 5.551115123125783e-17,
+      "hcipy_dft_max_abs": 2.983724378680108e-16,
+      "torchsky_hcipy_max_abs": 2.983724378680108e-16,
+      "energy_max_abs": 2.220446049250313e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.8016018546178652,
+          "encircled_energy": [
+            0.14912612627412433,
+            0.6118284413751682,
+            0.7390948112712212,
+            0.8734804973157517
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.8016018546178652,
+          "encircled_energy": [
+            0.14912612627412433,
+            0.6118284413751685,
+            0.7390948112712215,
+            0.8734804973157517
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.8016018546178655,
+          "encircled_energy": [
+            0.1491261262741244,
+            0.6118284413751682,
+            0.7390948112712212,
+            0.8734804973157517
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.8016043696340533,
+          "encircled_energy": [
+            0.14912659415555388,
+            0.6118298396656743,
+            0.7390947608386687,
+            0.8734804257081246
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.8270350697285914,
+          "encircled_energy": [
+            0.15385759842118815,
+            0.62619053137637,
+            0.7362147423679829,
+            0.8721687005536223
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.5690260149238116,
+          "encircled_energy": [
+            0.10585884359666611,
+            0.4804508238507299,
+            0.7139897792272007,
+            0.8749775497142701
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22001,
+      "wavelength_m": 2.2e-06,
+      "field_angle_xy_arcsec": [
+        16.284063651086555,
+        -10.856042434057704
+      ],
+      "torchsky_dft_max_abs": 2.7755575615628914e-17,
+      "hcipy_dft_max_abs": 3.3306690738754696e-16,
+      "torchsky_hcipy_max_abs": 3.3306690738754696e-16,
+      "energy_max_abs": 2.220446049250313e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.8065874859877028,
+          "encircled_energy": [
+            0.15005362898501698,
+            0.6087248149348332,
+            0.7559295041423,
+            0.8730417003385762
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.8065874859877035,
+          "encircled_energy": [
+            0.1500536289850171,
+            0.6087248149348337,
+            0.7559295041423002,
+            0.873041700338576
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.8065874859877027,
+          "encircled_energy": [
+            0.15005362898501695,
+            0.6087248149348332,
+            0.7559295041422999,
+            0.8730417003385761
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.8065890573688114,
+          "encircled_energy": [
+            0.15005392131714704,
+            0.6087261470694484,
+            0.7559296499549637,
+            0.8730416078964727
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.81674815032938,
+          "encircled_energy": [
+            0.1519438697634247,
+            0.6219934242557829,
+            0.7562490411954086,
+            0.8713882677072189
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.603808844797355,
+          "encircled_energy": [
+            0.11232967278700794,
+            0.4779225371076876,
+            0.7244744466305887,
+            0.8749979082768109
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22001,
+      "wavelength_m": 2.2e-06,
+      "field_angle_xy_arcsec": [
+        18.998074259600983,
+        24.426095476629833
+      ],
+      "torchsky_dft_max_abs": 4.163336342344337e-17,
+      "hcipy_dft_max_abs": 3.3306690738754696e-16,
+      "torchsky_hcipy_max_abs": 3.3306690738754696e-16,
+      "energy_max_abs": 4.440892098500626e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.7650227335297979,
+          "encircled_energy": [
+            0.14232112376701805,
+            0.6092133083715252,
+            0.7549301268890886,
+            0.8718549137486037
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.7650227335297981,
+          "encircled_energy": [
+            0.1423211237670181,
+            0.6092133083715255,
+            0.7549301268890886,
+            0.8718549137486036
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.7650227335297977,
+          "encircled_energy": [
+            0.14232112376701803,
+            0.6092133083715253,
+            0.7549301268890887,
+            0.8718549137486037
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.7650224206454042,
+          "encircled_energy": [
+            0.14232106555952098,
+            0.6092131800058758,
+            0.7549296465608681,
+            0.8718548182240151
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.7465535375597145,
+          "encircled_energy": [
+            0.13888520400891174,
+            0.5994202350212616,
+            0.7457425176996144,
+            0.8701393026414754
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.6520914603998832,
+          "encircled_energy": [
+            0.12131193672478296,
+            0.5412717911202946,
+            0.7585126967299402,
+            0.8747124423913983
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22002,
+      "wavelength_m": 1.65e-06,
+      "field_angle_xy_arcsec": [
+        0.0,
+        0.0
+      ],
+      "torchsky_dft_max_abs": 2.7755575615628914e-17,
+      "hcipy_dft_max_abs": 2.7755575615628914e-16,
+      "torchsky_hcipy_max_abs": 2.7755575615628914e-16,
+      "energy_max_abs": 2.220446049250313e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.791230620437171,
+          "encircled_energy": [
+            0.4567326849457428,
+            0.6487208539823268,
+            0.8209368323780024,
+            0.9192237739202831
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.7912306204371713,
+          "encircled_energy": [
+            0.45673268494574293,
+            0.6487208539823268,
+            0.8209368323780025,
+            0.9192237739202833
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.791230620437171,
+          "encircled_energy": [
+            0.4567326849457428,
+            0.6487208539823268,
+            0.8209368323780025,
+            0.9192237739202831
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.791235884614003,
+          "encircled_energy": [
+            0.4567347157082954,
+            0.6487207078758388,
+            0.8209370102391249,
+            0.9192237849983274
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.8157943489508322,
+          "encircled_energy": [
+            0.4656456854249356,
+            0.6478149781561886,
+            0.8221907798384385,
+            0.9192726500177995
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.34467792080386644,
+          "encircled_energy": [
+            0.2608546634622109,
+            0.6012484170067642,
+            0.7877658610725775,
+            0.9164336639041073
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22002,
+      "wavelength_m": 1.65e-06,
+      "field_angle_xy_arcsec": [
+        -2.714010608514426,
+        5.428021217028852
+      ],
+      "torchsky_dft_max_abs": 5.551115123125783e-17,
+      "hcipy_dft_max_abs": 2.914335439641036e-16,
+      "torchsky_hcipy_max_abs": 2.636779683484747e-16,
+      "energy_max_abs": 4.440892098500626e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.7840337881235397,
+          "encircled_energy": [
+            0.4515772281695416,
+            0.64235107715803,
+            0.8170129483079428,
+            0.9183712412697693
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.7840337881235397,
+          "encircled_energy": [
+            0.4515772281695416,
+            0.6423510771580297,
+            0.8170129483079425,
+            0.9183712412697693
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.7840337881235394,
+          "encircled_energy": [
+            0.4515772281695416,
+            0.6423510771580299,
+            0.8170129483079428,
+            0.9183712412697693
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.7840369395908842,
+          "encircled_energy": [
+            0.45157834231506366,
+            0.6423507570771637,
+            0.8170130548623493,
+            0.9183712376782954
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.7739066779644658,
+          "encircled_energy": [
+            0.44531259354679553,
+            0.6382797059346766,
+            0.8174065618037509,
+            0.9181206353114275
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.3437176602860939,
+          "encircled_energy": [
+            0.26271395967020783,
+            0.6119763302481043,
+            0.7929891548128059,
+            0.9163060578429272
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22002,
+      "wavelength_m": 1.65e-06,
+      "field_angle_xy_arcsec": [
+        16.284063651086555,
+        -10.856042434057704
+      ],
+      "torchsky_dft_max_abs": 2.7755575615628914e-17,
+      "hcipy_dft_max_abs": 2.636779683484747e-16,
+      "torchsky_hcipy_max_abs": 2.7755575615628914e-16,
+      "energy_max_abs": 2.220446049250313e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.5359421182720652,
+          "encircled_energy": [
+            0.33749896326591466,
+            0.6182553159935535,
+            0.8060455708126867,
+            0.9148412541262732
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.5359421182720656,
+          "encircled_energy": [
+            0.3374989632659149,
+            0.6182553159935538,
+            0.8060455708126869,
+            0.9148412541262732
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.5359421182720652,
+          "encircled_energy": [
+            0.33749896326591466,
+            0.6182553159935537,
+            0.8060455708126868,
+            0.9148412541262732
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.5359506839910761,
+          "encircled_energy": [
+            0.33750249293086615,
+            0.6182556055643897,
+            0.8060460005904195,
+            0.9148412406073732
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.6511620713374784,
+          "encircled_energy": [
+            0.3855964053903864,
+            0.6197623476977148,
+            0.81119128073877,
+            0.914417422481284
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.22866844396514785,
+          "encircled_energy": [
+            0.18959882045824833,
+            0.5156824876209894,
+            0.755867843814895,
+            0.9121385600823076
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22002,
+      "wavelength_m": 1.65e-06,
+      "field_angle_xy_arcsec": [
+        18.998074259600983,
+        24.426095476629833
+      ],
+      "torchsky_dft_max_abs": 2.0816681711721685e-17,
+      "hcipy_dft_max_abs": 2.42861286636753e-16,
+      "torchsky_hcipy_max_abs": 2.220446049250313e-16,
+      "energy_max_abs": 0.0,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.6625216210140387,
+          "encircled_energy": [
+            0.3831865637513912,
+            0.5921792434640143,
+            0.8058490598702351,
+            0.9159594544083285
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.6625216210140387,
+          "encircled_energy": [
+            0.3831865637513911,
+            0.5921792434640146,
+            0.8058490598702353,
+            0.9159594544083289
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.6625216210140387,
+          "encircled_energy": [
+            0.3831865637513912,
+            0.5921792434640143,
+            0.805849059870235,
+            0.9159594544083287
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.662521353660275,
+          "encircled_energy": [
+            0.3831861978417348,
+            0.5921792249909074,
+            0.8058488783408823,
+            0.9159594580084158
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.616237097157079,
+          "encircled_energy": [
+            0.3607608236362091,
+            0.5905037468455325,
+            0.8017209380577184,
+            0.9158477321807066
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.39306624760991277,
+          "encircled_energy": [
+            0.2778529238757596,
+            0.5673126975355363,
+            0.7933277940123118,
+            0.914263985141437
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22002,
+      "wavelength_m": 2.2e-06,
+      "field_angle_xy_arcsec": [
+        0.0,
+        0.0
+      ],
+      "torchsky_dft_max_abs": 1.3877787807814457e-17,
+      "hcipy_dft_max_abs": 3.122502256758253e-16,
+      "torchsky_hcipy_max_abs": 3.0531133177191805e-16,
+      "energy_max_abs": 2.220446049250313e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.8767509363952143,
+          "encircled_energy": [
+            0.1631064974446175,
+            0.6620382407744336,
+            0.7730031019326771,
+            0.886009668861896
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.8767509363952147,
+          "encircled_energy": [
+            0.16310649744461758,
+            0.6620382407744336,
+            0.7730031019326769,
+            0.8860096688618959
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.8767509363952143,
+          "encircled_energy": [
+            0.1631064974446175,
+            0.6620382407744336,
+            0.773003101932677,
+            0.8860096688618959
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.8767542033814908,
+          "encircled_energy": [
+            0.1631071052189199,
+            0.6620394523079829,
+            0.7730033273747169,
+            0.8860096266326808
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.8919435758526837,
+          "encircled_energy": [
+            0.16593286249993774,
+            0.6686640030840829,
+            0.774678787271873,
+            0.8857202390779226
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.5121523451377319,
+          "encircled_energy": [
+            0.09527834155150187,
+            0.5131307676784573,
+            0.7442300966393315,
+            0.8881303877505959
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22002,
+      "wavelength_m": 2.2e-06,
+      "field_angle_xy_arcsec": [
+        -2.714010608514426,
+        5.428021217028852
+      ],
+      "torchsky_dft_max_abs": 2.7755575615628914e-17,
+      "hcipy_dft_max_abs": 3.191891195797325e-16,
+      "torchsky_hcipy_max_abs": 3.191891195797325e-16,
+      "energy_max_abs": 2.220446049250313e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.8716393376165383,
+          "encircled_energy": [
+            0.1621555603671392,
+            0.6564871899649408,
+            0.7720192038987167,
+            0.8845643239875494
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.8716393376165387,
+          "encircled_energy": [
+            0.16215556036713927,
+            0.6564871899649409,
+            0.7720192038987168,
+            0.8845643239875496
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.8716393376165384,
+          "encircled_energy": [
+            0.16215556036713924,
+            0.6564871899649409,
+            0.7720192038987168,
+            0.8845643239875494
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.8716413197299328,
+          "encircled_energy": [
+            0.16215592910991425,
+            0.6564878543256123,
+            0.7720193435857574,
+            0.8845642973681882
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.8660668998506723,
+          "encircled_energy": [
+            0.16111889103667293,
+            0.6541191886617033,
+            0.7723739340347185,
+            0.884531282800576
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.5275465846691668,
+          "encircled_energy": [
+            0.0981422113080823,
+            0.5220151426980573,
+            0.749386969986968,
+            0.8866460850236035
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22002,
+      "wavelength_m": 2.2e-06,
+      "field_angle_xy_arcsec": [
+        16.284063651086555,
+        -10.856042434057704
+      ],
+      "torchsky_dft_max_abs": 2.7755575615628914e-17,
+      "hcipy_dft_max_abs": 2.914335439641036e-16,
+      "torchsky_hcipy_max_abs": 3.191891195797325e-16,
+      "energy_max_abs": 2.220446049250313e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.7024089380654955,
+          "encircled_energy": [
+            0.13067275654441105,
+            0.579100702469029,
+            0.7647374818196048,
+            0.884289528787561
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.7024089380654962,
+          "encircled_energy": [
+            0.13067275654441116,
+            0.5791007024690292,
+            0.7647374818196049,
+            0.8842895287875608
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.7024089380654955,
+          "encircled_energy": [
+            0.13067275654441105,
+            0.5791007024690289,
+            0.7647374818196047,
+            0.8842895287875607
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.7024155816423496,
+          "encircled_energy": [
+            0.13067399248326914,
+            0.579103267954304,
+            0.7647378195167295,
+            0.884289419249114
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.7857729920984619,
+          "encircled_energy": [
+            0.14618140136206736,
+            0.612215853475031,
+            0.7669243516204443,
+            0.8828263072929889
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.3371209668282854,
+          "encircled_energy": [
+            0.06271635173905114,
+            0.4135163921799057,
+            0.7166404744563856,
+            0.8888861847188553
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22002,
+      "wavelength_m": 2.2e-06,
+      "field_angle_xy_arcsec": [
+        18.998074259600983,
+        24.426095476629833
+      ],
+      "torchsky_dft_max_abs": 1.3877787807814457e-17,
+      "hcipy_dft_max_abs": 2.706168622523819e-16,
+      "torchsky_hcipy_max_abs": 2.706168622523819e-16,
+      "energy_max_abs": 4.440892098500626e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.7927223133670079,
+          "encircled_energy": [
+            0.14747421943009278,
+            0.6028006649997419,
+            0.7624193868857289,
+            0.8873130486817895
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.7927223133670078,
+          "encircled_energy": [
+            0.14747421943009276,
+            0.6028006649997419,
+            0.762419386885729,
+            0.8873130486817895
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.7927223133670079,
+          "encircled_energy": [
+            0.14747421943009278,
+            0.6028006649997418,
+            0.7624193868857287,
+            0.8873130486817895
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.7927222354503018,
+          "encircled_energy": [
+            0.1474742049348462,
+            0.6028004470801216,
+            0.7624196567811381,
+            0.8873129921167426
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.7610063071405124,
+          "encircled_energy": [
+            0.14157392725612072,
+            0.5883229782854074,
+            0.7644611824612187,
+            0.8866563634756285
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.557782841038919,
+          "encircled_energy": [
+            0.1037672179862442,
+            0.5226172975098846,
+            0.7264290991544653,
+            0.8895572006819442
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22003,
+      "wavelength_m": 1.65e-06,
+      "field_angle_xy_arcsec": [
+        0.0,
+        0.0
+      ],
+      "torchsky_dft_max_abs": 2.7755575615628914e-17,
+      "hcipy_dft_max_abs": 2.983724378680108e-16,
+      "torchsky_hcipy_max_abs": 2.7755575615628914e-16,
+      "energy_max_abs": 2.220446049250313e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.6581175599107074,
+          "encircled_energy": [
+            0.3776305665942078,
+            0.5468605061038327,
+            0.7711824093468846,
+            0.8990933813186197
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.658117559910707,
+          "encircled_energy": [
+            0.3776305665942077,
+            0.546860506103833,
+            0.771182409346885,
+            0.8990933813186199
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.6581175599107073,
+          "encircled_energy": [
+            0.37763056659420774,
+            0.5468605061038327,
+            0.7711824093468846,
+            0.8990933813186197
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.6581205017930214,
+          "encircled_energy": [
+            0.3776320791384651,
+            0.5468609853244215,
+            0.7711821576104444,
+            0.8990933246737636
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.6875839730612583,
+          "encircled_energy": [
+            0.3936887315647635,
+            0.5531898442635796,
+            0.7653831828277531,
+            0.897954428866194
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.3999458285453478,
+          "encircled_energy": [
+            0.2511252192142721,
+            0.506457358710664,
+            0.7651806530553995,
+            0.8997192307881031
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22003,
+      "wavelength_m": 1.65e-06,
+      "field_angle_xy_arcsec": [
+        -2.714010608514426,
+        5.428021217028852
+      ],
+      "torchsky_dft_max_abs": 4.163336342344337e-17,
+      "hcipy_dft_max_abs": 2.983724378680108e-16,
+      "torchsky_hcipy_max_abs": 2.7755575615628914e-16,
+      "energy_max_abs": 2.220446049250313e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.6286955651423736,
+          "encircled_energy": [
+            0.36649008544359907,
+            0.5568574547717156,
+            0.7679982885524028,
+            0.8987099112722168
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.6286955651423731,
+          "encircled_energy": [
+            0.36649008544359885,
+            0.5568574547717158,
+            0.7679982885524028,
+            0.8987099112722168
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.6286955651423733,
+          "encircled_energy": [
+            0.3664900854435989,
+            0.5568574547717153,
+            0.7679982885524027,
+            0.8987099112722166
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.6286996161524255,
+          "encircled_energy": [
+            0.3664920521772792,
+            0.5568578751953078,
+            0.7679980454124202,
+            0.8987098607947903
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.6772174506222254,
+          "encircled_energy": [
+            0.3903544704685672,
+            0.561990762322627,
+            0.7624139139048414,
+            0.8976427345905255
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.3427445132044364,
+          "encircled_energy": [
+            0.22846880438080255,
+            0.5144997508467598,
+            0.7627135530962943,
+            0.8988397852554902
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22003,
+      "wavelength_m": 1.65e-06,
+      "field_angle_xy_arcsec": [
+        16.284063651086555,
+        -10.856042434057704
+      ],
+      "torchsky_dft_max_abs": 2.7755575615628914e-17,
+      "hcipy_dft_max_abs": 2.914335439641036e-16,
+      "torchsky_hcipy_max_abs": 2.914335439641036e-16,
+      "energy_max_abs": 4.440892098500626e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.6819964368456193,
+          "encircled_energy": [
+            0.39824173866897367,
+            0.5915406159620509,
+            0.7838495536189951,
+            0.8956542214113525
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.6819964368456197,
+          "encircled_energy": [
+            0.39824173866897394,
+            0.5915406159620512,
+            0.7838495536189956,
+            0.8956542214113525
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.6819964368456195,
+          "encircled_energy": [
+            0.3982417386689736,
+            0.5915406159620509,
+            0.7838495536189951,
+            0.8956542214113524
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.6819945848372847,
+          "encircled_energy": [
+            0.39824105334938703,
+            0.5915409296851479,
+            0.7838491363865284,
+            0.8956541460943359
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.6356209960696705,
+          "encircled_energy": [
+            0.379386029868351,
+            0.5946646475442188,
+            0.775919730458875,
+            0.8942398689714952
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.589210526997496,
+          "encircled_energy": [
+            0.34812868212922,
+            0.56499268065407,
+            0.7870408193744098,
+            0.8972612659449581
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22003,
+      "wavelength_m": 1.65e-06,
+      "field_angle_xy_arcsec": [
+        18.998074259600983,
+        24.426095476629833
+      ],
+      "torchsky_dft_max_abs": 2.7755575615628914e-17,
+      "hcipy_dft_max_abs": 3.7470027081099033e-16,
+      "torchsky_hcipy_max_abs": 3.7470027081099033e-16,
+      "energy_max_abs": 4.440892098500626e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.5251646111704651,
+          "encircled_energy": [
+            0.33693403379185166,
+            0.6163321313722383,
+            0.7618999095001862,
+            0.8966608216089064
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.5251646111704658,
+          "encircled_energy": [
+            0.33693403379185205,
+            0.6163321313722385,
+            0.7618999095001864,
+            0.8966608216089067
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.5251646111704651,
+          "encircled_energy": [
+            0.33693403379185166,
+            0.6163321313722383,
+            0.7618999095001862,
+            0.8966608216089064
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.5251659122131307,
+          "encircled_energy": [
+            0.33693464609191015,
+            0.6163324113403261,
+            0.7618995970158969,
+            0.8966607436239997
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.5315320051043028,
+          "encircled_energy": [
+            0.3394109591736698,
+            0.6171400543252757,
+            0.7564888882799724,
+            0.895178996303793
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.3528194199076201,
+          "encircled_energy": [
+            0.2508807801262729,
+            0.5678441969505978,
+            0.7685888926367488,
+            0.8981394414925201
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22003,
+      "wavelength_m": 2.2e-06,
+      "field_angle_xy_arcsec": [
+        0.0,
+        0.0
+      ],
+      "torchsky_dft_max_abs": 4.163336342344337e-17,
+      "hcipy_dft_max_abs": 3.0531133177191805e-16,
+      "torchsky_hcipy_max_abs": 3.0531133177191805e-16,
+      "energy_max_abs": 2.220446049250313e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.78984629386997,
+          "encircled_energy": [
+            0.14693917869358328,
+            0.5964899702653449,
+            0.7208380185070113,
+            0.8716891029543181
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.7898462938699699,
+          "encircled_energy": [
+            0.14693917869358325,
+            0.5964899702653449,
+            0.7208380185070116,
+            0.8716891029543183
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.7898462938699699,
+          "encircled_energy": [
+            0.14693917869358325,
+            0.596489970265345,
+            0.7208380185070113,
+            0.8716891029543179
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.789848207961022,
+          "encircled_energy": [
+            0.1469395347818112,
+            0.596490991407174,
+            0.7208378395757462,
+            0.8716889962427633
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.8083725652347526,
+          "encircled_energy": [
+            0.15038571648166052,
+            0.6070110139199497,
+            0.7178598929164177,
+            0.8698531124949052
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.5995292519169249,
+          "encircled_energy": [
+            0.11153351805681073,
+            0.4988105800013951,
+            0.7235186228716817,
+            0.8754158870922685
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22003,
+      "wavelength_m": 2.2e-06,
+      "field_angle_xy_arcsec": [
+        -2.714010608514426,
+        5.428021217028852
+      ],
+      "torchsky_dft_max_abs": 2.7755575615628914e-17,
+      "hcipy_dft_max_abs": 3.3306690738754696e-16,
+      "torchsky_hcipy_max_abs": 3.2612801348363973e-16,
+      "energy_max_abs": 4.440892098500626e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.7700349882360118,
+          "encircled_energy": [
+            0.14325357935445338,
+            0.5924768842977131,
+            0.7259737316739817,
+            0.871197073415976
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.7700349882360112,
+          "encircled_energy": [
+            0.14325357935445326,
+            0.5924768842977131,
+            0.7259737316739818,
+            0.871197073415976
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.7700349882360117,
+          "encircled_energy": [
+            0.14325357935445335,
+            0.592476884297713,
+            0.7259737316739816,
+            0.8711970734159759
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.7700376869386062,
+          "encircled_energy": [
+            0.14325408140801218,
+            0.5924782166429116,
+            0.7259735073308067,
+            0.8711969573455388
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.8015547671472875,
+          "encircled_energy": [
+            0.149117366349178,
+            0.6080813469505078,
+            0.7221814536278317,
+            0.8691985718843003
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.5518180579724898,
+          "encircled_energy": [
+            0.10265755863648371,
+            0.48273841704097853,
+            0.7292301835178896,
+            0.8752609572639822
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22003,
+      "wavelength_m": 2.2e-06,
+      "field_angle_xy_arcsec": [
+        16.284063651086555,
+        -10.856042434057704
+      ],
+      "torchsky_dft_max_abs": 4.163336342344337e-17,
+      "hcipy_dft_max_abs": 3.0531133177191805e-16,
+      "torchsky_hcipy_max_abs": 2.914335439641036e-16,
+      "energy_max_abs": 4.440892098500626e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.8066669251253493,
+          "encircled_energy": [
+            0.1500684074574014,
+            0.6154203949027051,
+            0.7446126811651308,
+            0.8698423158003468
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.8066669251253501,
+          "encircled_energy": [
+            0.15006840745740155,
+            0.6154203949027056,
+            0.7446126811651311,
+            0.8698423158003469
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.8066669251253494,
+          "encircled_energy": [
+            0.15006840745740144,
+            0.6154203949027053,
+            0.744612681165131,
+            0.869842315800347
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.806665700170482,
+          "encircled_energy": [
+            0.15006817957273128,
+            0.6154199551273942,
+            0.7446126628918299,
+            0.8698422099759455
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.7754861885352957,
+          "encircled_energy": [
+            0.1442676942538807,
+            0.6027839012953267,
+            0.7441413138191444,
+            0.8680163762244176
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.7445466753617129,
+          "encircled_energy": [
+            0.1385118570863343,
+            0.5795777698999806,
+            0.74409457921592,
+            0.8736100458340905
+          ]
+        }
+      }
+    },
+    {
+      "seed": 22003,
+      "wavelength_m": 2.2e-06,
+      "field_angle_xy_arcsec": [
+        18.998074259600983,
+        24.426095476629833
+      ],
+      "torchsky_dft_max_abs": 2.7755575615628914e-17,
+      "hcipy_dft_max_abs": 3.7470027081099033e-16,
+      "torchsky_hcipy_max_abs": 3.469446951953614e-16,
+      "energy_max_abs": 4.440892098500626e-16,
+      "methods": {
+        "direct_dft": {
+          "strehl_at_nominal_center": 0.6989165526065435,
+          "encircled_energy": [
+            0.13002305006986967,
+            0.5834974079161392,
+            0.745742769266025,
+            0.8688251716381665
+          ]
+        },
+        "hcipy": {
+          "strehl_at_nominal_center": 0.6989165526065436,
+          "encircled_energy": [
+            0.1300230500698697,
+            0.5834974079161395,
+            0.7457427692660249,
+            0.8688251716381665
+          ]
+        },
+        "torchsky": {
+          "strehl_at_nominal_center": 0.6989165526065434,
+          "encircled_energy": [
+            0.13002305006986964,
+            0.5834974079161391,
+            0.7457427692660249,
+            0.8688251716381664
+          ]
+        },
+        "calibrated": {
+          "strehl_at_nominal_center": 0.6989174678769181,
+          "encircled_energy": [
+            0.13002322034233682,
+            0.5834978236303803,
+            0.7457427392050455,
+            0.8688250617170087
+          ]
+        },
+        "nominal": {
+          "strehl_at_nominal_center": 0.7027320544281704,
+          "encircled_energy": [
+            0.1307328675474282,
+            0.5844038931373841,
+            0.7448869506847842,
+            0.8668994209321417
+          ]
+        },
+        "open_loop": {
+          "strehl_at_nominal_center": 0.560971490609967,
+          "encircled_energy": [
+            0.10436041890742062,
+            0.5119843580171379,
+            0.7419388010939916,
+            0.8725240256302833
+          ]
+        }
+      }
+    }
+  ],
+  "images": {
+    "torchsky": {
+      "unit": "1",
+      "shape": [
+        24,
+        64,
+        64
+      ],
+      "path": "torchsky.npy",
+      "sha256": "eae61ef3095d82ec408338e7410500e8ec84ea2e54410b26a9ba64331ecf1239",
+      "grid_sha256": "2ca7f5f798ab6c60749bb3fbb8a0f83e2ad84d54da4c88e83c847d8ad813ab00"
+    },
+    "hcipy": {
+      "unit": "1",
+      "shape": [
+        24,
+        64,
+        64
+      ],
+      "path": "hcipy.npy",
+      "sha256": "739c8f2abf7ad5ccf703934498a9da31b8cb214d4cada7c6eb3f3c39fb4751fc",
+      "grid_sha256": "2ca7f5f798ab6c60749bb3fbb8a0f83e2ad84d54da4c88e83c847d8ad813ab00"
+    },
+    "direct_dft": {
+      "unit": "1",
+      "shape": [
+        24,
+        64,
+        64
+      ],
+      "path": "direct_dft.npy",
+      "sha256": "9ab87f965005b053722e134bd452a1a90d66828b1fdcb749cd663c079bf7fc29",
+      "grid_sha256": "2ca7f5f798ab6c60749bb3fbb8a0f83e2ad84d54da4c88e83c847d8ad813ab00"
+    }
+  }
+}

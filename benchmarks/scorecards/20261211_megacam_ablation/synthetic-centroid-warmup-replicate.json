@@ -1,0 +1,358 @@
+{
+  "seed": 7711212,
+  "steps": 360,
+  "device": "cpu",
+  "implementation_sha256": "3dc3972de37e1f5d85ebbb240564639c51d83760e3315225fe8ddadccbf5fc4f",
+  "fitter_sha256": "9b01da9f40a3c4de9faf1e0f87adfbc613f7a96ff3fd9efc304ac5654e1901cd",
+  "subject": {
+    "install_record": {
+      "requested": "/private/tmp/torchsky-mosaic-verify.HB9EbF/torchsky-source.tar.gz",
+      "kind": "sdist",
+      "sha256": "ff5106a2f7e5f7d687ce3bbca6a2227ab047a906dc1471f3e044ac1f32dc634b",
+      "import_path": "/private/tmp/torchsky-mosaic-verify.HB9EbF/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-mosaic-verify.HB9EbF/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "2e86c03d2d59b8a0532507f6ee3601b06c5f4cbb6419ebc4da32a4dbdb2b8847",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=ff5106a2f7e5f7d687ce3bbca6a2227ab047a906dc1471f3e044ac1f32dc634b",
+        "hashes": {
+          "sha256": "ff5106a2f7e5f7d687ce3bbca6a2227ab047a906dc1471f3e044ac1f32dc634b"
+        }
+      },
+      "url": "file:///private/tmp/torchsky-mosaic-verify.HB9EbF/torchsky-source.tar.gz"
+    },
+    "source": {
+      "requested": "/private/tmp/torchsky-mosaic-verify.HB9EbF/torchsky-source.tar.gz",
+      "kind": "sdist",
+      "sha256": "ff5106a2f7e5f7d687ce3bbca6a2227ab047a906dc1471f3e044ac1f32dc634b"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "galsim": "2.8.5",
+  "fixture": "independently integrated asymmetric Gaussian core and wide wing, with CCD width variation",
+  "calibration_perturbation": "0.16 px per-axis centroid error and three +25 sigma pixels per calibration stamp",
+  "held_objects": "exact fixed-centroid profiles shared by both calibration runs",
+  "shape_fields": [
+    "fractional_T_error",
+    "e1_error",
+    "e2_error",
+    "adaptive_radial_fourth_error"
+  ],
+  "encircled_energy_radii_px": [
+    2,
+    4,
+    6,
+    8
+  ],
+  "detectors": [
+    "ccd00",
+    "ccd01",
+    "ccd02",
+    "ccd03",
+    "ccd04",
+    "ccd05",
+    "ccd06",
+    "ccd07",
+    "ccd08",
+    "ccd09",
+    "ccd10",
+    "ccd11",
+    "ccd12",
+    "ccd13",
+    "ccd14",
+    "ccd15",
+    "ccd16",
+    "ccd17",
+    "ccd18",
+    "ccd19",
+    "ccd20",
+    "ccd21",
+    "ccd22",
+    "ccd23",
+    "ccd24",
+    "ccd25",
+    "ccd26",
+    "ccd27",
+    "ccd28",
+    "ccd29",
+    "ccd30",
+    "ccd31",
+    "ccd32",
+    "ccd33",
+    "ccd34",
+    "ccd35",
+    "ccd36",
+    "ccd37",
+    "ccd38",
+    "ccd39"
+  ],
+  "calibration_stars": 480,
+  "held_stars": 160,
+  "results": {
+    "clean_calibration": {
+      "detector_wings_sky_centres": {
+        "fit": {
+          "steps": 360,
+          "device": "cpu",
+          "calibration_stars": 480,
+          "calibration_pixels": 138720,
+          "calibration_loss": 4.806289174060415e-08,
+          "calibration_chi_square_per_pixel": 1.1855452980824683,
+          "batch_seed": 2431,
+          "model_seed": 30514,
+          "batch_size": 64,
+          "model_learning_rate": 0.016,
+          "core_start_sigma_px": 1.5,
+          "detector_offsets": true,
+          "detector_penalty": 1e-07,
+          "wing_grid": [
+            7,
+            7,
+            2.5
+          ],
+          "initial_wing_fraction": 0.03,
+          "sky_anchor_enabled": true,
+          "calibration_sky_anchors": 480,
+          "centres_refined": true,
+          "centre_warmup_steps": 240,
+          "centre_learning_rate": 0.01,
+          "centre_tether_sigma_px": 0.15,
+          "centre_shift_median_px": 0.010793857276439667,
+          "centre_shift_p90_px": 0.021546311676502228,
+          "centre_shift_max_px": 0.03600885346531868,
+          "held_centres": "registered",
+          "robust_huber_sigma": null,
+          "robust_refits": 0,
+          "calibration_huber_downweighted_fraction": null
+        },
+        "relative_pixel_rms": 0.016998746367857625,
+        "relative_pixel_p90": 0.023344540791481988,
+        "equal_ccd_shape_rms": [
+          0.0125900770157023,
+          0.012660900376735501,
+          0.0007140958156357049,
+          0.009914050966325373
+        ],
+        "worst_ccd_shape_rms": [
+          0.027703772714561006,
+          0.024962341866363244,
+          0.0017817419137350432,
+          0.0294492939865502
+        ],
+        "encircled_energy_rms": [
+          0.005207098210041466,
+          0.006108853465566555,
+          0.004714076862392087,
+          0.0036766503741995217
+        ],
+        "forced_aperture_flux_rms": {
+          "x_1px": 0.015715683454792757,
+          "x_2px": 0.01111181466742293,
+          "x_3px": 0.008970440634081847,
+          "y_1px": 0.011788626281111034,
+          "y_2px": 0.007626740157594194,
+          "y_3px": 0.00640480517762796
+        }
+      },
+      "detector_wings_sky_centres_robust": {
+        "fit": {
+          "steps": 360,
+          "device": "cpu",
+          "calibration_stars": 480,
+          "calibration_pixels": 138720,
+          "calibration_loss": 5.179337752754994e-08,
+          "calibration_chi_square_per_pixel": 1.3190408286476356,
+          "batch_seed": 2431,
+          "model_seed": 30514,
+          "batch_size": 64,
+          "model_learning_rate": 0.016,
+          "core_start_sigma_px": 1.5,
+          "detector_offsets": true,
+          "detector_penalty": 1e-07,
+          "wing_grid": [
+            7,
+            7,
+            2.5
+          ],
+          "initial_wing_fraction": 0.03,
+          "sky_anchor_enabled": true,
+          "calibration_sky_anchors": 480,
+          "centres_refined": true,
+          "centre_warmup_steps": 240,
+          "centre_learning_rate": 0.01,
+          "centre_tether_sigma_px": 0.15,
+          "centre_shift_median_px": 0.01182177010923624,
+          "centre_shift_p90_px": 0.023488743230700493,
+          "centre_shift_max_px": 0.044468995183706284,
+          "held_centres": "registered",
+          "robust_huber_sigma": 3.0,
+          "robust_refits": 4,
+          "calibration_huber_downweighted_fraction": 0.012521626297577854
+        },
+        "relative_pixel_rms": 0.024605239163151618,
+        "relative_pixel_p90": 0.035382008562183556,
+        "equal_ccd_shape_rms": [
+          0.02353798894518014,
+          0.022551258038087,
+          0.0006582670348235595,
+          0.013683723322639502
+        ],
+        "worst_ccd_shape_rms": [
+          0.05864366664051214,
+          0.05274607751259964,
+          0.0015204382181751564,
+          0.03367947620410297
+        ],
+        "encircled_energy_rms": [
+          0.007899802579127485,
+          0.006501611520822018,
+          0.00461178494550633,
+          0.0037339544299507025
+        ],
+        "forced_aperture_flux_rms": {
+          "x_1px": 0.019222798842613093,
+          "x_2px": 0.014275798346577839,
+          "x_3px": 0.012398172810374112,
+          "y_1px": 0.013937693343094205,
+          "y_2px": 0.009280339351515645,
+          "y_3px": 0.008261501111882225
+        }
+      }
+    },
+    "shifted_and_contaminated_calibration": {
+      "detector_wings_sky_centres": {
+        "fit": {
+          "steps": 360,
+          "device": "cpu",
+          "calibration_stars": 480,
+          "calibration_pixels": 138720,
+          "calibration_loss": 3.4294589568162337e-07,
+          "calibration_chi_square_per_pixel": 8.425087406286044,
+          "batch_seed": 2431,
+          "model_seed": 30514,
+          "batch_size": 64,
+          "model_learning_rate": 0.016,
+          "core_start_sigma_px": 1.5,
+          "detector_offsets": true,
+          "detector_penalty": 1e-07,
+          "wing_grid": [
+            7,
+            7,
+            2.5
+          ],
+          "initial_wing_fraction": 0.03,
+          "sky_anchor_enabled": true,
+          "calibration_sky_anchors": 480,
+          "centres_refined": true,
+          "centre_warmup_steps": 240,
+          "centre_learning_rate": 0.01,
+          "centre_tether_sigma_px": 0.15,
+          "centre_shift_median_px": 0.10694724321365356,
+          "centre_shift_p90_px": 0.1823202669620514,
+          "centre_shift_max_px": 0.263115793466568,
+          "held_centres": "registered",
+          "robust_huber_sigma": null,
+          "robust_refits": 0,
+          "calibration_huber_downweighted_fraction": null
+        },
+        "relative_pixel_rms": 0.02276902237082298,
+        "relative_pixel_p90": 0.02961382203773467,
+        "equal_ccd_shape_rms": [
+          0.013230382459434318,
+          0.014063063543228897,
+          0.0022205665783586286,
+          0.010785719388982417
+        ],
+        "worst_ccd_shape_rms": [
+          0.02824691910388354,
+          0.02740020128664391,
+          0.004690290354876527,
+          0.026775077903305165
+        ],
+        "encircled_energy_rms": [
+          0.005540642906364403,
+          0.00534074643770584,
+          0.002657264996114747,
+          0.0020821164414976854
+        ],
+        "forced_aperture_flux_rms": {
+          "x_1px": 0.021082736017859503,
+          "x_2px": 0.013689671355802143,
+          "x_3px": 0.01032576851963078,
+          "y_1px": 0.018226724566884938,
+          "y_2px": 0.011201680915234435,
+          "y_3px": 0.009148790256650326
+        }
+      },
+      "detector_wings_sky_centres_robust": {
+        "fit": {
+          "steps": 360,
+          "device": "cpu",
+          "calibration_stars": 480,
+          "calibration_pixels": 138720,
+          "calibration_loss": 1.5282744243449996e-07,
+          "calibration_chi_square_per_pixel": 9.895542279411766,
+          "batch_seed": 2431,
+          "model_seed": 30514,
+          "batch_size": 64,
+          "model_learning_rate": 0.016,
+          "core_start_sigma_px": 1.5,
+          "detector_offsets": true,
+          "detector_penalty": 1e-07,
+          "wing_grid": [
+            7,
+            7,
+            2.5
+          ],
+          "initial_wing_fraction": 0.03,
+          "sky_anchor_enabled": true,
+          "calibration_sky_anchors": 480,
+          "centres_refined": true,
+          "centre_warmup_steps": 240,
+          "centre_learning_rate": 0.01,
+          "centre_tether_sigma_px": 0.15,
+          "centre_shift_median_px": 0.07875428348779678,
+          "centre_shift_p90_px": 0.1301240772008896,
+          "centre_shift_max_px": 0.18385395407676697,
+          "held_centres": "registered",
+          "robust_huber_sigma": 3.0,
+          "robust_refits": 4,
+          "calibration_huber_downweighted_fraction": 0.06993944636678201
+        },
+        "relative_pixel_rms": 0.0400105295415538,
+        "relative_pixel_p90": 0.06066069752586303,
+        "equal_ccd_shape_rms": [
+          0.03846635512812021,
+          0.04532330520287193,
+          0.0014924748417525743,
+          0.01873522004155368
+        ],
+        "worst_ccd_shape_rms": [
+          0.10074431722271301,
+          0.09972561236940536,
+          0.003040233558926463,
+          0.03861378853536091
+        ],
+        "encircled_energy_rms": [
+          0.012191914055274719,
+          0.007304669563690423,
+          0.004869508557403277,
+          0.003919321741040356
+        ],
+        "forced_aperture_flux_rms": {
+          "x_1px": 0.02888343441531829,
+          "x_2px": 0.021043282989978384,
+          "x_3px": 0.019754912569633763,
+          "y_1px": 0.020872743470246848,
+          "y_2px": 0.013714897154049374,
+          "y_3px": 0.012429535550937964
+        }
+      }
+    }
+  }
+}

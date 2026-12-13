@@ -1,0 +1,17 @@
+{
+  "scope": "DOLPHOT 3.1 regional detection and PSF photometry on two native M92 F277W fit exposures",
+  "asset_base": "http://americano.dolphinsim.com/dolphot/",
+  "assets": [
+    "dolphot3.1.tar.gz",
+    "dolphot3.1.NIRCAM.tar.gz",
+    "nircam_F277W.tar.gz"
+  ],
+  "photsec": "enclosing box from the native M92 ingestion of exposure 1",
+  "registration": "DOLPHOT UseWCS=2 with linear refinement and the first science image as reference",
+  "fit_inputs": "nominal dithers 1 and 2",
+  "supersedes_failed_session": "h9hrb11w",
+  "build": "serial upstream make with USENIRCAM",
+  "photometry_system": "instrumental ABMAG",
+  "effective_time": "DOLPHOT 3.1 default ETC exposure time",
+  "photsec_extension": 1
+}

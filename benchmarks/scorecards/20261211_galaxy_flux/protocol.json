@@ -1,0 +1,54 @@
+{
+  "seeds": [
+    491210,
+    491211,
+    491212,
+    491213
+  ],
+  "development_seeds": [
+    381942,
+    481104,
+    481105,
+    481106,
+    481107,
+    481108,
+    481109,
+    481110,
+    481111
+  ],
+  "methods": [
+    "oracle",
+    "psfex",
+    "torchsky_baseline",
+    "torchsky_pooled_wings"
+  ],
+  "scripts_sha256": {
+    "bench_psf_galaxy_flux.py": "671e0f696bd89011d95de7ac26f6ed362619c43bc615274e146677172f1f5852",
+    "bench_psf_galaxies.py": "02cf553a91d5c8c297385eae79007c06cd5426924bc9900fba676bedb9edd36a",
+    "bench_psf_wavediff_shear_control.py": "6247a4817faa5d587da26ed4591bbfa4115d94e107acc16e09deda6203d10e86",
+    "bench_psf_matched_shapes.py": "42ceec05a374ca573c6b4da48ef9327cf54304f9d164e2a8a8cd318722bf3b4b",
+    "bench_psf_weak_lensing.py": "b34c399c2eac3e8d5b19563bec4f4358e72076f45d29420e0f410e9953c0b38a",
+    "_psfex.py": "af22246c12a30a4d09992cf5c95eb3d130a9e8e9155cab962ac2b07764fdaf9a"
+  },
+  "subject_package_sha256": "7c41382109d62466ad2faf08811cd38c11f75987bb1dc6926703ef7613026963",
+  "calibration": {
+    "sky_subtraction": "known shared flat sky",
+    "star_sky_noise_counts": 3.0,
+    "knot_radius_pixels": 10,
+    "knots_per_pixel": 2,
+    "field_features": 24,
+    "wing_reference": "monotone radial shrinkage of low-signal pixels in the empirical stack",
+    "objective": "native residual plus noise-whitened 3x3 mean residual; equal weight; stellar amplitudes profiled on native pixels",
+    "optimizer": "L-BFGS, strong Wolfe, 400 iterations",
+    "baseline_optimizer": "L-BFGS, strong Wolfe, 180 iterations",
+    "psfex": {
+      "sampling_pixels": 1.0,
+      "recenter": true,
+      "spatial_degree": 2
+    }
+  },
+  "common_estimator": "Gaussian galaxy with free centroid, size and ellipticity; variable projection of flux and constant sky",
+  "primary": "pooled RMS of fractional flux error on all held galaxies",
+  "confidence": "paired delete-one field jackknife of the RMS difference with Student t critical value",
+  "coverage": "all 81 galaxies for every method in each field"
+}

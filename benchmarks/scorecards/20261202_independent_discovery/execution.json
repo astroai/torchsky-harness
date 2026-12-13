@@ -1,0 +1,1568 @@
+{
+  "scope": "Synthetic single-exposure detection with a known stationary Gaussian pixel response and independent unit-variance Gaussian errors. Photutils uses the supplied ePSF as its finite convolution kernel and supplies its native moment centroids.",
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "4626af208bb61f4e9ed86192dc54ab02546b30c6",
+      "dirty": true,
+      "tracked_diff_sha256": "05416d6b1acbebb63f18b991e87f60b5bea148761eef7e6feda95fc013f433ab",
+      "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "39c0f1554f2d187c1a238fb2cb102f9af6f0dfe5d8bdc5b7c40faba5d5aac37b",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-5lymysjg/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "4626af208bb61f4e9ed86192dc54ab02546b30c6",
+      "dirty": true,
+      "tracked_diff_sha256": "05416d6b1acbebb63f18b991e87f60b5bea148761eef7e6feda95fc013f433ab"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "photutils": {
+    "version": "3.1.1",
+    "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/photutils/__init__.py"
+  },
+  "source_sha256": "4a0aa7d4d0828883ccb8b040794d0a0acea0df8dfbba6589487f52cd9ebbcb6e",
+  "setup": {
+    "size": 13,
+    "psf_sigma_xy_px": [
+      0.85,
+      0.9
+    ],
+    "kernel_radius_px": 3,
+    "flux_per_source": 300.0,
+    "max_candidate_sources": 3,
+    "seeds": {
+      "development": 17031,
+      "evaluation": 18523
+    },
+    "target_false_sources_per_development_blank": 0.1,
+    "development_blank_count": 20,
+    "match_radius_px": 0.5,
+    "pair_separations_px": {
+      "single": 0.0,
+      "close_pair": 0.65,
+      "wide_pair": 1.5
+    },
+    "threshold_grid": [
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      4.5,
+      5.0,
+      6.0,
+      8.0
+    ]
+  },
+  "calibration": {
+    "torchsky_topology": {
+      "selected_threshold": 3.0,
+      "attempts": [
+        {
+          "threshold": 2.5,
+          "false_sources": 5,
+          "false_per_blank": 0.25
+        },
+        {
+          "threshold": 3.0,
+          "false_sources": 1,
+          "false_per_blank": 0.05
+        }
+      ]
+    },
+    "photutils_starfinder": {
+      "selected_threshold": 3.0,
+      "attempts": [
+        {
+          "threshold": 2.5,
+          "false_sources": 3,
+          "false_per_blank": 0.15
+        },
+        {
+          "threshold": 3.0,
+          "false_sources": 0,
+          "false_per_blank": 0.0
+        }
+      ]
+    }
+  },
+  "score": {
+    "blank": {
+      "torchsky_topology": {
+        "fields": 20,
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 3,
+        "false_sources_per_field": 0.15,
+        "centroid_rmse_px": null
+      },
+      "photutils_starfinder": {
+        "fields": 20,
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 1,
+        "false_sources_per_field": 0.05,
+        "centroid_rmse_px": null
+      }
+    },
+    "single": {
+      "torchsky_topology": {
+        "fields": 8,
+        "truth_sources": 8,
+        "matched_sources": 8,
+        "false_sources": 0,
+        "false_sources_per_field": 0.0,
+        "centroid_rmse_px": 0.016744526750766802
+      },
+      "photutils_starfinder": {
+        "fields": 8,
+        "truth_sources": 8,
+        "matched_sources": 8,
+        "false_sources": 0,
+        "false_sources_per_field": 0.0,
+        "centroid_rmse_px": 0.029699695828669458
+      }
+    },
+    "close_pair": {
+      "torchsky_topology": {
+        "fields": 8,
+        "truth_sources": 16,
+        "matched_sources": 16,
+        "false_sources": 0,
+        "false_sources_per_field": 0.0,
+        "centroid_rmse_px": 0.14281409436539508
+      },
+      "photutils_starfinder": {
+        "fields": 8,
+        "truth_sources": 16,
+        "matched_sources": 8,
+        "false_sources": 0,
+        "false_sources_per_field": 0.0,
+        "centroid_rmse_px": 0.3133403717186856
+      }
+    },
+    "wide_pair": {
+      "torchsky_topology": {
+        "fields": 8,
+        "truth_sources": 16,
+        "matched_sources": 16,
+        "false_sources": 1,
+        "false_sources_per_field": 0.125,
+        "centroid_rmse_px": 0.047760186276750466
+      },
+      "photutils_starfinder": {
+        "fields": 8,
+        "truth_sources": 16,
+        "matched_sources": 0,
+        "false_sources": 8,
+        "false_sources_per_field": 1.0,
+        "centroid_rmse_px": null
+      }
+    }
+  },
+  "fields": [
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 1,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [
+          [
+            3.548069325441185,
+            4.562494998546142
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 1,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [
+          [
+            4.194294182323995,
+            5.219087207159681
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 1,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [
+          [
+            8.692911287129553,
+            3.0
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 1,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [
+          [
+            3.0,
+            3.0
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "blank",
+      "truth_xy": [],
+      "torchsky_topology": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 0,
+        "matched_sources": 0,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "single",
+      "truth_xy": [
+        [
+          5.624730637968893,
+          6.226739996207593
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.000527772292826393,
+        "detected_xy": [
+          [
+            5.630631563078874,
+            6.2045374878881985
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.00041230185815194676,
+        "detected_xy": [
+          [
+            5.604547831583103,
+            6.22896624519314
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "single",
+      "truth_xy": [
+        [
+          6.007049061001776,
+          6.119374596510511
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.00016351094083545434,
+        "detected_xy": [
+          [
+            6.012535351945298,
+            6.13092498838778
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.00013275414057481084,
+        "detected_xy": [
+          [
+            6.005885390630272,
+            6.107911612089284
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "single",
+      "truth_xy": [
+        [
+          5.953302624031662,
+          6.053245644093973
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 4.4989789257085224e-05,
+        "detected_xy": [
+          [
+            5.9599962160441295,
+            6.053676474951402
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0014889322778033117,
+        "detected_xy": [
+          [
+            5.921039460686178,
+            6.032079147720083
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "single",
+      "truth_xy": [
+        [
+          6.479384320283807,
+          6.456652708557007
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.00032716008633258226,
+        "detected_xy": [
+          [
+            6.482893752059858,
+            6.474396551853819
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0005198098730107395,
+        "detected_xy": [
+          [
+            6.471893347406606,
+            6.478186291592902
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "single",
+      "truth_xy": [
+        [
+          5.8210675184431215,
+          5.5386066555895335
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 4.2442096862682796e-05,
+        "detected_xy": [
+          [
+            5.814641470149763,
+            5.537535207880076
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0020643519586345735,
+        "detected_xy": [
+          [
+            5.858106823202146,
+            5.56492094565411
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "single",
+      "truth_xy": [
+        [
+          5.698669686407781,
+          6.4626233088842575
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0003680040863957376,
+        "detected_xy": [
+          [
+            5.706701394891243,
+            6.480044438159721
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 9.151713717040662e-05,
+        "detected_xy": [
+          [
+            5.69023279554259,
+            6.467132855391309
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "single",
+      "truth_xy": [
+        [
+          6.338974098506343,
+          6.49193175706536
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.00017649157588576868,
+        "detected_xy": [
+          [
+            6.351975692639614,
+            6.494661248937389
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0010487431628639623,
+        "detected_xy": [
+          [
+            6.354580283833432,
+            6.463555884525462
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "single",
+      "truth_xy": [
+        [
+          5.58139500775042,
+          6.4950052118745845
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0005926625404614563,
+        "detected_xy": [
+          [
+            5.5993366548204175,
+            6.51145999357709
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 1,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0012981650503141357,
+        "detected_xy": [
+          [
+            5.604286380655768,
+            6.52282876478974
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "close_pair",
+      "truth_xy": [
+        [
+          6.599005714552051,
+          5.714845284542368
+        ],
+        [
+          5.949836408867123,
+          5.6819939138472515
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.02510229551621635,
+        "detected_xy": [
+          [
+            6.064324837621025,
+            5.709480025997256
+          ],
+          [
+            6.704938027124335,
+            5.710655536382355
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.10114677661460204,
+        "detected_xy": [
+          [
+            6.267423157716692,
+            5.69888869321138
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "close_pair",
+      "truth_xy": [
+        [
+          5.900208967867578,
+          5.9420647087182195
+        ],
+        [
+          5.32760758723862,
+          6.249680798839997
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.011868211270306288,
+        "detected_xy": [
+          [
+            5.3216598307184615,
+            6.2919358153427565
+          ],
+          [
+            5.967295350124124,
+            5.867588092530564
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.10538728986191945,
+        "detected_xy": [
+          [
+            5.617168910562974,
+            6.1010477764421935
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "close_pair",
+      "truth_xy": [
+        [
+          5.723825976103528,
+          5.485712000242216
+        ],
+        [
+          5.802057393929038,
+          6.130987015460542
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.047236715860996564,
+        "detected_xy": [
+          [
+            5.714913771791165,
+            5.618844368633218
+          ],
+          [
+            5.852165466590354,
+            6.295067002101394
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.09969015843250315,
+        "detected_xy": [
+          [
+            5.7577606951209095,
+            5.818372299064777
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "close_pair",
+      "truth_xy": [
+        [
+          6.18397677589373,
+          5.343440123012121
+        ],
+        [
+          6.677696948999368,
+          5.766217121757959
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.027893581592063243,
+        "detected_xy": [
+          [
+            6.29235346013263,
+            5.436523969256198
+          ],
+          [
+            6.757425673788939,
+            5.799785021860331
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.10309855460618594,
+        "detected_xy": [
+          [
+            6.429377480995651,
+            5.562658785115765
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "close_pair",
+      "truth_xy": [
+        [
+          5.871066687740714,
+          6.10555404911253
+        ],
+        [
+          6.484027752175616,
+          6.321837967809302
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.13344823373700504,
+        "detected_xy": [
+          [
+            6.318748662071222,
+            6.236048415502868
+          ],
+          [
+            5.559466417159025,
+            6.146498892496629
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.08646928092851404,
+        "detected_xy": [
+          [
+            6.141299545622221,
+            6.221500085912876
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "close_pair",
+      "truth_xy": [
+        [
+          5.900468503519035,
+          6.365488414836705
+        ],
+        [
+          5.733480570234536,
+          5.7373045005748295
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.020669287161849615,
+        "detected_xy": [
+          [
+            5.721066734888548,
+            5.795652922210104
+          ],
+          [
+            5.9861502600618195,
+            6.464328093823777
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.09425769686808548,
+        "detected_xy": [
+          [
+            5.8292736617202845,
+            6.028991628319076
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "close_pair",
+      "truth_xy": [
+        [
+          5.6423460688034135,
+          6.401202509400592
+        ],
+        [
+          6.271776579513175,
+          6.238976641587692
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.051197291804378035,
+        "detected_xy": [
+          [
+            6.134607472404298,
+            6.293628607300799
+          ],
+          [
+            5.476385149572959,
+            6.358166898667069
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.10030098291206885,
+        "detected_xy": [
+          [
+            5.947781793969364,
+            6.317476762438151
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "close_pair",
+      "truth_xy": [
+        [
+          6.1400989303850375,
+          5.986573051677116
+        ],
+        [
+          6.643643563455568,
+          5.575546528803146
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.008918231847712428,
+        "detected_xy": [
+          [
+            6.6104623402497715,
+            5.634275878001005
+          ],
+          [
+            6.075901772486414,
+            6.002283772055722
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 1,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.09510676816655375,
+        "detected_xy": [
+          [
+            6.380926536456068,
+            5.79393652263693
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "wide_pair",
+      "truth_xy": [
+        [
+          6.756474491810508,
+          5.998634062320369
+        ],
+        [
+          5.28138151117213,
+          5.72641962759769
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.004113850449211412,
+        "detected_xy": [
+          [
+            5.33764194363253,
+            5.7387605781095745
+          ],
+          [
+            6.784211595332342,
+            6.003827155547193
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 0,
+        "false_sources": 1,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [
+          [
+            6.0256925519960305,
+            5.874413263124106
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "wide_pair",
+      "truth_xy": [
+        [
+          5.588187515408781,
+          6.608110784229393
+        ],
+        [
+          6.46510998220124,
+          5.391144479340622
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.006066175253095208,
+        "detected_xy": [
+          [
+            5.595447274902315,
+            6.567194197978675
+          ],
+          [
+            6.51079837484682,
+            5.343690555453949
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 0,
+        "false_sources": 1,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [
+          [
+            6.029769058990485,
+            5.952975020616295
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "wide_pair",
+      "truth_xy": [
+        [
+          7.071584445468303,
+          5.27871956905565
+        ],
+        [
+          5.751470799200377,
+          5.990969497758491
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0009074003416873742,
+        "detected_xy": [
+          [
+            7.073552764799629,
+            5.270968154407553
+          ],
+          [
+            5.733788323758453,
+            5.967931014867982
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 0,
+        "false_sources": 1,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [
+          [
+            6.398195965149856,
+            5.639700173941915
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "wide_pair",
+      "truth_xy": [
+        [
+          6.23320869064803,
+          6.37020931436121
+        ],
+        [
+          5.816268912020694,
+          4.929320275955341
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.00096168580481338,
+        "detected_xy": [
+          [
+            6.227945478429789,
+            6.37339335031078
+          ],
+          [
+            5.843909123891437,
+            4.916676502595642
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 0,
+        "false_sources": 1,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [
+          [
+            6.061816528965506,
+            5.685484114266664
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "wide_pair",
+      "truth_xy": [
+        [
+          5.213613854831604,
+          6.005852763457849
+        ],
+        [
+          6.554332321798166,
+          6.678514634188479
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.007629982841947316,
+        "detected_xy": [
+          [
+            5.246780293402445,
+            6.0297569369012605
+          ],
+          [
+            6.628412947884978,
+            6.700208447247675
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 0,
+        "false_sources": 1,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [
+          [
+            5.886843898977762,
+            6.3398982399596395
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "wide_pair",
+      "truth_xy": [
+        [
+          6.539785608864071,
+          6.3302852000059175
+        ],
+        [
+          5.875675940416586,
+          4.985309977827246
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.0013661566935181308,
+        "detected_xy": [
+          [
+            6.541858391950086,
+            6.306835169393491
+          ],
+          [
+            5.876230445934115,
+            5.01379942941382
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 0,
+        "false_sources": 1,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [
+          [
+            6.214830109052146,
+            5.6630802197484655
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "wide_pair",
+      "truth_xy": [
+        [
+          6.066314493628813,
+          5.315859173370134
+        ],
+        [
+          5.762361332332512,
+          6.784740542214461
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 1,
+        "squared_centroid_error_px2": 0.008544531804256943,
+        "detected_xy": [
+          [
+            5.8460199101972155,
+            6.768576143523554
+          ],
+          [
+            6.030529571766816,
+            5.313877826301981
+          ],
+          [
+            4.195835708008557,
+            6.996008882350346
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 0,
+        "false_sources": 1,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [
+          [
+            5.876050173308769,
+            6.034480185471294
+          ]
+        ],
+        "topology_moves": []
+      }
+    },
+    {
+      "stratum": "wide_pair",
+      "truth_xy": [
+        [
+          4.92768516681598,
+          5.8145276458219906
+        ],
+        [
+          6.421453819913745,
+          5.677943565408163
+        ]
+      ],
+      "torchsky_topology": {
+        "truth_sources": 2,
+        "matched_sources": 2,
+        "false_sources": 0,
+        "squared_centroid_error_px2": 0.006906783102508692,
+        "detected_xy": [
+          [
+            4.977615320842165,
+            5.801595543728999
+          ],
+          [
+            6.482410562221627,
+            5.700982643603634
+          ]
+        ],
+        "topology_moves": []
+      },
+      "photutils_starfinder": {
+        "truth_sources": 2,
+        "matched_sources": 0,
+        "false_sources": 1,
+        "squared_centroid_error_px2": 0.0,
+        "detected_xy": [
+          [
+            5.7410715508553025,
+            5.76812803260375
+          ]
+        ],
+        "topology_moves": []
+      }
+    }
+  ]
+}

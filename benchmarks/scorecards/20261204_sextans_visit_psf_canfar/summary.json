@@ -1,0 +1,1652 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-sextans-20261205-044520/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0",
+      "import_path": "/scratch/src/psf-sextans-20261205-044520/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/scratch/src/psf-sextans-20261205-044520/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "2991e0a16f48dffc5af1651d573b3e384d4cc14a7ee966c8582a09ed1dd9d9ab",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0",
+        "hashes": {
+          "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0"
+        }
+      },
+      "url": "file:///arc/projects/ots/torchsky-runs/psf-sextans-20261205-044520/torchsky.tar.gz"
+    },
+    "source": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-sextans-20261205-044520/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+    "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+  },
+  "optical_identity": {
+    "url": "https://stsci.app.box.com/v/jwst-simulated-psf-library/file/1025332264870",
+    "sha256": "dd052a1133672cbaab4e245733850e44338186b8a4dfa7af67516f8c4b1dcfb1",
+    "asset": "PSF_NIRCam_in_flight_opd_filter_F277W.fits",
+    "hdu": "OVERDIST",
+    "version": "1.1.0",
+    "opd": "JWST_OTE_OPD_cycle1_example_2022-07-30.fits",
+    "pixel_scale_arcsec": 0.01575,
+    "oversampling": 4
+  },
+  "input_sha256": {
+    "ingestion": "3848ffb7351adb1351823fc5752bfd72f0aabe0b8cddc7cf075e57e8972ba863",
+    "geometry": "1614ed71eb9233d3d1492ffe32513d2b050d61c945399dac7a081ce73625b029",
+    "library": "265fbe268cd93a4ec0f60e0381afa91e0624f6a19941967410c877ed11952642",
+    "prior": "27db8931ca6d21cffb35460fdd7ca8485e09ce43674d6d076d7f64491ba5a574"
+  },
+  "training": [
+    "mast:JWST/product/jw01619015001_08101_00001_nrcblong_cal.fits",
+    "mast:JWST/product/jw01619015001_08101_00002_nrcblong_cal.fits"
+  ],
+  "guide_shape_exposure": "mast:JWST/product/jw01619015001_08101_00003_nrcblong_cal.fits",
+  "evaluation": "mast:JWST/product/jw01619015001_08101_00004_nrcblong_cal.fits",
+  "guides": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+    27,
+    30,
+    33
+  ],
+  "score_patches": [
+    1,
+    2,
+    4,
+    5,
+    7,
+    8,
+    10,
+    11,
+    13,
+    14,
+    16,
+    17,
+    19,
+    20,
+    22,
+    23,
+    25,
+    26,
+    28,
+    29,
+    31,
+    32,
+    34,
+    35
+  ],
+  "sources_by_patch": [
+    24,
+    10,
+    10,
+    15,
+    24,
+    11,
+    9,
+    6,
+    5,
+    4,
+    7,
+    9,
+    8,
+    11,
+    3,
+    8,
+    9,
+    7,
+    5,
+    6,
+    13,
+    5,
+    2,
+    11,
+    4,
+    5,
+    7,
+    10,
+    10,
+    6,
+    10,
+    3,
+    5,
+    7,
+    4,
+    4
+  ],
+  "guide_registration": [
+    {
+      "shift_xy_px": [
+        -0.025305833060325505,
+        -0.010552811511952975
+      ],
+      "gain": 0.9792233040956672,
+      "at_shift_bound": false,
+      "chi2": 102832.28044462553,
+      "initial_chi2": 103316.53972882964,
+      "guides": 12
+    },
+    {
+      "shift_xy_px": [
+        0.0038490841846973143,
+        0.03219262839810405
+      ],
+      "gain": 0.9873046788434583,
+      "at_shift_bound": false,
+      "chi2": 102208.37202511728,
+      "initial_chi2": 103015.68018962815,
+      "guides": 12
+    }
+  ],
+  "coefficient_training_history": {
+    "visit_only": [
+      281607.45217782294,
+      255934.3405047473,
+      255664.88456226903,
+      255646.48948754746,
+      255645.14113241516,
+      255645.04243246352,
+      255645.035251907,
+      255645.03462328113,
+      255645.03458192473
+    ],
+    "transfer_plus_visit": [
+      277109.21720434714,
+      255801.5892803023,
+      255658.73543697133,
+      255649.18594186564,
+      255648.48973257325,
+      255648.4387648906,
+      255648.43505659405,
+      255648.43479007742,
+      255648.43471080868
+    ]
+  },
+  "weights": {
+    "library": [],
+    "frozen_transfer": [
+      -0.020340497563028904,
+      -0.04316458532240833,
+      0.059031486707142825,
+      0.0,
+      0.04198204437447679,
+      -0.0001407715683528795,
+      -0.025584605169189752,
+      0.12771482986796212,
+      0.07011067887131146,
+      2.3310346708438345E-18,
+      -0.019921607118799724,
+      5.095750210681871E-18,
+      -6.776263578034403E-19,
+      6.613633252161577E-18,
+      -0.015404496078660469,
+      0.009743720163533719,
+      1.5382118322138094E-18,
+      0.042305464371610334,
+      1.512545215287697E-18,
+      6.67229610993707E-20,
+      0.024555212823522687,
+      -1.0842021724855044E-19,
+      1.3010426069826053E-18,
+      0.0,
+      7.688846514353275E-19,
+      9.216227185847188E-19,
+      -9.62964972193618E-35,
+      -1.8973538018496337E-19,
+      0.0,
+      -1.8973538018496308E-19
+    ],
+    "visit_only": [
+      -0.04101857706669006,
+      0.0,
+      -1.5002624911334893E-17,
+      -0.1409722125378135,
+      -1.0408340855843227E-17,
+      0.0,
+      2.9833221471153295E-18,
+      0.0,
+      -2.6020852139644457E-18,
+      4.797809664407762E-19,
+      0.0789857689457551,
+      0.23902344144974133,
+      0.0,
+      -6.938893903909635E-18,
+      3.484671530274275E-18,
+      0.0,
+      1.1991216756124342E-17,
+      6.732352218382329E-18,
+      0.0,
+      0.0,
+      0.0,
+      -4.119968255444894E-18,
+      0.0,
+      -9.10729824887976E-18,
+      6.838958619839064E-18,
+      -1.9498117130398372E-19,
+      0.0,
+      2.2359478809750193E-19,
+      2.2540471375134597E-19,
+      -2.0531599342203387E-18
+    ],
+    "transfer_plus_visit": [
+      -0.041035639441620295,
+      0.0,
+      -1.1634757470645278E-17,
+      -0.14094617978891785,
+      6.7341842920670535E-18,
+      -1.7347234759770875E-18,
+      -2.4275004110328134E-19,
+      0.0,
+      0.0,
+      -4.800855230891288E-18,
+      0.07878357350899585,
+      0.23923460726046597,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -2.9951085014912437E-18,
+      0.0,
+      -6.451002926288791E-18,
+      0.0
+    ]
+  },
+  "scores": {
+    "library": {
+      "pooled": {
+        "pixels": 3942,
+        "rms_ujy_per_pixel": 0.006084064861041829,
+        "whitened_rms": 1.6416504422655027
+      },
+      "patches": [
+        {
+          "pixels": 156,
+          "ss_ujy2": 0.022067264069705675,
+          "chi2": 535.904113414655
+        },
+        {
+          "pixels": 161,
+          "ss_ujy2": 0.011847340474620952,
+          "chi2": 437.48603679615167
+        },
+        {
+          "pixels": 173,
+          "ss_ujy2": 0.062005406915168086,
+          "chi2": 4025.182238468743
+        },
+        {
+          "pixels": 177,
+          "ss_ujy2": 0.020228400491704185,
+          "chi2": 574.9715470404061
+        },
+        {
+          "pixels": 175,
+          "ss_ujy2": 0.0050100566016630585,
+          "chi2": 362.50598606872063
+        },
+        {
+          "pixels": 165,
+          "ss_ujy2": 0.0028947864931337343,
+          "chi2": 290.632535731929
+        },
+        {
+          "pixels": 172,
+          "ss_ujy2": 0.0016278237467383053,
+          "chi2": 259.1660023632996
+        },
+        {
+          "pixels": 175,
+          "ss_ujy2": 0.002998004392083269,
+          "chi2": 333.5605435608719
+        },
+        {
+          "pixels": 171,
+          "ss_ujy2": 0.0008142129630386601,
+          "chi2": 239.6740722659895
+        },
+        {
+          "pixels": 139,
+          "ss_ujy2": 0.0008323329991624485,
+          "chi2": 186.60900284412074
+        },
+        {
+          "pixels": 155,
+          "ss_ujy2": 0.00028879145828327634,
+          "chi2": 174.11897934118775
+        },
+        {
+          "pixels": 170,
+          "ss_ujy2": 0.001184737831299911,
+          "chi2": 268.1595618414314
+        },
+        {
+          "pixels": 159,
+          "ss_ujy2": 0.0006703179497297829,
+          "chi2": 230.75282684708392
+        },
+        {
+          "pixels": 151,
+          "ss_ujy2": 0.000859718128725059,
+          "chi2": 246.47641250004972
+        },
+        {
+          "pixels": 174,
+          "ss_ujy2": 0.000997392172577047,
+          "chi2": 223.56439638758408
+        },
+        {
+          "pixels": 168,
+          "ss_ujy2": 0.0007947081283410759,
+          "chi2": 216.80339003660526
+        },
+        {
+          "pixels": 155,
+          "ss_ujy2": 0.00030371407269244555,
+          "chi2": 157.84800600532415
+        },
+        {
+          "pixels": 161,
+          "ss_ujy2": 0.0004036908166334786,
+          "chi2": 222.6169867067469
+        },
+        {
+          "pixels": 162,
+          "ss_ujy2": 0.008352120397388396,
+          "chi2": 630.0601616793936
+        },
+        {
+          "pixels": 165,
+          "ss_ujy2": 0.0004764708925127298,
+          "chi2": 187.37699322116026
+        },
+        {
+          "pixels": 150,
+          "ss_ujy2": 0.0004157217300679185,
+          "chi2": 193.4584909521526
+        },
+        {
+          "pixels": 167,
+          "ss_ujy2": 0.0002689461973639859,
+          "chi2": 203.8675264291985
+        },
+        {
+          "pixels": 176,
+          "ss_ujy2": 0.0003347451110737327,
+          "chi2": 248.63219007178628
+        },
+        {
+          "pixels": 165,
+          "ss_ujy2": 0.00023975787621342094,
+          "chi2": 174.32575966124094
+        }
+      ]
+    },
+    "frozen_transfer": {
+      "pooled": {
+        "pixels": 3942,
+        "rms_ujy_per_pixel": 0.006214731785064777,
+        "whitened_rms": 1.5791028308312367
+      },
+      "patches": [
+        {
+          "pixels": 156,
+          "ss_ujy2": 0.031122338488846532,
+          "chi2": 484.2957496931633
+        },
+        {
+          "pixels": 161,
+          "ss_ujy2": 0.00365011477839675,
+          "chi2": 317.62207370964575
+        },
+        {
+          "pixels": 173,
+          "ss_ujy2": 0.04853609834305366,
+          "chi2": 3565.035304612199
+        },
+        {
+          "pixels": 177,
+          "ss_ujy2": 0.027077941974112164,
+          "chi2": 529.3831748230955
+        },
+        {
+          "pixels": 175,
+          "ss_ujy2": 0.007026587994157993,
+          "chi2": 341.33541703759613
+        },
+        {
+          "pixels": 165,
+          "ss_ujy2": 0.00985221789041078,
+          "chi2": 346.16571651420577
+        },
+        {
+          "pixels": 172,
+          "ss_ujy2": 0.004260495252093755,
+          "chi2": 265.5684483759501
+        },
+        {
+          "pixels": 175,
+          "ss_ujy2": 0.00348769021493803,
+          "chi2": 303.00503968992643
+        },
+        {
+          "pixels": 171,
+          "ss_ujy2": 0.0012619077474297295,
+          "chi2": 234.63276553675897
+        },
+        {
+          "pixels": 139,
+          "ss_ujy2": 0.0007063907174005729,
+          "chi2": 165.69260816186454
+        },
+        {
+          "pixels": 155,
+          "ss_ujy2": 0.00029833028195023955,
+          "chi2": 176.392554877049
+        },
+        {
+          "pixels": 170,
+          "ss_ujy2": 0.0022042807881614626,
+          "chi2": 264.07079797811883
+        },
+        {
+          "pixels": 159,
+          "ss_ujy2": 0.0007437137050061808,
+          "chi2": 207.65617276885462
+        },
+        {
+          "pixels": 151,
+          "ss_ujy2": 0.0010544514607924477,
+          "chi2": 228.4774751038811
+        },
+        {
+          "pixels": 174,
+          "ss_ujy2": 0.000956694828355003,
+          "chi2": 208.17141377587143
+        },
+        {
+          "pixels": 168,
+          "ss_ujy2": 0.0008059843053531066,
+          "chi2": 210.4840360112147
+        },
+        {
+          "pixels": 155,
+          "ss_ujy2": 0.0002996275658794152,
+          "chi2": 154.98944264441027
+        },
+        {
+          "pixels": 161,
+          "ss_ujy2": 0.00045589441389676206,
+          "chi2": 219.10823070986825
+        },
+        {
+          "pixels": 162,
+          "ss_ujy2": 0.0066476537515647045,
+          "chi2": 610.9804938944422
+        },
+        {
+          "pixels": 165,
+          "ss_ujy2": 0.0005875507460940961,
+          "chi2": 184.46624541743404
+        },
+        {
+          "pixels": 150,
+          "ss_ujy2": 0.0003799668009242524,
+          "chi2": 187.12755814853122
+        },
+        {
+          "pixels": 167,
+          "ss_ujy2": 0.00025777489546475134,
+          "chi2": 203.036794852921
+        },
+        {
+          "pixels": 176,
+          "ss_ujy2": 0.0003357713769781694,
+          "chi2": 244.9304777515395
+        },
+        {
+          "pixels": 165,
+          "ss_ujy2": 0.00024195863262011324,
+          "chi2": 177.0081957486842
+        }
+      ]
+    },
+    "visit_only": {
+      "pooled": {
+        "pixels": 3942,
+        "rms_ujy_per_pixel": 0.010291952654081536,
+        "whitened_rms": 1.8186894020309181
+      },
+      "patches": [
+        {
+          "pixels": 156,
+          "ss_ujy2": 0.1695634369282702,
+          "chi2": 1629.5517252161253
+        },
+        {
+          "pixels": 161,
+          "ss_ujy2": 0.009504038153543152,
+          "chi2": 635.8624968368745
+        },
+        {
+          "pixels": 173,
+          "ss_ujy2": 0.031006529031925988,
+          "chi2": 2476.651648891754
+        },
+        {
+          "pixels": 177,
+          "ss_ujy2": 0.036054924220016424,
+          "chi2": 777.0042864639255
+        },
+        {
+          "pixels": 175,
+          "ss_ujy2": 0.06250159392457072,
+          "chi2": 950.5870465311855
+        },
+        {
+          "pixels": 165,
+          "ss_ujy2": 0.01143928960951134,
+          "chi2": 421.25180118276603
+        },
+        {
+          "pixels": 172,
+          "ss_ujy2": 0.014111580017279898,
+          "chi2": 471.01323292282757
+        },
+        {
+          "pixels": 175,
+          "ss_ujy2": 0.04087215475502474,
+          "chi2": 1008.8292890092209
+        },
+        {
+          "pixels": 171,
+          "ss_ujy2": 0.009759398530532988,
+          "chi2": 502.18009626961356
+        },
+        {
+          "pixels": 139,
+          "ss_ujy2": 0.0007421999028296671,
+          "chi2": 181.18229943757592
+        },
+        {
+          "pixels": 155,
+          "ss_ujy2": 0.0004619097223521353,
+          "chi2": 216.7009189913885
+        },
+        {
+          "pixels": 170,
+          "ss_ujy2": 0.008116985957820778,
+          "chi2": 431.0234627417877
+        },
+        {
+          "pixels": 159,
+          "ss_ujy2": 0.0008526648791044923,
+          "chi2": 223.67483309836928
+        },
+        {
+          "pixels": 151,
+          "ss_ujy2": 0.0021098337393620696,
+          "chi2": 282.80203164635964
+        },
+        {
+          "pixels": 174,
+          "ss_ujy2": 0.0032373035696171147,
+          "chi2": 365.86831951898296
+        },
+        {
+          "pixels": 168,
+          "ss_ujy2": 0.0007837451548179696,
+          "chi2": 218.85259429682694
+        },
+        {
+          "pixels": 155,
+          "ss_ujy2": 0.000588261851000073,
+          "chi2": 169.29256738325773
+        },
+        {
+          "pixels": 161,
+          "ss_ujy2": 0.001380861496737005,
+          "chi2": 287.939184733906
+        },
+        {
+          "pixels": 162,
+          "ss_ujy2": 0.012379284692424459,
+          "chi2": 749.6663155326023
+        },
+        {
+          "pixels": 165,
+          "ss_ujy2": 0.0008715971712966872,
+          "chi2": 213.0411496099798
+        },
+        {
+          "pixels": 150,
+          "ss_ujy2": 0.0003851352792759538,
+          "chi2": 197.56119617794002
+        },
+        {
+          "pixels": 167,
+          "ss_ujy2": 0.00025558342860405316,
+          "chi2": 204.06304994464915
+        },
+        {
+          "pixels": 176,
+          "ss_ujy2": 0.0003297880006902351,
+          "chi2": 244.74251363469176
+        },
+        {
+          "pixels": 165,
+          "ss_ujy2": 0.00024544893165206696,
+          "chi2": 179.3398979842488
+        }
+      ]
+    },
+    "transfer_plus_visit": {
+      "pooled": {
+        "pixels": 3942,
+        "rms_ujy_per_pixel": 0.01029225237758229,
+        "whitened_rms": 1.8186930934878205
+      },
+      "patches": [
+        {
+          "pixels": 156,
+          "ss_ujy2": 0.16956547182051304,
+          "chi2": 1629.5767047139511
+        },
+        {
+          "pixels": 161,
+          "ss_ujy2": 0.009505737765838226,
+          "chi2": 635.827497255031
+        },
+        {
+          "pixels": 173,
+          "ss_ujy2": 0.03100588373127819,
+          "chi2": 2476.6440743863427
+        },
+        {
+          "pixels": 177,
+          "ss_ujy2": 0.0360696831723607,
+          "chi2": 776.9550464875008
+        },
+        {
+          "pixels": 175,
+          "ss_ujy2": 0.06250308175534701,
+          "chi2": 950.6446090032123
+        },
+        {
+          "pixels": 165,
+          "ss_ujy2": 0.011445823782334802,
+          "chi2": 421.3128814077867
+        },
+        {
+          "pixels": 172,
+          "ss_ujy2": 0.014114126686708377,
+          "chi2": 471.0345604605061
+        },
+        {
+          "pixels": 175,
+          "ss_ujy2": 0.04087006595717454,
+          "chi2": 1008.8453550958519
+        },
+        {
+          "pixels": 171,
+          "ss_ujy2": 0.009758609015852304,
+          "chi2": 502.17844950097583
+        },
+        {
+          "pixels": 139,
+          "ss_ujy2": 0.0007417026970128799,
+          "chi2": 181.17116024115774
+        },
+        {
+          "pixels": 155,
+          "ss_ujy2": 0.00046192085374592746,
+          "chi2": 216.70189467726644
+        },
+        {
+          "pixels": 170,
+          "ss_ujy2": 0.008117603366416402,
+          "chi2": 431.03953720826735
+        },
+        {
+          "pixels": 159,
+          "ss_ujy2": 0.0008529592300802984,
+          "chi2": 223.68478215029833
+        },
+        {
+          "pixels": 151,
+          "ss_ujy2": 0.0021101356573511964,
+          "chi2": 282.8058269236815
+        },
+        {
+          "pixels": 174,
+          "ss_ujy2": 0.0032368908679366207,
+          "chi2": 365.8582583802614
+        },
+        {
+          "pixels": 168,
+          "ss_ujy2": 0.0007834579848957113,
+          "chi2": 218.83565725640088
+        },
+        {
+          "pixels": 155,
+          "ss_ujy2": 0.0005883406021342516,
+          "chi2": 169.29702378385812
+        },
+        {
+          "pixels": 161,
+          "ss_ujy2": 0.001380923014185386,
+          "chi2": 287.94633083628247
+        },
+        {
+          "pixels": 162,
+          "ss_ujy2": 0.012377742609318386,
+          "chi2": 749.6174317202144
+        },
+        {
+          "pixels": 165,
+          "ss_ujy2": 0.0008717262540242085,
+          "chi2": 213.0475303391823
+        },
+        {
+          "pixels": 150,
+          "ss_ujy2": 0.0003851427059503061,
+          "chi2": 197.56158247913336
+        },
+        {
+          "pixels": 167,
+          "ss_ujy2": 0.00025559111413891924,
+          "chi2": 204.0638106290143
+        },
+        {
+          "pixels": 176,
+          "ss_ujy2": 0.000329794921665389,
+          "chi2": 244.74309934164594
+        },
+        {
+          "pixels": 165,
+          "ss_ujy2": 0.0002454538269069115,
+          "chi2": 179.3417839619525
+        }
+      ]
+    }
+  },
+  "injection_summary": [
+    {
+      "model": "frozen_transfer",
+      "mask_radius_pixel": 0.0,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.1037582867893618,
+      "median_signed_fractional_error": -0.1037582867893618,
+      "median_paired_absolute_error_change": 0.012939968308994094,
+      "patches_improved_over_library": 6
+    },
+    {
+      "model": "frozen_transfer",
+      "mask_radius_pixel": 0.0,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.12089829621499361,
+      "median_signed_fractional_error": 0.12089829621499361,
+      "median_paired_absolute_error_change": 0.011536433204912183,
+      "patches_improved_over_library": 3
+    },
+    {
+      "model": "frozen_transfer",
+      "mask_radius_pixel": 1.5,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.13692341547046885,
+      "median_signed_fractional_error": 0.1296054417900851,
+      "median_paired_absolute_error_change": 0.01669138880223995,
+      "patches_improved_over_library": 2
+    },
+    {
+      "model": "frozen_transfer",
+      "mask_radius_pixel": 1.5,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.2964476769308215,
+      "median_signed_fractional_error": -0.2964476769308215,
+      "median_paired_absolute_error_change": 0.020964708764720896,
+      "patches_improved_over_library": 0
+    },
+    {
+      "model": "frozen_transfer",
+      "mask_radius_pixel": 2.5,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.224856886063787,
+      "median_signed_fractional_error": -0.02980511890044764,
+      "median_paired_absolute_error_change": 0.016994826597634877,
+      "patches_improved_over_library": 7
+    },
+    {
+      "model": "frozen_transfer",
+      "mask_radius_pixel": 2.5,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.08437697654879503,
+      "median_signed_fractional_error": -0.03532522234474239,
+      "median_paired_absolute_error_change": 0.00871642024572742,
+      "patches_improved_over_library": 7
+    },
+    {
+      "model": "frozen_transfer",
+      "mask_radius_pixel": 3.5,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.34384515927877923,
+      "median_signed_fractional_error": -0.28532142784309555,
+      "median_paired_absolute_error_change": -0.011562744461375535,
+      "patches_improved_over_library": 14
+    },
+    {
+      "model": "frozen_transfer",
+      "mask_radius_pixel": 3.5,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.032957600297710006,
+      "median_signed_fractional_error": -0.015009233939592546,
+      "median_paired_absolute_error_change": -0.00397752875586914,
+      "patches_improved_over_library": 13
+    },
+    {
+      "model": "library",
+      "mask_radius_pixel": 0.0,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.09326095703238375,
+      "median_signed_fractional_error": -0.08129547449597245,
+      "median_paired_absolute_error_change": 0.0,
+      "patches_improved_over_library": 0
+    },
+    {
+      "model": "library",
+      "mask_radius_pixel": 0.0,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.11006183755569868,
+      "median_signed_fractional_error": 0.11006183755569868,
+      "median_paired_absolute_error_change": 0.0,
+      "patches_improved_over_library": 0
+    },
+    {
+      "model": "library",
+      "mask_radius_pixel": 1.5,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.11405256806354153,
+      "median_signed_fractional_error": 0.11037839829628501,
+      "median_paired_absolute_error_change": 0.0,
+      "patches_improved_over_library": 0
+    },
+    {
+      "model": "library",
+      "mask_radius_pixel": 1.5,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.2749276865724747,
+      "median_signed_fractional_error": -0.2749276865724747,
+      "median_paired_absolute_error_change": 0.0,
+      "patches_improved_over_library": 0
+    },
+    {
+      "model": "library",
+      "mask_radius_pixel": 2.5,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.193702365396668,
+      "median_signed_fractional_error": -0.03094387701964872,
+      "median_paired_absolute_error_change": 0.0,
+      "patches_improved_over_library": 0
+    },
+    {
+      "model": "library",
+      "mask_radius_pixel": 2.5,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.07816350202652239,
+      "median_signed_fractional_error": -0.02801797418763214,
+      "median_paired_absolute_error_change": 0.0,
+      "patches_improved_over_library": 0
+    },
+    {
+      "model": "library",
+      "mask_radius_pixel": 3.5,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.3540762613297573,
+      "median_signed_fractional_error": -0.28910392140199526,
+      "median_paired_absolute_error_change": 0.0,
+      "patches_improved_over_library": 0
+    },
+    {
+      "model": "library",
+      "mask_radius_pixel": 3.5,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.040798906007852194,
+      "median_signed_fractional_error": 0.002265807748297163,
+      "median_paired_absolute_error_change": 0.0,
+      "patches_improved_over_library": 0
+    },
+    {
+      "model": "transfer_plus_visit",
+      "mask_radius_pixel": 0.0,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.1445034226346811,
+      "median_signed_fractional_error": -0.1445034226346811,
+      "median_paired_absolute_error_change": 0.029374627831573845,
+      "patches_improved_over_library": 2
+    },
+    {
+      "model": "transfer_plus_visit",
+      "mask_radius_pixel": 0.0,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.17031401646542824,
+      "median_signed_fractional_error": 0.17031401646542824,
+      "median_paired_absolute_error_change": 0.049659462115006846,
+      "patches_improved_over_library": 0
+    },
+    {
+      "model": "transfer_plus_visit",
+      "mask_radius_pixel": 1.5,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.16323304186198062,
+      "median_signed_fractional_error": 0.15714806987057384,
+      "median_paired_absolute_error_change": 0.05214784943364933,
+      "patches_improved_over_library": 3
+    },
+    {
+      "model": "transfer_plus_visit",
+      "mask_radius_pixel": 1.5,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.3235569157674614,
+      "median_signed_fractional_error": -0.3235569157674614,
+      "median_paired_absolute_error_change": 0.05219389010519504,
+      "patches_improved_over_library": 1
+    },
+    {
+      "model": "transfer_plus_visit",
+      "mask_radius_pixel": 2.5,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.22932818732724736,
+      "median_signed_fractional_error": -0.04421922951750038,
+      "median_paired_absolute_error_change": 0.020497492648148596,
+      "patches_improved_over_library": 5
+    },
+    {
+      "model": "transfer_plus_visit",
+      "mask_radius_pixel": 2.5,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.13531998874538692,
+      "median_signed_fractional_error": -0.13531998874538692,
+      "median_paired_absolute_error_change": 0.04838629774605187,
+      "patches_improved_over_library": 8
+    },
+    {
+      "model": "transfer_plus_visit",
+      "mask_radius_pixel": 3.5,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.3748207165395868,
+      "median_signed_fractional_error": -0.3599482198275813,
+      "median_paired_absolute_error_change": 0.03935183109289365,
+      "patches_improved_over_library": 4
+    },
+    {
+      "model": "transfer_plus_visit",
+      "mask_radius_pixel": 3.5,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.11457359743955725,
+      "median_signed_fractional_error": -0.11457359743955725,
+      "median_paired_absolute_error_change": 0.08215748512995182,
+      "patches_improved_over_library": 3
+    },
+    {
+      "model": "visit_only",
+      "mask_radius_pixel": 0.0,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.14449706446294758,
+      "median_signed_fractional_error": -0.14449706446294758,
+      "median_paired_absolute_error_change": 0.02936465366862665,
+      "patches_improved_over_library": 2
+    },
+    {
+      "model": "visit_only",
+      "mask_radius_pixel": 0.0,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.17031074368754134,
+      "median_signed_fractional_error": 0.17031074368754134,
+      "median_paired_absolute_error_change": 0.04965592665959286,
+      "patches_improved_over_library": 0
+    },
+    {
+      "model": "visit_only",
+      "mask_radius_pixel": 1.5,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.16323172733248797,
+      "median_signed_fractional_error": 0.15715083274683805,
+      "median_paired_absolute_error_change": 0.052145725995493636,
+      "patches_improved_over_library": 3
+    },
+    {
+      "model": "visit_only",
+      "mask_radius_pixel": 1.5,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.3235513552964819,
+      "median_signed_fractional_error": -0.3235513552964819,
+      "median_paired_absolute_error_change": 0.05218786505218384,
+      "patches_improved_over_library": 1
+    },
+    {
+      "model": "visit_only",
+      "mask_radius_pixel": 2.5,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.22932643721033302,
+      "median_signed_fractional_error": -0.04422545830722375,
+      "median_paired_absolute_error_change": 0.020505325012505377,
+      "patches_improved_over_library": 5
+    },
+    {
+      "model": "visit_only",
+      "mask_radius_pixel": 2.5,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.13533430345045272,
+      "median_signed_fractional_error": -0.13533430345045272,
+      "median_paired_absolute_error_change": 0.04839790507448388,
+      "patches_improved_over_library": 8
+    },
+    {
+      "model": "visit_only",
+      "mask_radius_pixel": 3.5,
+      "role": "companion",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.3748065340829524,
+      "median_signed_fractional_error": -0.359942434264563,
+      "median_paired_absolute_error_change": 0.03936563299485047,
+      "patches_improved_over_library": 4
+    },
+    {
+      "model": "visit_only",
+      "mask_radius_pixel": 3.5,
+      "role": "primary",
+      "pairs": 24,
+      "median_absolute_fractional_error": 0.11458239934536663,
+      "median_signed_fractional_error": -0.11458239934536663,
+      "median_paired_absolute_error_change": 0.08216664439606373,
+      "patches_improved_over_library": 3
+    }
+  ],
+  "calibration_scope": "Guide patches across dithers 1–3 calibrate coefficients. Disjoint dither 4 guide patches estimate shift and gain only. Dither 4 evaluation patches supply all scored pixels and injection backgrounds.",
+  "artifact": {
+    "arc": "arc:/projects/ots/torchsky-runs/psf-sextans-20261205-044520/canfar/visit-transfer.json",
+    "sha256": "8ece90b828b128c090fd57456c1b0e86bb8902afb3758dad4310fe4afc911862",
+    "session_id": "dv3rydba"
+  },
+  "injection_grid": [
+    {
+      "injection_index": 0,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.2004979613988214,
+      "companion_to_primary_flux_ratio": 0.08,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 1
+    },
+    {
+      "injection_index": 1,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.8006516787214264,
+      "companion_to_primary_flux_ratio": 0.08,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 2
+    },
+    {
+      "injection_index": 2,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 2.6011943819351857,
+      "companion_to_primary_flux_ratio": 0.08,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 4
+    },
+    {
+      "injection_index": 3,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.2003725446813198,
+      "companion_to_primary_flux_ratio": 0.18,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 5
+    },
+    {
+      "injection_index": 4,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.8008596975718743,
+      "companion_to_primary_flux_ratio": 0.18,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 7
+    },
+    {
+      "injection_index": 5,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 2.600752394594232,
+      "companion_to_primary_flux_ratio": 0.18,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 8
+    },
+    {
+      "injection_index": 6,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.200447608272255,
+      "companion_to_primary_flux_ratio": 0.35,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 10
+    },
+    {
+      "injection_index": 7,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.8007276623119461,
+      "companion_to_primary_flux_ratio": 0.35,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 11
+    },
+    {
+      "injection_index": 8,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 2.601208960162287,
+      "companion_to_primary_flux_ratio": 0.35,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 13
+    },
+    {
+      "injection_index": 9,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.2002866142477486,
+      "companion_to_primary_flux_ratio": 0.08,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 14
+    },
+    {
+      "injection_index": 10,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.8007211463262782,
+      "companion_to_primary_flux_ratio": 0.08,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 16
+    },
+    {
+      "injection_index": 11,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 2.6011267940044474,
+      "companion_to_primary_flux_ratio": 0.08,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 17
+    },
+    {
+      "injection_index": 12,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.200492948305207,
+      "companion_to_primary_flux_ratio": 0.18,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 19
+    },
+    {
+      "injection_index": 13,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.800635189818772,
+      "companion_to_primary_flux_ratio": 0.18,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 20
+    },
+    {
+      "injection_index": 14,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 2.601407213924942,
+      "companion_to_primary_flux_ratio": 0.18,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 22
+    },
+    {
+      "injection_index": 15,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.2004297912248723,
+      "companion_to_primary_flux_ratio": 0.35,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 23
+    },
+    {
+      "injection_index": 16,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.8007002362529343,
+      "companion_to_primary_flux_ratio": 0.35,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 25
+    },
+    {
+      "injection_index": 17,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 2.6011983380392225,
+      "companion_to_primary_flux_ratio": 0.35,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 26
+    },
+    {
+      "injection_index": 18,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.2003279344793074,
+      "companion_to_primary_flux_ratio": 0.08,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 28
+    },
+    {
+      "injection_index": 19,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.8006435996103287,
+      "companion_to_primary_flux_ratio": 0.08,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 29
+    },
+    {
+      "injection_index": 20,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 2.6008396786155803,
+      "companion_to_primary_flux_ratio": 0.08,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 31
+    },
+    {
+      "injection_index": 21,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.200379276699372,
+      "companion_to_primary_flux_ratio": 0.18,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 32
+    },
+    {
+      "injection_index": 22,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 1.8005063790432765,
+      "companion_to_primary_flux_ratio": 0.18,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 34
+    },
+    {
+      "injection_index": 23,
+      "placement": "First feasible slot on a fixed 7x7 lattice of off-grid offsets in the shared patch frame, visited in cyclic order from 11 times the patch index. Accept only pairs with complete native aperture-10 geometry, subpixel centers, and at least 0.25 native pixel from the frozen scene. Selection uses coordinates only, without the reserved pixel values, variance, masks, or model fits.",
+      "primary_core_mask_radii_pixel": [
+        0.0,
+        1.5,
+        2.5,
+        3.5
+      ],
+      "pair_native_separation_pixel": 2.601034404032169,
+      "companion_to_primary_flux_ratio": 0.18,
+      "flux_unit": "microJy in a 10-native-pixel radius aperture",
+      "signal": "Area-overlap integrated oversampled STScI optical reference",
+      "noise": "Deterministic calibrated image-level additive signal. Both arms retain the same original background noise realization and variance.",
+      "control": "Radius zero uses the unchanged background. At each radius both arms fit the same retained pixels, one free background level, and the same forced pair and frozen real-scene positions.",
+      "score_patch": 35
+    }
+  ],
+  "native_pixel_paired_comparison": [
+    {
+      "model": "frozen_transfer",
+      "raw_rms_patches_improved": 8,
+      "standardized_rms_patches_improved": 20,
+      "coefficient_l1": 0.49999999999999994
+    },
+    {
+      "model": "visit_only",
+      "raw_rms_patches_improved": 7,
+      "standardized_rms_patches_improved": 4,
+      "coefficient_l1": 0.5
+    },
+    {
+      "model": "transfer_plus_visit",
+      "raw_rms_patches_improved": 7,
+      "standardized_rms_patches_improved": 4,
+      "coefficient_l1": 0.5
+    }
+  ],
+  "nuisance_flux_drift": [
+    {
+      "model": "frozen_transfer",
+      "mask_radius_pixel": 0.0,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.031954539928218874
+    },
+    {
+      "model": "frozen_transfer",
+      "mask_radius_pixel": 1.5,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.012924604616328154
+    },
+    {
+      "model": "frozen_transfer",
+      "mask_radius_pixel": 2.5,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.007289165433033255
+    },
+    {
+      "model": "frozen_transfer",
+      "mask_radius_pixel": 3.5,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.0043774968719826335
+    },
+    {
+      "model": "library",
+      "mask_radius_pixel": 0.0,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.03255911606385836
+    },
+    {
+      "model": "library",
+      "mask_radius_pixel": 1.5,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.011227343198800435
+    },
+    {
+      "model": "library",
+      "mask_radius_pixel": 2.5,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.008125539450984171
+    },
+    {
+      "model": "library",
+      "mask_radius_pixel": 3.5,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.004410066840320477
+    },
+    {
+      "model": "transfer_plus_visit",
+      "mask_radius_pixel": 0.0,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.043438169309192365
+    },
+    {
+      "model": "transfer_plus_visit",
+      "mask_radius_pixel": 1.5,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.010643505996938168
+    },
+    {
+      "model": "transfer_plus_visit",
+      "mask_radius_pixel": 2.5,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.008886539139058527
+    },
+    {
+      "model": "transfer_plus_visit",
+      "mask_radius_pixel": 3.5,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.006099831595107193
+    },
+    {
+      "model": "visit_only",
+      "mask_radius_pixel": 0.0,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.043437415170578635
+    },
+    {
+      "model": "visit_only",
+      "mask_radius_pixel": 1.5,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.010642823899739765
+    },
+    {
+      "model": "visit_only",
+      "mask_radius_pixel": 2.5,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.008888200670756144
+    },
+    {
+      "model": "visit_only",
+      "mask_radius_pixel": 3.5,
+      "source_patch_pairs": 188,
+      "median_absolute_paired_flux_change_ujy": 0.006100520960741221
+    }
+  ]
+}

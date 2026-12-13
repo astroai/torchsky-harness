@@ -1,0 +1,90 @@
+{
+  "passed": true,
+  "fixtures": [
+    {
+      "fixture": "blue_point",
+      "retained_electrons": {
+        "truth": 452.95901951402976,
+        "torchsky": 452.9590195140297,
+        "galsim": 452.95908993792403,
+        "galsim_default": 452.9819715383669
+      },
+      "reference_convergence_electrons": 0.0,
+      "torchsky_convergence_electrons": 4.263256414560601e-14,
+      "galsim_convergence_electrons": 0.00012401034946663003,
+      "torchsky_max_error_electrons": 2.1316282072803006e-14,
+      "galsim_max_error_electrons": 4.89442772746429e-05,
+      "galsim_default_max_error_electrons": 0.013635017356490309
+    },
+    {
+      "fixture": "red_point",
+      "retained_electrons": {
+        "truth": 438.8799664973147,
+        "torchsky": 438.87996649731474,
+        "galsim": 438.8799967126523,
+        "galsim_default": 438.883771806627
+      },
+      "reference_convergence_electrons": 0.0,
+      "torchsky_convergence_electrons": 2.1316282072803006e-14,
+      "galsim_convergence_electrons": 6.804084532063825e-05,
+      "torchsky_max_error_electrons": 2.842170943040401e-14,
+      "galsim_max_error_electrons": 2.6811745499344397e-05,
+      "galsim_default_max_error_electrons": 0.0016953247763087376
+    },
+    {
+      "fixture": "emission_line_galaxy",
+      "retained_electrons": {
+        "truth": 660.0323702763284,
+        "torchsky": 660.0323702800745,
+        "galsim": 660.0304358407694,
+        "galsim_default": 932.752334766309
+      },
+      "reference_convergence_electrons": 0.0,
+      "torchsky_convergence_electrons": 9.371135540447995e-06,
+      "galsim_convergence_electrons": 0.005178785447625955,
+      "torchsky_max_error_electrons": 1.270640481720875e-09,
+      "galsim_max_error_electrons": 0.0003526895843464217,
+      "galsim_default_max_error_electrons": 47.598713625304384
+    }
+  ],
+  "torchsky": {
+    "install_record": {
+      "requested": "/private/tmp/psf-gpu-20261202-021300-exact/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "59cd90a05238fff13e06e1b7301696d8067c46e0469ec47ac4afc70c74631cfe",
+      "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "22ee12552985ff92502f39bdca98f2c2157161da9bdcc61d6134536dcedd6c37",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=59cd90a05238fff13e06e1b7301696d8067c46e0469ec47ac4afc70c74631cfe",
+        "hashes": {
+          "sha256": "59cd90a05238fff13e06e1b7301696d8067c46e0469ec47ac4afc70c74631cfe"
+        }
+      },
+      "url": "file:///private/tmp/psf-gpu-20261202-021300-exact/torchsky.tar.gz"
+    },
+    "source": {
+      "requested": "/private/tmp/psf-gpu-20261202-021300-exact/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "59cd90a05238fff13e06e1b7301696d8067c46e0469ec47ac4afc70c74631cfe"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "galsim_default_product": {
+    "unit": "electron",
+    "shape": [
+      3,
+      17,
+      17
+    ],
+    "grid_sha256": "9cfd76c86d152311d30a8e6a1a1c0bc0051471b7b44178fd154c584dce32f041",
+    "path": "galsim_default.npy",
+    "sha256": "f0c614f10969a679c06c59c1d0916a96f9e4810ae56b525326f12d7fe868966c"
+  }
+}

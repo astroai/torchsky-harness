@@ -1,0 +1,208 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "f248553324e51cff30c19b693622b8add2c69517e1b52723b02a02c2d1c7f5ca",
+      "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/it-sky/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/it-sky/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "e7ec1884315b2412bac5b3cb70b003892024a09921dc411926a68f890ecd7f03",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-3ydjdpjc/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "f248553324e51cff30c19b693622b8add2c69517e1b52723b02a02c2d1c7f5ca"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "script_sha256": "d9391f3ebefed83fa550af5253992849300b43926b9764127c3bd70929b12084",
+  "inputs": {
+    "bench_psf_decam_relearn.py": "b4306ff9027785dbf0a43102eb3e5848ea6134e5451107174cb0032b2ea3d21e",
+    "bench_psf_decam_sky_cadence.py": "401cc183dde9ad926e6d4003057b6e7df741df76bbd5fff24425349b705d9c4d",
+    "bench_psf_decam_learned_background.py": "994b8718e0026222f7c391cb6aadb9fe2db1d7fd0f6850f3ad80661f596d2cc2",
+    "background.py": "a5730a0ebdab35d0b509bedb84269d598fbf320ce2212b5ec1b0c6be4abaa7bd",
+    "stellar_photometry.py": "961beb855dc4de6ce96f11c77fa3d2c005d1958a0ae32f7280c9e33e5db76187"
+  },
+  "parent_sha256": "a2199c8452fda5c92fc1690b08fd9ffb333bdc978b3790e95a195389b388432f",
+  "responses_sha256": "89a9855d2e73fb83854ad3cf54c5ee77bf58f8c039da5ecd8498fc47c1a820c1",
+  "seed": 741938,
+  "scope": "Fixed pixels, weights, mesh, primary position, templates and noise realization. Add 10 percent of pre-injection Torchsky mesh flux at random detector offsets uniform in area at 4 to 8 pixels. Divide target flux change by injected flux before boundary losses. No synthetic shot noise. Self-rendering controls are not independent.",
+  "scores": {
+    "psfex": {
+      "mesh": {
+        "torchsky_mesh": {
+          "rms": 0.6823857913558085,
+          "mean": 0.6651034487295766,
+          "median_abs": 0.6568827318332254,
+          "p90_abs": 0.8648218836670035
+        },
+        "psfex": {
+          "rms": 0.6338261324945313,
+          "mean": 0.6099461402121863,
+          "median_abs": 0.5993719117350587,
+          "p90_abs": 0.8492144498035962
+        },
+        "piff": {
+          "rms": 0.7349703923941123,
+          "mean": 0.7178808740376451,
+          "median_abs": 0.7191628464923118,
+          "p90_abs": 0.9249466550714383
+        }
+      },
+      "frozen": {
+        "torchsky_mesh": {
+          "rms": 0.11609315146830668,
+          "mean": 0.019792716505448057,
+          "median_abs": 0.06034736180403278,
+          "p90_abs": 0.18449798828931205
+        },
+        "psfex": {
+          "rms": 0.1413820714453085,
+          "mean": 0.05943166897213774,
+          "median_abs": 0.06209722032783459,
+          "p90_abs": 0.23720416664465402
+        },
+        "piff": {
+          "rms": 0.15336359772056166,
+          "mean": 0.0804081709132183,
+          "median_abs": 0.0751017808506759,
+          "p90_abs": 0.24609908492147664
+        }
+      },
+      "modes_every": {
+        "torchsky_mesh": {
+          "rms": 0.11540128235507266,
+          "mean": 0.01837379180230048,
+          "median_abs": 0.053720078786501875,
+          "p90_abs": 0.17892914544725175
+        },
+        "psfex": {
+          "rms": 0.13572785875045762,
+          "mean": 0.04992162888683377,
+          "median_abs": 0.06281291765241026,
+          "p90_abs": 0.21441165894083822
+        },
+        "piff": {
+          "rms": 0.15614213355036988,
+          "mean": 0.07917454472844937,
+          "median_abs": 0.0748422072877489,
+          "p90_abs": 0.25124781996707923
+        }
+      },
+      "modes_third": {
+        "torchsky_mesh": {
+          "rms": 0.1121486811152019,
+          "mean": 0.019877598732522758,
+          "median_abs": 0.05511468744716689,
+          "p90_abs": 0.17914418676026114
+        },
+        "psfex": {
+          "rms": 0.1353380103920293,
+          "mean": 0.05224377934905964,
+          "median_abs": 0.06219213969670894,
+          "p90_abs": 0.23404757912218435
+        },
+        "piff": {
+          "rms": 0.1499396898308181,
+          "mean": 0.0769889718121373,
+          "median_abs": 0.07535137823452573,
+          "p90_abs": 0.24983534229632517
+        }
+      }
+    },
+    "piff": {
+      "mesh": {
+        "torchsky_mesh": {
+          "rms": 0.666882701298404,
+          "mean": 0.6506709735120282,
+          "median_abs": 0.6438882630097686,
+          "p90_abs": 0.8402674241034512
+        },
+        "psfex": {
+          "rms": 0.6178875949400691,
+          "mean": 0.5956710396866387,
+          "median_abs": 0.5861843715369717,
+          "p90_abs": 0.82758071532119
+        },
+        "piff": {
+          "rms": 0.716380550834664,
+          "mean": 0.7004618821189272,
+          "median_abs": 0.7025949250612742,
+          "p90_abs": 0.8998481195847999
+        }
+      },
+      "frozen": {
+        "torchsky_mesh": {
+          "rms": 0.12598068920137928,
+          "mean": 0.04652533005591703,
+          "median_abs": 0.06839037617644396,
+          "p90_abs": 0.19051976553900898
+        },
+        "psfex": {
+          "rms": 0.14578689224218938,
+          "mean": 0.08172951186274657,
+          "median_abs": 0.07436355173268433,
+          "p90_abs": 0.24341251479870293
+        },
+        "piff": {
+          "rms": 0.1667826584141332,
+          "mean": 0.10408628459947654,
+          "median_abs": 0.09369020828590463,
+          "p90_abs": 0.2652469066249229
+        }
+      },
+      "modes_every": {
+        "torchsky_mesh": {
+          "rms": 0.12131252860459066,
+          "mean": 0.0434026544993971,
+          "median_abs": 0.059837438251364186,
+          "p90_abs": 0.18317089818786772
+        },
+        "psfex": {
+          "rms": 0.13900757237200187,
+          "mean": 0.07391444561076864,
+          "median_abs": 0.0711098008457586,
+          "p90_abs": 0.2353444139920596
+        },
+        "piff": {
+          "rms": 0.1748477770331095,
+          "mean": 0.10800438519476299,
+          "median_abs": 0.10099398275790222,
+          "p90_abs": 0.2776121068858367
+        }
+      },
+      "modes_third": {
+        "torchsky_mesh": {
+          "rms": 0.12432957317638131,
+          "mean": 0.04516824442124889,
+          "median_abs": 0.06153620543743665,
+          "p90_abs": 0.18193091595934643
+        },
+        "psfex": {
+          "rms": 0.1413822626862198,
+          "mean": 0.0763001181069763,
+          "median_abs": 0.07124768463217954,
+          "p90_abs": 0.2357806678611994
+        },
+        "piff": {
+          "rms": 0.16444095914202891,
+          "mean": 0.10178214262815552,
+          "median_abs": 0.08940297793684979,
+          "p90_abs": 0.2691177591511921
+        }
+      }
+    }
+  }
+}

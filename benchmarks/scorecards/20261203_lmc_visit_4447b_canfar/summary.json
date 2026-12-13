@@ -1,0 +1,50 @@
+{
+  "name": "psf-lmc-20261203-163425-visit4447b",
+  "exposure": "mast:JWST/product/jw04447001004_04101_00002_nrcblong_cal.fits",
+  "score": {
+    "torchsky": {
+      "pixels": 1957,
+      "rms_ujy_per_pixel": 0.2328767881531376,
+      "whitened_rms": 16.53527326422638
+    },
+    "photutils": {
+      "pixels": 1957,
+      "rms_ujy_per_pixel": 0.20307301512202192,
+      "whitened_rms": 15.887024864227547
+    },
+    "torchsky_visit_shift_gain": {
+      "pixels": 1957,
+      "rms_ujy_per_pixel": 0.19624317747864628,
+      "whitened_rms": 15.929786171703192
+    },
+    "torchsky_visit_shape_shift_gain": {
+      "pixels": 1957,
+      "rms_ujy_per_pixel": 0.15919564208239945,
+      "whitened_rms": 14.75137010264398
+    }
+  },
+  "fits": {
+    "torchsky_visit_shift_gain": {
+      "gain": 0.9528141552324012,
+      "shift_xy_px": [
+        0.10867758538184595,
+        0.03975121418534033
+      ],
+      "initial_chi2": 238004.73767628713,
+      "calibration_chi2": 212652.44574376303
+    },
+    "torchsky_visit_shape_shift_gain": {
+      "gain": 0.9738571891687277,
+      "shift_xy_px": [
+        0.03623442731352176,
+        -0.008473485862671121
+      ],
+      "initial_chi2": 238004.73767628713,
+      "calibration_chi2": 155904.09942534135
+    }
+  },
+  "converged_training_patches": {
+    "torchsky": 24,
+    "photutils": 24
+  }
+}

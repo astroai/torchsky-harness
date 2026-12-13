@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "case": "trails",
+  "input_sha256": "b0cd37f1b2d2ae63a17840ff320842ec2daa7a24ba807fe7670498f9658b92c9",
+  "split_sha256": "5848c9c5acc0abcecd9f20d09098a05227e62e56debd85db7b2447bff35d8f1a",
+  "protocol_sha256": "4ff17961676b95689803a6e47f9ee3fe7a053cccd7b26d003f1541ea62c71a1d",
+  "reference": {
+    "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261128_trails/reference.json",
+    "sha256": "c90e9fa4314cad882aebe67e3888c0887ce45c3b9488691fda150fbf67c18971"
+  },
+  "subject": {
+    "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261128_trails/torchsky.json",
+    "sha256": "825e3b3b54fb162b96dd9564722abec36299aad6906a1bd47e9c05bd5321f862",
+    "tool": "torchsky",
+    "version": "0.4.0",
+    "source": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/phase0-astrometry-portable/lib/python3.13/site-packages/torchsky/__init__.py"
+  },
+  "comparator": {
+    "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261128_trails/trippy_pill.json",
+    "sha256": "57bebea68046d93f43fa79c1ec33d2419114fb218ff2254e46555e508d0d6187",
+    "tool": "trippy_pill",
+    "version": "1.1.1",
+    "source": "/private/tmp/torchsky-trippy-BJ3bhpX4/peer/trippy/__init__.py"
+  },
+  "overall": {
+    "rows": 4,
+    "independent_blocks": 4,
+    "metrics": {
+      "centroid_rmse_px": {
+        "torchsky": 0.04016927175491072,
+        "peer": 0.04016927175491072,
+        "difference": 0.0,
+        "paired_cluster_jackknife_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "rate_rmse_px_s": {
+        "torchsky": 0.012476032482455043,
+        "peer": 0.012476032482455043,
+        "difference": 0.0,
+        "paired_cluster_jackknife_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "flux_fractional_bias": {
+        "torchsky": 0.0017850801474538665,
+        "peer": 0.0008755220058392749,
+        "difference": 0.0009095581416145916,
+        "paired_cluster_jackknife_95": [
+          -0.00359044839917257,
+          0.0054095646824017535
+        ]
+      }
+    }
+  },
+  "strata": {
+    "moving": {
+      "rows": 3,
+      "independent_blocks": 3,
+      "metrics": {
+        "centroid_rmse_px": {
+          "torchsky": 0.04350298413721152,
+          "peer": 0.04350298413721152,
+          "difference": 0.0,
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "rate_rmse_px_s": {
+          "torchsky": 0.010368401452695637,
+          "peer": 0.010368401452695637,
+          "difference": 0.0,
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "flux_fractional_bias": {
+          "torchsky": 0.002818472700161348,
+          "peer": 0.0028401927798405342,
+          "difference": -2.1720079679186238e-05,
+          "paired_cluster_jackknife_95": [
+            -0.0058386469966646625,
+            0.00579520683730629
+          ]
+        }
+      }
+    },
+    "stationary": {
+      "rows": 1,
+      "independent_blocks": 1,
+      "metrics": {
+        "centroid_rmse_px": {
+          "torchsky": 0.027870283219803137,
+          "peer": 0.027870283219803137,
+          "difference": 0.0,
+          "paired_cluster_jackknife_95": null,
+          "interval_reason": "requires at least three independent blocks with identifiable delete-one estimates"
+        },
+        "rate_rmse_px_s": {
+          "torchsky": 0.017323230067175992,
+          "peer": 0.017323230067175992,
+          "difference": 0.0,
+          "paired_cluster_jackknife_95": null,
+          "interval_reason": "requires at least three independent blocks with identifiable delete-one estimates"
+        },
+        "flux_fractional_bias": {
+          "torchsky": -0.0013150975106685791,
+          "peer": -0.005018490316164502,
+          "difference": 0.0037033928054959232,
+          "paired_cluster_jackknife_95": null,
+          "interval_reason": "requires at least three independent blocks with identifiable delete-one estimates"
+        }
+      }
+    }
+  }
+}

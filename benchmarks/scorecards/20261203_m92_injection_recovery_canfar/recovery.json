@@ -1,0 +1,2521 @@
+{
+  "truth_sha256": "5a225944d665ad8199819fe1056868c1a383f38a0d1989c0660996f55a302613",
+  "geometry_sha256": "cc6054c331915fc1344dfc0b8ea52620faf717619d0290b376aa7a3b5c1e273a",
+  "common_control_confounded_sources": [
+    "m92-02-primary",
+    "m92-06-companion",
+    "m92-07-companion",
+    "m92-11-companion"
+  ],
+  "blind": {
+    "core_only": {
+      "summary": {
+        "all": {
+          "truth": 24,
+          "matched": 14,
+          "unconfounded_truth": 22,
+          "unconfounded_new_matches": 11,
+          "median_absolute_fractional_flux_error": 0.21093519786031978,
+          "median_centroid_error_pixel": 0.06542451760352337
+        },
+        "companions": {
+          "truth": 12,
+          "matched": 5,
+          "unconfounded_truth": 10,
+          "unconfounded_new_matches": 2,
+          "median_absolute_fractional_flux_error": 0.12908531406850304,
+          "median_centroid_error_pixel": 0.2577899369621269
+        },
+        "boundary_companions": {
+          "truth": 6,
+          "matched": 1,
+          "unconfounded_truth": 5,
+          "unconfounded_new_matches": 0,
+          "median_absolute_fractional_flux_error": null,
+          "median_centroid_error_pixel": null
+        },
+        "masked_pair_companions": {
+          "truth": 6,
+          "matched": 2,
+          "unconfounded_truth": 5,
+          "unconfounded_new_matches": 0,
+          "median_absolute_fractional_flux_error": null,
+          "median_centroid_error_pixel": null
+        }
+      },
+      "common_unconfounded_summary": {
+        "all": {
+          "truth": 20,
+          "matched": 10,
+          "unconfounded_truth": 20,
+          "unconfounded_new_matches": 10,
+          "median_absolute_fractional_flux_error": 0.2078301527258053,
+          "median_centroid_error_pixel": 0.07611075064392053
+        },
+        "companions": {
+          "truth": 9,
+          "matched": 2,
+          "unconfounded_truth": 9,
+          "unconfounded_new_matches": 2,
+          "median_absolute_fractional_flux_error": 0.12908531406850304,
+          "median_centroid_error_pixel": 0.2577899369621269
+        },
+        "boundary_companions": {
+          "truth": 5,
+          "matched": 0,
+          "unconfounded_truth": 5,
+          "unconfounded_new_matches": 0,
+          "median_absolute_fractional_flux_error": null,
+          "median_centroid_error_pixel": null
+        },
+        "masked_pair_companions": {
+          "truth": 4,
+          "matched": 0,
+          "unconfounded_truth": 4,
+          "unconfounded_new_matches": 0,
+          "median_absolute_fractional_flux_error": null,
+          "median_centroid_error_pixel": null
+        }
+      },
+      "new_detections_unmatched_to_injections": 15,
+      "patches": [
+        {
+          "sources": [
+            {
+              "source_id": "m92-00-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.1367645965384975,
+              "flux_ujy": 23.960210618765664,
+              "injected_flux_ujy": 18.471468979297818
+            },
+            {
+              "source_id": "m92-00-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 1.4778087834154423
+            }
+          ],
+          "control_detections": 12,
+          "injected_detections": 12,
+          "control_linked_detections": 11,
+          "new_detections_unmatched_to_injections": 0
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-01-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 32.32886893476589
+            },
+            {
+              "source_id": "m92-01-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 5.819019778933619
+            }
+          ],
+          "control_detections": 12,
+          "injected_detections": 12,
+          "control_linked_detections": 8,
+          "new_detections_unmatched_to_injections": 4
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-02-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.06542451760352337,
+              "flux_ujy": 67.10591679375841,
+              "injected_flux_ujy": 55.41660438339906
+            },
+            {
+              "source_id": "m92-02-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 19.397479351127927
+            }
+          ],
+          "control_detections": 12,
+          "injected_detections": 12,
+          "control_linked_detections": 8,
+          "new_detections_unmatched_to_injections": 3
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-03-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.03715012225223558,
+              "flux_ujy": 29.869182229354283,
+              "injected_flux_ujy": 32.3284522262441
+            },
+            {
+              "source_id": "m92-03-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 5.8187036989610075
+            }
+          ],
+          "control_detections": 12,
+          "injected_detections": 12,
+          "control_linked_detections": 10,
+          "new_detections_unmatched_to_injections": 1
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-04-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.08838164685891846,
+              "flux_ujy": 68.97741702179144,
+              "injected_flux_ujy": 55.42173314434309
+            },
+            {
+              "source_id": "m92-04-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.18466126592345608,
+              "flux_ujy": 24.059058151328305,
+              "injected_flux_ujy": 19.3963903558883
+            }
+          ],
+          "control_detections": 12,
+          "injected_detections": 12,
+          "control_linked_detections": 9,
+          "new_detections_unmatched_to_injections": 1
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-05-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.03806492264859519,
+              "flux_ujy": 12.299529254233605,
+              "injected_flux_ujy": 18.47277379521153
+            },
+            {
+              "source_id": "m92-05-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 1.4779070049734337
+            }
+          ],
+          "control_detections": 12,
+          "injected_detections": 12,
+          "control_linked_detections": 10,
+          "new_detections_unmatched_to_injections": 1
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-06-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.03791545733196938,
+              "flux_ujy": 56.11712874820807,
+              "injected_flux_ujy": 55.42282160810589
+            },
+            {
+              "source_id": "m92-06-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": false,
+              "confounded_by_control": true,
+              "centroid_error_pixel": 0.03659851578921244,
+              "flux_ujy": 21.816487478319612,
+              "injected_flux_ujy": 19.397929866393135
+            }
+          ],
+          "control_detections": 12,
+          "injected_detections": 12,
+          "control_linked_detections": 10,
+          "new_detections_unmatched_to_injections": 1
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-07-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 18.47307666249155
+            },
+            {
+              "source_id": "m92-07-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": true,
+              "matched_new_detection": false,
+              "confounded_by_control": true,
+              "centroid_error_pixel": 0.2569246960751455,
+              "flux_ujy": 3.349352141453061,
+              "injected_flux_ujy": 1.4779049716546289
+            }
+          ],
+          "control_detections": 12,
+          "injected_detections": 12,
+          "control_linked_detections": 10,
+          "new_detections_unmatched_to_injections": 2
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-08-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.06383985442892261,
+              "flux_ujy": 37.992685908971005,
+              "injected_flux_ujy": 32.32672086582034
+            },
+            {
+              "source_id": "m92-08-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.3309186080007977,
+              "flux_ujy": 5.715528578895064,
+              "injected_flux_ujy": 5.8190032567299905
+            }
+          ],
+          "control_detections": 12,
+          "injected_detections": 12,
+          "control_linked_detections": 10,
+          "new_detections_unmatched_to_injections": 0
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-09-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 18.474155511173315
+            },
+            {
+              "source_id": "m92-09-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 1.4779524153291317
+            }
+          ],
+          "control_detections": 12,
+          "injected_detections": 12,
+          "control_linked_detections": 12,
+          "new_detections_unmatched_to_injections": 0
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-10-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.02657222466349467,
+              "flux_ujy": 32.732129529181094,
+              "injected_flux_ujy": 32.33047818408106
+            },
+            {
+              "source_id": "m92-10-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 5.819249116534092
+            }
+          ],
+          "control_detections": 12,
+          "injected_detections": 12,
+          "control_linked_detections": 10,
+          "new_detections_unmatched_to_injections": 1
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-11-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.17292013345694845,
+              "flux_ujy": 40.65796286730687,
+              "injected_flux_ujy": 55.42317832827032
+            },
+            {
+              "source_id": "m92-11-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": true,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.3111007822726586,
+              "flux_ujy": 41.224202235965635,
+              "injected_flux_ujy": 19.39777132336733
+            }
+          ],
+          "control_detections": 12,
+          "injected_detections": 12,
+          "control_linked_detections": 10,
+          "new_detections_unmatched_to_injections": 1
+        }
+      ]
+    },
+    "fixed_halo": {
+      "summary": {
+        "all": {
+          "truth": 24,
+          "matched": 18,
+          "unconfounded_truth": 23,
+          "unconfounded_new_matches": 15,
+          "median_absolute_fractional_flux_error": 0.1682461882281694,
+          "median_centroid_error_pixel": 0.10678906338389094
+        },
+        "companions": {
+          "truth": 12,
+          "matched": 8,
+          "unconfounded_truth": 12,
+          "unconfounded_new_matches": 6,
+          "median_absolute_fractional_flux_error": 0.16422941323715345,
+          "median_centroid_error_pixel": 0.15405829352816752
+        },
+        "boundary_companions": {
+          "truth": 6,
+          "matched": 4,
+          "unconfounded_truth": 6,
+          "unconfounded_new_matches": 4,
+          "median_absolute_fractional_flux_error": 0.16422941323715345,
+          "median_centroid_error_pixel": 0.1513292206731541
+        },
+        "masked_pair_companions": {
+          "truth": 6,
+          "matched": 3,
+          "unconfounded_truth": 6,
+          "unconfounded_new_matches": 1,
+          "median_absolute_fractional_flux_error": 0.001288659792164748,
+          "median_centroid_error_pixel": 0.10678906338389094
+        }
+      },
+      "common_unconfounded_summary": {
+        "all": {
+          "truth": 20,
+          "matched": 14,
+          "unconfounded_truth": 20,
+          "unconfounded_new_matches": 14,
+          "median_absolute_fractional_flux_error": 0.16684318758180455,
+          "median_centroid_error_pixel": 0.09666266428183276
+        },
+        "companions": {
+          "truth": 9,
+          "matched": 5,
+          "unconfounded_truth": 9,
+          "unconfounded_new_matches": 5,
+          "median_absolute_fractional_flux_error": 0.08724312466564887,
+          "median_centroid_error_pixel": 0.13347496710351595
+        },
+        "boundary_companions": {
+          "truth": 5,
+          "matched": 3,
+          "unconfounded_truth": 5,
+          "unconfounded_new_matches": 3,
+          "median_absolute_fractional_flux_error": 0.08724312466564887,
+          "median_centroid_error_pixel": 0.10678906338389094
+        },
+        "masked_pair_companions": {
+          "truth": 4,
+          "matched": 1,
+          "unconfounded_truth": 4,
+          "unconfounded_new_matches": 1,
+          "median_absolute_fractional_flux_error": 0.001288659792164748,
+          "median_centroid_error_pixel": 0.10678906338389094
+        }
+      },
+      "new_detections_unmatched_to_injections": 43,
+      "patches": [
+        {
+          "sources": [
+            {
+              "source_id": "m92-00-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.04347549789445485,
+              "flux_ujy": 21.579223226039552,
+              "injected_flux_ujy": 18.471468979297818
+            },
+            {
+              "source_id": "m92-00-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 1.4778087834154423
+            }
+          ],
+          "control_detections": 32,
+          "injected_detections": 32,
+          "control_linked_detections": 22,
+          "new_detections_unmatched_to_injections": 9
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-01-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 32.32886893476589
+            },
+            {
+              "source_id": "m92-01-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 5.819019778933619
+            }
+          ],
+          "control_detections": 25,
+          "injected_detections": 26,
+          "control_linked_detections": 23,
+          "new_detections_unmatched_to_injections": 3
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-02-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": false,
+              "confounded_by_control": true,
+              "centroid_error_pixel": 0.02679308963040191,
+              "flux_ujy": 67.52070373782124,
+              "injected_flux_ujy": 55.41660438339906
+            },
+            {
+              "source_id": "m92-02-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.05398756041697136,
+              "flux_ujy": 21.089776060357732,
+              "injected_flux_ujy": 19.397479351127927
+            }
+          ],
+          "control_detections": 30,
+          "injected_detections": 30,
+          "control_linked_detections": 22,
+          "new_detections_unmatched_to_injections": 7
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-03-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.07754597041167388,
+              "flux_ujy": 35.25770617544184,
+              "injected_flux_ujy": 32.3284522262441
+            },
+            {
+              "source_id": "m92-03-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 5.8187036989610075
+            }
+          ],
+          "control_detections": 33,
+          "injected_detections": 32,
+          "control_linked_detections": 29,
+          "new_detections_unmatched_to_injections": 2
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-04-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.0865362651797746,
+              "flux_ujy": 69.79854381997754,
+              "injected_flux_ujy": 55.42173314434309
+            },
+            {
+              "source_id": "m92-04-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.17464161995281907,
+              "flux_ujy": 24.318577837753395,
+              "injected_flux_ujy": 19.3963903558883
+            }
+          ],
+          "control_detections": 29,
+          "injected_detections": 28,
+          "control_linked_detections": 25,
+          "new_detections_unmatched_to_injections": 1
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-05-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.030230063804915608,
+              "flux_ujy": 10.8136153385229,
+              "injected_flux_ujy": 18.47277379521153
+            },
+            {
+              "source_id": "m92-05-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.10678906338389094,
+              "flux_ujy": 1.476002485639566,
+              "injected_flux_ujy": 1.4779070049734337
+            }
+          ],
+          "control_detections": 29,
+          "injected_detections": 28,
+          "control_linked_detections": 23,
+          "new_detections_unmatched_to_injections": 3
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-06-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.10820322412493424,
+              "flux_ujy": 62.10326909461318,
+              "injected_flux_ujy": 55.42282160810589
+            },
+            {
+              "source_id": "m92-06-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.2392329010868545,
+              "flux_ujy": 14.718844600035986,
+              "injected_flux_ujy": 19.397929866393135
+            }
+          ],
+          "control_detections": 29,
+          "injected_detections": 28,
+          "control_linked_detections": 23,
+          "new_detections_unmatched_to_injections": 3
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-07-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.15896394307694944,
+              "flux_ujy": 15.41688740617624,
+              "injected_flux_ujy": 18.47307666249155
+            },
+            {
+              "source_id": "m92-07-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": true,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.4529498107732681,
+              "flux_ujy": 1.6366174071464181,
+              "injected_flux_ujy": 1.4779049716546289
+            }
+          ],
+          "control_detections": 34,
+          "injected_detections": 33,
+          "control_linked_detections": 29,
+          "new_detections_unmatched_to_injections": 3
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-08-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.07055923353166789,
+              "flux_ujy": 39.351842879601165,
+              "injected_flux_ujy": 32.32672086582034
+            },
+            {
+              "source_id": "m92-08-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.13347496710351595,
+              "flux_ujy": 6.180058722594793,
+              "injected_flux_ujy": 5.8190032567299905
+            }
+          ],
+          "control_detections": 30,
+          "injected_detections": 30,
+          "control_linked_detections": 23,
+          "new_detections_unmatched_to_injections": 5
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-09-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 18.474155511173315
+            },
+            {
+              "source_id": "m92-09-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 1.4779524153291317
+            }
+          ],
+          "control_detections": 29,
+          "injected_detections": 29,
+          "control_linked_detections": 29,
+          "new_detections_unmatched_to_injections": 0
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-10-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.06264500496589445,
+              "flux_ujy": 34.993415984061144,
+              "injected_flux_ujy": 32.33047818408106
+            },
+            {
+              "source_id": "m92-10-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.19586937796241727,
+              "flux_ujy": 4.065447230543263,
+              "injected_flux_ujy": 5.819249116534092
+            }
+          ],
+          "control_detections": 29,
+          "injected_detections": 28,
+          "control_linked_detections": 25,
+          "new_detections_unmatched_to_injections": 1
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-11-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.1356500868635815,
+              "flux_ujy": 44.78988705856347,
+              "injected_flux_ujy": 55.42317832827032
+            },
+            {
+              "source_id": "m92-11-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": true,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.328235851121656,
+              "flux_ujy": 47.585776418285995,
+              "injected_flux_ujy": 19.39777132336733
+            }
+          ],
+          "control_detections": 31,
+          "injected_detections": 30,
+          "control_linked_detections": 23,
+          "new_detections_unmatched_to_injections": 6
+        }
+      ]
+    },
+    "joint_halo": {
+      "summary": {
+        "all": {
+          "truth": 24,
+          "matched": 16,
+          "unconfounded_truth": 22,
+          "unconfounded_new_matches": 14,
+          "median_absolute_fractional_flux_error": 0.20766044264825556,
+          "median_centroid_error_pixel": 0.10198879077028752
+        },
+        "companions": {
+          "truth": 12,
+          "matched": 7,
+          "unconfounded_truth": 11,
+          "unconfounded_new_matches": 6,
+          "median_absolute_fractional_flux_error": 0.16422941323715345,
+          "median_centroid_error_pixel": 0.14611964947269723
+        },
+        "boundary_companions": {
+          "truth": 6,
+          "matched": 4,
+          "unconfounded_truth": 6,
+          "unconfounded_new_matches": 4,
+          "median_absolute_fractional_flux_error": 0.16422941323715345,
+          "median_centroid_error_pixel": 0.1513292206731541
+        },
+        "masked_pair_companions": {
+          "truth": 6,
+          "matched": 2,
+          "unconfounded_truth": 5,
+          "unconfounded_new_matches": 1,
+          "median_absolute_fractional_flux_error": 0.001288659792164748,
+          "median_centroid_error_pixel": 0.10678906338389094
+        }
+      },
+      "common_unconfounded_summary": {
+        "all": {
+          "truth": 20,
+          "matched": 13,
+          "unconfounded_truth": 20,
+          "unconfounded_new_matches": 13,
+          "median_absolute_fractional_flux_error": 0.18568117556090247,
+          "median_centroid_error_pixel": 0.09874744864822592
+        },
+        "companions": {
+          "truth": 9,
+          "matched": 5,
+          "unconfounded_truth": 9,
+          "unconfounded_new_matches": 5,
+          "median_absolute_fractional_flux_error": 0.08724312466564887,
+          "median_centroid_error_pixel": 0.10678906338389094
+        },
+        "boundary_companions": {
+          "truth": 5,
+          "matched": 3,
+          "unconfounded_truth": 5,
+          "unconfounded_new_matches": 3,
+          "median_absolute_fractional_flux_error": 0.08724312466564887,
+          "median_centroid_error_pixel": 0.10678906338389094
+        },
+        "masked_pair_companions": {
+          "truth": 4,
+          "matched": 1,
+          "unconfounded_truth": 4,
+          "unconfounded_new_matches": 1,
+          "median_absolute_fractional_flux_error": 0.001288659792164748,
+          "median_centroid_error_pixel": 0.10678906338389094
+        }
+      },
+      "new_detections_unmatched_to_injections": 24,
+      "patches": [
+        {
+          "sources": [
+            {
+              "source_id": "m92-00-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.04710538516573144,
+              "flux_ujy": 21.90127305371058,
+              "injected_flux_ujy": 18.471468979297818
+            },
+            {
+              "source_id": "m92-00-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 1.4778087834154423
+            }
+          ],
+          "control_detections": 24,
+          "injected_detections": 24,
+          "control_linked_detections": 17,
+          "new_detections_unmatched_to_injections": 6
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-01-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 32.32886893476589
+            },
+            {
+              "source_id": "m92-01-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 5.819019778933619
+            }
+          ],
+          "control_detections": 24,
+          "injected_detections": 24,
+          "control_linked_detections": 21,
+          "new_detections_unmatched_to_injections": 3
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-02-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": false,
+              "confounded_by_control": true,
+              "centroid_error_pixel": 0.027933482989645556,
+              "flux_ujy": 66.95572039604909,
+              "injected_flux_ujy": 55.41660438339906
+            },
+            {
+              "source_id": "m92-02-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.05398756041697136,
+              "flux_ujy": 21.089776060357732,
+              "injected_flux_ujy": 19.397479351127927
+            }
+          ],
+          "control_detections": 24,
+          "injected_detections": 24,
+          "control_linked_detections": 19,
+          "new_detections_unmatched_to_injections": 4
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-03-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.1625791135307904,
+              "flux_ujy": 28.515587982313175,
+              "injected_flux_ujy": 32.3284522262441
+            },
+            {
+              "source_id": "m92-03-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 5.8187036989610075
+            }
+          ],
+          "control_detections": 24,
+          "injected_detections": 24,
+          "control_linked_detections": 23,
+          "new_detections_unmatched_to_injections": 0
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-04-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.0872804073894423,
+              "flux_ujy": 69.6749190243081,
+              "injected_flux_ujy": 55.42173314434309
+            },
+            {
+              "source_id": "m92-04-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.1854502355615035,
+              "flux_ujy": 24.935545345253505,
+              "injected_flux_ujy": 19.3963903558883
+            }
+          ],
+          "control_detections": 24,
+          "injected_detections": 24,
+          "control_linked_detections": 22,
+          "new_detections_unmatched_to_injections": 0
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-05-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.08204723203842496,
+              "flux_ujy": 10.137882974179112,
+              "injected_flux_ujy": 18.47277379521153
+            },
+            {
+              "source_id": "m92-05-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.10678906338389094,
+              "flux_ujy": 1.476002485639566,
+              "injected_flux_ujy": 1.4779070049734337
+            }
+          ],
+          "control_detections": 24,
+          "injected_detections": 24,
+          "control_linked_detections": 22,
+          "new_detections_unmatched_to_injections": 0
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-06-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.10523013289234912,
+              "flux_ujy": 61.43358350148995,
+              "injected_flux_ujy": 55.42282160810589
+            },
+            {
+              "source_id": "m92-06-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.2392329010868545,
+              "flux_ujy": 14.718844600035986,
+              "injected_flux_ujy": 19.397929866393135
+            }
+          ],
+          "control_detections": 24,
+          "injected_detections": 24,
+          "control_linked_detections": 20,
+          "new_detections_unmatched_to_injections": 2
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-07-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.13188498061461565,
+              "flux_ujy": 24.35266416421119,
+              "injected_flux_ujy": 18.47307666249155
+            },
+            {
+              "source_id": "m92-07-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 1.4779049716546289
+            }
+          ],
+          "control_detections": 24,
+          "injected_detections": 24,
+          "control_linked_detections": 22,
+          "new_detections_unmatched_to_injections": 1
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-08-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.06649605779041674,
+              "flux_ujy": 39.750219662151366,
+              "injected_flux_ujy": 32.32672086582034
+            },
+            {
+              "source_id": "m92-08-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.09874744864822592,
+              "flux_ujy": 6.317275924838016,
+              "injected_flux_ujy": 5.8190032567299905
+            }
+          ],
+          "control_detections": 24,
+          "injected_detections": 24,
+          "control_linked_detections": 18,
+          "new_detections_unmatched_to_injections": 4
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-09-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 18.474155511173315
+            },
+            {
+              "source_id": "m92-09-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 1.4779524153291317
+            }
+          ],
+          "control_detections": 24,
+          "injected_detections": 24,
+          "control_linked_detections": 24,
+          "new_detections_unmatched_to_injections": 0
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-10-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.056359366488870716,
+              "flux_ujy": 34.50256992936596,
+              "injected_flux_ujy": 32.33047818408106
+            },
+            {
+              "source_id": "m92-10-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.19586937796241727,
+              "flux_ujy": 4.065447230543263,
+              "injected_flux_ujy": 5.819249116534092
+            }
+          ],
+          "control_detections": 24,
+          "injected_detections": 24,
+          "control_linked_detections": 22,
+          "new_detections_unmatched_to_injections": 0
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-11-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 55.42317832827032
+            },
+            {
+              "source_id": "m92-11-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": true,
+              "matched_new_detection": false,
+              "confounded_by_control": true,
+              "centroid_error_pixel": 0.2812442146745395,
+              "flux_ujy": 44.48923648682764,
+              "injected_flux_ujy": 19.39777132336733
+            }
+          ],
+          "control_detections": 24,
+          "injected_detections": 24,
+          "control_linked_detections": 20,
+          "new_detections_unmatched_to_injections": 4
+        }
+      ]
+    },
+    "dolphot": {
+      "summary": {
+        "all": {
+          "truth": 24,
+          "matched": 10,
+          "unconfounded_truth": 22,
+          "unconfounded_new_matches": 8,
+          "median_absolute_fractional_flux_error": 0.2538639250878789,
+          "median_centroid_error_pixel": 0.17241215771690144
+        },
+        "companions": {
+          "truth": 12,
+          "matched": 4,
+          "unconfounded_truth": 11,
+          "unconfounded_new_matches": 3,
+          "median_absolute_fractional_flux_error": 0.18844942611027116,
+          "median_centroid_error_pixel": 0.1274055982952772
+        },
+        "boundary_companions": {
+          "truth": 6,
+          "matched": 2,
+          "unconfounded_truth": 6,
+          "unconfounded_new_matches": 2,
+          "median_absolute_fractional_flux_error": 0.18259403703472044,
+          "median_centroid_error_pixel": 0.16473184652173672
+        },
+        "masked_pair_companions": {
+          "truth": 6,
+          "matched": 2,
+          "unconfounded_truth": 5,
+          "unconfounded_new_matches": 1,
+          "median_absolute_fractional_flux_error": 0.17673864795916971,
+          "median_centroid_error_pixel": 0.1274055982952772
+        }
+      },
+      "common_unconfounded_summary": {
+        "all": {
+          "truth": 20,
+          "matched": 8,
+          "unconfounded_truth": 20,
+          "unconfounded_new_matches": 8,
+          "median_absolute_fractional_flux_error": 0.2538639250878789,
+          "median_centroid_error_pixel": 0.17241215771690144
+        },
+        "companions": {
+          "truth": 9,
+          "matched": 3,
+          "unconfounded_truth": 9,
+          "unconfounded_new_matches": 3,
+          "median_absolute_fractional_flux_error": 0.18844942611027116,
+          "median_centroid_error_pixel": 0.1274055982952772
+        },
+        "boundary_companions": {
+          "truth": 5,
+          "matched": 2,
+          "unconfounded_truth": 5,
+          "unconfounded_new_matches": 2,
+          "median_absolute_fractional_flux_error": 0.18259403703472044,
+          "median_centroid_error_pixel": 0.16473184652173672
+        },
+        "masked_pair_companions": {
+          "truth": 4,
+          "matched": 1,
+          "unconfounded_truth": 4,
+          "unconfounded_new_matches": 1,
+          "median_absolute_fractional_flux_error": 0.17673864795916971,
+          "median_centroid_error_pixel": 0.1274055982952772
+        }
+      },
+      "new_detections_unmatched_to_injections": 25,
+      "patches": [
+        {
+          "sources": [
+            {
+              "source_id": "m92-00-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.4062071582568449,
+              "flux_ujy": 43.772363793476515,
+              "injected_flux_ujy": 20.0
+            },
+            {
+              "source_id": "m92-00-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 1.6
+            }
+          ],
+          "control_detections": 34,
+          "injected_detections": 31,
+          "control_linked_detections": 25,
+          "new_detections_unmatched_to_injections": 5
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-01-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 35.0
+            },
+            {
+              "source_id": "m92-01-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 6.3
+            }
+          ],
+          "control_detections": 23,
+          "injected_detections": 19,
+          "control_linked_detections": 16,
+          "new_detections_unmatched_to_injections": 3
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-02-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": false,
+              "confounded_by_control": true,
+              "centroid_error_pixel": 0.19663393987739028,
+              "flux_ujy": 77.55324957585917,
+              "injected_flux_ujy": 60.0
+            },
+            {
+              "source_id": "m92-02-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.20205809474819625,
+              "flux_ujy": 24.957437948315693,
+              "injected_flux_ujy": 21.0
+            }
+          ],
+          "control_detections": 25,
+          "injected_detections": 25,
+          "control_linked_detections": 20,
+          "new_detections_unmatched_to_injections": 4
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-03-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 35.0
+            },
+            {
+              "source_id": "m92-03-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 6.3
+            }
+          ],
+          "control_detections": 12,
+          "injected_detections": 11,
+          "control_linked_detections": 11,
+          "new_detections_unmatched_to_injections": 0
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-04-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.22333693075034222,
+              "flux_ujy": 75.02396279074644,
+              "injected_flux_ujy": 60.0
+            },
+            {
+              "source_id": "m92-04-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.11524272681699012,
+              "flux_ujy": 27.039583641088406,
+              "injected_flux_ujy": 21.0
+            }
+          ],
+          "control_detections": 16,
+          "injected_detections": 17,
+          "control_linked_detections": 14,
+          "new_detections_unmatched_to_injections": 1
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-05-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 20.0
+            },
+            {
+              "source_id": "m92-05-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.1274055982952772,
+              "flux_ujy": 1.8827818367346716,
+              "injected_flux_ujy": 1.6
+            }
+          ],
+          "control_detections": 21,
+          "injected_detections": 20,
+          "control_linked_detections": 19,
+          "new_detections_unmatched_to_injections": 0
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-06-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.1964637511706669,
+              "flux_ujy": 75.43970821979903,
+              "injected_flux_ujy": 60.0
+            },
+            {
+              "source_id": "m92-06-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 21.0
+            }
+          ],
+          "control_detections": 16,
+          "injected_detections": 18,
+          "control_linked_detections": 16,
+          "new_detections_unmatched_to_injections": 1
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-07-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 20.0
+            },
+            {
+              "source_id": "m92-07-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 1.6
+            }
+          ],
+          "control_detections": 30,
+          "injected_detections": 24,
+          "control_linked_detections": 22,
+          "new_detections_unmatched_to_injections": 2
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-08-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.12193225325978164,
+              "flux_ujy": 46.515747030216566,
+              "injected_flux_ujy": 35.0
+            },
+            {
+              "source_id": "m92-08-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 6.3
+            }
+          ],
+          "control_detections": 25,
+          "injected_detections": 24,
+          "control_linked_detections": 18,
+          "new_detections_unmatched_to_injections": 5
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-09-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 20.0
+            },
+            {
+              "source_id": "m92-09-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 1.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 1.6
+            }
+          ],
+          "control_detections": 25,
+          "injected_detections": 25,
+          "control_linked_detections": 23,
+          "new_detections_unmatched_to_injections": 2
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-10-primary",
+              "component": "primary",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": true,
+              "matched_new_detection": true,
+              "confounded_by_control": false,
+              "centroid_error_pixel": 0.14836056426313596,
+              "flux_ujy": 39.22834625395202,
+              "injected_flux_ujy": 35.0
+            },
+            {
+              "source_id": "m92-10-companion",
+              "component": "companion",
+              "boundary_case": true,
+              "primary_core_mask_radius_pixel": 0,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 6.3
+            }
+          ],
+          "control_detections": 26,
+          "injected_detections": 26,
+          "control_linked_detections": 25,
+          "new_detections_unmatched_to_injections": 0
+        },
+        {
+          "sources": [
+            {
+              "source_id": "m92-11-primary",
+              "component": "primary",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": false,
+              "matched_new_detection": false,
+              "confounded_by_control": false,
+              "centroid_error_pixel": null,
+              "flux_ujy": null,
+              "injected_flux_ujy": 60.0
+            },
+            {
+              "source_id": "m92-11-companion",
+              "component": "companion",
+              "boundary_case": false,
+              "primary_core_mask_radius_pixel": 2.5,
+              "matched": true,
+              "matched_new_detection": false,
+              "confounded_by_control": true,
+              "centroid_error_pixel": 0.2498836626378437,
+              "flux_ujy": 53.60434578161425,
+              "injected_flux_ujy": 21.0
+            }
+          ],
+          "control_detections": 26,
+          "injected_detections": 26,
+          "control_linked_detections": 24,
+          "new_detections_unmatched_to_injections": 2
+        }
+      ]
+    }
+  },
+  "forced": {
+    "torchsky": {
+      "summary": {
+        "all": {
+          "truth": 24,
+          "matched": 24,
+          "n_paired_flux": 24,
+          "median_signed_fractional_flux_error": 0.04361879769604693,
+          "median_absolute_fractional_flux_error": 0.12736754819969348
+        },
+        "companions": {
+          "truth": 12,
+          "matched": 12,
+          "n_paired_flux": 12,
+          "median_signed_fractional_flux_error": 0.05196524462939667,
+          "median_absolute_fractional_flux_error": 0.11425949008826641
+        },
+        "boundary_companions": {
+          "truth": 6,
+          "matched": 6,
+          "n_paired_flux": 6,
+          "median_signed_fractional_flux_error": 0.03886638512576823,
+          "median_absolute_fractional_flux_error": 0.10366116822887994
+        },
+        "masked_pair_companions": {
+          "truth": 6,
+          "matched": 6,
+          "n_paired_flux": 6,
+          "median_signed_fractional_flux_error": -0.004439162391488449,
+          "median_absolute_fractional_flux_error": 0.10738456336516078
+        }
+      },
+      "sources": [
+        {
+          "source_id": "m92-00-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 4.524289449515016,
+          "injected_image_flux_ujy": 27.009425034752336,
+          "paired_flux_ujy": 22.48513558523732,
+          "injected_flux_ujy": 18.471468979297818
+        },
+        {
+          "source_id": "m92-00-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 5.983734181745534,
+          "injected_image_flux_ujy": 5.61648573653819,
+          "paired_flux_ujy": -0.3672484452073439,
+          "injected_flux_ujy": 1.4778087834154423
+        },
+        {
+          "source_id": "m92-01-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 19.019922316372938,
+          "injected_image_flux_ujy": 42.955555218618436,
+          "paired_flux_ujy": 23.935632902245498,
+          "injected_flux_ujy": 32.32886893476589
+        },
+        {
+          "source_id": "m92-01-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 5.716965682642563,
+          "paired_flux_ujy": 5.716965682642563,
+          "injected_flux_ujy": 5.819019778933619
+        },
+        {
+          "source_id": "m92-02-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 8.64281818552225,
+          "injected_image_flux_ujy": 67.8869133854826,
+          "paired_flux_ujy": 59.24409519996035,
+          "injected_flux_ujy": 55.41660438339906
+        },
+        {
+          "source_id": "m92-02-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.30335331238882385,
+          "injected_image_flux_ujy": 21.54884588694706,
+          "paired_flux_ujy": 21.245492574558234,
+          "injected_flux_ujy": 19.397479351127927
+        },
+        {
+          "source_id": "m92-03-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.2676242436588314,
+          "injected_image_flux_ujy": 33.29673246115114,
+          "paired_flux_ujy": 33.02910821749231,
+          "injected_flux_ujy": 32.3284522262441
+        },
+        {
+          "source_id": "m92-03-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 5.1321962482908425,
+          "paired_flux_ujy": 5.1321962482908425,
+          "injected_flux_ujy": 5.8187036989610075
+        },
+        {
+          "source_id": "m92-04-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.322813933101823,
+          "injected_image_flux_ujy": 63.669520745951345,
+          "paired_flux_ujy": 62.346706812849526,
+          "injected_flux_ujy": 55.42173314434309
+        },
+        {
+          "source_id": "m92-04-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.5938174174307567,
+          "injected_image_flux_ujy": 23.11547418548704,
+          "paired_flux_ujy": 21.521656768056285,
+          "injected_flux_ujy": 19.3963903558883
+        },
+        {
+          "source_id": "m92-05-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 12.944345466576873,
+          "paired_flux_ujy": 12.944345466576873,
+          "injected_flux_ujy": 18.47277379521153
+        },
+        {
+          "source_id": "m92-05-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 1.6209480692798681,
+          "paired_flux_ujy": 1.6209480692798681,
+          "injected_flux_ujy": 1.4779070049734337
+        },
+        {
+          "source_id": "m92-06-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 56.844059302768954,
+          "paired_flux_ujy": 56.844059302768954,
+          "injected_flux_ujy": 55.42282160810589
+        },
+        {
+          "source_id": "m92-06-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.432826375570553,
+          "injected_image_flux_ujy": 22.974927659547276,
+          "paired_flux_ujy": 21.542101283976724,
+          "injected_flux_ujy": 19.397929866393135
+        },
+        {
+          "source_id": "m92-07-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 13.828795764055604,
+          "paired_flux_ujy": 13.828795764055604,
+          "injected_flux_ujy": 18.47307666249155
+        },
+        {
+          "source_id": "m92-07-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 4.372204848461542,
+          "injected_image_flux_ujy": 6.745583628856853,
+          "paired_flux_ujy": 2.373378780395311,
+          "injected_flux_ujy": 1.4779049716546289
+        },
+        {
+          "source_id": "m92-08-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 7.643446671515097,
+          "injected_image_flux_ujy": 45.018420436808135,
+          "paired_flux_ujy": 37.374973765293035,
+          "injected_flux_ujy": 32.32672086582034
+        },
+        {
+          "source_id": "m92-08-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 3.884940168277896,
+          "injected_image_flux_ujy": 10.921120735319512,
+          "paired_flux_ujy": 7.036180567041616,
+          "injected_flux_ujy": 5.8190032567299905
+        },
+        {
+          "source_id": "m92-09-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 3.211152910915897,
+          "injected_image_flux_ujy": 19.184551509112524,
+          "paired_flux_ujy": 15.973398598196626,
+          "injected_flux_ujy": 18.474155511173315
+        },
+        {
+          "source_id": "m92-09-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 0.34270491285531446,
+          "paired_flux_ujy": 0.34270491285531446,
+          "injected_flux_ujy": 1.4779524153291317
+        },
+        {
+          "source_id": "m92-10-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.4330010912591705,
+          "injected_image_flux_ujy": 34.75484433421864,
+          "paired_flux_ujy": 34.32184324295947,
+          "injected_flux_ujy": 32.33047818408106
+        },
+        {
+          "source_id": "m92-10-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.21004039337425306,
+          "injected_image_flux_ujy": 5.274040654102932,
+          "paired_flux_ujy": 5.064000260728679,
+          "injected_flux_ujy": 5.819249116534092
+        },
+        {
+          "source_id": "m92-11-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 65.95224315427818,
+          "paired_flux_ujy": 65.95224315427818,
+          "injected_flux_ujy": 55.42317832827032
+        },
+        {
+          "source_id": "m92-11-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 32.8508943069539,
+          "injected_image_flux_ujy": 52.41664445463214,
+          "paired_flux_ujy": 19.565750147678244,
+          "injected_flux_ujy": 19.39777132336733
+        }
+      ],
+      "failed_patches": [
+        [],
+        []
+      ],
+      "common_measured_summary": {
+        "all": {
+          "truth": 7,
+          "matched": 7,
+          "n_paired_flux": 7,
+          "median_signed_fractional_flux_error": 0.11053609495198558,
+          "median_absolute_fractional_flux_error": 0.11053609495198558
+        },
+        "companions": {
+          "truth": 3,
+          "matched": 3,
+          "n_paired_flux": 3,
+          "median_signed_fractional_flux_error": 0.1095702021444831,
+          "median_absolute_fractional_flux_error": 0.1095702021444831
+        },
+        "boundary_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.11053609495198558,
+          "median_absolute_fractional_flux_error": 0.11053609495198558
+        },
+        "masked_pair_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.008659697112139986,
+          "median_absolute_fractional_flux_error": 0.008659697112139986
+        }
+      }
+    },
+    "dolphot": {
+      "summary": {
+        "all": {
+          "truth": 24,
+          "matched": 13,
+          "n_paired_flux": 7,
+          "median_signed_fractional_flux_error": 0.13585868771919518,
+          "median_absolute_fractional_flux_error": 0.13585868771919518
+        },
+        "companions": {
+          "truth": 12,
+          "matched": 7,
+          "n_paired_flux": 3,
+          "median_signed_fractional_flux_error": 0.22862742447081752,
+          "median_absolute_fractional_flux_error": 0.22862742447081752
+        },
+        "boundary_companions": {
+          "truth": 6,
+          "matched": 5,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.2780413696368633,
+          "median_absolute_fractional_flux_error": 0.2780413696368633
+        },
+        "masked_pair_companions": {
+          "truth": 6,
+          "matched": 3,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.18385249716048602,
+          "median_absolute_fractional_flux_error": 0.18385249716048602
+        }
+      },
+      "sources": [
+        {
+          "source_id": "m92-00-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 10.844261957670735,
+          "injected_image_flux_ujy": 33.296608520688004,
+          "paired_flux_ujy": 22.45234656301727,
+          "injected_flux_ujy": 20.0
+        },
+        {
+          "source_id": "m92-00-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 1.6
+        },
+        {
+          "source_id": "m92-01-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 35.0
+        },
+        {
+          "source_id": "m92-01-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": 5.321082592667931,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 6.3
+        },
+        {
+          "source_id": "m92-02-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 11.470966197735553,
+          "injected_image_flux_ujy": 75.71815097147041,
+          "paired_flux_ujy": 64.24718477373486,
+          "injected_flux_ujy": 60.0
+        },
+        {
+          "source_id": "m92-02-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": 20.230191786782676,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 21.0
+        },
+        {
+          "source_id": "m92-03-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 35.0
+        },
+        {
+          "source_id": "m92-03-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 6.3
+        },
+        {
+          "source_id": "m92-04-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 5.706896548928049,
+          "injected_image_flux_ujy": 73.85841781207975,
+          "paired_flux_ujy": 68.15152126315171,
+          "injected_flux_ujy": 60.0
+        },
+        {
+          "source_id": "m92-04-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 4.621681360922442,
+          "injected_image_flux_ujy": 30.42285727480961,
+          "paired_flux_ujy": 25.801175913887167,
+          "injected_flux_ujy": 21.0
+        },
+        {
+          "source_id": "m92-05-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 20.0
+        },
+        {
+          "source_id": "m92-05-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": 1.8758581737992839,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 1.6
+        },
+        {
+          "source_id": "m92-06-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": 65.82638416409024,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 60.0
+        },
+        {
+          "source_id": "m92-06-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 2.5917911346159435,
+          "injected_image_flux_ujy": 29.430659896990072,
+          "paired_flux_ujy": 26.83886876237413,
+          "injected_flux_ujy": 21.0
+        },
+        {
+          "source_id": "m92-07-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 20.0
+        },
+        {
+          "source_id": "m92-07-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 1.6
+        },
+        {
+          "source_id": "m92-08-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 10.0,
+          "injected_image_flux_ujy": 47.55541763152084,
+          "paired_flux_ujy": 37.55541763152084,
+          "injected_flux_ujy": 35.0
+        },
+        {
+          "source_id": "m92-08-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 6.3
+        },
+        {
+          "source_id": "m92-09-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 20.0
+        },
+        {
+          "source_id": "m92-09-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 1.6
+        },
+        {
+          "source_id": "m92-10-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": 37.73983525365862,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 35.0
+        },
+        {
+          "source_id": "m92-10-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": 5.011872336272725,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 6.3
+        },
+        {
+          "source_id": "m92-11-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 60.0
+        },
+        {
+          "source_id": "m92-11-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 21.99885109049247,
+          "injected_image_flux_ujy": 46.859753530862676,
+          "paired_flux_ujy": 24.860902440370207,
+          "injected_flux_ujy": 21.0
+        }
+      ],
+      "common_measured_summary": {
+        "all": {
+          "truth": 7,
+          "matched": 7,
+          "n_paired_flux": 7,
+          "median_signed_fractional_flux_error": 0.13585868771919518,
+          "median_absolute_fractional_flux_error": 0.13585868771919518
+        },
+        "companions": {
+          "truth": 3,
+          "matched": 3,
+          "n_paired_flux": 3,
+          "median_signed_fractional_flux_error": 0.22862742447081752,
+          "median_absolute_fractional_flux_error": 0.22862742447081752
+        },
+        "boundary_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.2780413696368633,
+          "median_absolute_fractional_flux_error": 0.2780413696368633
+        },
+        "masked_pair_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.18385249716048602,
+          "median_absolute_fractional_flux_error": 0.18385249716048602
+        }
+      }
+    }
+  },
+  "input_sha256": {
+    "torchsky": {
+      "control/blind.json": "1e79d9e0dbec2dc6bffa51b0cbb02ab146b1f0c9abf09219e883f263d663a567",
+      "control/forced.json": "ab75c48cfc892382c0a897f8195188e98f83499df3d719538ea3a01adb07e6b9",
+      "injected/blind.json": "403298a5817833319c7869dab737991c5f6a91c20e875dd6479f09bd1278d5b4",
+      "injected/forced.json": "4db10b643cc8e120b8f112cd91f5e0adbc0f2093e91428bc973e318094f8a4f2"
+    },
+    "dolphot": {
+      "control/m92-blind": "7dffc08984c3c6279ebd104e6ef234bfb4466ed6d8e4abef3200bde4f29f5d40",
+      "control/m92-blind.columns": "afb3433873ccfd44fb083c730d006268c3e32feb62d0e41d40dd79c473b2f07a",
+      "control/m92-forced": "7bb9c046fda5c6257aaa669b476ab15b0913dda7c88bf551968741df3b71b00d",
+      "control/m92-forced.columns": "afb3433873ccfd44fb083c730d006268c3e32feb62d0e41d40dd79c473b2f07a",
+      "injected/m92-blind": "e03d0bd86e9f4036f9ec196b96923bc94095c555a0363dd45eb26375371c23e8",
+      "injected/m92-blind.columns": "afb3433873ccfd44fb083c730d006268c3e32feb62d0e41d40dd79c473b2f07a",
+      "injected/m92-forced": "fc7d31bcbec42712f0651450c0a445b679352ce6975a2feda4d3a659dba9b9a1",
+      "injected/m92-forced.columns": "afb3433873ccfd44fb083c730d006268c3e32feb62d0e41d40dd79c473b2f07a"
+    }
+  },
+  "scope": "Association within 0.5 native pixel for discovery; 0.02 pixel for fixed-position output. Existing real sources identify confounding via masked controls. Unmatched new detections are a differential diagnostic on unknown real backgrounds."
+}

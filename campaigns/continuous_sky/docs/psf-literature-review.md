@@ -66,7 +66,10 @@ Compiled by a subagent; two arXiv IDs (2512.16764, 2609.04312) were spot-checked
 - **dLux** (Desdoigts+ 2024, arXiv:2406.08703): differentiable optics; recovers phase and flat field jointly from science data.
 - **STARRED** (Millon+ 2024, arXiv:2402.08725): joint PSF and scene fit over many epochs. On HST the best grid was 3× finer than the data; the native grid biased photometry by 3–11%.
 - **ALPACA** (arXiv:2609.04312): joint PSF and lens fit on NIRCam. A fixed PSF with 12% RMSE biased results by 14%. Joint fitting cut that to about 2%, but only with a Gaussian prior anchoring the PSF.
-- **Others:** HybPSF (arXiv:2308.14065), a hybrid JWST NIRCam PSF; pixellated posterior sampling of PSFs (arXiv:2511.19594); "Neural aberration fields" (JOSA A 2026), an implicit field for spatially varying PSFs (vision, not astronomy).
+- **[AstroPhot](https://astrophot.readthedocs.io/en/stable/tutorials/AdvancedPSFModels.html)** fits stars, sky and galaxies together. Compare an analytical Moffat PSF with a flexible PSF and test how much joint inference changes the recovered scene.
+- **[AutoProf](https://autoprof.readthedocs.io/en/stable/autoprof.pipeline_steps.html#autoprof.pipeline_steps.PSF.PSF_Image)** provides a median stellar stack. Its [forced isophotes](https://autoprof.readthedocs.io/en/stable/defaultpipeline.html) offer a separate measure of how PSF wings and sky errors affect galaxy light profiles.
+- **[Stone et al.](https://arxiv.org/abs/2511.19594)** combine an HST ePSF diffusion prior with a pixel likelihood to sample an upsampled PSF. The released [HSTPSF](https://github.com/Ciela-Institute/HSTPSF) targets F814W FLT data. Test both prediction and uncertainty for faint or masked stars, then propagate whole draws through the scene fit. [Harness design](../../../docs/psf-benchmarks.md#stellar-psf-galaxy-profile-and-posterior-comparisons)
+- **Others** include HybPSF (arXiv:2308.14065), a hybrid JWST NIRCam PSF, and "Neural aberration fields" (JOSA A 2026), an implicit field for spatially varying PSFs in computer vision.
 - **The niche is open.** No published catalogue-free neural field learns PSF and distortion jointly from dithered exposures.
 
 ## 6. Undersampled reconstruction
@@ -76,6 +79,22 @@ Compiled by a subagent; two arXiv IDs (2512.16764, 2609.04312) were spot-checked
 - **IMCOM** (Rowe, Hirata & Rhodes 2011, arXiv:1105.2852) needs a known PSF for every exposure and pixel.
 - **Dither patterns:** uniform sub-pixel grids beat random dithers (Godden & Blundell 2025).
 - **Self-calibration** needs good dither coverage (Arendt+ 2000).
+
+## Structured emission and source tests
+
+[Patrón and Regier](https://arxiv.org/html/2612.12707v1) use a foreground
+simulator and iteratively train a conditional diffusion model for structured
+backgrounds. The DECaPS injection experiment estimates the sky before
+insertion and excludes injections near catalogued stars. Extend this with
+pre-fit injections in dense fields and a deliberately mismatched stellar
+population. See the [comparison protocol](../../../docs/psf-benchmarks.md#structured-sky-and-source-detection).
+
+For a deterministic alternative, treat the diffuse emission as a nuisance
+in a [profile likelihood](https://arxiv.org/abs/1007.1727). When searching
+for positive sources at unknown positions, account for the
+[search over locations](https://arxiv.org/abs/1005.1891) and the
+[boundary of parameter space](https://arxiv.org/abs/astro-ph/0201547).
+Use held null fields and independent injections for calibration.
 
 ## Ranked ingredients most likely missing (subagent's ranking)
 

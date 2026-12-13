@@ -1,0 +1,206 @@
+{
+  "calibration_code_sha256": "4fd9411b3a52fc385d0943998af61468381c0f92e7220fc0c1fe557071e2417a",
+  "evaluation_profile": {
+    "interpolation": "Cubic B-spline with 2D prefilter and zero outside the table.",
+    "radius_px": 24,
+    "samples_per_px": 32,
+    "spot_check_max_pixel_mass_error": 2.8941019858397254e-09,
+    "spot_check_samples": 100000
+  },
+  "fit": {
+    "calibration_pixel_rms_electrons": 6.958313760240019,
+    "chi2": 20916.632326728493,
+    "correlation_bounds": [
+      -0.5,
+      0.5
+    ],
+    "function_evaluations": 7,
+    "incumbent_calibration_pixel_rms_electrons": 10.605858587961846,
+    "message": "`ftol` termination condition is satisfied.",
+    "method": "Bounded joint least squares on native pixel residuals.",
+    "quadrature_order": 10,
+    "seconds_including_pixel_initialization": 16.46069754101336,
+    "status": 2
+  },
+  "fixture_code_sha256": "41810bc497fc84d7128048360099015ec2005f0a70d584c428fa0af60f829eee",
+  "psf": {
+    "core_covariance_xy_px2": [
+      [
+        0.7294077543370105,
+        -0.20349958854284883
+      ],
+      [
+        -0.20349958854284883,
+        0.9302601583803524
+      ]
+    ],
+    "core_rho_xy": -0.247045038875756,
+    "core_sigma_xy_px": [
+      0.8540537186483123,
+      0.9644999525040695
+    ],
+    "encircled_energy": {
+      "1": 0.3613858197321729,
+      "2": 0.7884786791948583,
+      "3": 0.9292133706347313,
+      "5": 0.9918314058690496
+    },
+    "halo_fraction": 0.19825838281060792,
+    "halo_sigma_px": 1.9582066450815854,
+    "negative_response_integral": -0.0,
+    "response_integral": 0.9999999995776893
+  },
+  "scope": "Only the 12 original two-source calibration fields and their first four dithers. Pixel-derived initial positions and fluxes. Neither calibration truth nor development or evaluation fields enter the fit.",
+  "software": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "torch": "2.14.1",
+    "torchsky": "0.4.0"
+  },
+  "subject": {
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=bb5bc562732668b2daf90c64e5f904dd5c6c638d672191361a1e5f3847c2b2bc",
+        "hashes": {
+          "sha256": "bb5bc562732668b2daf90c64e5f904dd5c6c638d672191361a1e5f3847c2b2bc"
+        }
+      },
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/kilo/torchsky-wheel/torchsky-0.4.0-cp313-cp313-macosx_11_0_arm64.whl"
+    },
+    "distribution": "torchsky",
+    "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/phase0-astrometry-portable/lib/python3.13/site-packages/torchsky/__init__.py",
+    "install_record": null,
+    "package_content_sha256": "f182892daa1e09d9dfc688e0c757f99053bd1600e3121406393fb7ec828767cd",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O",
+    "python": "3.13.18 | packaged by conda-forge | (main, Oct 26 2026, 11:32:30) [Clang 21.1.8 ]",
+    "source": {
+      "dirty": null,
+      "kind": "archive",
+      "revision": null,
+      "sha256": "bb5bc562732668b2daf90c64e5f904dd5c6c638d672191361a1e5f3847c2b2bc",
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/kilo/torchsky-wheel/torchsky-0.4.0-cp313-cp313-macosx_11_0_arm64.whl"
+    },
+    "version": "0.4.0"
+  },
+  "torch_cpu_threads": 1,
+  "training": {
+    "array_encoding": "Little-endian float64 electrons in C order (dither, y, x).",
+    "dither_indices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "initial_shape_product_sha256": "dc495a3bfd741d87f7f057880d36d839517507e2021982bbaf47c47de93bbad9",
+    "parent_input_sha256": "f2f8ccbe592c2b0172406b853536d9b37d176b3b240e51b3f8d7a923c7fa14ab",
+    "parent_protocol_sha256": "6dae35f0d4916d60bf31a9e61cbc67383c212ea8209f330b740dca31842f6584",
+    "parent_split_sha256": "e91ba8cf83a55fc0b417db2b19a02326fb56410bbef309aa734b0683001c876a",
+    "training_pixel_arrays": {
+      "calibration-00": {
+        "sha256": "67a2feaaa5f11199b9ecce44c14fea3f7bcbe777c69bb57999ed73d85079d3dc",
+        "shape": [
+          4,
+          21,
+          21
+        ]
+      },
+      "calibration-01": {
+        "sha256": "bf33fbabae914bae1aa1680095453563908fbe2a303eb1d8c8c50c6d8d1ed6a4",
+        "shape": [
+          4,
+          21,
+          21
+        ]
+      },
+      "calibration-02": {
+        "sha256": "5a911c59f6b45b6088c47434aa5a5fd70d43f1f816376201536d620bd43c59b9",
+        "shape": [
+          4,
+          21,
+          21
+        ]
+      },
+      "calibration-03": {
+        "sha256": "a1a551b50670604eb14a36b3fae7d15b107cfbb4377967e70c6888aeca48f7a8",
+        "shape": [
+          4,
+          21,
+          21
+        ]
+      },
+      "calibration-04": {
+        "sha256": "da75a1a6db34affbc4f6c9b184fd84adfc722635a18ed8904050cac26ac67544",
+        "shape": [
+          4,
+          21,
+          21
+        ]
+      },
+      "calibration-05": {
+        "sha256": "a641d37a9e9d5a05520d238e723dbf269ee7e784cff806147e12feb11e20ef0a",
+        "shape": [
+          4,
+          21,
+          21
+        ]
+      },
+      "calibration-06": {
+        "sha256": "d1a9722a2bef45619ee778c9613dd4d93440e60abed7c6cc60a40a8818223fc7",
+        "shape": [
+          4,
+          21,
+          21
+        ]
+      },
+      "calibration-07": {
+        "sha256": "6416ec4035e5fc5df2c140a0ce87cc31a95cc8cd6d5f375209d7274452f1abb6",
+        "shape": [
+          4,
+          21,
+          21
+        ]
+      },
+      "calibration-08": {
+        "sha256": "b4604c155cb77515ea0c5c4fa5c98231114ebc71d01d31b26bf5191df0d44213",
+        "shape": [
+          4,
+          21,
+          21
+        ]
+      },
+      "calibration-09": {
+        "sha256": "6c3467c23371ec6ddb87fbd7cebafe530329dffb2931573cbcedfd5cd260bb9c",
+        "shape": [
+          4,
+          21,
+          21
+        ]
+      },
+      "calibration-10": {
+        "sha256": "9796af0dae5bb75d8d6b763341a5520ae22548e650c7c2f2bc53aceead03b0ce",
+        "shape": [
+          4,
+          21,
+          21
+        ]
+      },
+      "calibration-11": {
+        "sha256": "b5aa0da6932b3c232e5e0a2bb2314abab8f41376ea0605beb81c534e36b59fc8",
+        "shape": [
+          4,
+          21,
+          21
+        ]
+      }
+    },
+    "training_pixel_stack": {
+      "sha256": "7a21e297bfc37ab92822eff92a27f16feb03da1e3d539991e0403eafb9b79f6c",
+      "shape": [
+        12,
+        4,
+        21,
+        21
+      ]
+    }
+  }
+}

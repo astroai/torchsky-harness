@@ -1,0 +1,126 @@
+{
+  "protocol": {
+    "pupil_samples_per_axis": 32,
+    "detector_stamp_size": 21,
+    "integration_samples_per_detector_axis": 3,
+    "fft_size_at_0_72_um": 222,
+    "wavelength_nodes": 11,
+    "training_noise_per_normalized_pixel": 0.00015,
+    "throughput": "https://svo2.cab.inta-csic.es/theory/fps/fps.php?ID=Euclid/VIS.vis",
+    "finite_stamp_normalization": "normalize each monochromatic crop before photon integration",
+    "centers": "detector pixel centers",
+    "synthetic_optical_model": "obscured pupil with spatially varying even and odd OPD",
+    "rng_seed": 63351,
+    "train": 96,
+    "reserved": 42,
+    "throughput_sha256": "c4f9aedd15455adfea3c4598831f6c717f03382fab9c5dba82b5d23b90220468",
+    "input_sha256": "3646ac7a7208c5e5acabc32bbfacd0c008e8c1fb907848abc79a1994c797722f",
+    "truth_sha256": "4356ecd12cb013a52f3bbfed28809604e8b81fe0a057f0a5065e948b4c76f7dc",
+    "wave_um": [
+      0.44290260293812495,
+      0.4679585456736363,
+      0.5110836180160366,
+      0.5690898984929936,
+      0.6376766633327915,
+      0.7117575,
+      0.7858383366672086,
+      0.8544251015070063,
+      0.9124313819839633,
+      0.9555564543263637,
+      0.980612397061875
+    ],
+    "phase_size": [
+      136,
+      144,
+      158,
+      176,
+      196,
+      220,
+      242,
+      264,
+      282,
+      294,
+      302
+    ]
+  },
+  "galsim": "2.8.5",
+  "metrics": {
+    "wavediff": {
+      "pixel_rms": 0.00012298206960717711,
+      "mean_truth_pixel_rms": 0.008028068947711697,
+      "fractional_size_rms": 0.007954886371425196,
+      "ellipticity_error_rms": 0.0076272640780040155,
+      "fourth_moment_error_rms": 0.008504380645934327,
+      "encircled_energy_rms": [
+        0.0004442681399821122,
+        0.0009804243652802712,
+        0.0027501872244798027,
+        0.0032641685118174075
+      ],
+      "metadata": {
+        "source": "/private/tmp/torchsky-wavediff-run/.pixi/envs/default/lib/python3.11/site-packages/wf_psf/__init__.py",
+        "version": "3.2.0",
+        "tensorflow": "2.15.0",
+        "training_mse": [
+          3.773354961822406e-08,
+          3.0125182348683666e-08
+        ],
+        "physical_updates": 150,
+        "data_driven_updates": 150,
+        "input_sha256": "3646ac7a7208c5e5acabc32bbfacd0c008e8c1fb907848abc79a1994c797722f",
+        "predictions_sha256": "6bde0c8efed966a0ce2fe9786595de269d0ab58c0f7686205219fa81a70ac6c8",
+        "wall_seconds": 85.42222120892256
+      }
+    },
+    "torchsky": {
+      "pixel_rms": 0.0004431400333111654,
+      "mean_truth_pixel_rms": 0.008028068947711697,
+      "fractional_size_rms": 0.01627043146552282,
+      "ellipticity_error_rms": 0.02330707493230345,
+      "fourth_moment_error_rms": 0.01901139871517945,
+      "encircled_energy_rms": [
+        0.0017954655233227697,
+        0.00423836772981473,
+        0.006165216323374579,
+        0.019095514481208175
+      ],
+      "metadata": {
+        "source": "/private/tmp/torchsky-psf-motion-subject/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+        "version": "0.6.0",
+        "subject": {
+          "install_record": {
+            "requested": "/Users/fabbros/src/astroai/torchsky",
+            "kind": "source_tree",
+            "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+            "dirty": true,
+            "tracked_diff_sha256": "f948ff8fe0759534e30be9b2f32bb002494ba1f8fc653969d90c116b8098f0ad",
+            "import_path": "/private/tmp/torchsky-psf-motion-subject/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+            "version": "0.6.0"
+          },
+          "distribution": "torchsky",
+          "version": "0.6.0",
+          "import_path": "/private/tmp/torchsky-psf-motion-subject/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+          "package_content_sha256": "be293ab86de47b744bdcbf3a62f14971722791e0c828786d0ed7588848712f4c",
+          "direct_url": {
+            "dir_info": {},
+            "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-1j30a6ge/src"
+          },
+          "source": {
+            "requested": "/Users/fabbros/src/astroai/torchsky",
+            "kind": "source_tree",
+            "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+            "dirty": true,
+            "tracked_diff_sha256": "f948ff8fe0759534e30be9b2f32bb002494ba1f8fc653969d90c116b8098f0ad"
+          },
+          "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+          "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+        },
+        "training_mse": 1.988059068480652e-07,
+        "updates": 450,
+        "input_sha256": "3646ac7a7208c5e5acabc32bbfacd0c008e8c1fb907848abc79a1994c797722f",
+        "predictions_sha256": "ec4875ea56f4e1c6849a292d7149045629b95363f01dfc6824e983d778bff4e5",
+        "wall_seconds": 24.123757916036993
+      }
+    }
+  }
+}

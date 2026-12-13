@@ -1,0 +1,2976 @@
+{
+  "sample": "supplement",
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "92c1e9f7522241844dfd7d6fbb58e6f9813bfe1c943e14f5ee69b91b6563f95b",
+      "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/r-repeat/residual/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/r-repeat/residual/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "62639bb5a62d692869b85170dde10796c72938f3e32a509c8f45d6963d40e0d0",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-8cpe1htk/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "92c1e9f7522241844dfd7d6fbb58e6f9813bfe1c943e14f5ee69b91b6563f95b"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "calibration": {
+    "sha256": "2ca117ea89fe3d5b2749baac82adc9d3eec5860bbff6ce56c55c263731ec440b",
+    "subject": {
+      "install_record": {
+        "requested": "/Users/fabbros/src/astroai/torchsky",
+        "kind": "source_tree",
+        "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+        "dirty": true,
+        "tracked_diff_sha256": "92c1e9f7522241844dfd7d6fbb58e6f9813bfe1c943e14f5ee69b91b6563f95b",
+        "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/r-repeat/residual/lib/python3.13/site-packages/torchsky/__init__.py",
+        "version": "0.6.0"
+      },
+      "distribution": "torchsky",
+      "version": "0.6.0",
+      "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/r-repeat/residual/lib/python3.13/site-packages/torchsky/__init__.py",
+      "package_content_sha256": "62639bb5a62d692869b85170dde10796c72938f3e32a509c8f45d6963d40e0d0",
+      "direct_url": {
+        "dir_info": {},
+        "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-8cpe1htk/src"
+      },
+      "source": {
+        "requested": "/Users/fabbros/src/astroai/torchsky",
+        "kind": "source_tree",
+        "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+        "dirty": true,
+        "tracked_diff_sha256": "92c1e9f7522241844dfd7d6fbb58e6f9813bfe1c943e14f5ee69b91b6563f95b"
+      },
+      "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+      "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+    },
+    "fit": {
+      "training": 11712,
+      "held": 16597,
+      "epochs": 20,
+      "batch_size": 192,
+      "coherent": false,
+      "initial_epoch_loss": 0.0055335210636258125,
+      "final_epoch_loss": 0.005140341818332672,
+      "stack_noise": 1.6608377961802034e-07
+    },
+    "model_sha256": "1f44d5a363fdd97fe5e9bb4d248a484c8516b4526e1b66ddfdea869644422ac7"
+  },
+  "script_sha256": "8f9104dfe28f050553c9922d8066a3e63d8ea68f6a38397454c6a359eaa17c18",
+  "stellar_photometry_sha256": "5d4851fba174c7124b036426615f48f192a350cda677dc7906c27954e4028d2e",
+  "original_sha256": "d150086e8069c7712c837a51de39563b7ebe5a2060cd8f61ca66a548afef8c3c",
+  "visits": [
+    975928,
+    1179801
+  ],
+  "detector_visits": 122,
+  "pairs": 301,
+  "calibration_stars": 11712,
+  "held_stars": 4885,
+  "scope": "Exploratory CPU replay. Independent held fluxes per visit. All methods use shared TorchSky calibration residuals on top of the original Source Extractor mesh.",
+  "fits": {
+    "fixed": {
+      "scores": {
+        "mesh": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.061371800748969495,
+            "rms_mag": 0.05477043765544322,
+            "median_abs_mag": 0.018761821278056097,
+            "p90_abs_mag": 0.06680815152670677,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.059800910984978056,
+                "worst_ccd_rms_mag": 0.27524857220441984
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.059800910984978056,
+                "worst_ccd_rms_mag": 0.27524857220441984
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -0.0005027165084814239,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0003846390104163978,
+              "leave_one_ccd_out_range_mag": [
+                -0.00065842264339986,
+                -0.00030997931808134094
+              ]
+            },
+            "outer_ring_weighted_rms": 23.611287997402375,
+            "outer_ring_median_weighted_rms": 15.705782258722623
+          },
+          "psfex": {
+            "median_offset_mag": 0.09725919697558041,
+            "rms_mag": 0.0542779378566944,
+            "median_abs_mag": 0.01648016448284023,
+            "p90_abs_mag": 0.06709399725019549,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05980510935040742,
+                "worst_ccd_rms_mag": 0.27137183077750626
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05980510935040742,
+                "worst_ccd_rms_mag": 0.27137183077750626
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -7.852426757579134e-05,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0002966346189251934,
+              "leave_one_ccd_out_range_mag": [
+                -0.00018366177207754242,
+                4.36755266070496e-05
+              ]
+            },
+            "outer_ring_weighted_rms": 26.289060654073843,
+            "outer_ring_median_weighted_rms": 19.763050983876497
+          },
+          "piff": {
+            "median_offset_mag": 0.07343263509595085,
+            "rms_mag": 0.052714456472650086,
+            "median_abs_mag": 0.015794175604544505,
+            "p90_abs_mag": 0.06780580027194989,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.058391407608701144,
+                "worst_ccd_rms_mag": 0.26479283598525843
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.058391407608701144,
+                "worst_ccd_rms_mag": 0.26479283598525843
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -0.00017643403924175877,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0003086801426790683,
+              "leave_one_ccd_out_range_mag": [
+                -0.00034430406327437546,
+                -5.85277624160635e-05
+              ]
+            },
+            "outer_ring_weighted_rms": 27.05342055710593,
+            "outer_ring_median_weighted_rms": 20.920902324941537
+          }
+        },
+        "outer_plane": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.06885913428330068,
+            "rms_mag": 0.055231059646174786,
+            "median_abs_mag": 0.018876626605885863,
+            "p90_abs_mag": 0.06521051646978664,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05996395716481116,
+                "worst_ccd_rms_mag": 0.2726877529306345
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05996395716481116,
+                "worst_ccd_rms_mag": 0.2726877529306345
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -4.209451774985634e-05,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0006599128111308407,
+              "leave_one_ccd_out_range_mag": [
+                -0.000363893218773087,
+                4.459523106134511e-05
+              ]
+            },
+            "outer_ring_weighted_rms": 23.212561504651465,
+            "outer_ring_median_weighted_rms": 15.920402933720245
+          },
+          "psfex": {
+            "median_offset_mag": 0.09831295128060606,
+            "rms_mag": 0.05410106526135036,
+            "median_abs_mag": 0.017493691130141667,
+            "p90_abs_mag": 0.06668289434993288,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.0596085252683677,
+                "worst_ccd_rms_mag": 0.27366059401244286
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.0596085252683677,
+                "worst_ccd_rms_mag": 0.27366059401244286
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -0.0002553968629198308,
+              "blocks": 61,
+              "jackknife_se_mag": 0.00019716066288481826,
+              "leave_one_ccd_out_range_mag": [
+                -0.00028349389060788877,
+                -0.00015541437301340444
+              ]
+            },
+            "outer_ring_weighted_rms": 23.756429798409993,
+            "outer_ring_median_weighted_rms": 16.52589232233325
+          },
+          "piff": {
+            "median_offset_mag": 0.07472139786313702,
+            "rms_mag": 0.05268319258355762,
+            "median_abs_mag": 0.016198698147040766,
+            "p90_abs_mag": 0.0671383644985642,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05835357080299732,
+                "worst_ccd_rms_mag": 0.2673603003600694
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05835357080299732,
+                "worst_ccd_rms_mag": 0.2673603003600694
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -0.00020769792833422174,
+              "blocks": 61,
+              "jackknife_se_mag": 0.00021689352578942875,
+              "leave_one_ccd_out_range_mag": [
+                -0.0003080415343913942,
+                -0.00016420060398306124
+              ]
+            },
+            "outer_ring_weighted_rms": 24.33226512736761,
+            "outer_ring_median_weighted_rms": 17.327283857740042
+          }
+        },
+        "visit": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.06385780804459226,
+            "rms_mag": 0.05517020703524796,
+            "median_abs_mag": 0.019074975414297327,
+            "p90_abs_mag": 0.06825702364707852,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.060349333362663286,
+                "worst_ccd_rms_mag": 0.27874269576875704
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.060349333362663286,
+                "worst_ccd_rms_mag": 0.27874269576875704
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -0.00010294712867667949,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0003900041805541526,
+              "leave_one_ccd_out_range_mag": [
+                -0.0002695220935041223,
+                3.549318146219699e-05
+              ]
+            },
+            "outer_ring_weighted_rms": 23.298636255924364,
+            "outer_ring_median_weighted_rms": 15.567879279121858
+          },
+          "psfex": {
+            "median_offset_mag": 0.09792404190317862,
+            "rms_mag": 0.05462500216006875,
+            "median_abs_mag": 0.01633726799796653,
+            "p90_abs_mag": 0.06903030446476136,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.06027483941689553,
+                "worst_ccd_rms_mag": 0.27468391773893014
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.06027483941689553,
+                "worst_ccd_rms_mag": 0.27468391773893014
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.00026854003579855623,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0003058768589220499,
+              "leave_one_ccd_out_range_mag": [
+                9.284441528505799e-05,
+                0.0003224613501372209
+              ]
+            },
+            "outer_ring_weighted_rms": 24.667240197697428,
+            "outer_ring_median_weighted_rms": 17.505480658122515
+          },
+          "piff": {
+            "median_offset_mag": 0.07349065007852829,
+            "rms_mag": 0.053121616905589385,
+            "median_abs_mag": 0.016413345912548144,
+            "p90_abs_mag": 0.06791558288084817,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.059001624559596046,
+                "worst_ccd_rms_mag": 0.26928530564878206
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.059001624559596046,
+                "worst_ccd_rms_mag": 0.26928530564878206
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0002307263936975404,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0002800530934687489,
+              "leave_one_ccd_out_range_mag": [
+                7.984584474823864e-05,
+                0.00029606606697731713
+              ]
+            },
+            "outer_ring_weighted_rms": 25.319071280794066,
+            "outer_ring_median_weighted_rms": 18.489938457884673
+          }
+        },
+        "visit_plus_detector": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.06334966572490676,
+            "rms_mag": 0.05497156024159459,
+            "median_abs_mag": 0.01961998917643938,
+            "p90_abs_mag": 0.06745588210569016,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05999127677090113,
+                "worst_ccd_rms_mag": 0.27620196332906166
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05999127677090113,
+                "worst_ccd_rms_mag": 0.27620196332906166
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -0.0003015939223300554,
+              "blocks": 61,
+              "jackknife_se_mag": 0.00041815913297820406,
+              "leave_one_ccd_out_range_mag": [
+                -0.0004504357955378291,
+                -9.823206255730327e-05
+              ]
+            },
+            "outer_ring_weighted_rms": 23.291047939901578,
+            "outer_ring_median_weighted_rms": 15.681121637314382
+          },
+          "psfex": {
+            "median_offset_mag": 0.09780354209233233,
+            "rms_mag": 0.05452293054599698,
+            "median_abs_mag": 0.01628200216680567,
+            "p90_abs_mag": 0.06875871227777694,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.060063816860262464,
+                "worst_ccd_rms_mag": 0.27276252560377223
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.060063816860262464,
+                "worst_ccd_rms_mag": 0.27276252560377223
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.00016646842172678838,
+              "blocks": 61,
+              "jackknife_se_mag": 0.00026183696862624133,
+              "leave_one_ccd_out_range_mag": [
+                1.0180808668394659e-06,
+                0.00021013052502336094
+              ]
+            },
+            "outer_ring_weighted_rms": 24.64857989969515,
+            "outer_ring_median_weighted_rms": 17.551190760196736
+          },
+          "piff": {
+            "median_offset_mag": 0.07315530509209608,
+            "rms_mag": 0.052997796599824426,
+            "median_abs_mag": 0.01661752218399458,
+            "p90_abs_mag": 0.06771078113154506,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05878979780631875,
+                "worst_ccd_rms_mag": 0.26722083076243847
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05878979780631875,
+                "worst_ccd_rms_mag": 0.26722083076243847
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.00010690608793258172,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0002561946892130849,
+              "leave_one_ccd_out_range_mag": [
+                -2.6989687342195146e-05,
+                0.00018106072310420523
+              ]
+            },
+            "outer_ring_weighted_rms": 25.296874794789645,
+            "outer_ring_median_weighted_rms": 18.500306368515748
+          }
+        },
+        "detector_visit": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.06153496780535357,
+            "rms_mag": 0.05541454561643274,
+            "median_abs_mag": 0.0217619034214543,
+            "p90_abs_mag": 0.06666124342805699,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.06032953152236567,
+                "worst_ccd_rms_mag": 0.2869705296993679
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.06032953152236567,
+                "worst_ccd_rms_mag": 0.2869705296993679
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0001413914525080981,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0006619017924666254,
+              "leave_one_ccd_out_range_mag": [
+                -0.00026928518804761326,
+                0.00038668274783439094
+              ]
+            },
+            "outer_ring_weighted_rms": 23.299448880098208,
+            "outer_ring_median_weighted_rms": 15.699121602167352
+          },
+          "psfex": {
+            "median_offset_mag": 0.09498685871534665,
+            "rms_mag": 0.05435581766601659,
+            "median_abs_mag": 0.018221981611640153,
+            "p90_abs_mag": 0.06810405443196904,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05980590375616386,
+                "worst_ccd_rms_mag": 0.28191835736583487
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05980590375616386,
+                "worst_ccd_rms_mag": 0.28191835736583487
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -6.444582536027643e-07,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0005198372853204421,
+              "leave_one_ccd_out_range_mag": [
+                -0.0003678642635522797,
+                0.00019523908254201472
+              ]
+            },
+            "outer_ring_weighted_rms": 24.649085440079585,
+            "outer_ring_median_weighted_rms": 17.59641122957447
+          },
+          "piff": {
+            "median_offset_mag": 0.07196910751670679,
+            "rms_mag": 0.05315540420066244,
+            "median_abs_mag": 0.01695986873582947,
+            "p90_abs_mag": 0.06971447476139309,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05887479113155989,
+                "worst_ccd_rms_mag": 0.2768335887133603
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05887479113155989,
+                "worst_ccd_rms_mag": 0.2768335887133603
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.00026451368877059706,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0006702811543987345,
+              "leave_one_ccd_out_range_mag": [
+                -0.00010297917802414014,
+                0.0004475999504862174
+              ]
+            },
+            "outer_ring_weighted_rms": 25.296042170323847,
+            "outer_ring_median_weighted_rms": 18.530587431935576
+          }
+        },
+        "local_level": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.06495048441280046,
+            "rms_mag": 0.05535048123133501,
+            "median_abs_mag": 0.021188033007236706,
+            "p90_abs_mag": 0.06149981016789984,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.060357302130292424,
+                "worst_ccd_rms_mag": 0.2894365599249603
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.060357302130292424,
+                "worst_ccd_rms_mag": 0.2894365599249603
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 7.732706741036405e-05,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0008325173022756977,
+              "leave_one_ccd_out_range_mag": [
+                -0.00043937507414286425,
+                0.0004087807714247063
+              ]
+            },
+            "outer_ring_weighted_rms": 23.52794420412938,
+            "outer_ring_median_weighted_rms": 16.57299434804517
+          },
+          "psfex": {
+            "median_offset_mag": 0.11689905713575151,
+            "rms_mag": 0.05506502355760128,
+            "median_abs_mag": 0.019080537656148103,
+            "p90_abs_mag": 0.06855423909440386,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.06049655572846061,
+                "worst_ccd_rms_mag": 0.2797666952283302
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.06049655572846061,
+                "worst_ccd_rms_mag": 0.2797666952283302
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0007085614333310897,
+              "blocks": 61,
+              "jackknife_se_mag": 0.00047619397783358594,
+              "leave_one_ccd_out_range_mag": [
+                0.0005253492775845608,
+                0.0008716301686964856
+              ]
+            },
+            "outer_ring_weighted_rms": 23.89728564694261,
+            "outer_ring_median_weighted_rms": 16.89607659695089
+          },
+          "piff": {
+            "median_offset_mag": 0.09459652709871093,
+            "rms_mag": 0.054895862951894324,
+            "median_abs_mag": 0.01650079860267044,
+            "p90_abs_mag": 0.06721425343301762,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.060357890052813765,
+                "worst_ccd_rms_mag": 0.26983512200560456
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.060357890052813765,
+                "worst_ccd_rms_mag": 0.26983512200560456
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0020049724400024796,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0004809939596897776,
+              "leave_one_ccd_out_range_mag": [
+                0.0017643726368536602,
+                0.0021486492380008923
+              ]
+            },
+            "outer_ring_weighted_rms": 30.148773145583153,
+            "outer_ring_median_weighted_rms": 25.630102161060055
+          }
+        },
+        "local_plane": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.06684309008793413,
+            "rms_mag": 0.055705430005825736,
+            "median_abs_mag": 0.02049557688133763,
+            "p90_abs_mag": 0.06366756966478836,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.060748597967327796,
+                "worst_ccd_rms_mag": 0.2880131195489655
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.060748597967327796,
+                "worst_ccd_rms_mag": 0.2880131195489655
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0004322758419010933,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0005850934429933607,
+              "leave_one_ccd_out_range_mag": [
+                -2.1307828524261274e-05,
+                0.0006342220648789601
+              ]
+            },
+            "outer_ring_weighted_rms": 22.8532595502037,
+            "outer_ring_median_weighted_rms": 16.102806036750184
+          },
+          "psfex": {
+            "median_offset_mag": 0.11852646861853688,
+            "rms_mag": 0.05536003728083822,
+            "median_abs_mag": 0.018565423897664177,
+            "p90_abs_mag": 0.07098439639119536,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.060815251455095,
+                "worst_ccd_rms_mag": 0.27806806755467334
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.060815251455095,
+                "worst_ccd_rms_mag": 0.27806806755467334
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.001003575156568029,
+              "blocks": 61,
+              "jackknife_se_mag": 0.00022430612728948423,
+              "leave_one_ccd_out_range_mag": [
+                0.0009302831962371555,
+                0.0011190634759981125
+              ]
+            },
+            "outer_ring_weighted_rms": 23.292676689684264,
+            "outer_ring_median_weighted_rms": 16.705283189950322
+          },
+          "piff": {
+            "median_offset_mag": 0.09519239473097768,
+            "rms_mag": 0.05506271947193891,
+            "median_abs_mag": 0.01665784586732494,
+            "p90_abs_mag": 0.0684316602170422,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.06060211376116122,
+                "worst_ccd_rms_mag": 0.26927254489030417
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.06060211376116122,
+                "worst_ccd_rms_mag": 0.26927254489030417
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0021718289600470633,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0005007564672320374,
+              "leave_one_ccd_out_range_mag": [
+                0.0020140625055938,
+                0.0023463424042077866
+              ]
+            },
+            "outer_ring_weighted_rms": 30.29932629106287,
+            "outer_ring_median_weighted_rms": 26.08158976964024
+          }
+        },
+        "outer_plane_gls": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.06859584313424953,
+            "rms_mag": 0.05527315416392464,
+            "median_abs_mag": 0.018681945968556782,
+            "p90_abs_mag": 0.06450426374104944,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.06002038697435186,
+                "worst_ccd_rms_mag": 0.27446133710926185
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.06002038697435186,
+                "worst_ccd_rms_mag": 0.27446133710926185
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0,
+              "leave_one_ccd_out_range_mag": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "psfex": {
+            "median_offset_mag": 0.1012146989135216,
+            "rms_mag": 0.05435646212427019,
+            "median_abs_mag": 0.01754360083854685,
+            "p90_abs_mag": 0.06779657844055834,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05979961388324672,
+                "worst_ccd_rms_mag": 0.2731709253413069
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05979961388324672,
+                "worst_ccd_rms_mag": 0.2731709253413069
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0,
+              "leave_one_ccd_out_range_mag": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "piff": {
+            "median_offset_mag": 0.07737332537255992,
+            "rms_mag": 0.052890890511891844,
+            "median_abs_mag": 0.016147981737133346,
+            "p90_abs_mag": 0.06708298105338394,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05850183348749942,
+                "worst_ccd_rms_mag": 0.2671071954285426
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05850183348749942,
+                "worst_ccd_rms_mag": 0.2671071954285426
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0,
+              "leave_one_ccd_out_range_mag": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "corrections": {
+        "975928/1": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 66.99516549847485,
+          "detector_visit": 63.40547288254658,
+          "formal_variance": 0.006484659989818581
+        },
+        "975928/2": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 84.7195312519697,
+          "detector_visit": 80.48893513762454,
+          "formal_variance": 0.006429600688338033
+        },
+        "975928/3": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 64.35191594050205,
+          "detector_visit": 60.86643591489675,
+          "formal_variance": 0.006227065305032234
+        },
+        "975928/4": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 78.52195857690218,
+          "detector_visit": 83.42662501557948,
+          "formal_variance": 0.0065234637417990685
+        },
+        "975928/5": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 68.90312051796703,
+          "detector_visit": 66.83960512513842,
+          "formal_variance": 0.006222055514119246
+        },
+        "975928/6": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 77.56497840233169,
+          "detector_visit": 73.59891446356316,
+          "formal_variance": 0.006308307136608524
+        },
+        "975928/7": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 54.43321993618109,
+          "detector_visit": 46.069172562008724,
+          "formal_variance": 0.005497072069409058
+        },
+        "975928/8": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 85.5157818104974,
+          "detector_visit": 76.04690292158512,
+          "formal_variance": 0.007497808618553158
+        },
+        "975928/9": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 70.04052330206794,
+          "detector_visit": 73.87834848646763,
+          "formal_variance": 0.006131865407122924
+        },
+        "975928/10": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 76.83168367084345,
+          "detector_visit": 72.46504963512876,
+          "formal_variance": 0.0062436277453312376
+        },
+        "975928/11": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 72.19223113499116,
+          "detector_visit": 74.29194996365261,
+          "formal_variance": 0.005922551048364373
+        },
+        "975928/12": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 67.80255975074263,
+          "detector_visit": 63.567078745058126,
+          "formal_variance": 0.005430376901621558
+        },
+        "975928/13": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 87.68506414492285,
+          "detector_visit": 70.76515026709662,
+          "formal_variance": 0.007061982287393531
+        },
+        "975928/14": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 66.45522369947574,
+          "detector_visit": 67.66599330729932,
+          "formal_variance": 0.005886491341883934
+        },
+        "975928/15": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 69.22455642607318,
+          "detector_visit": 71.92083507023928,
+          "formal_variance": 0.005845246803793913
+        },
+        "975928/16": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 74.60731232612905,
+          "detector_visit": 81.13618932228265,
+          "formal_variance": 0.005704407373588065
+        },
+        "975928/17": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 57.57431442087167,
+          "detector_visit": 50.006332748991326,
+          "formal_variance": 0.0052364193380663926
+        },
+        "975928/18": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 54.47670398256618,
+          "detector_visit": 60.61639689193524,
+          "formal_variance": 0.0052588651609675645
+        },
+        "975928/19": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 61.247632625572486,
+          "detector_visit": 49.77648054627877,
+          "formal_variance": 0.006050748270261398
+        },
+        "975928/20": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 55.8904591508565,
+          "detector_visit": 55.94278628653429,
+          "formal_variance": 0.005135414436636183
+        },
+        "975928/21": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 73.43135185746021,
+          "detector_visit": 94.29730580258317,
+          "formal_variance": 0.005708058062653801
+        },
+        "975928/22": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 82.63930457201259,
+          "detector_visit": 94.18481002618073,
+          "formal_variance": 0.005818378497783075
+        },
+        "975928/23": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 63.89237013823053,
+          "detector_visit": 63.32280176492419,
+          "formal_variance": 0.0052307998227227445
+        },
+        "975928/24": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 45.596632792758825,
+          "detector_visit": 42.51716430675442,
+          "formal_variance": 0.004874786667424174
+        },
+        "975928/25": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 44.925566209298836,
+          "detector_visit": 39.58077428489764,
+          "formal_variance": 0.005435209694337553
+        },
+        "975928/26": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 47.029894593995266,
+          "detector_visit": 35.28924691078395,
+          "formal_variance": 0.005512547190343307
+        },
+        "975928/27": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 51.7855844592751,
+          "detector_visit": 57.2141767556963,
+          "formal_variance": 0.004936573295363333
+        },
+        "975928/28": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 68.40639995780843,
+          "detector_visit": 81.50493368498995,
+          "formal_variance": 0.005724633604814921
+        },
+        "975928/29": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 56.961219701287746,
+          "detector_visit": 61.24447502156176,
+          "formal_variance": 0.00518356878436928
+        },
+        "975928/30": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 48.631532612616894,
+          "detector_visit": 48.6543213311578,
+          "formal_variance": 0.004920505747829528
+        },
+        "975928/31": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 34.74375836060139,
+          "detector_visit": 25.591320578461318,
+          "formal_variance": 0.004177908731404167
+        },
+        "975928/32": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 52.130381839295126,
+          "detector_visit": 32.1648170275415,
+          "formal_variance": 0.006025280510335797
+        },
+        "975928/33": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 47.08709741998426,
+          "detector_visit": 46.03119561359268,
+          "formal_variance": 0.0054326865710707896
+        },
+        "975928/34": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 56.5862995819878,
+          "detector_visit": 53.22414309114949,
+          "formal_variance": 0.005631422851467406
+        },
+        "975928/35": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 58.17685742253346,
+          "detector_visit": 68.72662129669015,
+          "formal_variance": 0.005418814230629694
+        },
+        "975928/36": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 67.25153379439054,
+          "detector_visit": 79.51856511397912,
+          "formal_variance": 0.005865171325631086
+        },
+        "975928/37": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 61.20508481317069,
+          "detector_visit": 69.17286994038366,
+          "formal_variance": 0.005290638663322065
+        },
+        "975928/38": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 53.11626362206634,
+          "detector_visit": 47.774384933157485,
+          "formal_variance": 0.00497833464396785
+        },
+        "975928/39": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 59.74896345295147,
+          "detector_visit": 50.822370927122925,
+          "formal_variance": 0.0061270149609689495
+        },
+        "975928/40": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 59.38259130812073,
+          "detector_visit": 48.401572485741774,
+          "formal_variance": 0.006170209994279547
+        },
+        "975928/41": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 72.237786408203,
+          "detector_visit": 68.74710538074154,
+          "formal_variance": 0.00606944312493181
+        },
+        "975928/42": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 74.37959987183471,
+          "detector_visit": 85.90047427171518,
+          "formal_variance": 0.005705170711918904
+        },
+        "975928/43": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 71.52839967000236,
+          "detector_visit": 80.80087865061027,
+          "formal_variance": 0.005484668055344381
+        },
+        "975928/44": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 58.442074066933934,
+          "detector_visit": 64.9916155325352,
+          "formal_variance": 0.00539009759327814
+        },
+        "975928/45": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 61.83188077694759,
+          "detector_visit": 53.567231452319405,
+          "formal_variance": 0.005889497003991789
+        },
+        "975928/46": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 64.1189445248172,
+          "detector_visit": 61.49740483217787,
+          "formal_variance": 0.005598167278312264
+        },
+        "975928/47": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 67.22700209732146,
+          "detector_visit": 65.66799462330229,
+          "formal_variance": 0.00588940993476835
+        },
+        "975928/48": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 68.71105548577947,
+          "detector_visit": 71.95200040845646,
+          "formal_variance": 0.005397933289361463
+        },
+        "975928/49": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 53.647431878294086,
+          "detector_visit": 56.453865723950535,
+          "formal_variance": 0.004882811970449467
+        },
+        "975928/50": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 43.61143196405098,
+          "detector_visit": 47.28328771817931,
+          "formal_variance": 0.004633061976879258
+        },
+        "975928/51": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 64.97821413341185,
+          "detector_visit": 77.42017215737607,
+          "formal_variance": 0.005853446309194758
+        },
+        "975928/52": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 51.27627602692924,
+          "detector_visit": 47.40552482999024,
+          "formal_variance": 0.005267881106631823
+        },
+        "975928/53": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 68.94919568449221,
+          "detector_visit": 73.07000062596751,
+          "formal_variance": 0.005511732173773657
+        },
+        "975928/54": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 41.98086001702265,
+          "detector_visit": 37.50056985466287,
+          "formal_variance": 0.0047691997027205085
+        },
+        "975928/55": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 51.82392740427326,
+          "detector_visit": 60.41673394872332,
+          "formal_variance": 0.004888846828183909
+        },
+        "975928/56": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 59.57261908201848,
+          "detector_visit": 57.75027976611482,
+          "formal_variance": 0.005732462320367379
+        },
+        "975928/57": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 56.43111957985898,
+          "detector_visit": 53.088937433766546,
+          "formal_variance": 0.005465991982810841
+        },
+        "975928/58": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 43.496398593808586,
+          "detector_visit": 40.04600911225785,
+          "formal_variance": 0.004719000832377895
+        },
+        "975928/59": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 46.71490146290647,
+          "detector_visit": 54.96226836006547,
+          "formal_variance": 0.004896712450204686
+        },
+        "975928/60": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 61.618304881297696,
+          "detector_visit": 67.08769112825065,
+          "formal_variance": 0.006005487923470631
+        },
+        "975928/62": {
+          "visit": 60.36871065943011,
+          "visit_plus_detector": 34.56481081741879,
+          "detector_visit": 29.529036732278314,
+          "formal_variance": 0.00500871215372099
+        },
+        "1179801/1": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 64.30436925825455,
+          "detector_visit": 69.61698685808722,
+          "formal_variance": 0.009597066511482028
+        },
+        "1179801/2": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 82.0287350117494,
+          "detector_visit": 88.49030095049429,
+          "formal_variance": 0.009820197363350778
+        },
+        "1179801/3": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 61.66111970028176,
+          "detector_visit": 66.89400866472643,
+          "formal_variance": 0.009348939335814673
+        },
+        "1179801/4": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 75.83116233668188,
+          "detector_visit": 68.59851727359504,
+          "formal_variance": 0.00961979747578388
+        },
+        "1179801/5": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 66.21232427774673,
+          "detector_visit": 69.15946204673865,
+          "formal_variance": 0.008886415323167576
+        },
+        "1179801/6": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 74.8741821621114,
+          "detector_visit": 80.93291831454312,
+          "formal_variance": 0.009636851321434249
+        },
+        "1179801/7": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 51.742423695960795,
+          "detector_visit": 64.77277884325143,
+          "formal_variance": 0.008563892351427538
+        },
+        "1179801/8": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 82.82498557027711,
+          "detector_visit": 96.49827901433252,
+          "formal_variance": 0.010827019611465323
+        },
+        "1179801/9": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 67.34972706184764,
+          "detector_visit": 61.76846531955111,
+          "formal_variance": 0.008917432181330544
+        },
+        "1179801/10": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 74.14088743062315,
+          "detector_visit": 80.63031331885068,
+          "formal_variance": 0.009278899764810706
+        },
+        "1179801/11": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 69.50143489477087,
+          "detector_visit": 66.36089429989559,
+          "formal_variance": 0.008858334620196095
+        },
+        "1179801/12": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 65.11176351052234,
+          "detector_visit": 71.71043509071397,
+          "formal_variance": 0.008460260754886335
+        },
+        "1179801/13": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 84.99426790470255,
+          "detector_visit": 111.41199437922282,
+          "formal_variance": 0.011026150474723058
+        },
+        "1179801/14": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 63.76442745925544,
+          "detector_visit": 61.98052439306643,
+          "formal_variance": 0.008672938175874948
+        },
+        "1179801/15": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 66.53376018585288,
+          "detector_visit": 62.595378449097424,
+          "formal_variance": 0.00853799487998078
+        },
+        "1179801/16": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 71.91651608590875,
+          "detector_visit": 62.451633134815204,
+          "formal_variance": 0.008269653131491661
+        },
+        "1179801/17": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 54.88351818065138,
+          "detector_visit": 66.5158019711814,
+          "formal_variance": 0.008048581303114179
+        },
+        "1179801/18": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 51.785907742345884,
+          "detector_visit": 42.90010811045648,
+          "formal_variance": 0.007611003156228451
+        },
+        "1179801/19": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 58.55683638535219,
+          "detector_visit": 75.95085654505394,
+          "formal_variance": 0.00917491431258983
+        },
+        "1179801/20": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 53.19966291063621,
+          "detector_visit": 53.1228491197219,
+          "formal_variance": 0.0075385485118707
+        },
+        "1179801/21": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 70.74055561723992,
+          "detector_visit": 42.170156945590016,
+          "formal_variance": 0.007815674036272043
+        },
+        "1179801/22": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 79.9485083317923,
+          "detector_visit": 63.21848034683739,
+          "formal_variance": 0.008431128068094068
+        },
+        "1179801/23": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 61.20157389801024,
+          "detector_visit": 62.05687231210238,
+          "formal_variance": 0.007854886265606431
+        },
+        "1179801/24": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 42.90583655253853,
+          "detector_visit": 47.58699139940303,
+          "formal_variance": 0.007410249963379579
+        },
+        "1179801/25": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 42.23476996907854,
+          "detector_visit": 50.27230837897845,
+          "formal_variance": 0.008173509334321113
+        },
+        "1179801/26": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 44.33909835377497,
+          "detector_visit": 62.23780484732346,
+          "formal_variance": 0.008403920026735914
+        },
+        "1179801/27": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 49.094788219054806,
+          "detector_visit": 41.57593626546955,
+          "formal_variance": 0.006837382831333561
+        },
+        "1179801/28": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 65.71560371758814,
+          "detector_visit": 47.730776924095714,
+          "formal_variance": 0.007860157937002656
+        },
+        "1179801/29": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 54.27042346106745,
+          "detector_visit": 48.19392330799345,
+          "formal_variance": 0.007353742459059045
+        },
+        "1179801/30": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 45.9407363723966,
+          "detector_visit": 45.90769467305905,
+          "formal_variance": 0.007134313902642553
+        },
+        "1179801/31": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 32.052962120381096,
+          "detector_visit": 48.082685059995214,
+          "formal_variance": 0.007317254815114867
+        },
+        "1179801/32": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 49.43958559907483,
+          "detector_visit": 78.69232583839268,
+          "formal_variance": 0.008827997970491481
+        },
+        "1179801/33": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 44.39630117976397,
+          "detector_visit": 45.92338554932924,
+          "formal_variance": 0.007856952888242754
+        },
+        "1179801/34": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 53.89550334176751,
+          "detector_visit": 58.683105422711904,
+          "formal_variance": 0.008018963970246498
+        },
+        "1179801/35": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 55.486061182313165,
+          "detector_visit": 41.00725555666366,
+          "formal_variance": 0.007436939717578544
+        },
+        "1179801/36": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 64.56073755417025,
+          "detector_visit": 47.22672802346638,
+          "formal_variance": 0.00828781903371796
+        },
+        "1179801/37": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 58.5142885729504,
+          "detector_visit": 46.73706695374176,
+          "formal_variance": 0.007820118521054152
+        },
+        "1179801/38": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 50.42546738184605,
+          "detector_visit": 58.83943883254411,
+          "formal_variance": 0.007841354700423294
+        },
+        "1179801/39": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 57.05816721273118,
+          "detector_visit": 70.01413272556105,
+          "formal_variance": 0.00889268713691373
+        },
+        "1179801/40": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 56.691795067900436,
+          "detector_visit": 72.867415107341,
+          "formal_variance": 0.00908904483686164
+        },
+        "1179801/41": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 69.5469901679827,
+          "detector_visit": 74.80008718938225,
+          "formal_variance": 0.009133854783723926
+        },
+        "1179801/42": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 71.68880363161442,
+          "detector_visit": 55.188125814332544,
+          "formal_variance": 0.008171183934697157
+        },
+        "1179801/43": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 68.83760342978206,
+          "detector_visit": 55.693936917886965,
+          "formal_variance": 0.007774474118372764
+        },
+        "1179801/44": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 55.75127782671364,
+          "detector_visit": 46.03451607860445,
+          "formal_variance": 0.007996635243553285
+        },
+        "1179801/45": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 59.1410845367273,
+          "detector_visit": 71.32659892119304,
+          "formal_variance": 0.008683556632650974
+        },
+        "1179801/46": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 61.4281482845969,
+          "detector_visit": 65.34590786592148,
+          "formal_variance": 0.008366180208541605
+        },
+        "1179801/47": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 64.53620585710117,
+          "detector_visit": 66.87565822683786,
+          "formal_variance": 0.008837670285649146
+        },
+        "1179801/48": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 66.02025924555917,
+          "detector_visit": 61.28281904759255,
+          "formal_variance": 0.007890410593537836
+        },
+        "1179801/49": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 50.95663563807379,
+          "detector_visit": 46.79030563799257,
+          "formal_variance": 0.007248845729510209
+        },
+        "1179801/50": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 40.920635723830685,
+          "detector_visit": 35.47616066862441,
+          "formal_variance": 0.006869711680254248
+        },
+        "1179801/51": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 62.28741789319155,
+          "detector_visit": 44.50392187281171,
+          "formal_variance": 0.008366427450130982
+        },
+        "1179801/52": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 48.585479786708945,
+          "detector_visit": 54.35558365864535,
+          "formal_variance": 0.007852796427296598
+        },
+        "1179801/53": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 66.25839944427192,
+          "detector_visit": 60.22176376577566,
+          "formal_variance": 0.00807422810908531
+        },
+        "1179801/54": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 39.290063776802356,
+          "detector_visit": 45.93049957824642,
+          "formal_variance": 0.007068641383151188
+        },
+        "1179801/55": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 49.13313116405297,
+          "detector_visit": 36.340917169374244,
+          "formal_variance": 0.007278084813131036
+        },
+        "1179801/56": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 56.88182284179818,
+          "detector_visit": 59.548736987669436,
+          "formal_variance": 0.008389208705229273
+        },
+        "1179801/57": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 53.740323339638685,
+          "detector_visit": 58.737722332299676,
+          "formal_variance": 0.00817302637461825
+        },
+        "1179801/58": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 40.80560235358829,
+          "detector_visit": 46.09349344554812,
+          "formal_variance": 0.007232100201414673
+        },
+        "1179801/59": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 44.024105222686174,
+          "detector_visit": 31.84941884916992,
+          "formal_variance": 0.007228481415452803
+        },
+        "1179801/60": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 58.9275086410774,
+          "detector_visit": 50.75155877780276,
+          "formal_variance": 0.008977345162659314
+        },
+        "1179801/62": {
+          "visit": 57.81216227584861,
+          "visit_plus_detector": 31.874014577198494,
+          "detector_visit": 39.37827427888607,
+          "formal_variance": 0.007463932284697085
+        }
+      }
+    },
+    "shift_shape": {
+      "scores": {
+        "mesh": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.06688533081347743,
+            "rms_mag": 0.046551279620333695,
+            "median_abs_mag": 0.012140689558813672,
+            "p90_abs_mag": 0.0362153809275645,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05208295331887709,
+                "worst_ccd_rms_mag": 0.2699284403824507
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05208295331887709,
+                "worst_ccd_rms_mag": 0.2699284403824507
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -0.00029465689340217593,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0004108602957772736,
+              "leave_one_ccd_out_range_mag": [
+                -0.0005407403883561993,
+                -0.00010193269314882902
+              ]
+            },
+            "outer_ring_weighted_rms": 23.701766624096397,
+            "outer_ring_median_weighted_rms": 15.885863867999294
+          },
+          "psfex": {
+            "median_offset_mag": 0.09634938501353953,
+            "rms_mag": 0.04701486296147929,
+            "median_abs_mag": 0.011057122313183135,
+            "p90_abs_mag": 0.03801730325730325,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05227480208429994,
+                "worst_ccd_rms_mag": 0.2706723547632715
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05227480208429994,
+                "worst_ccd_rms_mag": 0.2706723547632715
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -0.00027527772469033984,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0003085335776459172,
+              "leave_one_ccd_out_range_mag": [
+                -0.0004500372210110015,
+                -0.0001297789824416251
+              ]
+            },
+            "outer_ring_weighted_rms": 26.12142885630122,
+            "outer_ring_median_weighted_rms": 19.453680715317375
+          },
+          "piff": {
+            "median_offset_mag": 0.07853395427364267,
+            "rms_mag": 0.045840848441164504,
+            "median_abs_mag": 0.0101755791876878,
+            "p90_abs_mag": 0.038450999778460726,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05127987489133498,
+                "worst_ccd_rms_mag": 0.25673962265562184
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05127987489133498,
+                "worst_ccd_rms_mag": 0.25673962265562184
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -0.00021148934227652183,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0003807578391267251,
+              "leave_one_ccd_out_range_mag": [
+                -0.0004491820581684555,
+                -5.306132012435072e-05
+              ]
+            },
+            "outer_ring_weighted_rms": 26.931646024790584,
+            "outer_ring_median_weighted_rms": 20.61804501793641
+          }
+        },
+        "outer_plane": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.07371508541932459,
+            "rms_mag": 0.046720286560750945,
+            "median_abs_mag": 0.012309071819691611,
+            "p90_abs_mag": 0.035884207618393074,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05171957480807959,
+                "worst_ccd_rms_mag": 0.26824303553049816
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05171957480807959,
+                "worst_ccd_rms_mag": 0.26824303553049816
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -0.0001256499529849256,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0001336740148837867,
+              "leave_one_ccd_out_range_mag": [
+                -0.0001463653431786338,
+                -7.968336259066983e-05
+              ]
+            },
+            "outer_ring_weighted_rms": 23.298950391280354,
+            "outer_ring_median_weighted_rms": 16.14207313507778
+          },
+          "psfex": {
+            "median_offset_mag": 0.0997740135898505,
+            "rms_mag": 0.04714374945454727,
+            "median_abs_mag": 0.011837843003604784,
+            "p90_abs_mag": 0.03792661069510685,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05212644690043257,
+                "worst_ccd_rms_mag": 0.271557071682254
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05212644690043257,
+                "worst_ccd_rms_mag": 0.271557071682254
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -0.00014639123162236284,
+              "blocks": 61,
+              "jackknife_se_mag": 5.616264150784321e-05,
+              "leave_one_ccd_out_range_mag": [
+                -0.0001784340601589593,
+                -0.0001220394206866357
+              ]
+            },
+            "outer_ring_weighted_rms": 23.682954750200484,
+            "outer_ring_median_weighted_rms": 16.34652839029154
+          },
+          "piff": {
+            "median_offset_mag": 0.08173042392924176,
+            "rms_mag": 0.045905268368666416,
+            "median_abs_mag": 0.011581975759935262,
+            "p90_abs_mag": 0.03698999309090657,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05104507502648052,
+                "worst_ccd_rms_mag": 0.25795190147479014
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05104507502648052,
+                "worst_ccd_rms_mag": 0.25795190147479014
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -0.00014706941477461016,
+              "blocks": 61,
+              "jackknife_se_mag": 8.865246422142752e-05,
+              "leave_one_ccd_out_range_mag": [
+                -0.00018079329137608846,
+                -0.00011379329262656279
+              ]
+            },
+            "outer_ring_weighted_rms": 24.51758980380594,
+            "outer_ring_median_weighted_rms": 17.58198682619829
+          }
+        },
+        "visit": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.06804173171665807,
+            "rms_mag": 0.0469822453222419,
+            "median_abs_mag": 0.012101994514584574,
+            "p90_abs_mag": 0.037539832636633144,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05259724056658611,
+                "worst_ccd_rms_mag": 0.27318604670357705
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05259724056658611,
+                "worst_ccd_rms_mag": 0.27318604670357705
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.00013630880850602767,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0004253422176728752,
+              "leave_one_ccd_out_range_mag": [
+                -9.96305156774624e-05,
+                0.0002857111287067546
+              ]
+            },
+            "outer_ring_weighted_rms": 23.376482586038236,
+            "outer_ring_median_weighted_rms": 15.657707215700164
+          },
+          "psfex": {
+            "median_offset_mag": 0.09639731247902328,
+            "rms_mag": 0.04742172366584748,
+            "median_abs_mag": 0.01131323613282273,
+            "p90_abs_mag": 0.03699330925715688,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.0527873327260054,
+                "worst_ccd_rms_mag": 0.27444722618472167
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.0527873327260054,
+                "worst_ccd_rms_mag": 0.27444722618472167
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.00013158297967785088,
+              "blocks": 61,
+              "jackknife_se_mag": 0.00029754131543049164,
+              "leave_one_ccd_out_range_mag": [
+                -3.3931228978462125e-05,
+                0.00021942882352999488
+              ]
+            },
+            "outer_ring_weighted_rms": 24.72884007317655,
+            "outer_ring_median_weighted_rms": 17.5381390365814
+          },
+          "piff": {
+            "median_offset_mag": 0.07748683556182379,
+            "rms_mag": 0.0462185953035759,
+            "median_abs_mag": 0.01041439260698418,
+            "p90_abs_mag": 0.038684341059779415,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.051800503540070625,
+                "worst_ccd_rms_mag": 0.26140795190108784
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.051800503540070625,
+                "worst_ccd_rms_mag": 0.26140795190108784
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.00016625752013487566,
+              "blocks": 61,
+              "jackknife_se_mag": 0.00036057417530408343,
+              "leave_one_ccd_out_range_mag": [
+                -4.63117803092411e-05,
+                0.00028078353506913456
+              ]
+            },
+            "outer_ring_weighted_rms": 25.559604821308646,
+            "outer_ring_median_weighted_rms": 18.78767879649052
+          }
+        },
+        "visit_plus_detector": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.06770308373524789,
+            "rms_mag": 0.046836195564096544,
+            "median_abs_mag": 0.01219457502936741,
+            "p90_abs_mag": 0.03796879583345948,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05232846462918293,
+                "worst_ccd_rms_mag": 0.27057405303970894
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05232846462918293,
+                "worst_ccd_rms_mag": 0.27057405303970894
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": -9.740949639326646e-06,
+              "blocks": 61,
+              "jackknife_se_mag": 0.00036458650216873603,
+              "leave_one_ccd_out_range_mag": [
+                -0.00023268542135743142,
+                0.0001375278893216425
+              ]
+            },
+            "outer_ring_weighted_rms": 23.3682779905398,
+            "outer_ring_median_weighted_rms": 15.77607663092302
+          },
+          "psfex": {
+            "median_offset_mag": 0.09634634859903908,
+            "rms_mag": 0.047308906538171734,
+            "median_abs_mag": 0.011337395471053821,
+            "p90_abs_mag": 0.03708526208317754,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.052566488665287694,
+                "worst_ccd_rms_mag": 0.2720219001376081
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.052566488665287694,
+                "worst_ccd_rms_mag": 0.2720219001376081
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 1.8765852002104733e-05,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0002858590169398247,
+              "leave_one_ccd_out_range_mag": [
+                -0.00015523967620181822,
+                0.00011771825458062324
+              ]
+            },
+            "outer_ring_weighted_rms": 24.71416806762713,
+            "outer_ring_median_weighted_rms": 17.59439712108338
+          },
+          "piff": {
+            "median_offset_mag": 0.07750184734507035,
+            "rms_mag": 0.046117760606604906,
+            "median_abs_mag": 0.010572082558226045,
+            "p90_abs_mag": 0.03872091447432823,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.051600817634766316,
+                "worst_ccd_rms_mag": 0.2588208316499923
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.051600817634766316,
+                "worst_ccd_rms_mag": 0.2588208316499923
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 6.542282316387982e-05,
+              "blocks": 61,
+              "jackknife_se_mag": 0.000334521878326148,
+              "leave_one_ccd_out_range_mag": [
+                -0.00015122532355543727,
+                0.0001817835255057479
+              ]
+            },
+            "outer_ring_weighted_rms": 25.548939511263022,
+            "outer_ring_median_weighted_rms": 18.823887482118874
+          }
+        },
+        "detector_visit": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.06883340138175947,
+            "rms_mag": 0.047470958594374474,
+            "median_abs_mag": 0.013231959124456127,
+            "p90_abs_mag": 0.038235128730658985,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05312579719421492,
+                "worst_ccd_rms_mag": 0.27771172806886096
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05312579719421492,
+                "worst_ccd_rms_mag": 0.27771172806886096
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0006250220806386028,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0005685377250640319,
+              "leave_one_ccd_out_range_mag": [
+                0.0003386805676590318,
+                0.0009520946877593292
+              ]
+            },
+            "outer_ring_weighted_rms": 23.372951541245346,
+            "outer_ring_median_weighted_rms": 15.803086209367086
+          },
+          "psfex": {
+            "median_offset_mag": 0.09586592623666124,
+            "rms_mag": 0.047539552474588374,
+            "median_abs_mag": 0.012910292051906719,
+            "p90_abs_mag": 0.03882727330328234,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.0529734454560566,
+                "worst_ccd_rms_mag": 0.27898442946172625
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.0529734454560566,
+                "worst_ccd_rms_mag": 0.27898442946172625
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.00024941178841874495,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0004868485326903341,
+              "leave_one_ccd_out_range_mag": [
+                -7.303952668712838e-05,
+                0.0005030234414830359
+              ]
+            },
+            "outer_ring_weighted_rms": 24.71420393945973,
+            "outer_ring_median_weighted_rms": 17.56775760816517
+          },
+          "piff": {
+            "median_offset_mag": 0.0783365042009246,
+            "rms_mag": 0.04646690725842067,
+            "median_abs_mag": 0.011688749881075447,
+            "p90_abs_mag": 0.038415162944526834,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05219505313321415,
+                "worst_ccd_rms_mag": 0.26610938856045385
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05219505313321415,
+                "worst_ccd_rms_mag": 0.26610938856045385
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.00041456947497964247,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0005845178506183398,
+              "leave_one_ccd_out_range_mag": [
+                9.175877375260794e-05,
+                0.0007266608462836999
+              ]
+            },
+            "outer_ring_weighted_rms": 25.548555065949056,
+            "outer_ring_median_weighted_rms": 18.875291166797755
+          }
+        },
+        "local_level": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.07389801489965189,
+            "rms_mag": 0.04803328045964384,
+            "median_abs_mag": 0.01285849573430363,
+            "p90_abs_mag": 0.040592495607365324,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.053284948098945656,
+                "worst_ccd_rms_mag": 0.27888523600474413
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.053284948098945656,
+                "worst_ccd_rms_mag": 0.27888523600474413
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0011873439459079704,
+              "blocks": 61,
+              "jackknife_se_mag": 0.00041564853573247473,
+              "leave_one_ccd_out_range_mag": [
+                0.0009344610210895651,
+                0.001243276472719948
+              ]
+            },
+            "outer_ring_weighted_rms": 23.035868018627777,
+            "outer_ring_median_weighted_rms": 15.651393757372341
+          },
+          "psfex": {
+            "median_offset_mag": 0.12277012910097156,
+            "rms_mag": 0.04870918647010905,
+            "median_abs_mag": 0.013718399440569254,
+            "p90_abs_mag": 0.04282832256993706,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05364241428392261,
+                "worst_ccd_rms_mag": 0.27780302295755016
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05364241428392261,
+                "worst_ccd_rms_mag": 0.27780302295755016
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.001419045783939421,
+              "blocks": 61,
+              "jackknife_se_mag": 0.00027825568087611155,
+              "leave_one_ccd_out_range_mag": [
+                0.001322289745711927,
+                0.0015154465138806708
+              ]
+            },
+            "outer_ring_weighted_rms": 23.42876753764658,
+            "outer_ring_median_weighted_rms": 16.224808718537453
+          },
+          "piff": {
+            "median_offset_mag": 0.10207260117933174,
+            "rms_mag": 0.04896778011789921,
+            "median_abs_mag": 0.014875111086870119,
+            "p90_abs_mag": 0.04697120497699507,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05407844012197635,
+                "worst_ccd_rms_mag": 0.26159811670380406
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05407844012197635,
+                "worst_ccd_rms_mag": 0.26159811670380406
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0029154423344581806,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0005405119035107308,
+              "leave_one_ccd_out_range_mag": [
+                0.0026585090884187965,
+                0.0030975997748143094
+              ]
+            },
+            "outer_ring_weighted_rms": 30.244558887564818,
+            "outer_ring_median_weighted_rms": 25.696746428383882
+          }
+        },
+        "local_plane": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.073544907476918,
+            "rms_mag": 0.04814279157665525,
+            "median_abs_mag": 0.012535761851954222,
+            "p90_abs_mag": 0.04351423596592098,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.053417433825265336,
+                "worst_ccd_rms_mag": 0.27956406591023897
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.053417433825265336,
+                "worst_ccd_rms_mag": 0.27956406591023897
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0012968550629193776,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0004719494129272541,
+              "leave_one_ccd_out_range_mag": [
+                0.0010349159085833101,
+                0.0014364921913278678
+              ]
+            },
+            "outer_ring_weighted_rms": 22.90833622075821,
+            "outer_ring_median_weighted_rms": 16.355357784237565
+          },
+          "psfex": {
+            "median_offset_mag": 0.1236795216370892,
+            "rms_mag": 0.048905414445756246,
+            "median_abs_mag": 0.014360698795794352,
+            "p90_abs_mag": 0.04375643921570885,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.053776803080328485,
+                "worst_ccd_rms_mag": 0.2765822621735771
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.053776803080328485,
+                "worst_ccd_rms_mag": 0.2765822621735771
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0016152737595866162,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0002563784785023679,
+              "leave_one_ccd_out_range_mag": [
+                0.0015139926443759888,
+                0.0016860813434937255
+              ]
+            },
+            "outer_ring_weighted_rms": 23.48618302739859,
+            "outer_ring_median_weighted_rms": 17.076281218002556
+          },
+          "piff": {
+            "median_offset_mag": 0.10243893633745142,
+            "rms_mag": 0.049321194300270606,
+            "median_abs_mag": 0.014318583524287137,
+            "p90_abs_mag": 0.048479220652310875,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05441244326711697,
+                "worst_ccd_rms_mag": 0.26108491910401765
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05441244326711697,
+                "worst_ccd_rms_mag": 0.26108491910401765
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0032688565168295797,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0006005600195231052,
+              "leave_one_ccd_out_range_mag": [
+                0.0029995025663747815,
+                0.0035252620479291757
+              ]
+            },
+            "outer_ring_weighted_rms": 30.89239085008454,
+            "outer_ring_median_weighted_rms": 26.76177520610838
+          }
+        },
+        "outer_plane_gls": {
+          "torchsky_mesh": {
+            "median_offset_mag": 0.0739487560586458,
+            "rms_mag": 0.04684593651373587,
+            "median_abs_mag": 0.01230794473247275,
+            "p90_abs_mag": 0.036576841191384143,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.051863053847924764,
+                "worst_ccd_rms_mag": 0.26934438555050255
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.051863053847924764,
+                "worst_ccd_rms_mag": 0.26934438555050255
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0,
+              "leave_one_ccd_out_range_mag": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "psfex": {
+            "median_offset_mag": 0.10247588660007251,
+            "rms_mag": 0.04729014068616963,
+            "median_abs_mag": 0.012284492266005087,
+            "p90_abs_mag": 0.0384670412103269,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05219783713978189,
+                "worst_ccd_rms_mag": 0.27140491437777353
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05219783713978189,
+                "worst_ccd_rms_mag": 0.27140491437777353
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0,
+              "leave_one_ccd_out_range_mag": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "piff": {
+            "median_offset_mag": 0.08445547853427701,
+            "rms_mag": 0.046052337783441026,
+            "median_abs_mag": 0.011468924736169908,
+            "p90_abs_mag": 0.03597944676485594,
+            "by_ccd": {
+              "first": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05113675791498328,
+                "worst_ccd_rms_mag": 0.2576602356509544
+              },
+              "second": {
+                "represented": 61,
+                "equal_ccd_rms_mag": 0.05113675791498328,
+                "worst_ccd_rms_mag": 0.2576602356509544
+              }
+            },
+            "minus_original": {
+              "rms_difference_mag": 0.0,
+              "blocks": 61,
+              "jackknife_se_mag": 0.0,
+              "leave_one_ccd_out_range_mag": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "corrections": {
+        "975928/1": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 60.51754738107044,
+          "detector_visit": 56.500687198648656,
+          "formal_variance": 0.006819765932047187
+        },
+        "975928/2": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 70.91628820720449,
+          "detector_visit": 66.32820026891635,
+          "formal_variance": 0.006748859912815177
+        },
+        "975928/3": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 54.26067625986867,
+          "detector_visit": 50.10755262769951,
+          "formal_variance": 0.006525494113397077
+        },
+        "975928/4": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 68.0475259595862,
+          "detector_visit": 71.24137005037727,
+          "formal_variance": 0.00684025428708852
+        },
+        "975928/5": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 60.75784196723178,
+          "detector_visit": 59.8451874321428,
+          "formal_variance": 0.006503137217287421
+        },
+        "975928/6": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 72.19647088765863,
+          "detector_visit": 71.42637017401746,
+          "formal_variance": 0.006608009397213532
+        },
+        "975928/7": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 47.2616644875265,
+          "detector_visit": 37.91762203798895,
+          "formal_variance": 0.005746160523505297
+        },
+        "975928/8": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 74.642873606243,
+          "detector_visit": 67.17050383068124,
+          "formal_variance": 0.007854767596654006
+        },
+        "975928/9": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 63.57548082815017,
+          "detector_visit": 68.86008813795007,
+          "formal_variance": 0.006417802996023491
+        },
+        "975928/10": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 68.00475687374593,
+          "detector_visit": 67.54415712645849,
+          "formal_variance": 0.00651834197384189
+        },
+        "975928/11": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 66.37521713625351,
+          "detector_visit": 73.00333657494288,
+          "formal_variance": 0.006185160941277035
+        },
+        "975928/12": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 61.47242146970178,
+          "detector_visit": 56.68833293634336,
+          "formal_variance": 0.0056739773123017
+        },
+        "975928/13": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 74.75057331200591,
+          "detector_visit": 62.002564926224515,
+          "formal_variance": 0.007430662277143371
+        },
+        "975928/14": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 60.392174504116284,
+          "detector_visit": 59.35610567172214,
+          "formal_variance": 0.006173121678836549
+        },
+        "975928/15": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 61.79093590405769,
+          "detector_visit": 64.65701853756481,
+          "formal_variance": 0.006099797696523589
+        },
+        "975928/16": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 70.31248272255819,
+          "detector_visit": 76.22936733198452,
+          "formal_variance": 0.00595946116023863
+        },
+        "975928/17": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 52.346985872511766,
+          "detector_visit": 49.66813093910922,
+          "formal_variance": 0.0054581219906997555
+        },
+        "975928/18": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 50.70837021840563,
+          "detector_visit": 56.69378389966316,
+          "formal_variance": 0.00550005296099375
+        },
+        "975928/19": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 54.507925011587965,
+          "detector_visit": 46.21115811142627,
+          "formal_variance": 0.006358407951274505
+        },
+        "975928/20": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 49.98869489020308,
+          "detector_visit": 49.485899541039586,
+          "formal_variance": 0.005380567352487622
+        },
+        "975928/21": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 68.16635154130573,
+          "detector_visit": 85.74880752113481,
+          "formal_variance": 0.005962424092643288
+        },
+        "975928/22": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 76.9606129448597,
+          "detector_visit": 86.87875076972563,
+          "formal_variance": 0.006081322853761894
+        },
+        "975928/23": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 58.29877172572842,
+          "detector_visit": 57.615720458414565,
+          "formal_variance": 0.00545384008697339
+        },
+        "975928/24": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 40.68531948118487,
+          "detector_visit": 37.684040565881176,
+          "formal_variance": 0.005094368835660538
+        },
+        "975928/25": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 39.34769636090293,
+          "detector_visit": 35.95852682424263,
+          "formal_variance": 0.005726890769375425
+        },
+        "975928/26": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 41.22667270241293,
+          "detector_visit": 33.49054053360698,
+          "formal_variance": 0.005779331296878146
+        },
+        "975928/27": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 48.05224455383615,
+          "detector_visit": 52.03215551843139,
+          "formal_variance": 0.005184117065191817
+        },
+        "975928/28": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 64.2766047831481,
+          "detector_visit": 72.65842900057953,
+          "formal_variance": 0.005980333621639064
+        },
+        "975928/29": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 51.80959931917357,
+          "detector_visit": 54.60815244718281,
+          "formal_variance": 0.005408677737464513
+        },
+        "975928/30": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 44.15305338460871,
+          "detector_visit": 44.15007850121181,
+          "formal_variance": 0.005124289515605563
+        },
+        "975928/31": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 30.49238195818905,
+          "detector_visit": 22.425601378649215,
+          "formal_variance": 0.004368432790408676
+        },
+        "975928/32": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 46.16364862581563,
+          "detector_visit": 27.90490726753725,
+          "formal_variance": 0.006339561906841665
+        },
+        "975928/33": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 41.174306125158694,
+          "detector_visit": 40.7205983684572,
+          "formal_variance": 0.005696696734525866
+        },
+        "975928/34": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 47.04559982953555,
+          "detector_visit": 45.428153109227196,
+          "formal_variance": 0.005885973286612053
+        },
+        "975928/35": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 53.741943262288956,
+          "detector_visit": 59.120382120451744,
+          "formal_variance": 0.005661169302218102
+        },
+        "975928/36": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 63.593900867937045,
+          "detector_visit": 70.16946370281632,
+          "formal_variance": 0.006105828072029608
+        },
+        "975928/37": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 56.825893856024734,
+          "detector_visit": 63.38650921017549,
+          "formal_variance": 0.005518251847759135
+        },
+        "975928/38": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 48.553874179661804,
+          "detector_visit": 42.23747876042722,
+          "formal_variance": 0.005203329166545725
+        },
+        "975928/39": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 54.667339411139544,
+          "detector_visit": 46.55761416412315,
+          "formal_variance": 0.006454175703266363
+        },
+        "975928/40": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 52.444159183083094,
+          "detector_visit": 42.7216260704896,
+          "formal_variance": 0.00646486975860113
+        },
+        "975928/41": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 63.88972596132096,
+          "detector_visit": 65.01029725719036,
+          "formal_variance": 0.006342112964227515
+        },
+        "975928/42": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 66.9408871700825,
+          "detector_visit": 75.20214516536414,
+          "formal_variance": 0.0059427160116061846
+        },
+        "975928/43": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 64.96232317808223,
+          "detector_visit": 71.0143454661853,
+          "formal_variance": 0.005712769221389959
+        },
+        "975928/44": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 52.356571991588105,
+          "detector_visit": 55.48114109326781,
+          "formal_variance": 0.005617064376944375
+        },
+        "975928/45": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 54.619100068254895,
+          "detector_visit": 46.202749104429955,
+          "formal_variance": 0.006187104219833496
+        },
+        "975928/46": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 55.650922422272565,
+          "detector_visit": 54.89358195435412,
+          "formal_variance": 0.005869329061188028
+        },
+        "975928/47": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 59.33089754543077,
+          "detector_visit": 61.33072681016851,
+          "formal_variance": 0.006146095150106079
+        },
+        "975928/48": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 62.46730260842733,
+          "detector_visit": 64.73742009172369,
+          "formal_variance": 0.005625111058617807
+        },
+        "975928/49": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 49.308407806142824,
+          "detector_visit": 49.6109037650942,
+          "formal_variance": 0.0050809052501621585
+        },
+        "975928/50": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 40.949966519227885,
+          "detector_visit": 40.09724059349748,
+          "formal_variance": 0.004831046179603882
+        },
+        "975928/51": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 56.016776895584954,
+          "detector_visit": 64.54160962160496,
+          "formal_variance": 0.006136647941831851
+        },
+        "975928/52": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 45.5890190348476,
+          "detector_visit": 43.467536217989505,
+          "formal_variance": 0.005508519663987552
+        },
+        "975928/53": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 62.92785899301173,
+          "detector_visit": 71.26910636056562,
+          "formal_variance": 0.005773890580023903
+        },
+        "975928/54": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 34.21559147588814,
+          "detector_visit": 29.37132353697513,
+          "formal_variance": 0.0049634548677859654
+        },
+        "975928/55": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 47.49663459627246,
+          "detector_visit": 53.18420441938847,
+          "formal_variance": 0.005102398619265099
+        },
+        "975928/56": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 55.04364591200338,
+          "detector_visit": 51.05853073860572,
+          "formal_variance": 0.0060074812903110645
+        },
+        "975928/57": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 51.81944434937163,
+          "detector_visit": 52.05219160456509,
+          "formal_variance": 0.005730627135779015
+        },
+        "975928/58": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 39.43254668707099,
+          "detector_visit": 39.87323357112305,
+          "formal_variance": 0.004920026027238814
+        },
+        "975928/59": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 42.56167498119751,
+          "detector_visit": 49.41657793320306,
+          "formal_variance": 0.005115390177961919
+        },
+        "975928/60": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 52.71116185536648,
+          "detector_visit": 57.37318216725837,
+          "formal_variance": 0.006291737901664152
+        },
+        "975928/62": {
+          "visit": 54.175447401555054,
+          "visit_plus_detector": 29.044927118340794,
+          "detector_visit": 25.33857202471902,
+          "formal_variance": 0.005228610499682392
+        },
+        "1179801/1": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 55.17704695898031,
+          "detector_visit": 61.17492637829436,
+          "formal_variance": 0.010183111154171746
+        },
+        "1179801/2": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 65.57578778511436,
+          "detector_visit": 72.62584546009133,
+          "formal_variance": 0.010370300714733358
+        },
+        "1179801/3": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 48.92017583777854,
+          "detector_visit": 55.2048631673584,
+          "formal_variance": 0.00987466153332299
+        },
+        "1179801/4": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 62.70702553749607,
+          "detector_visit": 57.96466571106882,
+          "formal_variance": 0.010156709661303411
+        },
+        "1179801/5": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 55.41734154514165,
+          "detector_visit": 56.73418165868057,
+          "formal_variance": 0.00938316923033365
+        },
+        "1179801/6": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 66.8559704655685,
+          "detector_visit": 68.03784547138964,
+          "formal_variance": 0.010141324383239055
+        },
+        "1179801/7": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 41.92116406543637,
+          "detector_visit": 56.5721518005017,
+          "formal_variance": 0.009009690164427661
+        },
+        "1179801/8": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 69.30237318415287,
+          "detector_visit": 80.20964211575775,
+          "formal_variance": 0.011465447394233195
+        },
+        "1179801/9": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 58.23498040606004,
+          "detector_visit": 50.497150747737884,
+          "formal_variance": 0.009397077862684157
+        },
+        "1179801/10": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 62.66425645165581,
+          "detector_visit": 63.35232411234744,
+          "formal_variance": 0.009737435463094147
+        },
+        "1179801/11": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 61.03471671416338,
+          "detector_visit": 51.086312217994454,
+          "formal_variance": 0.00928355070950503
+        },
+        "1179801/12": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 56.13192104761165,
+          "detector_visit": 63.61520463605302,
+          "formal_variance": 0.008875249905237555
+        },
+        "1179801/13": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 69.41007288991578,
+          "detector_visit": 89.39044519511677,
+          "formal_variance": 0.011646321078446304
+        },
+        "1179801/14": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 55.05167408202615,
+          "detector_visit": 56.58853779868856,
+          "formal_variance": 0.009156965666869795
+        },
+        "1179801/15": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 56.45043548196756,
+          "detector_visit": 52.242392198377814,
+          "formal_variance": 0.008955852294008238
+        },
+        "1179801/16": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 64.97198230046806,
+          "detector_visit": 56.345205069173986,
+          "formal_variance": 0.008688853550739116
+        },
+        "1179801/17": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 47.006485450421636,
+          "detector_visit": 51.145917065110226,
+          "formal_variance": 0.008434022478564118
+        },
+        "1179801/18": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 45.3678697963155,
+          "detector_visit": 36.65774109876801,
+          "formal_variance": 0.00800381923200961
+        },
+        "1179801/19": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 49.167424589497834,
+          "detector_visit": 61.8600563807872,
+          "formal_variance": 0.009727274717427705
+        },
+        "1179801/20": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 44.64819446811295,
+          "detector_visit": 45.39156687655844,
+          "formal_variance": 0.007955056303279688
+        },
+        "1179801/21": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 62.8258511192156,
+          "detector_visit": 38.61520696733792,
+          "formal_variance": 0.00821012309970658
+        },
+        "1179801/22": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 71.62011252276957,
+          "detector_visit": 57.199771731894025,
+          "formal_variance": 0.00884185615879683
+        },
+        "1179801/23": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 52.95827130363829,
+          "detector_visit": 53.988832504025005,
+          "formal_variance": 0.008228541920215694
+        },
+        "1179801/24": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 35.34481905909474,
+          "detector_visit": 39.9432818101469,
+          "formal_variance": 0.0078054276166917794
+        },
+        "1179801/25": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 34.0071959388128,
+          "detector_visit": 39.14051966597985,
+          "formal_variance": 0.008674096692813653
+        },
+        "1179801/26": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 35.886172280322796,
+          "detector_visit": 47.778624768928296,
+          "formal_variance": 0.008884339275015644
+        },
+        "1179801/27": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 42.711744131746016,
+          "detector_visit": 37.13025238503472,
+          "formal_variance": 0.007270289931296254
+        },
+        "1179801/28": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 58.93610436105797,
+          "detector_visit": 47.33255652281196,
+          "formal_variance": 0.00827899577314517
+        },
+        "1179801/29": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 46.46909889708344,
+          "detector_visit": 42.46787605852594,
+          "formal_variance": 0.0077330405747683
+        },
+        "1179801/30": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 38.81255296251858,
+          "detector_visit": 38.81690619565876,
+          "formal_variance": 0.0074985214422797625
+        },
+        "1179801/31": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 25.15188153609892,
+          "detector_visit": 39.35812183737851,
+          "formal_variance": 0.007693156563343147
+        },
+        "1179801/32": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 40.8231482037255,
+          "detector_visit": 67.98135248097026,
+          "formal_variance": 0.009429517287958262
+        },
+        "1179801/33": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 35.83380570306856,
+          "detector_visit": 36.49410293021526,
+          "formal_variance": 0.008290607780325938
+        },
+        "1179801/34": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 41.70509940744542,
+          "detector_visit": 44.02476065736235,
+          "formal_variance": 0.008441368719952273
+        },
+        "1179801/35": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 48.401442840198825,
+          "detector_visit": 40.94950808557942,
+          "formal_variance": 0.007843663447239359
+        },
+        "1179801/36": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 58.253400445846914,
+          "detector_visit": 48.90049737588455,
+          "formal_variance": 0.008684765023707167
+        },
+        "1179801/37": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 51.485393433934604,
+          "detector_visit": 41.77824893259386,
+          "formal_variance": 0.008164854238421023
+        },
+        "1179801/38": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 43.213373757571674,
+          "detector_visit": 53.22384563276202,
+          "formal_variance": 0.008246440702627162
+        },
+        "1179801/39": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 49.32683898904941,
+          "detector_visit": 61.23673703018245,
+          "formal_variance": 0.009478567056725045
+        },
+        "1179801/40": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 47.103658760992964,
+          "detector_visit": 61.527644665720096,
+          "formal_variance": 0.009591038589848038
+        },
+        "1179801/41": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 58.54922553923083,
+          "detector_visit": 56.85682546929727,
+          "formal_variance": 0.009578500238003182
+        },
+        "1179801/42": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 61.600386747992374,
+          "detector_visit": 49.7187672467339,
+          "formal_variance": 0.008547014328116671
+        },
+        "1179801/43": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 59.6218227559921,
+          "detector_visit": 50.981881142469256,
+          "formal_variance": 0.008155619753973128
+        },
+        "1179801/44": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 47.016071569497974,
+          "detector_visit": 42.347067403258215,
+          "formal_variance": 0.008393508392530231
+        },
+        "1179801/45": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 49.278599646164764,
+          "detector_visit": 61.82730575561036,
+          "formal_variance": 0.009224918596778296
+        },
+        "1179801/46": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 50.310422000182434,
+          "detector_visit": 51.45136202051949,
+          "formal_variance": 0.008842195422149224
+        },
+        "1179801/47": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 53.99039712334064,
+          "detector_visit": 50.970631442164596,
+          "formal_variance": 0.009280675873080992
+        },
+        "1179801/48": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 57.1268021863372,
+          "detector_visit": 53.791172025482695,
+          "formal_variance": 0.008265338795609697
+        },
+        "1179801/49": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 43.967907384052694,
+          "detector_visit": 43.516390269793845,
+          "formal_variance": 0.007583954788447694
+        },
+        "1179801/50": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 35.609466097137755,
+          "detector_visit": 36.88671387045578,
+          "formal_variance": 0.007236138587449274
+        },
+        "1179801/51": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 50.67627647349482,
+          "detector_visit": 38.39551902313234,
+          "formal_variance": 0.00884037110803083
+        },
+        "1179801/52": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 40.24851861275747,
+          "detector_visit": 43.44464514705432,
+          "formal_variance": 0.008298877428025084
+        },
+        "1179801/53": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 57.5873585709216,
+          "detector_visit": 45.27548598982764,
+          "formal_variance": 0.008522395031101807
+        },
+        "1179801/54": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 28.87509105379801,
+          "detector_visit": 36.133626002204025,
+          "formal_variance": 0.007437121785370212
+        },
+        "1179801/55": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 42.15613417418233,
+          "detector_visit": 33.65169698255502,
+          "formal_variance": 0.007629449823687996
+        },
+        "1179801/56": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 49.70314548991325,
+          "detector_visit": 55.60078536988192,
+          "formal_variance": 0.008890573971968114
+        },
+        "1179801/57": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 46.4789439272815,
+          "detector_visit": 46.12737954860419,
+          "formal_variance": 0.00865610366380646
+        },
+        "1179801/58": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 34.09204626498086,
+          "detector_visit": 33.41257293010741,
+          "formal_variance": 0.007585945062973519
+        },
+        "1179801/59": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 37.22117455910738,
+          "detector_visit": 27.063177988265984,
+          "formal_variance": 0.007580284688209898
+        },
+        "1179801/60": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 47.37066143327635,
+          "detector_visit": 40.35096547886533,
+          "formal_variance": 0.009473593879860876
+        },
+        "1179801/62": {
+          "visit": 48.985979709822644,
+          "visit_plus_detector": 23.704426696250664,
+          "detector_visit": 29.28796064526418,
+          "formal_variance": 0.007876774754093326
+        }
+      }
+    }
+  },
+  "matched_sha256": "be52faa14e90d6f56d255c58d6e80d26ecafb9759e74834536e5886f5d20f74c"
+}

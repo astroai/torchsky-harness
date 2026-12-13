@@ -1,0 +1,33 @@
+{
+  "case": "trails",
+  "track": "injected_trails",
+  "alpha_pix": 1.8,
+  "beta": 3.8,
+  "source": "known Moffat and shutter",
+  "code_sha256": "3e3e7032eac8fc31b672d08fc4d9569ef7e8fe0baecca87290e06b9c06a6ce65",
+  "runtime_versions": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "torch": "2.14.1",
+    "astropy": "8.0.2",
+    "matplotlib": "3.11.2"
+  },
+  "flux_unit": "incident electrons per exposure",
+  "coordinates": "zero-based pixel centers in (x, y) array coordinates",
+  "valid_pixels": "all pixels; no detector defects or masks",
+  "shared_astrometry": "background-subtracted first moments then three-epoch linear fit",
+  "photometry": "middle epoch with fixed shared astrometry; unweighted flux and constant background fits for torchsky and TRIPPy TSF",
+  "trippy_tsf": {
+    "subpixels": 5,
+    "centering": "bilinear shift on the oversampled TSF before binning",
+    "normalization": "unit sum on the finite stamp"
+  },
+  "trippy_pill": {
+    "subpixels": 5,
+    "radius_px": 5,
+    "sky_exclusion_radius_px": 9,
+    "cutout_half_width_px": 17,
+    "background": "median of valid sky samples",
+    "correction": "apply the same TRIPPy pill extraction to the unit-sum TSF"
+  }
+}

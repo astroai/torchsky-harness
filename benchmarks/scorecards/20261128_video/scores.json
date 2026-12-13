@@ -1,0 +1,370 @@
+{
+  "lucky_imaging": {
+    "case": "low_photon_video",
+    "comparator": {
+      "path": "lucky_imaging.json",
+      "sha256": "99f3e03037b7fc251ec0dbe87b00979d36420c46e9c4c73287cdc92705d01c1f",
+      "source": "benchmarks/bench_psf_video.py@d728441e880abbce8b1cf87077deb254ae4530dfe587a73c0127073f54f1ee8a; /Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/phase0-astrometry-portable/lib/python3.13/site-packages/scipy/__init__.py",
+      "tool": "lucky_imaging",
+      "version": "SciPy 1.18.1"
+    },
+    "detection_rule": {
+      "fp_per_field_limit": 0.1,
+      "match_radius_px": 1.5,
+      "thresholds": {
+        "lucky_imaging": 0.18614376263813104,
+        "registered_stack": 0.11652237326733099,
+        "torchsky": 4.001652648481369
+      }
+    },
+    "input_sha256": "6b5f9d808bfeccac9c2ba6fdf79077abc420ff4c5e615a0e5b17163d50bd94ed",
+    "overall": {
+      "false_positive_budget_met": {
+        "peer": false,
+        "torchsky": false
+      },
+      "independent_blocks": 12,
+      "metrics": {
+        "amplitude_fractional_bias": {
+          "difference": -0.1869824396806402,
+          "paired_cluster_jackknife_95": [
+            -0.4087506138567809,
+            0.03478573449550046
+          ],
+          "peer": 0.2932275917084393,
+          "torchsky": 0.10624515202779912
+        },
+        "completeness": {
+          "difference": 0.08333333333333337,
+          "paired_cluster_jackknife_95": [
+            -0.026785977535663016,
+            0.19345264420232977
+          ],
+          "peer": 0.9166666666666666,
+          "torchsky": 1.0
+        },
+        "false_positives_per_field": {
+          "difference": 0.0,
+          "paired_cluster_jackknife_95": [
+            -0.10446835101424909,
+            0.10446835101424909
+          ],
+          "peer": 0.10416666666666667,
+          "torchsky": 0.10416666666666667
+        }
+      },
+      "rows": 48
+    },
+    "protocol_sha256": "2e4ebf92f6d1f1afff36ce0cdcb116e4953c68bd042a05c40b4e7cbb9a0fbb40",
+    "reference": {
+      "path": "reference.json",
+      "sha256": "33fe67c41ee2dbf1b748afa984b669bd8183eae38b76ab9e99c9d27a5001fa7b"
+    },
+    "schema_version": 1,
+    "split_sha256": "041a17882e424d813a626fe5946b9f65726c2f2bbb7d8e800ac721f6a47efafd",
+    "strata": {
+      "0.35_e_per_frame": {
+        "false_positive_budget_met": {
+          "peer": true,
+          "torchsky": false
+        },
+        "independent_blocks": 12,
+        "metrics": {
+          "amplitude_fractional_bias": {
+            "difference": -0.35410175652474374,
+            "paired_cluster_jackknife_95": [
+              -0.7953022223113275,
+              0.0870987092618401
+            ],
+            "peer": 0.5194023810667329,
+            "torchsky": 0.1653006245419891
+          },
+          "completeness": {
+            "difference": 0.16666666666666663,
+            "paired_cluster_jackknife_95": [
+              -0.05357195507132559,
+              0.3869052884046589
+            ],
+            "peer": 0.8333333333333334,
+            "torchsky": 1.0
+          },
+          "false_positives_per_field": {
+            "difference": 0.08333333333333333,
+            "paired_cluster_jackknife_95": [
+              -0.08000000000000003,
+              0.2466666666666667
+            ],
+            "peer": 0.08333333333333333,
+            "torchsky": 0.16666666666666666
+          }
+        },
+        "rows": 24
+      },
+      "1.2_e_per_frame": {
+        "false_positive_budget_met": {
+          "peer": false,
+          "torchsky": true
+        },
+        "independent_blocks": 12,
+        "metrics": {
+          "amplitude_fractional_bias": {
+            "difference": -0.0198631228365366,
+            "paired_cluster_jackknife_95": [
+              -0.2738689693286117,
+              0.23414272365553854
+            ],
+            "peer": 0.0670528023501458,
+            "torchsky": 0.047189679513609195
+          },
+          "completeness": {
+            "difference": 0.0,
+            "paired_cluster_jackknife_95": [
+              0.0,
+              0.0
+            ],
+            "peer": 1.0,
+            "torchsky": 1.0
+          },
+          "false_positives_per_field": {
+            "difference": -0.08333333333333334,
+            "paired_cluster_jackknife_95": [
+              -0.1934526442023295,
+              0.026785977535662822
+            ],
+            "peer": 0.125,
+            "torchsky": 0.041666666666666664
+          }
+        },
+        "rows": 24
+      }
+    },
+    "subelectron_per_frame": {
+      "false_positive_budget_met": {
+        "peer": true,
+        "torchsky": false
+      },
+      "independent_blocks": 12,
+      "metrics": {
+        "amplitude_fractional_bias": {
+          "difference": -0.35410175652474374,
+          "paired_cluster_jackknife_95": [
+            -0.7953022223113275,
+            0.0870987092618401
+          ],
+          "peer": 0.5194023810667329,
+          "torchsky": 0.1653006245419891
+        },
+        "completeness": {
+          "difference": 0.16666666666666663,
+          "paired_cluster_jackknife_95": [
+            -0.05357195507132559,
+            0.3869052884046589
+          ],
+          "peer": 0.8333333333333334,
+          "torchsky": 1.0
+        },
+        "false_positives_per_field": {
+          "difference": 0.08333333333333333,
+          "paired_cluster_jackknife_95": [
+            -0.08000000000000003,
+            0.2466666666666667
+          ],
+          "peer": 0.08333333333333333,
+          "torchsky": 0.16666666666666666
+        }
+      },
+      "rows": 24
+    },
+    "subject": {
+      "path": "torchsky.json",
+      "sha256": "20168709e9d99be8ff3e3a671661057aad9ee59ea3589e8bc94423d6b8376a29",
+      "source": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/phase0-astrometry-portable/lib/python3.13/site-packages/torchsky/__init__.py",
+      "tool": "torchsky",
+      "version": "0.4.0"
+    }
+  },
+  "registered_stack": {
+    "case": "low_photon_video",
+    "comparator": {
+      "path": "registered_stack.json",
+      "sha256": "6e392d452f711f0101fc2608c90b027f2a8bfc16717c2fd9b6a1b0b286fdd67c",
+      "source": "benchmarks/bench_psf_video.py@d728441e880abbce8b1cf87077deb254ae4530dfe587a73c0127073f54f1ee8a; /Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/phase0-astrometry-portable/lib/python3.13/site-packages/scipy/__init__.py",
+      "tool": "registered_stack",
+      "version": "SciPy 1.18.1"
+    },
+    "detection_rule": {
+      "fp_per_field_limit": 0.1,
+      "match_radius_px": 1.5,
+      "thresholds": {
+        "lucky_imaging": 0.18614376263813104,
+        "registered_stack": 0.11652237326733099,
+        "torchsky": 4.001652648481369
+      }
+    },
+    "input_sha256": "6b5f9d808bfeccac9c2ba6fdf79077abc420ff4c5e615a0e5b17163d50bd94ed",
+    "overall": {
+      "false_positive_budget_met": {
+        "peer": false,
+        "torchsky": false
+      },
+      "independent_blocks": 12,
+      "metrics": {
+        "amplitude_fractional_bias": {
+          "difference": -0.10958278935787487,
+          "paired_cluster_jackknife_95": [
+            -0.17222943811791933,
+            -0.04693614059783041
+          ],
+          "peer": 0.215827941385674,
+          "torchsky": 0.10624515202779912
+        },
+        "completeness": {
+          "difference": 0.0,
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ],
+          "peer": 1.0,
+          "torchsky": 1.0
+        },
+        "false_positives_per_field": {
+          "difference": -0.062499999999999986,
+          "paired_cluster_jackknife_95": [
+            -0.150423218914246,
+            0.025423218914246037
+          ],
+          "peer": 0.16666666666666666,
+          "torchsky": 0.10416666666666667
+        }
+      },
+      "rows": 48
+    },
+    "protocol_sha256": "2e4ebf92f6d1f1afff36ce0cdcb116e4953c68bd042a05c40b4e7cbb9a0fbb40",
+    "reference": {
+      "path": "reference.json",
+      "sha256": "33fe67c41ee2dbf1b748afa984b669bd8183eae38b76ab9e99c9d27a5001fa7b"
+    },
+    "schema_version": 1,
+    "split_sha256": "041a17882e424d813a626fe5946b9f65726c2f2bbb7d8e800ac721f6a47efafd",
+    "strata": {
+      "0.35_e_per_frame": {
+        "false_positive_budget_met": {
+          "peer": false,
+          "torchsky": false
+        },
+        "independent_blocks": 12,
+        "metrics": {
+          "amplitude_fractional_bias": {
+            "difference": -0.12014806688926619,
+            "paired_cluster_jackknife_95": [
+              -0.26524957098115903,
+              0.02495343720262666
+            ],
+            "peer": 0.2854486914312553,
+            "torchsky": 0.1653006245419891
+          },
+          "completeness": {
+            "difference": 0.0,
+            "paired_cluster_jackknife_95": [
+              0.0,
+              0.0
+            ],
+            "peer": 1.0,
+            "torchsky": 1.0
+          },
+          "false_positives_per_field": {
+            "difference": 0.04166666666666666,
+            "paired_cluster_jackknife_95": [
+              -0.10400748888592129,
+              0.1873408222192546
+            ],
+            "peer": 0.125,
+            "torchsky": 0.16666666666666666
+          }
+        },
+        "rows": 24
+      },
+      "1.2_e_per_frame": {
+        "false_positive_budget_met": {
+          "peer": false,
+          "torchsky": true
+        },
+        "independent_blocks": 12,
+        "metrics": {
+          "amplitude_fractional_bias": {
+            "difference": -0.09901751182648347,
+            "paired_cluster_jackknife_95": [
+              -0.1714514760974075,
+              -0.026583547555559445
+            ],
+            "peer": 0.14620719134009266,
+            "torchsky": 0.047189679513609195
+          },
+          "completeness": {
+            "difference": 0.0,
+            "paired_cluster_jackknife_95": [
+              0.0,
+              0.0
+            ],
+            "peer": 1.0,
+            "torchsky": 1.0
+          },
+          "false_positives_per_field": {
+            "difference": -0.16666666666666669,
+            "paired_cluster_jackknife_95": [
+              -0.3059578013523322,
+              -0.02737553198100115
+            ],
+            "peer": 0.20833333333333334,
+            "torchsky": 0.041666666666666664
+          }
+        },
+        "rows": 24
+      }
+    },
+    "subelectron_per_frame": {
+      "false_positive_budget_met": {
+        "peer": false,
+        "torchsky": false
+      },
+      "independent_blocks": 12,
+      "metrics": {
+        "amplitude_fractional_bias": {
+          "difference": -0.12014806688926619,
+          "paired_cluster_jackknife_95": [
+            -0.26524957098115903,
+            0.02495343720262666
+          ],
+          "peer": 0.2854486914312553,
+          "torchsky": 0.1653006245419891
+        },
+        "completeness": {
+          "difference": 0.0,
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ],
+          "peer": 1.0,
+          "torchsky": 1.0
+        },
+        "false_positives_per_field": {
+          "difference": 0.04166666666666666,
+          "paired_cluster_jackknife_95": [
+            -0.10400748888592129,
+            0.1873408222192546
+          ],
+          "peer": 0.125,
+          "torchsky": 0.16666666666666666
+        }
+      },
+      "rows": 24
+    },
+    "subject": {
+      "path": "torchsky.json",
+      "sha256": "20168709e9d99be8ff3e3a671661057aad9ee59ea3589e8bc94423d6b8376a29",
+      "source": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/phase0-astrometry-portable/lib/python3.13/site-packages/torchsky/__init__.py",
+      "tool": "torchsky",
+      "version": "0.4.0"
+    }
+  }
+}

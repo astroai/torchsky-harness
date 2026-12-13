@@ -1,0 +1,218 @@
+{
+  "protocol": {
+    "pupil_samples_per_axis": 32,
+    "detector_stamp_size": 21,
+    "integration_samples_per_detector_axis": 3,
+    "fft_size_at_0_72_um": 222,
+    "wavelength_nodes": 11,
+    "training_noise_per_normalized_pixel": 0.00015,
+    "throughput": "https://svo2.cab.inta-csic.es/theory/fps/fps.php?ID=Euclid/VIS.vis",
+    "finite_stamp_normalization": "normalize each monochromatic crop before photon integration",
+    "centers": "detector pixel centers",
+    "synthetic_optical_model": "obscured pupil with default OPD plus independent cubic field and higher pupil modes",
+    "rng_seed": 812010,
+    "optics_seed": 710521,
+    "train": 96,
+    "reserved": 42,
+    "throughput_sha256": "c4f9aedd15455adfea3c4598831f6c717f03382fab9c5dba82b5d23b90220468",
+    "input_sha256": "efd005c668ea2726c42892f5b2ca43cb28b69085fa7409266ca78699eea5b0ea",
+    "truth_sha256": "0f66a93a5b821435a5a14f3e4d258a5a81f6c7b06160125e0bca8df7c5f179ad",
+    "wave_um": [
+      0.44290260293812495,
+      0.4679585456736363,
+      0.5110836180160366,
+      0.5690898984929936,
+      0.6376766633327915,
+      0.7117575,
+      0.7858383366672086,
+      0.8544251015070063,
+      0.9124313819839633,
+      0.9555564543263637,
+      0.980612397061875
+    ],
+    "phase_size": [
+      136,
+      144,
+      158,
+      176,
+      196,
+      220,
+      242,
+      264,
+      282,
+      294,
+      302
+    ]
+  },
+  "galsim": "2.8.5",
+  "metrics": {
+    "wavediff": {
+      "pixel_rms": 0.00011127423446265002,
+      "mean_truth_pixel_rms": 0.008356365944281713,
+      "per_star_relative_pixel_rms_quantiles": {
+        "median": 0.010843777459043615,
+        "p90": 0.021694416341600787,
+        "max": 0.02682722554757992
+      },
+      "fractional_size_rms": 0.004358967559336631,
+      "ellipticity_error_rms": 0.005493562178948329,
+      "fourth_moment_error_rms": 0.008705845043383917,
+      "encircled_energy_rms": [
+        0.0006866139540034538,
+        0.0012832181079402473,
+        0.002658646132905413,
+        0.0022870984648571745
+      ],
+      "metadata": {
+        "source": "/private/tmp/torchsky-wavediff-staged/peer-env/.pixi/envs/default/lib/python3.11/site-packages/wf_psf/__init__.py",
+        "version": "3.2.0",
+        "tensorflow": "2.15.0",
+        "training_mse": [
+          5.147835224761366e-08,
+          4.234053108120861e-08
+        ],
+        "physical_updates": 150,
+        "data_driven_updates": 150,
+        "input_sha256": "efd005c668ea2726c42892f5b2ca43cb28b69085fa7409266ca78699eea5b0ea",
+        "predictions_sha256": "44ebfc81e69bbefd8301f636e9bd0924440c932200ee99eaf9f6563a84ab01d9",
+        "wall_seconds": 398.9797297080513
+      }
+    },
+    "torchsky": {
+      "pixel_rms": 0.0004468297030913534,
+      "mean_truth_pixel_rms": 0.008356365944281713,
+      "per_star_relative_pixel_rms_quantiles": {
+        "median": 0.05145626929176554,
+        "p90": 0.06263323543629898,
+        "max": 0.07633946006470754
+      },
+      "fractional_size_rms": 0.014426232456245537,
+      "ellipticity_error_rms": 0.021594207531730022,
+      "fourth_moment_error_rms": 0.022393297860135348,
+      "encircled_energy_rms": [
+        0.001454719287691711,
+        0.0025555453441066605,
+        0.006006114525191733,
+        0.018987383930292773
+      ],
+      "metadata": {
+        "source": "/private/tmp/torchsky-psf-20261210-subject/lib/python3.13/site-packages/torchsky/__init__.py",
+        "version": "0.6.0",
+        "subject": {
+          "install_record": {
+            "requested": "/Users/fabbros/src/astroai/torchsky",
+            "kind": "source_tree",
+            "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+            "dirty": true,
+            "tracked_diff_sha256": "f948ff8fe0759534e30be9b2f32bb002494ba1f8fc653969d90c116b8098f0ad",
+            "import_path": "/private/tmp/torchsky-psf-20261210-subject/lib/python3.13/site-packages/torchsky/__init__.py",
+            "version": "0.6.0"
+          },
+          "distribution": "torchsky",
+          "version": "0.6.0",
+          "import_path": "/private/tmp/torchsky-psf-20261210-subject/lib/python3.13/site-packages/torchsky/__init__.py",
+          "package_content_sha256": "be293ab86de47b744bdcbf3a62f14971722791e0c828786d0ed7588848712f4c",
+          "direct_url": {
+            "dir_info": {},
+            "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-ood4_b2b/src"
+          },
+          "source": {
+            "requested": "/Users/fabbros/src/astroai/torchsky",
+            "kind": "source_tree",
+            "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+            "dirty": true,
+            "tracked_diff_sha256": "f948ff8fe0759534e30be9b2f32bb002494ba1f8fc653969d90c116b8098f0ad"
+          },
+          "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+          "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+        },
+        "training_mse": 2.3160932016708102e-07,
+        "updates": 450,
+        "input_sha256": "efd005c668ea2726c42892f5b2ca43cb28b69085fa7409266ca78699eea5b0ea",
+        "predictions_sha256": "01109e06ed96871fa0788764e425e64fb5e9db8b88f8600adeb6177f7bfc570c",
+        "wall_seconds": 99.81721933395602
+      }
+    },
+    "torchsky_wavefront": {
+      "pixel_rms": 4.4790811927808735e-05,
+      "mean_truth_pixel_rms": 0.008356365944281713,
+      "per_star_relative_pixel_rms_quantiles": {
+        "median": 0.004499166083518498,
+        "p90": 0.007605579233484696,
+        "max": 0.011504616260269995
+      },
+      "fractional_size_rms": 0.0011710734221197525,
+      "ellipticity_error_rms": 0.002531227440719586,
+      "fourth_moment_error_rms": 0.0004893471693714743,
+      "encircled_energy_rms": [
+        0.00018634776895591433,
+        0.0002933024279041662,
+        0.00032606665197928454,
+        0.00010807302929099299
+      ],
+      "metadata": {
+        "source": "/private/tmp/torchsky-psf-20261210-subject/lib/python3.13/site-packages/torchsky/__init__.py",
+        "version": "0.6.0",
+        "subject": {
+          "install_record": {
+            "requested": "/Users/fabbros/src/astroai/torchsky",
+            "kind": "source_tree",
+            "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+            "dirty": true,
+            "tracked_diff_sha256": "f948ff8fe0759534e30be9b2f32bb002494ba1f8fc653969d90c116b8098f0ad",
+            "import_path": "/private/tmp/torchsky-psf-20261210-subject/lib/python3.13/site-packages/torchsky/__init__.py",
+            "version": "0.6.0"
+          },
+          "distribution": "torchsky",
+          "version": "0.6.0",
+          "import_path": "/private/tmp/torchsky-psf-20261210-subject/lib/python3.13/site-packages/torchsky/__init__.py",
+          "package_content_sha256": "be293ab86de47b744bdcbf3a62f14971722791e0c828786d0ed7588848712f4c",
+          "direct_url": {
+            "dir_info": {},
+            "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-ood4_b2b/src"
+          },
+          "source": {
+            "requested": "/Users/fabbros/src/astroai/torchsky",
+            "kind": "source_tree",
+            "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+            "dirty": true,
+            "tracked_diff_sha256": "f948ff8fe0759534e30be9b2f32bb002494ba1f8fc653969d90c116b8098f0ad"
+          },
+          "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+          "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+        },
+        "pupil_modes": "14 non-piston orthogonal polynomial modes through degree four",
+        "spatial_degree": 2,
+        "smooth_opd_residual": true,
+        "training_mse": [
+          3.973163487103193e-08,
+          2.4861174452439627e-08
+        ],
+        "focus_initializations_um_rms": [
+          0.0,
+          -0.07,
+          0.07
+        ],
+        "warmup_steps_per_initialization": 30,
+        "selected_initial_focus_um_rms": 0.07,
+        "physical_updates": 150,
+        "residual_updates": 150,
+        "polish_max_iterations": 16,
+        "calibration_mse_before_polish": 2.6467397458220776e-08,
+        "calibration_mse_after_polish": 2.4102220051476307e-08,
+        "fit_strategy": "staged_spatial_degree_and_orthogonal_residual",
+        "linear_warmup_steps_per_initialization": 30,
+        "physical_updates_per_initialization": 150,
+        "physical_selection_calibration_mse": [
+          4.8059698111485535e-08,
+          4.7326989793682396e-08,
+          4.366879071265977e-08
+        ],
+        "residual_projected_off_piston_and_polynomial_modes": true,
+        "input_sha256": "efd005c668ea2726c42892f5b2ca43cb28b69085fa7409266ca78699eea5b0ea",
+        "predictions_sha256": "8a6f428434e4ec6cc2341a8bfeb8d202f4c0ecd836bedde3064897fa6ad55f2a",
+        "wall_seconds": 1039.758746958105
+      }
+    }
+  }
+}

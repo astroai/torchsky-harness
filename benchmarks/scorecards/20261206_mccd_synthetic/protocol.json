@@ -1,0 +1,64 @@
+{
+  "implementation_sha256": "553ef857a50a07431c0add68878222cdc01a063852a4fd3874b322f421be7187",
+  "seed": 481259,
+  "method": "GalSim HSM REGAUSS on achromatic isolated synthetic galaxy rings",
+  "applied_shears": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      -0.04,
+      0.0
+    ],
+    [
+      0.04,
+      0.0
+    ],
+    [
+      0.0,
+      -0.04
+    ],
+    [
+      0.0,
+      0.04
+    ]
+  ],
+  "noise_std": {
+    "noiseless": 0.0,
+    "sky_noise": 3.5
+  },
+  "responsivity": 1.8775,
+  "stamp_size": 17,
+  "mccd": {
+    "version": "1.2.4",
+    "import_path": "/private/tmp/torchsky-mccd-1.2.4/lib/python3.13/site-packages/mccd/__init__.py",
+    "modopt_version": "1.7.2",
+    "pysap_version": "0.3.0",
+    "starlet_executable": "/private/tmp/torchsky-sparse2d-build/src/mr_transform",
+    "starlet_sha256": "55c7e4c9236bcdb26e3b70d88c89de51ce980dca7fd748108f5480f31437ba4b",
+    "model": {
+      "n_comp_loc": 2,
+      "d_comp_glob": 2,
+      "d_hyb_loc": 2,
+      "upfact": 1,
+      "ccd_star_thresh": -1,
+      "verbose": 0,
+      "fp_geometry": "CFIS"
+    },
+    "fit": {
+      "loc_model": "hybrid",
+      "psf_size": 1.6,
+      "psf_size_type": "sigma"
+    },
+    "training_flux": "unit flux from the shared calibration stamps",
+    "numpy_compatibility": "materialize the upstream local-graph vstack generator",
+    "global_interpolation": "training-normalized focal-plane polynomial",
+    "local_interpolation": "15-neighbour thin plate RBF",
+    "ccd_count": 40
+  },
+  "torchsky": {
+    "steps": 120,
+    "calibration_loss": 1.262708337890217e-07
+  }
+}

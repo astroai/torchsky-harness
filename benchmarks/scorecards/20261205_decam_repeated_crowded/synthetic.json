@@ -1,0 +1,881 @@
+{
+  "case": "synthetic-forced-crowded-mosaic",
+  "seed": 8701,
+  "device": "cpu",
+  "steps": 200,
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "f948ff8fe0759534e30be9b2f32bb002494ba1f8fc653969d90c116b8098f0ad",
+      "import_path": "/private/tmp/torchsky-psf-motion-subject/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-psf-motion-subject/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "be293ab86de47b744bdcbf3a62f14971722791e0c828786d0ed7588848712f4c",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-1j30a6ge/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "f948ff8fe0759534e30be9b2f32bb002494ba1f8fc653969d90c116b8098f0ad"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "aperture_radii_native_px": [
+    3.5,
+    7.5,
+    11.5
+  ],
+  "train_visits": [
+    [
+      -1.0,
+      -1.0
+    ],
+    [
+      -0.7,
+      0.0
+    ],
+    [
+      -0.34,
+      1.0
+    ],
+    [
+      0.0,
+      -1.0
+    ],
+    [
+      0.35,
+      0.0
+    ],
+    [
+      0.7,
+      1.0
+    ]
+  ],
+  "holdouts": {
+    "new_visits": [
+      [
+        -0.55,
+        -1.0
+      ],
+      [
+        0.52,
+        1.0
+      ]
+    ],
+    "new_band_and_visits": [
+      [
+        -0.2,
+        0.5
+      ],
+      [
+        0.25,
+        0.5
+      ]
+    ]
+  },
+  "methods": {
+    "core": {
+      "new_visits": {
+        "pooled": {
+          "scenes": 40,
+          "mean_chi2_per_pixel": 1.4352805614471436,
+          "primary_flux_bias": -0.04900897666811943,
+          "faint_flux_bias": -0.04573267698287964,
+          "faint_flux_rms": 0.06375084817409515,
+          "primary_encircled_energy_rms": [
+            0.04926646128296852,
+            0.02318657748401165,
+            0.00451828446239233
+          ]
+        },
+        "by_ccd": {
+          "0": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.1431764364242554,
+            "primary_flux_bias": -0.0409541130065918,
+            "faint_flux_bias": -0.028973406180739403,
+            "faint_flux_rms": 0.03776739910244942,
+            "primary_encircled_energy_rms": [
+              0.04144703969359398,
+              0.01796627789735794,
+              0.0033143465407192707
+            ]
+          },
+          "1": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.2389971017837524,
+            "primary_flux_bias": -0.04089561104774475,
+            "faint_flux_bias": -0.033723510801792145,
+            "faint_flux_rms": 0.03911013528704643,
+            "primary_encircled_energy_rms": [
+              0.04138784110546112,
+              0.019942263141274452,
+              0.004020207561552525
+            ]
+          },
+          "2": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.6851415634155273,
+            "primary_flux_bias": -0.054272573441267014,
+            "faint_flux_bias": -0.03966713696718216,
+            "faint_flux_rms": 0.05391343683004379,
+            "primary_encircled_energy_rms": [
+              0.05445723608136177,
+              0.025393210351467133,
+              0.004778106231242418
+            ]
+          },
+          "3": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.6738067865371704,
+            "primary_flux_bias": -0.05991361662745476,
+            "faint_flux_bias": -0.0805666595697403,
+            "faint_flux_rms": 0.10195118933916092,
+            "primary_encircled_energy_rms": [
+              0.05755290389060974,
+              0.02802094630897045,
+              0.005628704559057951
+            ]
+          }
+        },
+        "worst_ccd_faint_flux_rms": 0.10195118933916092
+      },
+      "new_band_and_visits": {
+        "pooled": {
+          "scenes": 40,
+          "mean_chi2_per_pixel": 1.498932123184204,
+          "primary_flux_bias": -0.06110023707151413,
+          "faint_flux_bias": -0.04054207354784012,
+          "faint_flux_rms": 0.04806425794959068,
+          "primary_encircled_energy_rms": [
+            0.053621917963027954,
+            0.02428780309855938,
+            0.004460555501282215
+          ]
+        },
+        "by_ccd": {
+          "0": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.2731852531433105,
+            "primary_flux_bias": -0.050416041165590286,
+            "faint_flux_bias": -0.03912956640124321,
+            "faint_flux_rms": 0.04117245599627495,
+            "primary_encircled_energy_rms": [
+              0.04520450532436371,
+              0.01805849000811577,
+              0.0029628027696162462
+            ]
+          },
+          "1": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.3630167245864868,
+            "primary_flux_bias": -0.05127650499343872,
+            "faint_flux_bias": -0.04594584181904793,
+            "faint_flux_rms": 0.04768481105566025,
+            "primary_encircled_energy_rms": [
+              0.04598957300186157,
+              0.0205065980553627,
+              0.003853205591440201
+            ]
+          },
+          "2": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.724953293800354,
+            "primary_flux_bias": -0.06606175750494003,
+            "faint_flux_bias": -0.03113231062889099,
+            "faint_flux_rms": 0.04266337677836418,
+            "primary_encircled_energy_rms": [
+              0.058644674718379974,
+              0.026493782177567482,
+              0.004611178766936064
+            ]
+          },
+          "3": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.6345733404159546,
+            "primary_flux_bias": -0.07664664089679718,
+            "faint_flux_bias": -0.045960575342178345,
+            "faint_flux_rms": 0.058749593794345856,
+            "primary_encircled_energy_rms": [
+              0.062478430569171906,
+              0.03018343262374401,
+              0.005890489090234041
+            ]
+          }
+        },
+        "worst_ccd_faint_flux_rms": 0.058749593794345856
+      }
+    },
+    "unconditioned_wings": {
+      "new_visits": {
+        "pooled": {
+          "scenes": 40,
+          "mean_chi2_per_pixel": 3.627784013748169,
+          "primary_flux_bias": -0.03947634994983673,
+          "faint_flux_bias": -0.024662040174007416,
+          "faint_flux_rms": 0.06466326117515564,
+          "primary_encircled_energy_rms": [
+            0.028798047453165054,
+            0.010907015763223171,
+            0.0029094251804053783
+          ]
+        },
+        "by_ccd": {
+          "0": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 3.0634987354278564,
+            "primary_flux_bias": -0.02765907719731331,
+            "faint_flux_bias": -0.0071625174023211,
+            "faint_flux_rms": 0.04978155717253685,
+            "primary_encircled_energy_rms": [
+              0.023918313905596733,
+              0.009143369272351265,
+              0.0019670508336275816
+            ]
+          },
+          "1": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 3.5842456817626953,
+            "primary_flux_bias": -0.0015906274784356356,
+            "faint_flux_bias": 0.009000981226563454,
+            "faint_flux_rms": 0.032807908952236176,
+            "primary_encircled_energy_rms": [
+              0.025181451812386513,
+              0.00967727042734623,
+              0.002494995715096593
+            ]
+          },
+          "2": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 4.211935997009277,
+            "primary_flux_bias": -0.07337506115436554,
+            "faint_flux_bias": -0.07412633299827576,
+            "faint_flux_rms": 0.09716968238353729,
+            "primary_encircled_energy_rms": [
+              0.034623268991708755,
+              0.011349496431648731,
+              0.003065819153562188
+            ]
+          },
+          "3": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 3.651456356048584,
+            "primary_flux_bias": -0.05528063327074051,
+            "faint_flux_bias": -0.026360291987657547,
+            "faint_flux_rms": 0.0610642284154892,
+            "primary_encircled_energy_rms": [
+              0.030205093324184418,
+              0.013030354864895344,
+              0.003790181828662753
+            ]
+          }
+        },
+        "worst_ccd_faint_flux_rms": 0.09716968238353729
+      },
+      "new_band_and_visits": {
+        "pooled": {
+          "scenes": 40,
+          "mean_chi2_per_pixel": 5.450486660003662,
+          "primary_flux_bias": -0.05708121135830879,
+          "faint_flux_bias": -0.025743898004293442,
+          "faint_flux_rms": 0.05455232039093971,
+          "primary_encircled_energy_rms": [
+            0.019028399139642715,
+            0.00729233305901289,
+            0.002278820378705859
+          ]
+        },
+        "by_ccd": {
+          "0": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 5.117096900939941,
+            "primary_flux_bias": -0.04130697250366211,
+            "faint_flux_bias": -0.0060294391587376595,
+            "faint_flux_rms": 0.03270755335688591,
+            "primary_encircled_energy_rms": [
+              0.007476459257304668,
+              0.0010872659040614963,
+              0.0006650587311014533
+            ]
+          },
+          "1": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 7.673673152923584,
+            "primary_flux_bias": -0.04430717974901199,
+            "faint_flux_bias": -0.02341536246240139,
+            "faint_flux_rms": 0.033737216144800186,
+            "primary_encircled_energy_rms": [
+              0.005030857399106026,
+              0.0023172341752797365,
+              0.001526679378002882
+            ]
+          },
+          "2": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 3.9120776653289795,
+            "primary_flux_bias": -0.06864703446626663,
+            "faint_flux_bias": -0.03840069845318794,
+            "faint_flux_rms": 0.07172993570566177,
+            "primary_encircled_energy_rms": [
+              0.027593806385993958,
+              0.008113701827824116,
+              0.0022893112618476152
+            ]
+          },
+          "3": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 5.099099159240723,
+            "primary_flux_bias": -0.07406365871429443,
+            "faint_flux_bias": -0.0351300947368145,
+            "faint_flux_rms": 0.06745854020118713,
+            "primary_encircled_energy_rms": [
+              0.024610871449112892,
+              0.01184603851288557,
+              0.0035718469880521297
+            ]
+          }
+        },
+        "worst_ccd_faint_flux_rms": 0.07172993570566177
+      }
+    },
+    "conditioned_wings": {
+      "new_visits": {
+        "pooled": {
+          "scenes": 40,
+          "mean_chi2_per_pixel": 1.0694258213043213,
+          "primary_flux_bias": -0.0024410292971879244,
+          "faint_flux_bias": -0.002269704593345523,
+          "faint_flux_rms": 0.022153927013278008,
+          "primary_encircled_energy_rms": [
+            0.00860249251127243,
+            0.00499989278614521,
+            0.002513451501727104
+          ]
+        },
+        "by_ccd": {
+          "0": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.0428643226623535,
+            "primary_flux_bias": -0.0013194084167480469,
+            "faint_flux_bias": 0.002427655505016446,
+            "faint_flux_rms": 0.028484923765063286,
+            "primary_encircled_energy_rms": [
+              0.006872351747006178,
+              0.0040159267373383045,
+              0.0017236446728929877
+            ]
+          },
+          "1": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.0553361177444458,
+            "primary_flux_bias": -0.006814390420913696,
+            "faint_flux_bias": -0.0038424967788159847,
+            "faint_flux_rms": 0.011840892024338245,
+            "primary_encircled_energy_rms": [
+              0.007856473326683044,
+              0.004237076733261347,
+              0.0023364885710179806
+            ]
+          },
+          "2": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.1449353694915771,
+            "primary_flux_bias": 0.0018083989853039384,
+            "faint_flux_bias": 0.008215546607971191,
+            "faint_flux_rms": 0.018235648050904274,
+            "primary_encircled_energy_rms": [
+              0.011098924092948437,
+              0.006206097546964884,
+              0.002518312307074666
+            ]
+          },
+          "3": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.034566879272461,
+            "primary_flux_bias": -0.003438717219978571,
+            "faint_flux_bias": -0.015879523009061813,
+            "faint_flux_rms": 0.026058578863739967,
+            "primary_encircled_energy_rms": [
+              0.007991994731128216,
+              0.005234461277723312,
+              0.0032400197815150023
+            ]
+          }
+        },
+        "worst_ccd_faint_flux_rms": 0.028484923765063286
+      },
+      "new_band_and_visits": {
+        "pooled": {
+          "scenes": 40,
+          "mean_chi2_per_pixel": 1.0560306310653687,
+          "primary_flux_bias": -0.00587352504953742,
+          "faint_flux_bias": -0.0073646665550768375,
+          "faint_flux_rms": 0.019789814949035645,
+          "primary_encircled_energy_rms": [
+            0.007553928531706333,
+            0.003383154049515724,
+            0.0022899452596902847
+          ]
+        },
+        "by_ccd": {
+          "0": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.0761377811431885,
+            "primary_flux_bias": -0.0045556845143437386,
+            "faint_flux_bias": -0.0025899470783770084,
+            "faint_flux_rms": 0.010583254508674145,
+            "primary_encircled_energy_rms": [
+              0.004242585506290197,
+              0.0013838254380971193,
+              0.0012231168802827597
+            ]
+          },
+          "1": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.0778334140777588,
+            "primary_flux_bias": -0.012574690394103527,
+            "faint_flux_bias": -0.014831709675490856,
+            "faint_flux_rms": 0.01760149374604225,
+            "primary_encircled_energy_rms": [
+              0.011765856295824051,
+              0.004398644436150789,
+              0.0023225806653499603
+            ]
+          },
+          "2": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.0265620946884155,
+            "primary_flux_bias": 0.000635725271422416,
+            "faint_flux_bias": 0.007958048954606056,
+            "faint_flux_rms": 0.01811429299414158,
+            "primary_encircled_energy_rms": [
+              0.0037809403147548437,
+              0.002013549907132983,
+              0.0014435454504564404
+            ]
+          },
+          "3": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.0435893535614014,
+            "primary_flux_bias": -0.006999450735747814,
+            "faint_flux_bias": -0.019995057955384254,
+            "faint_flux_rms": 0.028576241806149483,
+            "primary_encircled_energy_rms": [
+              0.0075839911587536335,
+              0.004523880314081907,
+              0.0034642715472728014
+            ]
+          }
+        },
+        "worst_ccd_faint_flux_rms": 0.028576241806149483
+      }
+    },
+    "wings_without_spatial": {
+      "new_visits": {
+        "pooled": {
+          "scenes": 40,
+          "mean_chi2_per_pixel": 2.892432451248169,
+          "primary_flux_bias": -0.025698859244585037,
+          "faint_flux_bias": -0.0072389706037938595,
+          "faint_flux_rms": 0.05241314321756363,
+          "primary_encircled_energy_rms": [
+            0.01691129244863987,
+            0.006762495264410973,
+            0.002646383596584201
+          ]
+        },
+        "by_ccd": {
+          "0": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 2.4544646739959717,
+            "primary_flux_bias": -0.01863495633006096,
+            "faint_flux_bias": 0.018306821584701538,
+            "faint_flux_rms": 0.061125319451093674,
+            "primary_encircled_energy_rms": [
+              0.011682354845106602,
+              0.005833000876009464,
+              0.0015631247078999877
+            ]
+          },
+          "1": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 3.482538938522339,
+            "primary_flux_bias": 0.0045084417797625065,
+            "faint_flux_bias": 0.015923362225294113,
+            "faint_flux_rms": 0.028858980163931847,
+            "primary_encircled_energy_rms": [
+              0.016011813655495644,
+              0.005867465864866972,
+              0.0022188082803040743
+            ]
+          },
+          "2": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 2.9953904151916504,
+            "primary_flux_bias": -0.0555511936545372,
+            "faint_flux_bias": -0.05108144134283066,
+            "faint_flux_rms": 0.06272447109222412,
+            "primary_encircled_energy_rms": [
+              0.023076629266142845,
+              0.006801041308790445,
+              0.002782649826258421
+            ]
+          },
+          "3": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 2.6373355388641357,
+            "primary_flux_bias": -0.03311772271990776,
+            "faint_flux_bias": -0.012104624882340431,
+            "faint_flux_rms": 0.0498502254486084,
+            "primary_encircled_energy_rms": [
+              0.014784479513764381,
+              0.008259550668299198,
+              0.003592182882130146
+            ]
+          }
+        },
+        "worst_ccd_faint_flux_rms": 0.06272447109222412
+      },
+      "new_band_and_visits": {
+        "pooled": {
+          "scenes": 40,
+          "mean_chi2_per_pixel": 3.1585776805877686,
+          "primary_flux_bias": -0.03536016866564751,
+          "faint_flux_bias": -0.015704093500971794,
+          "faint_flux_rms": 0.04506048932671547,
+          "primary_encircled_energy_rms": [
+            0.017408009618520737,
+            0.006105407141149044,
+            0.002599755534902215
+          ]
+        },
+        "by_ccd": {
+          "0": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 2.830947160720825,
+            "primary_flux_bias": -0.019510244950652122,
+            "faint_flux_bias": 0.0005759656196460128,
+            "faint_flux_rms": 0.04196352884173393,
+            "primary_encircled_energy_rms": [
+              0.0035233739763498306,
+              0.0023655754048377275,
+              0.0010612572077661753
+            ]
+          },
+          "1": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 3.5241904258728027,
+            "primary_flux_bias": -0.0023548007011413574,
+            "faint_flux_bias": 0.006757861468940973,
+            "faint_flux_rms": 0.015897534787654877,
+            "primary_encircled_energy_rms": [
+              0.009160702116787434,
+              0.0012904329923912883,
+              0.0019173542968928814
+            ]
+          },
+          "2": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 3.3986563682556152,
+            "primary_flux_bias": -0.06699619442224503,
+            "faint_flux_bias": -0.04774796962738037,
+            "faint_flux_rms": 0.06744441390037537,
+            "primary_encircled_energy_rms": [
+              0.025073593482375145,
+              0.006477401591837406,
+              0.0026467405259609222
+            ]
+          },
+          "3": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 2.8805181980133057,
+            "primary_flux_bias": -0.05257944390177727,
+            "faint_flux_bias": -0.022402232512831688,
+            "faint_flux_rms": 0.03948889300227165,
+            "primary_encircled_energy_rms": [
+              0.022071192041039467,
+              0.00999430287629366,
+              0.0039022001437842846
+            ]
+          }
+        },
+        "worst_ccd_faint_flux_rms": 0.06744441390037537
+      }
+    },
+    "wings_without_temporal": {
+      "new_visits": {
+        "pooled": {
+          "scenes": 40,
+          "mean_chi2_per_pixel": 5.19719934463501,
+          "primary_flux_bias": -0.06492958962917328,
+          "faint_flux_bias": -0.06811761111021042,
+          "faint_flux_rms": 0.10642109811306,
+          "primary_encircled_energy_rms": [
+            0.019408516585826874,
+            0.007509779185056686,
+            0.0034170940052717924
+          ]
+        },
+        "by_ccd": {
+          "0": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 4.568269729614258,
+            "primary_flux_bias": -0.07368926703929901,
+            "faint_flux_bias": -0.05413086339831352,
+            "faint_flux_rms": 0.11725731194019318,
+            "primary_encircled_energy_rms": [
+              0.02153535932302475,
+              0.006141806486994028,
+              0.002705160528421402
+            ]
+          },
+          "1": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 5.238400936126709,
+            "primary_flux_bias": -0.0723913311958313,
+            "faint_flux_bias": -0.06776593625545502,
+            "faint_flux_rms": 0.10601893812417984,
+            "primary_encircled_energy_rms": [
+              0.01850869692862034,
+              0.009000562131404877,
+              0.0035461559891700745
+            ]
+          },
+          "2": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 5.859588623046875,
+            "primary_flux_bias": -0.05570724606513977,
+            "faint_flux_bias": -0.06661765277385712,
+            "faint_flux_rms": 0.09318368881940842,
+            "primary_encircled_energy_rms": [
+              0.020632661879062653,
+              0.005747911520302296,
+              0.0030486839823424816
+            ]
+          },
+          "3": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 5.122536659240723,
+            "primary_flux_bias": -0.057930491864681244,
+            "faint_flux_bias": -0.08395600318908691,
+            "faint_flux_rms": 0.10783927887678146,
+            "primary_encircled_energy_rms": [
+              0.016574427485466003,
+              0.00859166495501995,
+              0.0041855149902403355
+            ]
+          }
+        },
+        "worst_ccd_faint_flux_rms": 0.11725731194019318
+      },
+      "new_band_and_visits": {
+        "pooled": {
+          "scenes": 40,
+          "mean_chi2_per_pixel": 3.2937095165252686,
+          "primary_flux_bias": -0.04208194464445114,
+          "faint_flux_bias": -0.03858030587434769,
+          "faint_flux_rms": 0.0672382265329361,
+          "primary_encircled_energy_rms": [
+            0.013896554708480835,
+            0.005931582767516375,
+            0.0027528726495802402
+          ]
+        },
+        "by_ccd": {
+          "0": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 3.394705295562744,
+            "primary_flux_bias": -0.04890577122569084,
+            "faint_flux_bias": -0.045275259763002396,
+            "faint_flux_rms": 0.07359593361616135,
+            "primary_encircled_energy_rms": [
+              0.011220709420740604,
+              0.002053203759714961,
+              0.0016368157230317593
+            ]
+          },
+          "1": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 4.177883148193359,
+            "primary_flux_bias": -0.055010952055454254,
+            "faint_flux_bias": -0.05906819552183151,
+            "faint_flux_rms": 0.08471815288066864,
+            "primary_encircled_energy_rms": [
+              0.01648179441690445,
+              0.007719089277088642,
+              0.003126880619674921
+            ]
+          },
+          "2": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 2.8526060581207275,
+            "primary_flux_bias": -0.024088632315397263,
+            "faint_flux_bias": -0.01785968616604805,
+            "faint_flux_rms": 0.05272793397307396,
+            "primary_encircled_energy_rms": [
+              0.01218508929014206,
+              0.002089765155687928,
+              0.0014139121631160378
+            ]
+          },
+          "3": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 2.749643087387085,
+            "primary_flux_bias": -0.04032241553068161,
+            "faint_flux_bias": -0.032118070870637894,
+            "faint_flux_rms": 0.05205913260579109,
+            "primary_encircled_energy_rms": [
+              0.015047477558255196,
+              0.008518661372363567,
+              0.003982150927186012
+            ]
+          }
+        },
+        "worst_ccd_faint_flux_rms": 0.08471815288066864
+      }
+    },
+    "wings_without_spectral": {
+      "new_visits": {
+        "pooled": {
+          "scenes": 40,
+          "mean_chi2_per_pixel": 4.154881000518799,
+          "primary_flux_bias": -0.05567263439297676,
+          "faint_flux_bias": -0.04250020906329155,
+          "faint_flux_rms": 0.06624253839254379,
+          "primary_encircled_energy_rms": [
+            0.014494403265416622,
+            0.009538690559566021,
+            0.0028097503818571568
+          ]
+        },
+        "by_ccd": {
+          "0": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 3.0633206367492676,
+            "primary_flux_bias": -0.04787520319223404,
+            "faint_flux_bias": -0.047999680042266846,
+            "faint_flux_rms": 0.06529173254966736,
+            "primary_encircled_energy_rms": [
+              0.009435057640075684,
+              0.007075360976159573,
+              0.0018546499777585268
+            ]
+          },
+          "1": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 4.289864540100098,
+            "primary_flux_bias": -0.05423767492175102,
+            "faint_flux_bias": -0.049458540976047516,
+            "faint_flux_rms": 0.07056306302547455,
+            "primary_encircled_energy_rms": [
+              0.011929052881896496,
+              0.007291605696082115,
+              0.002243969589471817
+            ]
+          },
+          "2": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 4.802573204040527,
+            "primary_flux_bias": -0.055090516805648804,
+            "faint_flux_bias": -0.0321798101067543,
+            "faint_flux_rms": 0.052541546523571014,
+            "primary_encircled_energy_rms": [
+              0.016506247222423553,
+              0.011220559477806091,
+              0.003017691895365715
+            ]
+          },
+          "3": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 4.463764667510986,
+            "primary_flux_bias": -0.06548716127872467,
+            "faint_flux_bias": -0.040362805128097534,
+            "faint_flux_rms": 0.07449513673782349,
+            "primary_encircled_energy_rms": [
+              0.018345901742577553,
+              0.011611083522439003,
+              0.0037412834353744984
+            ]
+          }
+        },
+        "worst_ccd_faint_flux_rms": 0.07449513673782349
+      },
+      "new_band_and_visits": {
+        "pooled": {
+          "scenes": 40,
+          "mean_chi2_per_pixel": 1.904395341873169,
+          "primary_flux_bias": -0.003607402788475156,
+          "faint_flux_bias": -0.0049237580969929695,
+          "faint_flux_rms": 0.02714848890900612,
+          "primary_encircled_energy_rms": [
+            0.007922305725514889,
+            0.004653049632906914,
+            0.001847688341513276
+          ]
+        },
+        "by_ccd": {
+          "0": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 2.1105663776397705,
+            "primary_flux_bias": 0.00024191141710616648,
+            "faint_flux_bias": -0.006147813983261585,
+            "faint_flux_rms": 0.022610843181610107,
+            "primary_encircled_energy_rms": [
+              0.003938853275030851,
+              0.00180105771869421,
+              0.0006729609449394047
+            ]
+          },
+          "1": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.915177583694458,
+            "primary_flux_bias": -0.005424463655799627,
+            "faint_flux_bias": 0.0023182809818536043,
+            "faint_flux_rms": 0.014205913059413433,
+            "primary_encircled_energy_rms": [
+              0.009174972772598267,
+              0.0024975533597171307,
+              0.0014475701609626412
+            ]
+          },
+          "2": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.9210765361785889,
+            "primary_flux_bias": -0.002256083535030484,
+            "faint_flux_bias": 0.005370050668716431,
+            "faint_flux_rms": 0.024717044085264206,
+            "primary_encircled_energy_rms": [
+              0.005345006473362446,
+              0.005080563481897116,
+              0.001488438225351274
+            ]
+          },
+          "3": {
+            "scenes": 10,
+            "mean_chi2_per_pixel": 1.6707603931427002,
+            "primary_flux_bias": -0.006990975234657526,
+            "faint_flux_bias": -0.021235549822449684,
+            "faint_flux_rms": 0.04030101001262665,
+            "primary_encircled_energy_rms": [
+              0.011080970987677574,
+              0.007163084577769041,
+              0.002981949830427766
+            ]
+          }
+        },
+        "worst_ccd_faint_flux_rms": 0.04030101001262665
+      }
+    }
+  }
+}

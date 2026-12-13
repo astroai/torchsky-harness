@@ -1,0 +1,113 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "f248553324e51cff30c19b693622b8add2c69517e1b52723b02a02c2d1c7f5ca",
+      "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/u-sky/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/u-sky/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "82d9fa5fea7d666611e32060fdbaae944cfc43baf593f86a704d78bd17e69cd1",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-15e4dduo/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "f248553324e51cff30c19b693622b8add2c69517e1b52723b02a02c2d1c7f5ca"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "script_sha256": "d18a56f24d4f0a16b93236dd02c9bf1451645f3d0b109333236921073a1289d3",
+  "parent_sha256": "6f012d53d8a39558963280a25a8f3b1768dd9ab17d875a7a66ca90915fd4f1b1",
+  "inputs": {
+    "bench_psf_decam_unresolved.py": "f2b3ed204ef6641ead9ed572ff0c6f0fc091a399cdc7a9a75d1226673478f745",
+    "crowded.py": "3b39479a8d154d2a1682290ca667f11ed448f5857360b1fcafb900a5da97f08a"
+  },
+  "calibration_sha256": "a3af54e50877a7b6a7fd32c445a63814b11e9cf81cc6910a0c80be10f7ecac60",
+  "pairs": 925,
+  "minimum_separation_arcsec": [
+    6.891716679258868,
+    6.721609551247154
+  ],
+  "order": [
+    "mesh",
+    "local",
+    "population"
+  ],
+  "scores": {
+    "without_population": {
+      "weights": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "median_offset_mag": 0.0668853308134773,
+      "rms_mag": 0.04655127962033368,
+      "median_abs_mag": 0.012140689558813922,
+      "p90_abs_mag": 0.03621538092756435,
+      "by_ccd": {
+        "first": {
+          "represented": 61,
+          "equal_ccd_rms_mag": 0.05208295331887708,
+          "worst_ccd_rms_mag": 0.2699284403824508
+        },
+        "second": {
+          "represented": 61,
+          "equal_ccd_rms_mag": 0.05208295331887708,
+          "worst_ccd_rms_mag": 0.2699284403824508
+        }
+      },
+      "minus_mesh": {
+        "rms_difference_mag": 0.0,
+        "blocks": 61,
+        "jackknife_se_mag": 0.0,
+        "leave_one_ccd_out_range_mag": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "with_population": {
+      "weights": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "median_offset_mag": 0.0668853308134773,
+      "rms_mag": 0.04655127962033368,
+      "median_abs_mag": 0.012140689558813922,
+      "p90_abs_mag": 0.03621538092756435,
+      "by_ccd": {
+        "first": {
+          "represented": 61,
+          "equal_ccd_rms_mag": 0.05208295331887708,
+          "worst_ccd_rms_mag": 0.2699284403824508
+        },
+        "second": {
+          "represented": 61,
+          "equal_ccd_rms_mag": 0.05208295331887708,
+          "worst_ccd_rms_mag": 0.2699284403824508
+        }
+      },
+      "minus_mesh": {
+        "rms_difference_mag": 0.0,
+        "blocks": 61,
+        "jackknife_se_mag": 0.0,
+        "leave_one_ccd_out_range_mag": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "b895f21518bfacdee0d51c37936e7fa5821146354989d5caaf124f1f3eea828d",
+      "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/structured/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/structured/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "b21aa6e820ace6d6834dc9120857fed7144e2e749b9214656144f6495ef03105",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-sus33wlw/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "b895f21518bfacdee0d51c37936e7fa5821146354989d5caaf124f1f3eea828d"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "script_sha256": "903aa48a2818419b8aa77d6b46e82ebd6e345c4514b1c556ea2b09af8cefae19",
+  "source_sha256": {
+    "catalogs/crowded.py": "2e362dea0354917581878ab381f27fbba4183a141fd0bbb9175086b29c4a4e15",
+    "map/operators/epsf.py": "5a487d5397e4f62591bb1f8ed5bbb542fc30a3be3a9f6db226a84d571d4530b7",
+    "map/operators/detector_response.py": "0c05444462374744badf8c5e6f1e145b69f9714e8df0ccb05c11160f510fe3d3",
+    "map/operators/brighter_fatter.py": "72e14068db2be174c83e61bd24355db2482b4a717c693d5ce3c39066cd0d7b51"
+  },
+  "coupling": {
+    "sky_electrons_per_pixel": [
+      0.0,
+      100.0,
+      1000.0,
+      5000.0
+    ],
+    "source_electrons": 30000.0,
+    "model": "Uncalibrated examples. Quadratic read coefficient and CCD edge coupling both 2e-6 per electron. CCD evolution is deterministic mean-field. Uniform weight, perfect baseline removal.",
+    "scores": {
+      "affine": {
+        "relative_response_l2": [
+          0.0,
+          5.830497663858082e-17,
+          1.8822017203470977e-16,
+          8.363471461711208e-16
+        ],
+        "mass_difference": [
+          0.0,
+          -4.506327151329019e-17,
+          -3.224874743591875e-16,
+          -1.5287211760117115e-15
+        ],
+        "isolated_amplitude_error": [
+          0.0,
+          9.594706777408123e-18,
+          3.93981780912917e-17,
+          2.397810905850212e-18
+        ]
+      },
+      "quadratic": {
+        "relative_response_l2": [
+          0.0,
+          0.0003980409485723725,
+          0.003980409485723848,
+          0.019902047428619268
+        ],
+        "mass_difference": [
+          0.0,
+          0.00040000000000006415,
+          0.0040000000000002065,
+          0.019999999999997284
+        ],
+        "isolated_amplitude_error": [
+          0.0,
+          0.00039804034433165,
+          0.003980403443316622,
+          0.019902017216583138
+        ]
+      },
+      "brighter_fatter_64": {
+        "relative_response_l2": [
+          0.0,
+          9.284633903013923e-05,
+          0.0009275141917018991,
+          0.0046165982051434105
+        ],
+        "mass_difference": [
+          0.0,
+          -2.2492031404100355e-16,
+          -1.4811560237590048e-16,
+          -1.5505446583956116e-15
+        ],
+        "isolated_amplitude_error": [
+          0.0,
+          -6.866377620454754e-05,
+          -0.0006861302162724143,
+          -0.0034194182789873935
+        ]
+      },
+      "brighter_fatter_128": {
+        "relative_response_l2": [
+          0.0,
+          9.3573258500543e-05,
+          0.0009347607444602337,
+          0.004652333548303609
+        ],
+        "mass_difference": [
+          0.0,
+          -1.9543170901529234e-16,
+          -7.778270004190595e-16,
+          -3.1227191236625295e-15
+        ],
+        "isolated_amplitude_error": [
+          0.0,
+          -6.920299897274209e-05,
+          -0.0006915102983943352,
+          -0.003446051031170625
+        ]
+      },
+      "brighter_fatter_256": {
+        "relative_response_l2": [
+          0.0,
+          9.393666104471425e-05,
+          0.0009383833634663075,
+          0.004670196093956057
+        ],
+        "mass_difference": [
+          0.0,
+          -1.1338979181013531e-16,
+          -3.5500170567686883e-16,
+          -2.1427629900615063e-15
+        ],
+        "isolated_amplitude_error": [
+          0.0,
+          -6.947257725197528e-05,
+          -0.0006941999620386179,
+          -0.003459364513810315
+        ]
+      }
+    }
+  },
+  "structured": {
+    "seed": 237981,
+    "per_split": 512,
+    "nominal_false_alarm": 0.05,
+    "trials": 56,
+    "training": {
+      "seed": 76131,
+      "count": 4096,
+      "rank": 6
+    },
+    "truth": "Known PSF widths. Known diffuse shape only for unblurred and rendered. Unknown amplitude and offsets. Gaussian fixed noise. All test sources on bank. Two visits. No optimizer refinement.",
+    "scores": {
+      "constant": {
+        "threshold": 58.57186668253098,
+        "null_exceedances": 21,
+        "null_exceedances_at_rendered_cut": 484,
+        "correct_detections": 204,
+        "wrong_locations": 100,
+        "forced_bias": -0.01982172762853144,
+        "forced_rms": 0.3706188397034932
+      },
+      "unblurred": {
+        "threshold": 13.69385687872898,
+        "null_exceedances": 21,
+        "null_exceedances_at_rendered_cut": 102,
+        "correct_detections": 506,
+        "wrong_locations": 5,
+        "forced_bias": -0.009819915064904221,
+        "forced_rms": 0.1571180841469104
+      },
+      "rendered": {
+        "threshold": 9.43311180177625,
+        "null_exceedances": 25,
+        "null_exceedances_at_rendered_cut": 25,
+        "correct_detections": 511,
+        "wrong_locations": 1,
+        "forced_bias": -0.005361624737144248,
+        "forced_rms": 0.12193210889004419
+      },
+      "image_pca": {
+        "threshold": 48.129507565941935,
+        "null_exceedances": 22,
+        "null_exceedances_at_rendered_cut": 454,
+        "correct_detections": 210,
+        "wrong_locations": 51,
+        "forced_bias": -0.015870115273256873,
+        "forced_rms": 0.34881569833754117
+      },
+      "foreground_corrected": {
+        "threshold": 43.57500914629679,
+        "null_exceedances": 21,
+        "null_exceedances_at_rendered_cut": 413,
+        "correct_detections": 280,
+        "wrong_locations": 64,
+        "forced_bias": -0.00805075368012191,
+        "forced_rms": 0.32686645937645337
+      },
+      "residual_pca": {
+        "threshold": 11.088392073063233,
+        "null_exceedances": 24,
+        "null_exceedances_at_rendered_cut": 61,
+        "correct_detections": 497,
+        "wrong_locations": 15,
+        "forced_bias": -0.0046088055539387895,
+        "forced_rms": 0.14600373618687235
+      }
+    }
+  }
+}

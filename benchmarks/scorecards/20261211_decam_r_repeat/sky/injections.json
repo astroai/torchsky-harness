@@ -1,0 +1,584 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "92c1e9f7522241844dfd7d6fbb58e6f9813bfe1c943e14f5ee69b91b6563f95b",
+      "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/r-repeat/residual/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/r-repeat/residual/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "62639bb5a62d692869b85170dde10796c72938f3e32a509c8f45d6963d40e0d0",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-8cpe1htk/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "92c1e9f7522241844dfd7d6fbb58e6f9813bfe1c943e14f5ee69b91b6563f95b"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "script_sha256": "a03310a08f92b5ea7bba9e42b24890745081b5dc063d049b64824384150a5841",
+  "pixels_sha256": "06c3282f05aba93ab0b98e8eb71bfc5d5fb67a210944e886d3a5346c5fc5f3e7",
+  "stellar_photometry_sha256": "5d4851fba174c7124b036426615f48f192a350cda677dc7906c27954e4028d2e",
+  "seed": 823592,
+  "detectors": 8,
+  "visits": 2,
+  "patches": 512,
+  "per_detector": 32,
+  "scope": "Simulated stress test with true primary geometry. All but searched_estimated_variance use oracle noise weights for flux and sky. Finite 21x21 flux convention. Independent fitted fluxes. Known sky plane removed in every fit. Remaining sky is additive in visit and detector.",
+  "psf": "92% integrated Gaussian plus 8% three times wider, per component normalized on the stamp.",
+  "companion": "20 percent of primary, five pixels from primary",
+  "scores": {
+    "complete": {
+      "per_patch": {
+        "sky_bias_electron": -0.07901729737543392,
+        "sky_rms_electron": 1.1673916276627265,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.006448439919530267,
+          "rms_fraction": 0.034220060296818997
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": 7.68974162401524e-05,
+          "rms_fraction": 0.0015327599176184158
+        }
+      },
+      "single_residual_pass": {
+        "sky_bias_electron": -2.954498117135193,
+        "sky_rms_electron": 3.069665175887818,
+        "5000": {
+          "count": 256,
+          "bias_fraction": 0.018341007156893713,
+          "rms_fraction": 0.03711861935203338
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": 0.0006608339359652411,
+          "rms_fraction": 0.001682732875924883
+        }
+      },
+      "visit": {
+        "sky_bias_electron": -0.06935005806854933,
+        "sky_rms_electron": 3.9295595654160875,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.004392301716922403,
+          "rms_fraction": 0.04702402784504929
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": 1.2913877245603663e-05,
+          "rms_fraction": 0.0017383422904278852
+        }
+      },
+      "detector_visit": {
+        "sky_bias_electron": -0.07238638067163838,
+        "sky_rms_electron": 0.24182938389196,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.006028585201575678,
+          "rms_fraction": 0.0324232430714112
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": 6.458179940796753e-05,
+          "rms_fraction": 0.0015261545350234423
+        }
+      },
+      "visit_plus_detector": {
+        "sky_bias_electron": -0.07239799873332708,
+        "sky_rms_electron": 0.21418405022022163,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.006029533754974765,
+          "rms_fraction": 0.03251917043539424
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": 6.459373611315778e-05,
+          "rms_fraction": 0.001528213911664383
+        }
+      },
+      "known_sky": {
+        "sky_bias_electron": 0.0,
+        "sky_rms_electron": 0.0,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.006713591467368522,
+          "rms_fraction": 0.03247488175247942
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": 5.112300682718349e-05,
+          "rms_fraction": 0.0015278664392742588
+        }
+      }
+    },
+    "missing_wings": {
+      "per_patch": {
+        "sky_bias_electron": 35.38515964632796,
+        "sky_rms_electron": 49.53022772278165,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.07224014802778034,
+          "rms_fraction": 0.07876418914508172
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": -0.05807402318474932,
+          "rms_fraction": 0.05810881781168539
+        }
+      },
+      "single_residual_pass": {
+        "sky_bias_electron": 25.38862435719334,
+        "sky_rms_electron": 25.986122273487837,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.24671075709583484,
+          "rms_fraction": 0.25311024656882225
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": -0.052515270411275156,
+          "rms_fraction": 0.05254531568194313
+        }
+      },
+      "visit": {
+        "sky_bias_electron": 30.730645315573053,
+        "sky_rms_electron": 30.98090597898161,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.2910973010929109,
+          "rms_fraction": 0.2959705998324164
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": -0.053106730022535534,
+          "rms_fraction": 0.05313234754809266
+        }
+      },
+      "detector_visit": {
+        "sky_bias_electron": 30.83074160959487,
+        "sky_rms_electron": 31.31984679042151,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.28677385351415724,
+          "rms_fraction": 0.2926944295630852
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": -0.05320361541358486,
+          "rms_fraction": 0.053233802044630074
+        }
+      },
+      "visit_plus_detector": {
+        "sky_bias_electron": 30.830626776658676,
+        "sky_rms_electron": 31.319381548532917,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.2867671293461539,
+          "rms_fraction": 0.2926915199493842
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": -0.05320360975944424,
+          "rms_fraction": 0.05323382251166531
+        }
+      },
+      "known_sky": {
+        "sky_bias_electron": 0.0,
+        "sky_rms_electron": 0.0,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.066231003261064,
+          "rms_fraction": 0.07261061301403084
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": -0.04918916436894896,
+          "rms_fraction": 0.04921315671539598
+        }
+      }
+    },
+    "missing_neighbor": {
+      "per_patch": {
+        "sky_bias_electron": 28.143660797698313,
+        "sky_rms_electron": 38.55073862139194,
+        "5000": {
+          "count": 256,
+          "bias_fraction": 0.009739139972566329,
+          "rms_fraction": 0.03613946756854901
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": 0.04650087123966071,
+          "rms_fraction": 0.04791949890553897
+        }
+      },
+      "single_residual_pass": {
+        "sky_bias_electron": 20.66785091730618,
+        "sky_rms_electron": 21.077408048128042,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.1653586612232827,
+          "rms_fraction": 0.1748258454554073
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": 0.054784878577120506,
+          "rms_fraction": 0.05612331102040726
+        }
+      },
+      "visit": {
+        "sky_bias_electron": 23.889782150813687,
+        "sky_rms_electron": 24.212292648744537,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.2012516118649572,
+          "rms_fraction": 0.21016383526800292
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": 0.054089520624695575,
+          "rms_fraction": 0.05544807064031443
+        }
+      },
+      "detector_visit": {
+        "sky_bias_electron": 23.976328730477693,
+        "sky_rms_electron": 24.332400185535917,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.19745856186550823,
+          "rms_fraction": 0.20607086415159126
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": 0.05395873297657001,
+          "rms_fraction": 0.05530463918204332
+        }
+      },
+      "visit_plus_detector": {
+        "sky_bias_electron": 23.976419506884902,
+        "sky_rms_electron": 24.331251081577324,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.19748194036208008,
+          "rms_fraction": 0.20607740590891033
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": 0.053958617149294376,
+          "rms_fraction": 0.05530280864215922
+        }
+      },
+      "known_sky": {
+        "sky_bias_electron": 0.0,
+        "sky_rms_electron": 0.0,
+        "5000": {
+          "count": 256,
+          "bias_fraction": 0.029204853760364136,
+          "rms_fraction": 0.043914303524019885
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": 0.06011515159823609,
+          "rms_fraction": 0.06140642359466596
+        }
+      }
+    },
+    "missing_both": {
+      "per_patch": {
+        "sky_bias_electron": 60.232517587038664,
+        "sky_rms_electron": 83.37652245880955,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.05929406375834301,
+          "rms_fraction": 0.0675844005082153
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": -0.018768795470066678,
+          "rms_fraction": 0.021387683499108787
+        }
+      },
+      "single_residual_pass": {
+        "sky_bias_electron": 47.455168364619475,
+        "sky_rms_electron": 48.2939934239826,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.42514628983832076,
+          "rms_fraction": 0.436929371864908
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": -0.008182920790582016,
+          "rms_fraction": 0.014339478081237853
+        }
+      },
+      "visit": {
+        "sky_bias_electron": 51.1811417462861,
+        "sky_rms_electron": 51.33257802461117,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.46733843456356877,
+          "rms_fraction": 0.47412992180880437
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": -0.008560330808090455,
+          "rms_fraction": 0.014506217213201658
+        }
+      },
+      "detector_visit": {
+        "sky_bias_electron": 51.37551510989106,
+        "sky_rms_electron": 52.162301789675944,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.45820295284833257,
+          "rms_fraction": 0.4698904442763286
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": -0.008781333962894565,
+          "rms_fraction": 0.014640807212011627
+        }
+      },
+      "visit_plus_detector": {
+        "sky_bias_electron": 51.375527952259034,
+        "sky_rms_electron": 52.16195409491248,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.45822573193656596,
+          "rms_fraction": 0.469923199715741
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": -0.008781256322569247,
+          "rms_fraction": 0.014638535574743948
+        }
+      },
+      "known_sky": {
+        "sky_bias_electron": 0.0,
+        "sky_rms_electron": 0.0,
+        "5000": {
+          "count": 256,
+          "bias_fraction": -0.03576180541381231,
+          "rms_fraction": 0.04735581503072859
+        },
+        "500000": {
+          "count": 256,
+          "bias_fraction": -0.0007358561263008192,
+          "rms_fraction": 0.012504575692437769
+        }
+      }
+    }
+  },
+  "transfer": {
+    "with_neighbor": {
+      "fraction": 0.07993224050651507,
+      "width_ratio": 3.002576541103573,
+      "evaluations": 15,
+      "scores": {
+        "core": {
+          "sky_rms_electron": 32.87525096945189,
+          "5000": {
+            "count": 132,
+            "rms_fraction": 0.31381446009096886,
+            "bias_fraction": -0.30614900900586933
+          },
+          "500000": {
+            "count": 124,
+            "rms_fraction": 0.05293553025607704,
+            "bias_fraction": -0.05290300469891658
+          }
+        },
+        "learned": {
+          "sky_rms_electron": 0.1832462311530727,
+          "5000": {
+            "count": 132,
+            "rms_fraction": 0.03245283913320281,
+            "bias_fraction": -0.009011645682937478
+          },
+          "500000": {
+            "count": 124,
+            "rms_fraction": 0.0016279050769320148,
+            "bias_fraction": 0.0004205122574123926
+          }
+        },
+        "true_psf": {
+          "sky_rms_electron": 0.18357260317327245,
+          "5000": {
+            "count": 132,
+            "rms_fraction": 0.03244270118738297,
+            "bias_fraction": -0.0089672268026505
+          },
+          "500000": {
+            "count": 124,
+            "rms_fraction": 0.0016306089288400064,
+            "bias_fraction": 0.0004305965531514072
+          }
+        }
+      }
+    },
+    "missing_neighbor": {
+      "fraction": 0.1697838701158612,
+      "width_ratio": 2.4733640177747445,
+      "evaluations": 11,
+      "scores": {
+        "core": {
+          "sky_rms_electron": 54.87603613613871,
+          "5000": {
+            "count": 132,
+            "rms_fraction": 0.5116533721530055,
+            "bias_fraction": -0.4946851159621399
+          },
+          "500000": {
+            "count": 124,
+            "rms_fraction": 0.013994191746433706,
+            "bias_fraction": -0.008397911067920467
+          }
+        },
+        "learned": {
+          "sky_rms_electron": 2.9708319280613646,
+          "5000": {
+            "count": 132,
+            "rms_fraction": 0.07033947801407835,
+            "bias_fraction": 0.06014641458732944
+          },
+          "500000": {
+            "count": 124,
+            "rms_fraction": 0.09792551175689901,
+            "bias_fraction": 0.09699846122145728
+          }
+        },
+        "true_psf": {
+          "sky_rms_electron": 25.66040366235543,
+          "5000": {
+            "count": 132,
+            "rms_fraction": 0.23051518166365875,
+            "bias_fraction": -0.21893185570394605
+          },
+          "500000": {
+            "count": 124,
+            "rms_fraction": 0.05560059217164589,
+            "bias_fraction": 0.05439112756224333
+          }
+        }
+      }
+    },
+    "searched_neighbor": {
+      "fraction": 0.07994802590222887,
+      "width_ratio": 3.018062185333759,
+      "evaluations": 15,
+      "scores": {
+        "core": {
+          "sky_rms_electron": 32.96136588862004,
+          "5000": {
+            "count": 132,
+            "rms_fraction": 0.31551995825738227,
+            "bias_fraction": -0.3076915156658412
+          },
+          "500000": {
+            "count": 124,
+            "rms_fraction": 0.053444322921378754,
+            "bias_fraction": -0.05341226879265552
+          }
+        },
+        "learned": {
+          "sky_rms_electron": 0.21619570858799342,
+          "5000": {
+            "count": 132,
+            "rms_fraction": 0.03349381849561932,
+            "bias_fraction": -0.009507089146767842
+          },
+          "500000": {
+            "count": 124,
+            "rms_fraction": 0.0016781037996251144,
+            "bias_fraction": 0.00010098235769205912
+          }
+        },
+        "true_psf": {
+          "sky_rms_electron": 0.21590584929615053,
+          "5000": {
+            "count": 132,
+            "rms_fraction": 0.033898768728775834,
+            "bias_fraction": -0.010995115082690172
+          },
+          "500000": {
+            "count": 124,
+            "rms_fraction": 0.001679364229772653,
+            "bias_fraction": -9.39785985027276e-05
+          }
+        }
+      },
+      "offset_error_pixel": {
+        "5000": {
+          "median": 0.33033423183861627,
+          "p90": 0.6499172580296086
+        },
+        "500000": {
+          "median": 0.019154190949193163,
+          "p90": 0.038012137959353064
+        }
+      }
+    },
+    "searched_estimated_variance": {
+      "fraction": 0.07994631831042995,
+      "width_ratio": 3.0189984202911653,
+      "evaluations": 15,
+      "scores": {
+        "core": {
+          "sky_rms_electron": 33.83905421529535,
+          "5000": {
+            "count": 132,
+            "rms_fraction": 0.32214972412862486,
+            "bias_fraction": -0.31389777454014434
+          },
+          "500000": {
+            "count": 124,
+            "rms_fraction": 0.05301779118122789,
+            "bias_fraction": -0.052983286614744905
+          }
+        },
+        "learned": {
+          "sky_rms_electron": 0.21618780608074406,
+          "5000": {
+            "count": 132,
+            "rms_fraction": 0.033479345055292244,
+            "bias_fraction": -0.009517720219304374
+          },
+          "500000": {
+            "count": 124,
+            "rms_fraction": 0.0016799292959585434,
+            "bias_fraction": 0.00010983063562808852
+          }
+        },
+        "true_psf": {
+          "sky_rms_electron": 0.2179261142031829,
+          "5000": {
+            "count": 132,
+            "rms_fraction": 0.03388181963678016,
+            "bias_fraction": -0.011004967776523461
+          },
+          "500000": {
+            "count": 124,
+            "rms_fraction": 0.001681108764828185,
+            "bias_fraction": -9.871640994317487e-05
+          }
+        }
+      }
+    }
+  },
+  "split": "Even-index stars for shared wing and sky calibration, odd for independent flux fits, both visits kept together. True PSF family and core supplied. Search assumes one companion per primary, only its position and flux are unknown."
+}

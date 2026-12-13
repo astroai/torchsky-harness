@@ -1,0 +1,4654 @@
+{
+  "scope": "Native pixel prediction with common pixel-discovered source topology and common final solver. No external catalogue or PSF truth.",
+  "held_background_convention": "Fit a constant using valid pixels with distance greater than 7.5 px from the patch center. Score the disjoint interior.",
+  "primary_endpoint": "Pooled whitened RMS on the development visit",
+  "ingestion_sha256": "03578ae8f333ccba59597067d6119848d9cadc6ab2ae0d0f87d3aa311c95c9c5",
+  "source_sha256": "156a3be663759bb68e3ad55e7696db76047b46c0a62cacf92f92960f24c8b710",
+  "support_source_sha256": {
+    "smoke_psf_lmc_dithers.py": "1cdd6c5b3cdfb89e05ca12114b55f564d5bddbd8ae846811501132568e09ed7a",
+    "bench_psf_lmc_spatial.py": "7bec8441a60ddb96a27375a632465d9bab6d2fabb93384547c10ad96570ff36d",
+    "stage_psf_lmc_native.py": "63a5d6a6eaf3d3a7184e84497ca36b283774cad66ff7090fecad85a6afb3596d"
+  },
+  "training": [
+    "mast:JWST/product/jw01476001002_02101_00001_nrcblong_cal.fits",
+    "mast:JWST/product/jw01476001002_02101_00002_nrcblong_cal.fits"
+  ],
+  "same_visit": "mast:JWST/product/jw01476001002_02101_00003_nrcblong_cal.fits",
+  "development_visit": "mast:JWST/product/jw01476003004_04101_00002_nrcblong_cal.fits",
+  "setup": {
+    "patches": 12,
+    "min_delta_chi2": 36,
+    "max_sources": 5,
+    "max_calibration_steps": 60,
+    "spline_basis": [
+      13,
+      13
+    ],
+    "oversampling": 2,
+    "photutils_rounds": 3,
+    "training_patches": 24
+  },
+  "torchsky": {
+    "subject": {
+      "install_record": {
+        "requested": "/arc/projects/ots/torchsky-runs/psf-lmc-20261203-172450-joint1476/torchsky.tar.gz",
+        "kind": "sdist",
+        "sha256": "a0f5c29bd4149b9560ce6579129ab2fee07819d363d33a0d26e25ad9fa00932c",
+        "import_path": "/scratch/src/psf-lmc-20261203-172450-joint1476/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "version": "0.6.0"
+      },
+      "distribution": "torchsky",
+      "version": "0.6.0",
+      "import_path": "/scratch/src/psf-lmc-20261203-172450-joint1476/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+      "package_content_sha256": "550293eb131b4093d59323d133630aac5f137f1c90d07012a8172887e8c529f7",
+      "direct_url": {
+        "archive_info": {
+          "hash": "sha256=a0f5c29bd4149b9560ce6579129ab2fee07819d363d33a0d26e25ad9fa00932c",
+          "hashes": {
+            "sha256": "a0f5c29bd4149b9560ce6579129ab2fee07819d363d33a0d26e25ad9fa00932c"
+          }
+        },
+        "url": "file:///arc/projects/ots/torchsky-runs/psf-lmc-20261203-172450-joint1476/torchsky.tar.gz"
+      },
+      "source": {
+        "requested": "/arc/projects/ots/torchsky-runs/psf-lmc-20261203-172450-joint1476/torchsky.tar.gz",
+        "kind": "sdist",
+        "sha256": "a0f5c29bd4149b9560ce6579129ab2fee07819d363d33a0d26e25ad9fa00932c"
+      },
+      "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+      "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+    },
+    "spline_masses": [
+      [
+        6.363153491852543e-08,
+        5.457282550524564e-07,
+        3.1845722180720056e-06,
+        1.2876112689387944e-05,
+        3.7404410051600195e-05,
+        7.630125230022006e-05,
+        9.693595332317953e-05,
+        7.359617050770063e-05,
+        3.644492873346048e-05,
+        1.2825109528085921e-05,
+        3.1812941032570968e-06,
+        5.456855602061798e-07,
+        6.363084547358852e-08
+      ],
+      [
+        5.455250801575752e-07,
+        4.708833465192543e-06,
+        2.9193748549684544e-05,
+        0.00015579361936529854,
+        0.0009865162119978782,
+        0.005206591599503014,
+        0.004157408219520431,
+        0.0022371273953028974,
+        0.0006052930248976698,
+        0.00014364970284536568,
+        2.902718476432327e-05,
+        4.709833103112561e-06,
+        5.455944031222068e-07
+      ],
+      [
+        3.170463175407967e-06,
+        2.8754756505930947e-05,
+        0.0002468727166421421,
+        0.0028004304392189815,
+        0.003172109436053201,
+        0.00163303720699007,
+        0.001495090038105135,
+        0.0019882945857309063,
+        0.0022958911220448057,
+        0.001749142216070698,
+        0.00025805658724638216,
+        2.9578045174576276e-05,
+        3.183983226890133e-06
+      ],
+      [
+        1.2489618472708468e-05,
+        0.00013180970951534647,
+        0.002504975538382365,
+        0.0029131008880090405,
+        0.00158128881087893,
+        0.0018705816313986942,
+        0.001588477981513101,
+        0.0013901805403929168,
+        0.0010854279174238775,
+        0.0020261259985368163,
+        0.004088707963673262,
+        0.00016655687135326355,
+        1.2957968250791212e-05
+      ],
+      [
+        3.3438867905614714e-05,
+        0.00040023038259651063,
+        0.0035448508188851598,
+        0.0021123302482970044,
+        0.004791086836907429,
+        0.027733081934896823,
+        0.026611853769119023,
+        0.016081235728531096,
+        0.0021775124215526157,
+        0.0014117524055806702,
+        0.003289096654722862,
+        0.0007580232478830893,
+        3.7021299160155636e-05
+      ],
+      [
+        6.41309561401336e-05,
+        0.0010412076717800291,
+        0.003722174761235996,
+        0.003467646892946763,
+        0.0309535755734896,
+        0.056724645756527615,
+        0.04850880692299363,
+        0.045727068913575544,
+        0.011823433183870679,
+        0.0015947665523821778,
+        0.0019787399802029186,
+        0.0014407804752571802,
+        6.976800877040449e-05
+      ],
+      [
+        8.619452058082799e-05,
+        0.0031329842805407236,
+        0.005566800056187677,
+        0.0030324080070827423,
+        0.04474955898440215,
+        0.06876646528969514,
+        0.10192194653703665,
+        0.039648884324223505,
+        0.018170527111725357,
+        0.0025783379631325785,
+        0.0017894728854297957,
+        0.0018933949991918751,
+        8.584022332095399e-05
+      ],
+      [
+        6.870190790567671e-05,
+        0.0017150037990587275,
+        0.0037959251913471936,
+        0.002285901114436556,
+        0.03251635869772951,
+        0.05452280218655964,
+        0.05865297286143855,
+        0.042741301938381736,
+        0.012661524549761372,
+        0.0014527940316480085,
+        0.0016210649644067443,
+        0.0013757877401246895,
+        6.818496778510135e-05
+      ],
+      [
+        3.442287409164849e-05,
+        0.00039574557836798645,
+        0.0022917461416031124,
+        0.002332832293708945,
+        0.007599280049428751,
+        0.02776423087362058,
+        0.03299973483156325,
+        0.017680701170332172,
+        0.0032374319019753146,
+        0.0014012293260496995,
+        0.0038301165966790327,
+        0.0007464556461539987,
+        3.620915315388735e-05
+      ],
+      [
+        1.2396968421617496e-05,
+        0.00011084992508242553,
+        0.0008614180896401205,
+        0.0026346002542095956,
+        0.002160058169045502,
+        0.0025860052487267447,
+        0.002273949645120342,
+        0.001742481675667131,
+        0.0013311761367403294,
+        0.0024522425004941373,
+        0.005382253282634682,
+        0.0001630212924964821,
+        1.2837335640090957e-05
+      ],
+      [
+        3.1545134094684815e-06,
+        2.730565156226625e-05,
+        0.00019173507865624537,
+        0.001363108713760613,
+        0.0028435755133436455,
+        0.001583104908973851,
+        0.0014135588723110468,
+        0.0015388874420959255,
+        0.0018723967909209417,
+        0.0024032105545040107,
+        0.0002707130414254013,
+        2.933244181424209e-05,
+        3.173959975443672e-06
+      ],
+      [
+        5.45209638345459e-07,
+        4.689565980191215e-06,
+        2.879657910509078e-05,
+        0.00014719345053405247,
+        0.0008689831576720567,
+        0.004641911664960666,
+        0.0045995069767781945,
+        0.00283877476456621,
+        0.0007042943404317782,
+        0.00015022631690534641,
+        2.9354467491984208e-05,
+        4.711273013996084e-06,
+        5.453913434796338e-07
+      ],
+      [
+        6.36296648933045e-08,
+        5.457259443553782e-07,
+        3.18788175302298e-06,
+        1.289702577711805e-05,
+        3.791028241406456e-05,
+        8.143821208514693e-05,
+        0.00010549700805407823,
+        7.753213441042812e-05,
+        3.72159963211597e-05,
+        1.2926623002951907e-05,
+        3.187061214545136e-06,
+        5.457817547279789e-07,
+        6.363100233701018e-08
+      ]
+    ],
+    "initial_chi2": 493660.5442730143,
+    "calibration_chi2": 408175.32916355715
+  },
+  "photutils": {
+    "version": "3.1.1",
+    "import_path": "/scratch/src/psf-lmc-20261203-172450-joint1476/harness/.pixi/envs/bench/lib/python3.13/site-packages/photutils/__init__.py",
+    "rounds": [
+      {
+        "stamps": 217,
+        "crop_or_invalid_skips": 1,
+        "iterations": 5,
+        "builder_converged": false,
+        "excluded_stars": 17,
+        "warnings": [
+          "The star at (2.52, 3.00) (index=212) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.55, 3.24) (index=37) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.65, 3.38) (index=71) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.76, 2.96) (index=12) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.81, 2.94) (index=126) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.86, 3.16) (index=213) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.93, 2.85) (index=97) has been excluded from ePSF fitting because its fitted position is outside the data cutout.",
+          "The star at (2.99, 3.00) (index=62) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.01, 3.11) (index=27) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.04, 2.99) (index=31) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.08, 2.59) (index=96) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.13, 3.13) (index=216) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.14, 2.57) (index=15) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.32, 3.01) (index=13) has been excluded from ePSF fitting because its fitted position is outside the data cutout.",
+          "The star at (3.42, 3.46) (index=67) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.43, 2.89) (index=14) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.50, 3.00) (index=51) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image."
+        ],
+        "training_chi2": 416490.3365264033
+      },
+      {
+        "stamps": 217,
+        "crop_or_invalid_skips": 1,
+        "iterations": 5,
+        "builder_converged": false,
+        "excluded_stars": 20,
+        "warnings": [
+          "The star at (2.50, 3.12) (index=208) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.54, 3.35) (index=37) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.55, 3.46) (index=67) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.58, 3.00) (index=212) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.62, 3.14) (index=19) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.70, 3.16) (index=213) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.74, 2.94) (index=126) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.82, 2.85) (index=12) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.83, 2.79) (index=97) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.92, 3.50) (index=193) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.02, 3.28) (index=27) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.05, 2.99) (index=31) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.12, 3.00) (index=62) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.18, 3.25) (index=9) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.19, 3.13) (index=216) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.20, 3.46) (index=15) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.31, 2.66) (index=96) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.32, 2.95) (index=86) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.43, 2.93) (index=14) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.46, 3.00) (index=51) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image."
+        ],
+        "training_chi2": 405087.66582566453
+      },
+      {
+        "stamps": 217,
+        "crop_or_invalid_skips": 1,
+        "iterations": 5,
+        "builder_converged": false,
+        "excluded_stars": 19,
+        "warnings": [
+          "The star at (2.51, 3.00) (index=51) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.53, 2.77) (index=94) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.53, 3.09) (index=208) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.54, 3.46) (index=67) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.56, 3.34) (index=37) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.62, 3.00) (index=212) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.76, 3.15) (index=213) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.81, 2.94) (index=126) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.87, 2.78) (index=97) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.97, 3.28) (index=27) has been excluded from ePSF fitting because its fitted position is outside the data cutout.",
+          "The star at (3.00, 3.30) (index=153) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.00, 3.49) (index=15) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.05, 3.01) (index=31) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.11, 3.00) (index=62) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.21, 2.62) (index=96) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.23, 3.13) (index=216) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.35, 2.89) (index=13) has been excluded from ePSF fitting because its fitted position is outside the data cutout.",
+          "The star at (3.40, 2.93) (index=86) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.43, 2.91) (index=14) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image."
+        ],
+        "training_chi2": 405120.3828092773
+      }
+    ],
+    "epsf_shape": [
+      15,
+      15
+    ],
+    "epsf_origin": [
+      7.0,
+      7.0
+    ],
+    "epsf_samples": [
+      [
+        -0.0014873807038764972,
+        0.00023475040137605646,
+        0.0007508974519219355,
+        0.0006101038053093038,
+        -0.0001630900869083476,
+        0.0015563147874447063,
+        0.0023447037598817166,
+        0.0013278158657938268,
+        0.0018967659981553773,
+        0.0023588736080437257,
+        0.001011645611876309,
+        -0.0006751783950531964,
+        0.00148405774822221,
+        0.0022583932364511417,
+        -0.0015315690252606358
+      ],
+      [
+        -0.0013383053057458788,
+        0.0010110545976318493,
+        0.00019395386345658758,
+        0.0002933950188011395,
+        0.0010153825959072556,
+        0.0019257234276846191,
+        0.004397423470628101,
+        0.0061091494156168685,
+        0.004859960859796587,
+        0.0025277790579971947,
+        0.001277571766381137,
+        -0.0002340001634864001,
+        0.00034994895026583064,
+        0.000950872077485345,
+        -0.0019474713588431651
+      ],
+      [
+        0.0001780785587387186,
+        0.0011073328645008886,
+        0.0012117526885909813,
+        0.002385772406630542,
+        0.004075632312450933,
+        0.005657819094212556,
+        0.00830561525206728,
+        0.009903002165580484,
+        0.007780448719253114,
+        0.004415830696169001,
+        0.0031508292840409157,
+        0.0019711972313266064,
+        0.0005195936564597757,
+        0.0002013826775983167,
+        -0.00024164758793609927
+      ],
+      [
+        0.0029114734702097005,
+        0.0025360251047563953,
+        0.004595749518808809,
+        0.008006208637208722,
+        0.0075184701538046975,
+        0.0077692477525333915,
+        0.00975238153384031,
+        0.009669972415205794,
+        0.007656059656408429,
+        0.006473662961641411,
+        0.0062934301941127745,
+        0.005481003702660432,
+        0.003940411994009918,
+        0.0011637238745882648,
+        0.0008449947134648555
+      ],
+      [
+        0.00171516539546366,
+        0.0030567416158669442,
+        0.009411110069074951,
+        0.012514644232235611,
+        0.009910425341474297,
+        0.014022930435177328,
+        0.02419616228063347,
+        0.02864845478791704,
+        0.02324613931434083,
+        0.01363993300990397,
+        0.007949008241566264,
+        0.007912435275128329,
+        0.007358421384337647,
+        0.003471651283036649,
+        0.001678644967794719
+      ],
+      [
+        0.005200676793480771,
+        0.005547964234889883,
+        0.011152526520847184,
+        0.016194612085218947,
+        0.015530112012848523,
+        0.0364733418309648,
+        0.07869043665448318,
+        0.10095775757399894,
+        0.08017960901149147,
+        0.03896155492802259,
+        0.01323002775950376,
+        0.0075327987627192144,
+        0.006902767958605773,
+        0.0033085458710955607,
+        0.002349202632283055
+      ],
+      [
+        0.01314488589506915,
+        0.01092874539689409,
+        0.01083900902834312,
+        0.016812457546562933,
+        0.02491590223699926,
+        0.07355608104671536,
+        0.15800282136477173,
+        0.20313937314817662,
+        0.16054055192086605,
+        0.07727642509907083,
+        0.023946439117880653,
+        0.007550976569719221,
+        0.005810867665385035,
+        0.0014433961957212133,
+        0.0028269275244529974
+      ],
+      [
+        0.00674499674866315,
+        0.009034549928648975,
+        0.01179021417062535,
+        0.013621913774556805,
+        0.029778398936019565,
+        0.09623488707398241,
+        0.1997026502240182,
+        0.25701951085133934,
+        0.20255892294746272,
+        0.09471046723184033,
+        0.02814960262801293,
+        0.008141898282381618,
+        0.004746329878116216,
+        0.0019920185387058646,
+        0.001580432090400858
+      ],
+      [
+        -8.058615272508108e-05,
+        0.004832534927399016,
+        0.010835655783641826,
+        0.012327298623851886,
+        0.024133950324525033,
+        0.07540263201874953,
+        0.16132024559729669,
+        0.2105457608505562,
+        0.16132310052434226,
+        0.07124088377183767,
+        0.021908093872369902,
+        0.007793835764906864,
+        0.004159505510334399,
+        0.0027983560529498417,
+        -2.9459808431808368e-05
+      ],
+      [
+        0.0010539048006001776,
+        0.004427439254722533,
+        0.006851377905813867,
+        0.009516974896965716,
+        0.01487889049139345,
+        0.03538978322475253,
+        0.07910434397313998,
+        0.10404093569386862,
+        0.07498381226998395,
+        0.03388098129079528,
+        0.01515780815361374,
+        0.008010033288796825,
+        0.005856807825947556,
+        0.0035739315918588066,
+        4.5774599710809115e-06
+      ],
+      [
+        -0.0008166716703817556,
+        0.002453469763267849,
+        0.004068256291375053,
+        0.006842928873303666,
+        0.010702949277869139,
+        0.013187131034048144,
+        0.02280712859000667,
+        0.02934824558411947,
+        0.020643783647045614,
+        0.012156736843362529,
+        0.010224380023474143,
+        0.008014966986039268,
+        0.005928962010185506,
+        0.0035770249703794346,
+        -0.00016358440009067108
+      ],
+      [
+        -0.0015573645558902627,
+        0.00046943474585485516,
+        0.0029697500093393797,
+        0.006064586527448163,
+        0.008019911496076481,
+        0.007864090183927603,
+        0.008632946671497973,
+        0.009701137874883841,
+        0.008870492538197983,
+        0.00635861930215988,
+        0.00545057816822566,
+        0.005573038402692439,
+        0.0039265379182786804,
+        0.0018015347860446981,
+        -0.0005706959829097664
+      ],
+      [
+        -4.993189869430283e-05,
+        0.00028181126549128025,
+        0.0010599331155973835,
+        0.0032927606138196024,
+        0.004611944725148295,
+        0.005618689235108537,
+        0.007819842730951635,
+        0.00820557386327628,
+        0.006853345674824236,
+        0.005268475553126072,
+        0.003346238878836348,
+        0.0022576591382437003,
+        0.0017083944672387312,
+        0.0005824656547354577,
+        -0.00028889663842249864
+      ],
+      [
+        0.0008818831523915164,
+        8.907890846888881e-05,
+        0.0003235812711639574,
+        0.0014471022660628406,
+        0.0023960076884495013,
+        0.0030444033900684886,
+        0.004714355722733383,
+        0.005590141802868047,
+        0.0036394601072167374,
+        0.002331832102202911,
+        0.0020119833649243093,
+        0.0010136690844136248,
+        0.00029994793098190204,
+        0.00019643460902035904,
+        0.0008505668672858875
+      ],
+      [
+        -3.285468284030102e-06,
+        -0.00033979654320733703,
+        0.001260500220067623,
+        0.0010388382853846762,
+        0.0004923674027296558,
+        0.002454055348459605,
+        0.0025864422644791,
+        0.0015963444474051127,
+        0.001677239418452817,
+        0.0014329912293944127,
+        0.0007470635723202686,
+        0.0004537918031805641,
+        0.0011587000438649311,
+        0.001333147185708523,
+        0.0008286770831509447
+      ]
+    ],
+    "fits_converged": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "wheel_sha256": "f772814d8680fe240a9dd66e6c7d02e5c83256308d461d2cd9386b57eeb49115"
+  },
+  "common_final_solver_converged": {
+    "torchsky": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "photutils": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "totals": {
+    "same_visit": {
+      "torchsky": {
+        "pixels": 2085,
+        "rms_ujy_per_pixel": 0.19988316145527799,
+        "whitened_rms": 3.0468387629868854
+      },
+      "photutils": {
+        "pixels": 2085,
+        "rms_ujy_per_pixel": 0.19478071701723665,
+        "whitened_rms": 2.947683084450543
+      }
+    },
+    "development_visit": {
+      "torchsky": {
+        "pixels": 1864,
+        "rms_ujy_per_pixel": 0.28166504383411234,
+        "whitened_rms": 17.39398191575524
+      },
+      "photutils": {
+        "pixels": 1864,
+        "rms_ujy_per_pixel": 0.2504694996865969,
+        "whitened_rms": 16.005567343122948
+      },
+      "torchsky_visit_shift_gain": {
+        "pixels": 1864,
+        "rms_ujy_per_pixel": 0.2750642434489348,
+        "whitened_rms": 17.039688717695277
+      },
+      "torchsky_visit_shape_shift_gain": {
+        "pixels": 1864,
+        "rms_ujy_per_pixel": 0.23417345402660786,
+        "whitened_rms": 15.141557887128766
+      },
+      "torchsky_scene_transfer_flux": {
+        "pixels": 1864,
+        "rms_ujy_per_pixel": 0.34244545064143955,
+        "whitened_rms": 16.65966371834698
+      },
+      "torchsky_scene_transfer_flux_centroid": {
+        "pixels": 1864,
+        "rms_ujy_per_pixel": 3.067403319538514,
+        "whitened_rms": 159.05918720116244
+      },
+      "torchsky_scene_transfer_reference_source_flux": {
+        "pixels": 1864,
+        "rms_ujy_per_pixel": 0.22747217199351596,
+        "whitened_rms": 9.795215320141871
+      },
+      "torchsky_scene_transfer_reference_source_flux_centroid": {
+        "pixels": 1864,
+        "rms_ujy_per_pixel": 0.22707517029784385,
+        "whitened_rms": 9.697648862011269
+      }
+    }
+  },
+  "patches": [
+    {
+      "first_dither_cutout_xy": [
+        269,
+        203
+      ],
+      "wcs_affine_validation_max_px": [
+        2.2089921003498603e-09,
+        0.0002509582356822193,
+        0.0002524545627125008,
+        0.0017924943932712267,
+        0.0017607917288273711
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 175,
+            "ss_ujy2": 12.459559241057166,
+            "chi2": 2304.3821733188643
+          },
+          "photutils": {
+            "pixels": 175,
+            "ss_ujy2": 9.305199497956966,
+            "chi2": 1919.0360878773877
+          }
+        },
+        "development_visit": {
+          "torchsky": {
+            "pixels": 148,
+            "ss_ujy2": 11.984090785547519,
+            "chi2": 51581.83754766453
+          },
+          "photutils": {
+            "pixels": 148,
+            "ss_ujy2": 6.05788770432674,
+            "chi2": 44459.0575935627
+          },
+          "torchsky_visit_shift_gain": {
+            "pixels": 148,
+            "ss_ujy2": 14.646698082347047,
+            "chi2": 56853.5177871907
+          },
+          "torchsky_visit_shape_shift_gain": {
+            "pixels": 148,
+            "ss_ujy2": 2.374355174207931,
+            "chi2": 31357.97401690906
+          },
+          "torchsky_scene_transfer_flux": {
+            "pixels": 148,
+            "ss_ujy2": 102.72517762231743,
+            "chi2": 243647.5974071641
+          },
+          "torchsky_scene_transfer_flux_centroid": {
+            "pixels": 148,
+            "ss_ujy2": 14996.895955210712,
+            "chi2": 29717964.759593382
+          },
+          "torchsky_scene_transfer_reference_source_flux": {
+            "pixels": 148,
+            "ss_ujy2": 2.4094527718230956,
+            "chi2": 31500.880265465254
+          },
+          "torchsky_scene_transfer_reference_source_flux_centroid": {
+            "pixels": 148,
+            "ss_ujy2": 2.7701708978739807,
+            "chi2": 32703.23122072911
+          }
+        }
+      },
+      "patch_index": 0
+    },
+    {
+      "first_dither_cutout_xy": [
+        117,
+        229
+      ],
+      "wcs_affine_validation_max_px": [
+        2.5523831936880015e-09,
+        0.0002520650100734656,
+        0.00025246683281920923,
+        0.0018045995830675565,
+        0.0017731016504285435
+      ],
+      "source_count": 3,
+      "source_search_stop": "threshold",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 177,
+            "ss_ujy2": 1.00046144322664,
+            "chi2": 1193.9960076268821
+          },
+          "photutils": {
+            "pixels": 177,
+            "ss_ujy2": 0.9980670970435337,
+            "chi2": 1199.5690633032877
+          }
+        },
+        "development_visit": {
+          "torchsky": {
+            "pixels": 171,
+            "ss_ujy2": 0.7027969387766846,
+            "chi2": 38721.39508868015
+          },
+          "photutils": {
+            "pixels": 171,
+            "ss_ujy2": 0.6894077273076201,
+            "chi2": 37741.90701735103
+          },
+          "torchsky_visit_shift_gain": {
+            "pixels": 171,
+            "ss_ujy2": 0.6287808158885673,
+            "chi2": 33733.87185213269
+          },
+          "torchsky_visit_shape_shift_gain": {
+            "pixels": 171,
+            "ss_ujy2": 0.6464763613031446,
+            "chi2": 34903.88349391163
+          },
+          "torchsky_scene_transfer_flux": {
+            "pixels": 171,
+            "ss_ujy2": 0.12392665672924101,
+            "chi2": 2261.672396598272
+          },
+          "torchsky_scene_transfer_flux_centroid": {
+            "pixels": 171,
+            "ss_ujy2": 0.11461990904885044,
+            "chi2": 1887.070195824986
+          },
+          "torchsky_scene_transfer_reference_source_flux": {
+            "pixels": 171,
+            "ss_ujy2": 0.12369501549910072,
+            "chi2": 2258.0132457986942
+          },
+          "torchsky_scene_transfer_reference_source_flux_centroid": {
+            "pixels": 171,
+            "ss_ujy2": 0.11611395841480764,
+            "chi2": 1947.005389778718
+          }
+        }
+      },
+      "patch_index": 1
+    },
+    {
+      "first_dither_cutout_xy": [
+        34,
+        199
+      ],
+      "wcs_affine_validation_max_px": [
+        1.0508642844797578e-09,
+        0.0002520860568893113,
+        0.00025213810332047615,
+        0.001812772484584002,
+        0.0017815730319057366
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 177,
+            "ss_ujy2": 5.659894665069217,
+            "chi2": 1641.8053177990232
+          },
+          "photutils": {
+            "pixels": 177,
+            "ss_ujy2": 3.9672431356520566,
+            "chi2": 1419.819088619514
+          }
+        },
+        "development_visit": {
+          "torchsky": {
+            "pixels": 144,
+            "ss_ujy2": 6.009979130473098,
+            "chi2": 38628.14915344684
+          },
+          "photutils": {
+            "pixels": 144,
+            "ss_ujy2": 2.3536793735858703,
+            "chi2": 25204.116008431767
+          },
+          "torchsky_visit_shift_gain": {
+            "pixels": 144,
+            "ss_ujy2": 6.209672758088189,
+            "chi2": 39849.89281009283
+          },
+          "torchsky_visit_shape_shift_gain": {
+            "pixels": 144,
+            "ss_ujy2": 1.7689702204538706,
+            "chi2": 25040.593605339614
+          },
+          "torchsky_scene_transfer_flux": {
+            "pixels": 144,
+            "ss_ujy2": 22.805143449440585,
+            "chi2": 150525.99524910012
+          },
+          "torchsky_scene_transfer_flux_centroid": {
+            "pixels": 144,
+            "ss_ujy2": 2440.2015473509186,
+            "chi2": 17305530.617833704
+          },
+          "torchsky_scene_transfer_reference_source_flux": {
+            "pixels": 144,
+            "ss_ujy2": 1.7305551045338943,
+            "chi2": 24464.28009379574
+          },
+          "torchsky_scene_transfer_reference_source_flux_centroid": {
+            "pixels": 144,
+            "ss_ujy2": 1.8928480334713544,
+            "chi2": 25778.4297060323
+          }
+        }
+      },
+      "patch_index": 2
+    },
+    {
+      "first_dither_cutout_xy": [
+        325,
+        115
+      ],
+      "wcs_affine_validation_max_px": [
+        9.367653319714009e-10,
+        0.00025008042197782743,
+        0.00025212601818225266,
+        0.001789691499880064,
+        0.0017583254947624027
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 175,
+            "ss_ujy2": 1.355617269790434,
+            "chi2": 1675.1017422592554
+          },
+          "photutils": {
+            "pixels": 175,
+            "ss_ujy2": 1.295002611450886,
+            "chi2": 1605.1588703900807
+          }
+        },
+        "development_visit": {
+          "torchsky": {
+            "pixels": 172,
+            "ss_ujy2": 1.8341402789443793,
+            "chi2": 121483.31734875434
+          },
+          "photutils": {
+            "pixels": 172,
+            "ss_ujy2": 1.7814791632693794,
+            "chi2": 118048.77954906347
+          },
+          "torchsky_visit_shift_gain": {
+            "pixels": 172,
+            "ss_ujy2": 1.5871829157413009,
+            "chi2": 105194.34433346089
+          },
+          "torchsky_visit_shape_shift_gain": {
+            "pixels": 172,
+            "ss_ujy2": 1.5998181464965386,
+            "chi2": 106225.25658594939
+          },
+          "torchsky_scene_transfer_flux": {
+            "pixels": 172,
+            "ss_ujy2": 0.03061490539731095,
+            "chi2": 1230.8126703086537
+          },
+          "torchsky_scene_transfer_flux_centroid": {
+            "pixels": 172,
+            "ss_ujy2": 0.015033381479928254,
+            "chi2": 750.3594192821167
+          },
+          "torchsky_scene_transfer_reference_source_flux": {
+            "pixels": 172,
+            "ss_ujy2": 0.03065589257920918,
+            "chi2": 1232.1513954297893
+          },
+          "torchsky_scene_transfer_reference_source_flux_centroid": {
+            "pixels": 172,
+            "ss_ujy2": 0.03122732374769885,
+            "chi2": 1249.205021278617
+          }
+        }
+      },
+      "patch_index": 3
+    },
+    {
+      "first_dither_cutout_xy": [
+        154,
+        142
+      ],
+      "wcs_affine_validation_max_px": [
+        1.4604779607907403e-09,
+        0.0002505798326808417,
+        0.00025153160518698314,
+        0.0018032699411492104,
+        0.001772166247064888
+      ],
+      "source_count": 2,
+      "source_search_stop": "threshold",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 175,
+            "ss_ujy2": 0.7633557513795669,
+            "chi2": 913.7517078314702
+          },
+          "photutils": {
+            "pixels": 175,
+            "ss_ujy2": 0.7742218176933462,
+            "chi2": 923.000116198876
+          }
+        },
+        "development_visit": {
+          "torchsky": {
+            "pixels": 174,
+            "ss_ujy2": 0.6707638152642786,
+            "chi2": 48569.2299448205
+          },
+          "photutils": {
+            "pixels": 174,
+            "ss_ujy2": 0.6798206254688095,
+            "chi2": 49669.21816307894
+          },
+          "torchsky_visit_shift_gain": {
+            "pixels": 174,
+            "ss_ujy2": 0.5694331996417996,
+            "chi2": 42536.36723918304
+          },
+          "torchsky_visit_shape_shift_gain": {
+            "pixels": 174,
+            "ss_ujy2": 0.5762176711635207,
+            "chi2": 44269.07210940168
+          },
+          "torchsky_scene_transfer_flux": {
+            "pixels": 174,
+            "ss_ujy2": 0.018529857676037362,
+            "chi2": 885.2932429658134
+          },
+          "torchsky_scene_transfer_flux_centroid": {
+            "pixels": 174,
+            "ss_ujy2": 0.017922403015460657,
+            "chi2": 857.8752117064173
+          },
+          "torchsky_scene_transfer_reference_source_flux": {
+            "pixels": 174,
+            "ss_ujy2": 0.018960132189093294,
+            "chi2": 923.4359673469963
+          },
+          "torchsky_scene_transfer_reference_source_flux_centroid": {
+            "pixels": 174,
+            "ss_ujy2": 0.018950701951967425,
+            "chi2": 947.6990142356046
+          }
+        }
+      },
+      "patch_index": 4
+    },
+    {
+      "first_dither_cutout_xy": [
+        391,
+        240
+      ],
+      "wcs_affine_validation_max_px": [
+        1.8186483430326916e-09,
+        0.00025125650725499327,
+        0.0002535706536264115,
+        0.0017835712706073537,
+        0.0017512736021600972
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 170,
+            "ss_ujy2": 3.2565847979265343,
+            "chi2": 1297.2933982782956
+          },
+          "photutils": {
+            "pixels": 170,
+            "ss_ujy2": 2.7225680516192745,
+            "chi2": 1133.1181880957608
+          }
+        },
+        "development_visit": {
+          "torchsky": {
+            "pixels": 155,
+            "ss_ujy2": 4.111919029868409,
+            "chi2": 30514.570262998495
+          },
+          "photutils": {
+            "pixels": 155,
+            "ss_ujy2": 1.5145292096441059,
+            "chi2": 20098.947981813442
+          },
+          "torchsky_visit_shift_gain": {
+            "pixels": 155,
+            "ss_ujy2": 4.8273000428277735,
+            "chi2": 32726.826060391308
+          },
+          "torchsky_visit_shape_shift_gain": {
+            "pixels": 155,
+            "ss_ujy2": 1.3942316407053124,
+            "chi2": 20127.37090150334
+          },
+          "torchsky_scene_transfer_flux": {
+            "pixels": 155,
+            "ss_ujy2": 1.45879711224215,
+            "chi2": 20011.49370294603
+          },
+          "torchsky_scene_transfer_flux_centroid": {
+            "pixels": 155,
+            "ss_ujy2": 5.0521608806932345,
+            "chi2": 34644.54891263964
+          },
+          "torchsky_scene_transfer_reference_source_flux": {
+            "pixels": 155,
+            "ss_ujy2": 1.363697384722006,
+            "chi2": 19501.676190210637
+          },
+          "torchsky_scene_transfer_reference_source_flux_centroid": {
+            "pixels": 155,
+            "ss_ujy2": 1.2203313647540557,
+            "chi2": 18547.732462421434
+          }
+        }
+      },
+      "patch_index": 5
+    },
+    {
+      "first_dither_cutout_xy": [
+        185,
+        107
+      ],
+      "wcs_affine_validation_max_px": [
+        6.463380941568175e-10,
+        0.0002501611209169141,
+        0.00025138950384473446,
+        0.0018015136761846406,
+        0.0017705227256783473
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 168,
+            "ss_ujy2": 2.075737156121675,
+            "chi2": 980.0207555374659
+          },
+          "photutils": {
+            "pixels": 168,
+            "ss_ujy2": 2.659388593213147,
+            "chi2": 923.3210572790225
+          }
+        },
+        "development_visit": {
+          "torchsky": {
+            "pixels": 162,
+            "ss_ujy2": 6.045047134647615,
+            "chi2": 42886.53704170592
+          },
+          "photutils": {
+            "pixels": 162,
+            "ss_ujy2": 2.117250680554209,
+            "chi2": 29243.477012916934
+          },
+          "torchsky_visit_shift_gain": {
+            "pixels": 162,
+            "ss_ujy2": 7.589974570479906,
+            "chi2": 46203.314129205275
+          },
+          "torchsky_visit_shape_shift_gain": {
+            "pixels": 162,
+            "ss_ujy2": 1.4986272102061007,
+            "chi2": 26994.62806544182
+          },
+          "torchsky_scene_transfer_flux": {
+            "pixels": 162,
+            "ss_ujy2": 1.3491713981663125,
+            "chi2": 14555.568856912425
+          },
+          "torchsky_scene_transfer_flux_centroid": {
+            "pixels": 162,
+            "ss_ujy2": 5.08840724319332,
+            "chi2": 15451.898562273487
+          },
+          "torchsky_scene_transfer_reference_source_flux": {
+            "pixels": 162,
+            "ss_ujy2": 1.1769472574991506,
+            "chi2": 14695.954688913705
+          },
+          "torchsky_scene_transfer_reference_source_flux_centroid": {
+            "pixels": 162,
+            "ss_ujy2": 1.2403836050701742,
+            "chi2": 13639.21211502716
+          }
+        }
+      },
+      "patch_index": 6
+    },
+    {
+      "first_dither_cutout_xy": [
+        246,
+        263
+      ],
+      "wcs_affine_validation_max_px": [
+        1.5105570128071122e-09,
+        0.0002520129273761995,
+        0.0002531560281795464,
+        0.001793713054496493,
+        0.0017617128933693493
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 173,
+            "ss_ujy2": 52.98113510964903,
+            "chi2": 6241.6008308537175
+          },
+          "photutils": {
+            "pixels": 173,
+            "ss_ujy2": 53.43349861254442,
+            "chi2": 5931.518980514172
+          }
+        },
+        "development_visit": {
+          "torchsky": {
+            "pixels": 148,
+            "ss_ujy2": 105.15932981653594,
+            "chi2": 90149.46429141595
+          },
+          "photutils": {
+            "pixels": 148,
+            "ss_ujy2": 96.31458832398629,
+            "chi2": 68074.17084826778
+          },
+          "torchsky_visit_shift_gain": {
+            "pixels": 148,
+            "ss_ujy2": 96.71033874954139,
+            "chi2": 85561.39454808168
+          },
+          "torchsky_visit_shape_shift_gain": {
+            "pixels": 148,
+            "ss_ujy2": 89.74042637350512,
+            "chi2": 66136.2451559715
+          },
+          "torchsky_scene_transfer_flux": {
+            "pixels": 148,
+            "ss_ujy2": 88.86430517433875,
+            "chi2": 63913.91812676657
+          },
+          "torchsky_scene_transfer_flux_centroid": {
+            "pixels": 148,
+            "ss_ujy2": 86.6276284531216,
+            "chi2": 60949.293572501745
+          },
+          "torchsky_scene_transfer_reference_source_flux": {
+            "pixels": 148,
+            "ss_ujy2": 88.23441538741726,
+            "chi2": 63954.952988504956
+          },
+          "torchsky_scene_transfer_reference_source_flux_centroid": {
+            "pixels": 148,
+            "ss_ujy2": 87.09794779931978,
+            "chi2": 61707.99608587012
+          }
+        }
+      },
+      "patch_index": 7
+    },
+    {
+      "first_dither_cutout_xy": [
+        306,
+        196
+      ],
+      "wcs_affine_validation_max_px": [
+        1.5685657217545668e-09,
+        0.00025078531376721003,
+        0.0002525568301621206,
+        0.0017897750160500436,
+        0.0017580093409037545
+      ],
+      "source_count": 2,
+      "source_search_stop": "threshold",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 173,
+            "ss_ujy2": 0.7272016701321435,
+            "chi2": 869.3273310299753
+          },
+          "photutils": {
+            "pixels": 173,
+            "ss_ujy2": 0.7269123175511146,
+            "chi2": 873.6398184127556
+          }
+        },
+        "development_visit": {
+          "torchsky": {
+            "pixels": 172,
+            "ss_ujy2": 0.6200477120772325,
+            "chi2": 41252.01785442826
+          },
+          "photutils": {
+            "pixels": 172,
+            "ss_ujy2": 0.6237039441483059,
+            "chi2": 42196.55101298896
+          },
+          "torchsky_visit_shift_gain": {
+            "pixels": 172,
+            "ss_ujy2": 0.5381056283076721,
+            "chi2": 36231.873916860925
+          },
+          "torchsky_visit_shape_shift_gain": {
+            "pixels": 172,
+            "ss_ujy2": 0.5511164150036061,
+            "chi2": 37100.66034057936
+          },
+          "torchsky_scene_transfer_flux": {
+            "pixels": 172,
+            "ss_ujy2": 0.030845334796219336,
+            "chi2": 1375.1079834155134
+          },
+          "torchsky_scene_transfer_flux_centroid": {
+            "pixels": 172,
+            "ss_ujy2": 0.030423643249551498,
+            "chi2": 1351.3562469141145
+          },
+          "torchsky_scene_transfer_reference_source_flux": {
+            "pixels": 172,
+            "ss_ujy2": 0.031023793682591692,
+            "chi2": 1387.7639696673668
+          },
+          "torchsky_scene_transfer_reference_source_flux_centroid": {
+            "pixels": 172,
+            "ss_ujy2": 0.027070565083849814,
+            "chi2": 1236.4184474869176
+          }
+        }
+      },
+      "patch_index": 8
+    },
+    {
+      "first_dither_cutout_xy": [
+        159,
+        220
+      ],
+      "wcs_affine_validation_max_px": [
+        1.2687451089732349e-09,
+        0.00025165729795162406,
+        0.0002523642052665309,
+        0.0018011457594866442,
+        0.001769612643556684
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 171,
+            "ss_ujy2": 1.2358560005498596,
+            "chi2": 598.6389243735816
+          },
+          "photutils": {
+            "pixels": 171,
+            "ss_ujy2": 0.9589635232534476,
+            "chi2": 579.4421792973174
+          }
+        },
+        "development_visit": {
+          "torchsky": {
+            "pixels": 169,
+            "ss_ujy2": 4.641034092922997,
+            "chi2": 21558.36207654651
+          },
+          "photutils": {
+            "pixels": 169,
+            "ss_ujy2": 2.7319541835549,
+            "chi2": 14855.104756353012
+          },
+          "torchsky_visit_shift_gain": {
+            "pixels": 169,
+            "ss_ujy2": 4.45903845050107,
+            "chi2": 22704.756444387378
+          },
+          "torchsky_visit_shape_shift_gain": {
+            "pixels": 169,
+            "ss_ujy2": 0.7774034877835753,
+            "chi2": 9737.165967113837
+          },
+          "torchsky_scene_transfer_flux": {
+            "pixels": 169,
+            "ss_ujy2": 0.606789332228913,
+            "chi2": 8642.161291948712
+          },
+          "torchsky_scene_transfer_flux_centroid": {
+            "pixels": 169,
+            "ss_ujy2": 3.430368927408599,
+            "chi2": 9525.40918280678
+          },
+          "torchsky_scene_transfer_reference_source_flux": {
+            "pixels": 169,
+            "ss_ujy2": 0.6470618769228497,
+            "chi2": 8654.553691981717
+          },
+          "torchsky_scene_transfer_reference_source_flux_centroid": {
+            "pixels": 169,
+            "ss_ujy2": 0.9881662459662814,
+            "chi2": 7856.892495327231
+          }
+        }
+      },
+      "patch_index": 9
+    },
+    {
+      "first_dither_cutout_xy": [
+        215,
+        371
+      ],
+      "wcs_affine_validation_max_px": [
+        1.5823502508283127e-09,
+        0.0002547677315760666,
+        0.0002552101681203567,
+        0.0017961765734639812,
+        0.0017635671540858766
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 177,
+            "ss_ujy2": 0.7731825339029994,
+            "chi2": 448.0492649669602
+          },
+          "photutils": {
+            "pixels": 177,
+            "ss_ujy2": 1.2684821689969223,
+            "chi2": 480.8838329215075
+          }
+        },
+        "development_visit": {
+          "torchsky": {
+            "pixels": 162,
+            "ss_ujy2": 5.901376306759436,
+            "chi2": 21630.1645488194
+          },
+          "photutils": {
+            "pixels": 162,
+            "ss_ujy2": 1.8843724152133334,
+            "chi2": 11954.88801083654
+          },
+          "torchsky_visit_shift_gain": {
+            "pixels": 162,
+            "ss_ujy2": 3.0553853176848227,
+            "chi2": 21929.87079663436
+          },
+          "torchsky_visit_shape_shift_gain": {
+            "pixels": 162,
+            "ss_ujy2": 1.1021755061795016,
+            "chi2": 9843.35428726902
+          },
+          "torchsky_scene_transfer_flux": {
+            "pixels": 162,
+            "ss_ujy2": 0.5550645071535969,
+            "chi2": 9305.292652139851
+          },
+          "torchsky_scene_transfer_flux_centroid": {
+            "pixels": 162,
+            "ss_ujy2": 0.8114672503689149,
+            "chi2": 8917.299372981408
+          },
+          "torchsky_scene_transfer_reference_source_flux": {
+            "pixels": 162,
+            "ss_ujy2": 0.6627348984700676,
+            "chi2": 9281.996198656223
+          },
+          "torchsky_scene_transfer_reference_source_flux_centroid": {
+            "pixels": 162,
+            "ss_ujy2": 0.6888763845262162,
+            "chi2": 8650.179728888776
+          }
+        }
+      },
+      "patch_index": 10
+    },
+    {
+      "first_dither_cutout_xy": [
+        355,
+        291
+      ],
+      "wcs_affine_validation_max_px": [
+        1.924888692883542e-09,
+        0.0002521595942539534,
+        0.0002540615228667775,
+        0.001786004895421911,
+        0.0017534981868720934
+      ],
+      "source_count": 3,
+      "source_search_stop": "threshold",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 174,
+            "ss_ujy2": 1.0139994777434997,
+            "chi2": 1191.5596894527732
+          },
+          "photutils": {
+            "pixels": 174,
+            "ss_ujy2": 0.9943678728711838,
+            "chi2": 1127.7148729422984
+          }
+        },
+        "development_visit": {
+          "torchsky": {
+            "pixels": 87,
+            "ss_ujy2": 0.2002820134694018,
+            "chi2": 16979.286075515443
+          },
+          "photutils": {
+            "pixels": 87,
+            "ss_ujy2": 0.1893112382861733,
+            "chi2": 15969.92070318974
+          },
+          "torchsky_visit_shift_gain": {
+            "pixels": 87,
+            "ss_ujy2": 0.20895954593789295,
+            "chi2": 17688.21841723299
+          },
+          "torchsky_visit_shape_shift_gain": {
+            "pixels": 87,
+            "ss_ujy2": 0.18673484087316947,
+            "chi2": 15617.06453525147
+          },
+          "torchsky_scene_transfer_flux": {
+            "pixels": 87,
+            "ss_ujy2": 0.020839393108154927,
+            "chi2": 987.8390882040779
+          },
+          "torchsky_scene_transfer_flux_centroid": {
+            "pixels": 87,
+            "ss_ujy2": 0.021729817215802926,
+            "chi2": 1043.3735840189447
+          },
+          "torchsky_scene_transfer_reference_source_flux": {
+            "pixels": 87,
+            "ss_ujy2": 0.0208504392802249,
+            "chi2": 988.1385692728414
+          },
+          "torchsky_scene_transfer_reference_source_flux_centroid": {
+            "pixels": 87,
+            "ss_ujy2": 0.02159296806130092,
+            "chi2": 1034.7477053428165
+          }
+        }
+      },
+      "patch_index": 11
+    }
+  ],
+  "registration": {
+    "source": {
+      "path": "/Users/fabbros/src/astroai/torchsky-harness/campaigns/continuous_sky/protocol/in/register_xcorr.json",
+      "bytes": 919948,
+      "sha256": "3556da70364eda771c5d5ab9a3204f649c44213a35e3ee115299c2b82328b8ef"
+    },
+    "reference_archive_uri": "mast:JWST/product/jw01476001002_02101_00001_nrcblong_cal.fits",
+    "reference_shift_mas_west_north": [
+      797.4811145217514,
+      -809.5149072650439
+    ],
+    "component": 0,
+    "scope": "Calibration-conditioned diagnostic using external image registration"
+  },
+  "visit_adaptation": {
+    "scope": "Calibration-conditioned diagnostic on one registered development exposure",
+    "score_patch_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "calibration_patches": [
+      {
+        "patch_index": 12,
+        "first_dither_cutout_xy": [
+          255,
+          311
+        ],
+        "target_pixel_bounds_xyxy_inclusive": [
+          1504.0,
+          267.0,
+          1522.0,
+          285.0
+        ],
+        "target_valid_pixels": 336,
+        "source_count": 5
+      },
+      {
+        "patch_index": 13,
+        "first_dither_cutout_xy": [
+          157,
+          403
+        ],
+        "target_pixel_bounds_xyxy_inclusive": [
+          1631.0,
+          308.0,
+          1649.0,
+          326.0
+        ],
+        "target_valid_pixels": 338,
+        "source_count": 5
+      },
+      {
+        "patch_index": 14,
+        "first_dither_cutout_xy": [
+          291,
+          114
+        ],
+        "target_pixel_bounds_xyxy_inclusive": [
+          1314.0,
+          330.0,
+          1332.0,
+          348.0
+        ],
+        "target_valid_pixels": 340,
+        "source_count": 5
+      },
+      {
+        "patch_index": 15,
+        "first_dither_cutout_xy": [
+          366,
+          166
+        ],
+        "target_pixel_bounds_xyxy_inclusive": [
+          1324.0,
+          240.0,
+          1342.0,
+          258.0
+        ],
+        "target_valid_pixels": 326,
+        "source_count": 5
+      },
+      {
+        "patch_index": 16,
+        "first_dither_cutout_xy": [
+          268,
+          160
+        ],
+        "target_pixel_bounds_xyxy_inclusive": [
+          1365.0,
+          328.0,
+          1383.0,
+          346.0
+        ],
+        "target_valid_pixels": 316,
+        "source_count": 5
+      },
+      {
+        "patch_index": 17,
+        "first_dither_cutout_xy": [
+          116,
+          354
+        ],
+        "target_pixel_bounds_xyxy_inclusive": [
+          1608.0,
+          367.0,
+          1626.0,
+          385.0
+        ],
+        "target_valid_pixels": 287,
+        "source_count": 5
+      },
+      {
+        "patch_index": 18,
+        "first_dither_cutout_xy": [
+          247,
+          375
+        ],
+        "target_pixel_bounds_xyxy_inclusive": [
+          1564.0,
+          244.0,
+          1582.0,
+          262.0
+        ],
+        "target_valid_pixels": 346,
+        "source_count": 5
+      },
+      {
+        "patch_index": 19,
+        "first_dither_cutout_xy": [
+          152,
+          175
+        ],
+        "target_pixel_bounds_xyxy_inclusive": [
+          1434.0,
+          422.0,
+          1452.0,
+          440.0
+        ],
+        "target_valid_pixels": 355,
+        "source_count": 5
+      },
+      {
+        "patch_index": 20,
+        "first_dither_cutout_xy": [
+          183,
+          313
+        ],
+        "target_pixel_bounds_xyxy_inclusive": [
+          1540.0,
+          329.0,
+          1558.0,
+          347.0
+        ],
+        "target_valid_pixels": 352,
+        "source_count": 5
+      },
+      {
+        "patch_index": 21,
+        "first_dither_cutout_xy": [
+          44,
+          139
+        ],
+        "target_pixel_bounds_xyxy_inclusive": [
+          1454.0,
+          533.0,
+          1472.0,
+          551.0
+        ],
+        "target_valid_pixels": 280,
+        "source_count": 5
+      },
+      {
+        "patch_index": 22,
+        "first_dither_cutout_xy": [
+          189,
+          345
+        ],
+        "target_pixel_bounds_xyxy_inclusive": [
+          1565.0,
+          308.0,
+          1583.0,
+          326.0
+        ],
+        "target_valid_pixels": 342,
+        "source_count": 5
+      },
+      {
+        "patch_index": 23,
+        "first_dither_cutout_xy": [
+          387,
+          286
+        ],
+        "target_pixel_bounds_xyxy_inclusive": [
+          1419.0,
+          165.0,
+          1437.0,
+          183.0
+        ],
+        "target_valid_pixels": 343,
+        "source_count": 4
+      }
+    ],
+    "target_patch_overlap_checked": true,
+    "max_shift_px": 1.0,
+    "max_steps": 60,
+    "fits": {
+      "torchsky_visit_shift_gain": {
+        "fit_shape": false,
+        "shape_regularization": 0.0,
+        "shift_xy_px": [
+          0.12353226230973606,
+          0.012082651564599348
+        ],
+        "gain": 0.9285091429973034,
+        "initial_chi2": 304334.21590145584,
+        "calibration_chi2": 275800.7782003105,
+        "calibration_background": [
+          0.04148900671164717,
+          0.03939615072459092,
+          0.07261579419661049,
+          0.037222736388589944,
+          0.03488214121979834,
+          0.04254343156032438,
+          0.03626027985702724,
+          0.02898142968038653,
+          0.03228950052907311,
+          0.03732260408427675,
+          0.028700472948623733,
+          0.020418818571538197
+        ],
+        "spline_masses": [
+          [
+            6.363153491852543e-08,
+            5.457282550524564e-07,
+            3.1845722180720056e-06,
+            1.2876112689387944e-05,
+            3.7404410051600195e-05,
+            7.630125230022006e-05,
+            9.693595332317953e-05,
+            7.359617050770063e-05,
+            3.644492873346048e-05,
+            1.2825109528085921e-05,
+            3.1812941032570968e-06,
+            5.456855602061798e-07,
+            6.363084547358852e-08
+          ],
+          [
+            5.455250801575752e-07,
+            4.708833465192543e-06,
+            2.9193748549684544e-05,
+            0.00015579361936529854,
+            0.0009865162119978782,
+            0.005206591599503014,
+            0.004157408219520431,
+            0.0022371273953028974,
+            0.0006052930248976698,
+            0.00014364970284536568,
+            2.902718476432327e-05,
+            4.709833103112561e-06,
+            5.455944031222068e-07
+          ],
+          [
+            3.170463175407967e-06,
+            2.8754756505930947e-05,
+            0.0002468727166421421,
+            0.0028004304392189815,
+            0.003172109436053201,
+            0.00163303720699007,
+            0.001495090038105135,
+            0.0019882945857309063,
+            0.0022958911220448057,
+            0.001749142216070698,
+            0.00025805658724638216,
+            2.9578045174576276e-05,
+            3.183983226890133e-06
+          ],
+          [
+            1.2489618472708468e-05,
+            0.00013180970951534647,
+            0.002504975538382365,
+            0.0029131008880090405,
+            0.00158128881087893,
+            0.0018705816313986942,
+            0.001588477981513101,
+            0.0013901805403929168,
+            0.0010854279174238775,
+            0.0020261259985368163,
+            0.004088707963673262,
+            0.00016655687135326355,
+            1.2957968250791212e-05
+          ],
+          [
+            3.3438867905614714e-05,
+            0.00040023038259651063,
+            0.0035448508188851598,
+            0.0021123302482970044,
+            0.004791086836907429,
+            0.027733081934896823,
+            0.026611853769119023,
+            0.016081235728531096,
+            0.0021775124215526157,
+            0.0014117524055806702,
+            0.003289096654722862,
+            0.0007580232478830893,
+            3.7021299160155636e-05
+          ],
+          [
+            6.41309561401336e-05,
+            0.0010412076717800291,
+            0.003722174761235996,
+            0.003467646892946763,
+            0.0309535755734896,
+            0.056724645756527615,
+            0.04850880692299363,
+            0.045727068913575544,
+            0.011823433183870679,
+            0.0015947665523821778,
+            0.0019787399802029186,
+            0.0014407804752571802,
+            6.976800877040449e-05
+          ],
+          [
+            8.619452058082799e-05,
+            0.0031329842805407236,
+            0.005566800056187677,
+            0.0030324080070827423,
+            0.04474955898440215,
+            0.06876646528969514,
+            0.10192194653703665,
+            0.039648884324223505,
+            0.018170527111725357,
+            0.0025783379631325785,
+            0.0017894728854297957,
+            0.0018933949991918751,
+            8.584022332095399e-05
+          ],
+          [
+            6.870190790567671e-05,
+            0.0017150037990587275,
+            0.0037959251913471936,
+            0.002285901114436556,
+            0.03251635869772951,
+            0.05452280218655964,
+            0.05865297286143855,
+            0.042741301938381736,
+            0.012661524549761372,
+            0.0014527940316480085,
+            0.0016210649644067443,
+            0.0013757877401246895,
+            6.818496778510135e-05
+          ],
+          [
+            3.442287409164849e-05,
+            0.00039574557836798645,
+            0.0022917461416031124,
+            0.002332832293708945,
+            0.007599280049428751,
+            0.02776423087362058,
+            0.03299973483156325,
+            0.017680701170332172,
+            0.0032374319019753146,
+            0.0014012293260496995,
+            0.0038301165966790327,
+            0.0007464556461539987,
+            3.620915315388735e-05
+          ],
+          [
+            1.2396968421617496e-05,
+            0.00011084992508242553,
+            0.0008614180896401205,
+            0.0026346002542095956,
+            0.002160058169045502,
+            0.0025860052487267447,
+            0.002273949645120342,
+            0.001742481675667131,
+            0.0013311761367403294,
+            0.0024522425004941373,
+            0.005382253282634682,
+            0.0001630212924964821,
+            1.2837335640090957e-05
+          ],
+          [
+            3.1545134094684815e-06,
+            2.730565156226625e-05,
+            0.00019173507865624537,
+            0.001363108713760613,
+            0.0028435755133436455,
+            0.001583104908973851,
+            0.0014135588723110468,
+            0.0015388874420959255,
+            0.0018723967909209417,
+            0.0024032105545040107,
+            0.0002707130414254013,
+            2.933244181424209e-05,
+            3.173959975443672e-06
+          ],
+          [
+            5.45209638345459e-07,
+            4.689565980191215e-06,
+            2.879657910509078e-05,
+            0.00014719345053405247,
+            0.0008689831576720567,
+            0.004641911664960666,
+            0.0045995069767781945,
+            0.00283877476456621,
+            0.0007042943404317782,
+            0.00015022631690534641,
+            2.9354467491984208e-05,
+            4.711273013996084e-06,
+            5.453913434796338e-07
+          ],
+          [
+            6.36296648933045e-08,
+            5.457259443553782e-07,
+            3.18788175302298e-06,
+            1.289702577711805e-05,
+            3.791028241406456e-05,
+            8.143821208514693e-05,
+            0.00010549700805407823,
+            7.753213441042812e-05,
+            3.72159963211597e-05,
+            1.2926623002951907e-05,
+            3.187061214545136e-06,
+            5.457817547279789e-07,
+            6.363100233701018e-08
+          ]
+        ]
+      },
+      "torchsky_visit_shape_shift_gain": {
+        "fit_shape": true,
+        "shape_regularization": 10000.0,
+        "shift_xy_px": [
+          0.008716084414297751,
+          -0.03378954433466986
+        ],
+        "gain": 0.9752674475130488,
+        "initial_chi2": 304334.21590145584,
+        "calibration_chi2": 164000.5178148325,
+        "calibration_background": [
+          0.04114491165289512,
+          0.03838206639183157,
+          0.07151918595637954,
+          0.036148177458078856,
+          0.03430746470331018,
+          0.04130636693153666,
+          0.03532238175560398,
+          0.02825324952597899,
+          0.03156100147339036,
+          0.03626294948777618,
+          0.027865479024036514,
+          0.02006232375361482
+        ],
+        "spline_masses": [
+          [
+            6.470251018728606e-08,
+            5.563105006019494e-07,
+            3.2894643309197423e-06,
+            1.364391104580747e-05,
+            4.1115955182228155e-05,
+            8.554329374586832e-05,
+            0.00011693685961017027,
+            8.614522207230935e-05,
+            3.983948985584679e-05,
+            1.3937705575820034e-05,
+            3.3035377807615043e-06,
+            5.564495120208543e-07,
+            6.470024912297511e-08
+          ],
+          [
+            5.561629438391355e-07,
+            4.909732343791934e-06,
+            3.357400894024838e-05,
+            0.0002007801444505656,
+            0.0011515987609143894,
+            0.0016814421553576282,
+            0.0025740698084658945,
+            0.0030723604341779073,
+            0.0009010979399514327,
+            0.0002676797708716608,
+            3.5484758746989725e-05,
+            4.959731248041871e-06,
+            5.566952797328326e-07
+          ],
+          [
+            3.298105727550987e-06,
+            3.340441626629991e-05,
+            0.00034781766958336585,
+            0.0015314798841577493,
+            0.0013542451948993011,
+            0.001795324139561192,
+            0.00231335251156384,
+            0.001492727508224712,
+            0.0010501552220779258,
+            0.003773093784730731,
+            0.0006312068416919,
+            4.041103507976016e-05,
+            3.351173976826053e-06
+          ],
+          [
+            1.415425101842935e-05,
+            0.000251315163868286,
+            0.004358192055523194,
+            0.0020595849123840834,
+            0.0017321255918909232,
+            0.0027837863454902565,
+            0.0026145644485485275,
+            0.0014636549071213056,
+            0.001107210417983238,
+            0.0011128512438543113,
+            0.0031760655713373538,
+            0.0008221509253015315,
+            1.5029802459016856e-05
+          ],
+          [
+            4.5705652463311654e-05,
+            0.0032648172240164,
+            0.0028819740092429972,
+            0.002341655425521167,
+            0.004516053105503216,
+            0.004824392891018932,
+            0.00802684368366194,
+            0.01575581982992561,
+            0.005475694840614492,
+            0.0034627203466716457,
+            0.0011719447716640459,
+            0.00814390537668527,
+            4.6326071775892165e-05
+          ],
+          [
+            0.00010034807173244408,
+            0.006538887338377011,
+            0.002500275803199379,
+            0.004431559835811449,
+            0.00458920411404546,
+            0.020663726461851144,
+            0.06502068704676559,
+            0.02460974794622978,
+            0.029292797910456466,
+            0.005002743026920466,
+            0.0012153583854161347,
+            0.001736373579788202,
+            9.003104490503438e-05
+          ],
+          [
+            0.00011778345045798713,
+            0.0006531487498155088,
+            0.0031974121041063995,
+            0.007658620068223803,
+            0.006431468931166826,
+            0.07287374923627064,
+            0.0291469347334121,
+            0.11930950437725381,
+            0.02039705310612731,
+            0.015970719432754275,
+            0.0021834280489776486,
+            0.002491292469565918,
+            0.00010597136391412249
+          ],
+          [
+            9.407455740875153e-05,
+            0.00554431427831675,
+            0.0032829495379182038,
+            0.00599214552167763,
+            0.00877996159396256,
+            0.042455755642505144,
+            0.07675531711330862,
+            0.008834673600158988,
+            0.06745470053903417,
+            0.0031614622249972416,
+            0.002135407092862774,
+            0.0008142202929590817,
+            6.882839087916005e-05
+          ],
+          [
+            4.9034691336826855e-05,
+            0.006989534086854197,
+            0.002377381015474029,
+            0.003697645723964678,
+            0.006151669123135481,
+            0.025844144337620025,
+            0.05060400723481326,
+            0.04796634006896209,
+            0.022740883352044234,
+            0.0013135413549378663,
+            0.0006145790554740824,
+            0.00020008788236705583,
+            3.217409159710284e-05
+          ],
+          [
+            1.454216961725469e-05,
+            0.0002847549232429542,
+            0.008749742142303427,
+            0.001165607741477314,
+            0.00163806391058919,
+            0.004306485451754313,
+            0.006097360892954286,
+            0.008088154346685066,
+            0.002715398896124485,
+            0.0004799065752279101,
+            0.00017469255114291592,
+            8.103505136841737e-05,
+            1.1895955791057982e-05
+          ],
+          [
+            3.310626475938183e-06,
+            3.666955948223544e-05,
+            0.0011225163473788493,
+            0.00624124462118933,
+            0.001094164421884699,
+            0.001923364769130673,
+            0.0021239618566826356,
+            0.0019851890223445555,
+            0.0006526242559462243,
+            0.000134716851868129,
+            8.837460843775885e-05,
+            2.2531849838037285e-05,
+            3.1084570455240765e-06
+          ],
+          [
+            5.562567808827094e-07,
+            4.947074976117062e-06,
+            3.6113899304908636e-05,
+            0.000246465555209036,
+            0.001952842650870329,
+            0.000987709732129361,
+            0.0003857324615867786,
+            0.0001761533590895631,
+            0.00011608872525509834,
+            7.109911814297096e-05,
+            2.4427359240792514e-05,
+            4.550836183217741e-06,
+            5.508990221575675e-07
+          ],
+          [
+            6.469376681281206e-08,
+            5.562662413567713e-07,
+            3.3057328939638042e-06,
+            1.4153197367195636e-05,
+            4.434683323055397e-05,
+            7.70775997536027e-05,
+            7.492348685417845e-05,
+            4.2497575913627324e-05,
+            2.4858585081402446e-05,
+            1.16397366644496e-05,
+            3.169823307866452e-06,
+            5.529289640363256e-07,
+            6.46553215466161e-08
+          ]
+        ]
+      }
+    }
+  },
+  "scene_transfer": {
+    "scope": "Calibration-conditioned scene transfer between two registered exposures of one development visit",
+    "source_exposure": "mast:JWST/product/jw01476003004_04101_00001_nrcblong_cal.fits",
+    "score_exposure": "mast:JWST/product/jw01476003004_04101_00002_nrcblong_cal.fits",
+    "source_registration_prior": {
+      "component": 0,
+      "source_shift_mas_west_north": [
+        -1612.2440175629163,
+        1846.7879218711357
+      ],
+      "relative_shift_mas_east_north": [
+        2409.7251320846676,
+        2656.3028291361798
+      ]
+    },
+    "score_registration_prior": {
+      "component": 0,
+      "source_shift_mas_west_north": [
+        -1612.4379928800874,
+        1851.0957102766206
+      ],
+      "relative_shift_mas_east_north": [
+        2409.919107401839,
+        2660.6106175416644
+      ]
+    },
+    "score_response_control": "torchsky_visit_shape_shift_gain",
+    "source_response_calibration": {
+      "scope": "Calibration-conditioned diagnostic on one registered development exposure",
+      "scene_update_patch_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "calibration_patches": [
+        {
+          "patch_index": 12,
+          "first_dither_cutout_xy": [
+            255,
+            311
+          ],
+          "target_pixel_bounds_xyxy_inclusive": [
+            1506.0,
+            174.0,
+            1524.0,
+            192.0
+          ],
+          "target_valid_pixels": 341,
+          "source_count": 5
+        },
+        {
+          "patch_index": 13,
+          "first_dither_cutout_xy": [
+            157,
+            403
+          ],
+          "target_pixel_bounds_xyxy_inclusive": [
+            1633.0,
+            215.0,
+            1651.0,
+            233.0
+          ],
+          "target_valid_pixels": 334,
+          "source_count": 5
+        },
+        {
+          "patch_index": 14,
+          "first_dither_cutout_xy": [
+            291,
+            114
+          ],
+          "target_pixel_bounds_xyxy_inclusive": [
+            1316.0,
+            236.0,
+            1334.0,
+            254.0
+          ],
+          "target_valid_pixels": 341,
+          "source_count": 5
+        },
+        {
+          "patch_index": 15,
+          "first_dither_cutout_xy": [
+            366,
+            166
+          ],
+          "target_pixel_bounds_xyxy_inclusive": [
+            1326.0,
+            146.0,
+            1344.0,
+            164.0
+          ],
+          "target_valid_pixels": 324,
+          "source_count": 5
+        },
+        {
+          "patch_index": 16,
+          "first_dither_cutout_xy": [
+            268,
+            160
+          ],
+          "target_pixel_bounds_xyxy_inclusive": [
+            1368.0,
+            234.0,
+            1386.0,
+            252.0
+          ],
+          "target_valid_pixels": 350,
+          "source_count": 5
+        },
+        {
+          "patch_index": 17,
+          "first_dither_cutout_xy": [
+            116,
+            354
+          ],
+          "target_pixel_bounds_xyxy_inclusive": [
+            1610.0,
+            273.0,
+            1628.0,
+            291.0
+          ],
+          "target_valid_pixels": 291,
+          "source_count": 5
+        },
+        {
+          "patch_index": 18,
+          "first_dither_cutout_xy": [
+            247,
+            375
+          ],
+          "target_pixel_bounds_xyxy_inclusive": [
+            1566.0,
+            150.0,
+            1584.0,
+            168.0
+          ],
+          "target_valid_pixels": 341,
+          "source_count": 5
+        },
+        {
+          "patch_index": 19,
+          "first_dither_cutout_xy": [
+            152,
+            175
+          ],
+          "target_pixel_bounds_xyxy_inclusive": [
+            1436.0,
+            328.0,
+            1454.0,
+            346.0
+          ],
+          "target_valid_pixels": 332,
+          "source_count": 5
+        },
+        {
+          "patch_index": 20,
+          "first_dither_cutout_xy": [
+            183,
+            313
+          ],
+          "target_pixel_bounds_xyxy_inclusive": [
+            1542.0,
+            235.0,
+            1560.0,
+            253.0
+          ],
+          "target_valid_pixels": 349,
+          "source_count": 5
+        },
+        {
+          "patch_index": 21,
+          "first_dither_cutout_xy": [
+            44,
+            139
+          ],
+          "target_pixel_bounds_xyxy_inclusive": [
+            1456.0,
+            439.0,
+            1474.0,
+            457.0
+          ],
+          "target_valid_pixels": 273,
+          "source_count": 5
+        },
+        {
+          "patch_index": 22,
+          "first_dither_cutout_xy": [
+            189,
+            345
+          ],
+          "target_pixel_bounds_xyxy_inclusive": [
+            1567.0,
+            215.0,
+            1585.0,
+            233.0
+          ],
+          "target_valid_pixels": 339,
+          "source_count": 5
+        },
+        {
+          "patch_index": 23,
+          "first_dither_cutout_xy": [
+            387,
+            286
+          ],
+          "target_pixel_bounds_xyxy_inclusive": [
+            1422.0,
+            71.0,
+            1440.0,
+            89.0
+          ],
+          "target_valid_pixels": 350,
+          "source_count": 4
+        }
+      ],
+      "target_patch_overlap_checked": true,
+      "max_shift_px": 1.0,
+      "max_steps": 60,
+      "fits": {
+        "torchsky_visit_shape_shift_gain": {
+          "fit_shape": true,
+          "shape_regularization": 10000.0,
+          "shift_xy_px": [
+            0.002852662149235177,
+            -0.021744848799464398
+          ],
+          "gain": 0.9724736742069472,
+          "initial_chi2": 312811.42891414184,
+          "calibration_chi2": 177650.8003709164,
+          "calibration_background": [
+            0.03754483847714407,
+            0.03643390869499474,
+            0.06917733496357437,
+            0.03368803027864318,
+            0.03238498025903478,
+            0.041001132422645116,
+            0.035715374344925874,
+            0.025681323837119706,
+            0.029467026397116382,
+            0.036827265212251215,
+            0.0253673900084736,
+            0.018564454942717263
+          ],
+          "spline_masses": [
+            [
+              6.46281940348468e-08,
+              5.550617202965731e-07,
+              3.26366932818437e-06,
+              1.344103395558832e-05,
+              4.040316154907403e-05,
+              8.849178021654007e-05,
+              0.00011756535028521421,
+              8.657441423345468e-05,
+              4.041536497407469e-05,
+              1.3521038809331372e-05,
+              3.2632128553850553e-06,
+              5.550140946583377e-07,
+              6.462586340094578e-08
+            ],
+            [
+              5.547392219653166e-07,
+              4.854786780734693e-06,
+              3.220978169387609e-05,
+              0.00017603288188584079,
+              0.0008209819040843684,
+              0.002197140064113507,
+              0.00304916615746726,
+              0.0025724239364647832,
+              0.0008531994847823384,
+              0.00018297935613297123,
+              3.1428489556274694e-05,
+              4.867441885558002e-06,
+              5.552034529780852e-07
+            ],
+            [
+              3.255657180934393e-06,
+              3.2031676680511536e-05,
+              0.00038801747937467775,
+              0.0020038815630254057,
+              0.0012753092625183299,
+              0.0014091190126783947,
+              0.001957012456184112,
+              0.0019157462855491022,
+              0.0017550288861002974,
+              0.00387138057659195,
+              0.00037282393730413973,
+              3.443192229390775e-05,
+              3.2898248223772395e-06
+            ],
+            [
+              1.3615985549077587e-05,
+              0.0001989139692575406,
+              0.00435442186779944,
+              0.002020394373098382,
+              0.0018077429599466326,
+              0.00223230482815549,
+              0.0023252512623655555,
+              0.0019886420088497717,
+              0.0013285253406271345,
+              0.0013914036809220055,
+              0.004757543108705202,
+              0.0003532890143853701,
+              1.4097452653185687e-05
+            ],
+            [
+              4.17018475066479e-05,
+              0.001474979821334015,
+              0.004635524452734134,
+              0.0018637474759318194,
+              0.004613848680514287,
+              0.005455719600302506,
+              0.008848804885556557,
+              0.016357140693154294,
+              0.002973863878344503,
+              0.0013187222650634539,
+              0.0012869919681665616,
+              0.007875741937230113,
+              4.282664223702166e-05
+            ],
+            [
+              8.968743200382304e-05,
+              0.006638859864887158,
+              0.0036901920409666447,
+              0.002728768509090835,
+              0.00549384737631348,
+              0.02773731186683763,
+              0.0649930163795082,
+              0.049019159653499504,
+              0.036926767969580714,
+              0.002814678843592957,
+              0.001451410435073818,
+              0.002903582518133794,
+              8.012244265725429e-05
+            ],
+            [
+              0.00011670914605700132,
+              0.0022422266390038172,
+              0.0030120660038393883,
+              0.004030390125353877,
+              0.01230806409935602,
+              0.030943836442489422,
+              0.054041642934696335,
+              0.060941273349287485,
+              0.03495747336724575,
+              0.016909092685025086,
+              0.0023933257833841605,
+              0.0013319178054534816,
+              9.057798550859172e-05
+            ],
+            [
+              8.829554854396346e-05,
+              0.006272553032098644,
+              0.0033595150143029768,
+              0.0034434711411404036,
+              0.011592158801742976,
+              0.05552970195867251,
+              0.09984792434967778,
+              0.05137837518434693,
+              0.059956001386723384,
+              0.006270466101350725,
+              0.0023254589805736968,
+              0.00045005407931094656,
+              6.426007030631094e-05
+            ],
+            [
+              4.237197773899659e-05,
+              0.0017668448954682807,
+              0.005606945604938844,
+              0.002169176857067328,
+              0.004344801224354053,
+              0.017778212438885027,
+              0.010409941072248274,
+              0.04298427673767071,
+              0.020713521624184,
+              0.0022630238867542532,
+              0.0007265186736654719,
+              0.0002662607104961947,
+              3.3983348346867624e-05
+            ],
+            [
+              1.36554402143619e-05,
+              0.00020249235905715903,
+              0.009783788112693996,
+              0.0016977772156117077,
+              0.0015420793893860072,
+              0.005705992372646267,
+              0.008223929450760767,
+              0.008195112893986422,
+              0.0024163004247382287,
+              0.0003831938006023838,
+              0.00011937863074897545,
+              0.00010113872161409115,
+              1.237628934592857e-05
+            ],
+            [
+              3.2607464743886486e-06,
+              3.203873750310402e-05,
+              0.0004238896825305273,
+              0.005379238193395722,
+              0.0017218903351057014,
+              0.001671964415188257,
+              0.0019988202350985046,
+              0.002028626922227006,
+              0.0009077907862997553,
+              0.00021601941168229214,
+              0.00012683361055036417,
+              2.5402609977219974e-05,
+              3.160671632857202e-06
+            ],
+            [
+              5.545251356441934e-07,
+              4.8579962606568574e-06,
+              3.2687480867134036e-05,
+              0.0002100528046512134,
+              0.0020132181711962067,
+              0.0008685135050239506,
+              0.00046513341729675987,
+              0.000299944563188718,
+              0.00022170116386168023,
+              9.429334984496374e-05,
+              2.61132611396329e-05,
+              4.63146007423353e-06,
+              5.517143041233724e-07
+            ],
+            [
+              6.462105076564219e-08,
+              5.551662830838707e-07,
+              3.27461289878936e-06,
+              1.3603199688899956e-05,
+              4.069466856140887e-05,
+              7.676099894608793e-05,
+              8.301482468296515e-05,
+              5.552905103882303e-05,
+              3.030384613809673e-05,
+              1.2202602359991758e-05,
+              3.1964934786580197e-06,
+              5.529226418485879e-07,
+              6.459656151141793e-08
+            ]
+          ]
+        }
+      }
+    },
+    "reference_source_fit_exposures": [
+      "mast:JWST/product/jw01476001002_02101_00001_nrcblong_cal.fits",
+      "mast:JWST/product/jw01476001002_02101_00002_nrcblong_cal.fits",
+      "mast:JWST/product/jw01476003004_04101_00001_nrcblong_cal.fits"
+    ],
+    "source_scene_fits": [
+      {
+        "patch_index": 0,
+        "source_valid_pixels": 277,
+        "fit_valid_pixels_by_exposure": [
+          277
+        ],
+        "flux_only_chi2": 22251.59123860103,
+        "flux_centroid_chi2": 16243.831828918455,
+        "flux_centroid_converged": false,
+        "reference_scene_xy_flux": [
+          [
+            0.5170599641212053,
+            -0.09531248142992335,
+            175.22558995314313
+          ],
+          [
+            -1.8014743021805846,
+            -0.9996172125925306,
+            7.215261870786845
+          ],
+          [
+            -1.4219392938625885,
+            1.538856310070953,
+            5.621064473068777
+          ],
+          [
+            2.7157823015054836,
+            1.971178495616061,
+            1.6709013030443403
+          ],
+          [
+            3.316230691230599,
+            -1.6048176098797478,
+            1.1264524408349306
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.5170599641212053,
+            -0.09531248142992335,
+            574.1848588285112
+          ],
+          [
+            -1.8014743021805846,
+            -0.9996172125925306,
+            4.506527092584449
+          ],
+          [
+            -1.4219392938625885,
+            1.538856310070953,
+            17.12417469100897
+          ],
+          [
+            2.7157823015054836,
+            1.971178495616061,
+            0.7348243186188063
+          ],
+          [
+            3.316230691230599,
+            -1.6048176098797478,
+            1.6939667692642864
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.08555981996221378,
+            -0.11671766648402662,
+            6026.253002263881
+          ],
+          [
+            -5.007110514870141,
+            -0.6852933627394188,
+            1.0825298920541684
+          ],
+          [
+            -0.963381143083997,
+            2.2031292708470795,
+            13.191708097491077
+          ],
+          [
+            3.7312048363315515,
+            4.524986745905302,
+            1.0888302895729718
+          ],
+          [
+            3.398832840928075,
+            -0.005555908229123905,
+            7.014051569288982
+          ]
+        ]
+      },
+      {
+        "patch_index": 1,
+        "source_valid_pixels": 344,
+        "fit_valid_pixels_by_exposure": [
+          344
+        ],
+        "flux_only_chi2": 4102.416466521343,
+        "flux_centroid_chi2": 3746.508377186443,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            -0.10224786143371305,
+            -0.7060403923166632,
+            1.9048701898247467
+          ],
+          [
+            5.999999999999999,
+            -0.689830180998902,
+            0.5257105930532969
+          ],
+          [
+            0.657457401647551,
+            0.9057419409864116,
+            1.2103836122530989
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            -0.10224786143371305,
+            -0.7060403923166632,
+            0.0
+          ],
+          [
+            5.999999999999999,
+            -0.689830180998902,
+            0.49355966280939767
+          ],
+          [
+            0.657457401647551,
+            0.9057419409864116,
+            0.0958981286675986
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            -1.758918842396842,
+            4.0139701385194915,
+            0.10646556426747446
+          ],
+          [
+            5.999999999999999,
+            -0.6814747947997878,
+            0.49921365443765836
+          ],
+          [
+            1.5386663007410077,
+            1.936669298972151,
+            0.284379492921905
+          ]
+        ]
+      },
+      {
+        "patch_index": 2,
+        "source_valid_pixels": 252,
+        "fit_valid_pixels_by_exposure": [
+          252
+        ],
+        "flux_only_chi2": 24486.741147560868,
+        "flux_centroid_chi2": 19580.28098610785,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            0.29424348856764077,
+            -0.4313005827533736,
+            151.15682645008852
+          ],
+          [
+            -2.1183179153791527,
+            -1.5084982863345462,
+            5.064857882629
+          ],
+          [
+            -1.960747086064666,
+            0.6667406002242627,
+            6.251282347624654
+          ],
+          [
+            0.576804673183501,
+            -3.711119702716493,
+            0.7918083865251153
+          ],
+          [
+            -1.1048135513064736,
+            2.352499292938064,
+            1.203478675379289
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.29424348856764077,
+            -0.4313005827533736,
+            225.86150770570111
+          ],
+          [
+            -2.1183179153791527,
+            -1.5084982863345462,
+            23.942716974843613
+          ],
+          [
+            -1.960747086064666,
+            0.6667406002242627,
+            3.7044801310643445
+          ],
+          [
+            0.576804673183501,
+            -3.711119702716493,
+            5.088511076634051
+          ],
+          [
+            -1.1048135513064736,
+            2.352499292938064,
+            1.0841156587600678
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            1.3811162549728797,
+            -0.24835973676934317,
+            1634.1745766168106
+          ],
+          [
+            -5.123520244587763,
+            -1.0651963870848276,
+            1.0911003044517695
+          ],
+          [
+            -1.7478478876557164,
+            0.9918271624388522,
+            4.954215256788214
+          ],
+          [
+            2.168132036029485,
+            -3.2664896314712224,
+            9.93378644911166
+          ],
+          [
+            -0.07547378488063257,
+            2.0526450453359955,
+            3.125914232917903
+          ]
+        ]
+      },
+      {
+        "patch_index": 3,
+        "source_valid_pixels": 347,
+        "fit_valid_pixels_by_exposure": [
+          347
+        ],
+        "flux_only_chi2": 10939.035150205955,
+        "flux_centroid_chi2": 10037.194711130309,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            -0.40395862551122086,
+            -0.13538837140002988,
+            3.1721940628987118
+          ],
+          [
+            -1.9688203784531348,
+            -4.807594400112225,
+            2.0336092693588794
+          ],
+          [
+            -4.446972460618107,
+            2.4574924412636214,
+            0.8734709868024326
+          ],
+          [
+            3.1775829126635906,
+            3.9274661979990895,
+            0.7136686084928715
+          ],
+          [
+            5.999999999999999,
+            3.362338853372752,
+            0.42303510054675736
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            -0.40395862551122086,
+            -0.13538837140002988,
+            0.0
+          ],
+          [
+            -1.9688203784531348,
+            -4.807594400112225,
+            0.0
+          ],
+          [
+            -4.446972460618107,
+            2.4574924412636214,
+            0.8793822766096901
+          ],
+          [
+            3.1775829126635906,
+            3.9274661979990895,
+            0.6456654917331008
+          ],
+          [
+            5.999999999999999,
+            3.362338853372752,
+            0.4120622174240798
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            5.999999999999999,
+            -4.001930637263067,
+            0.247556733354361
+          ],
+          [
+            5.397254644562764,
+            -1.4471077345804189,
+            0.3976477156555647
+          ],
+          [
+            -4.330748674873458,
+            2.57224575881683,
+            0.9117851980529789
+          ],
+          [
+            3.2177984054949005,
+            3.916441019988184,
+            0.6635349479318914
+          ],
+          [
+            5.999999999999999,
+            3.4283512243854375,
+            0.4201101116364352
+          ]
+        ]
+      },
+      {
+        "patch_index": 4,
+        "source_valid_pixels": 344,
+        "fit_valid_pixels_by_exposure": [
+          344
+        ],
+        "flux_only_chi2": 2320.3742345117134,
+        "flux_centroid_chi2": 2314.5798955843884,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            -0.30396498989531606,
+            0.48459475956674003,
+            2.228250044883486
+          ],
+          [
+            1.8699179150353908,
+            5.999999999999999,
+            1.1827245055768973
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            -0.30396498989531606,
+            0.48459475956674003,
+            0.0
+          ],
+          [
+            1.8699179150353908,
+            5.999999999999999,
+            1.0963127615047152
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            -0.3039649889229329,
+            0.48459475956674003,
+            9.132883395421444e-11
+          ],
+          [
+            1.8216042199920566,
+            5.999999999659841,
+            1.0945856655017174
+          ]
+        ]
+      },
+      {
+        "patch_index": 5,
+        "source_valid_pixels": 328,
+        "fit_valid_pixels_by_exposure": [
+          328
+        ],
+        "flux_only_chi2": 23221.385349947395,
+        "flux_centroid_chi2": 21515.164439603916,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            0.10050917311963527,
+            0.48577567775185365,
+            117.49481715777584
+          ],
+          [
+            -2.068074795795488,
+            1.7962168751426704,
+            5.15302427299569
+          ],
+          [
+            -3.2170899308942826,
+            -5.999999999999999,
+            3.518409636932193
+          ],
+          [
+            -2.4143599292649567,
+            -0.5161776548623053,
+            3.7743061226427534
+          ],
+          [
+            2.6703346782193838,
+            2.065552688579544,
+            1.1274084690806128
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.10050917311963527,
+            0.48577567775185365,
+            115.80560389606023
+          ],
+          [
+            -2.068074795795488,
+            1.7962168751426704,
+            3.436731742066969
+          ],
+          [
+            -3.2170899308942826,
+            -5.999999999999999,
+            4.111463734927334
+          ],
+          [
+            -2.4143599292649567,
+            -0.5161776548623053,
+            2.231482632171053
+          ],
+          [
+            2.6703346782193838,
+            2.065552688579544,
+            0.9105061248368793
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.24236910441091483,
+            0.39004016219683163,
+            91.77834275865007
+          ],
+          [
+            -1.4288753542833061,
+            1.207868831180734,
+            23.57810172485901
+          ],
+          [
+            -3.2254936743597304,
+            -5.999999999999999,
+            4.115074021871253
+          ],
+          [
+            -1.5528139700530657,
+            -0.4990671759010128,
+            10.629652986078902
+          ],
+          [
+            2.6927085784403584,
+            1.7802515602885791,
+            1.698957841590728
+          ]
+        ]
+      },
+      {
+        "patch_index": 6,
+        "source_valid_pixels": 330,
+        "fit_valid_pixels_by_exposure": [
+          330
+        ],
+        "flux_only_chi2": 36429.39684245065,
+        "flux_centroid_chi2": 33930.54779135437,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            0.4647205595819249,
+            -0.3637856972992581,
+            94.34448737119816
+          ],
+          [
+            -1.7644983667905574,
+            0.79058011463679,
+            4.043054355831145
+          ],
+          [
+            -3.489780391630654,
+            5.999999999999999,
+            1.498167654740043
+          ],
+          [
+            -1.923788234249175,
+            -1.3483489678816425,
+            3.2530206864361055
+          ],
+          [
+            -5.999999999999999,
+            -3.9955949463022575,
+            1.7101701251060584
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.4647205595819249,
+            -0.3637856972992581,
+            99.1402202972076
+          ],
+          [
+            -1.7644983667905574,
+            0.79058011463679,
+            3.176276520968768
+          ],
+          [
+            -3.489780391630654,
+            5.999999999999999,
+            1.6286023074605676
+          ],
+          [
+            -1.923788234249175,
+            -1.3483489678816425,
+            2.6286319411345866
+          ],
+          [
+            -5.999999999999999,
+            -3.9955949463022575,
+            0.0
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.557925432243326,
+            -0.2274942799059537,
+            91.12193434449613
+          ],
+          [
+            -1.6772533721834713,
+            0.8592509656439513,
+            3.072267987213899
+          ],
+          [
+            -3.2312162401067837,
+            5.999999999999999,
+            1.660062875779763
+          ],
+          [
+            -0.7854653886852164,
+            -1.0823040363023553,
+            16.43202423665904
+          ],
+          [
+            3.2657109770772177,
+            4.516733934885469,
+            0.42616016311343186
+          ]
+        ]
+      },
+      {
+        "patch_index": 7,
+        "source_valid_pixels": 342,
+        "fit_valid_pixels_by_exposure": [
+          342
+        ],
+        "flux_only_chi2": 133046.27635501884,
+        "flux_centroid_chi2": 130795.93373954124,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            0.15422732043419693,
+            0.4585653532273103,
+            73.3256227337415
+          ],
+          [
+            -5.432664668508388,
+            3.4259141719731883,
+            58.52838796056231
+          ],
+          [
+            -5.999999999999999,
+            -2.6179389252537706,
+            31.03734010028313
+          ],
+          [
+            -0.9534310722837342,
+            5.999999999999999,
+            5.27549760138477
+          ],
+          [
+            -2.4345152607137193,
+            1.8481398542355518,
+            5.641341329446783
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.15422732043419693,
+            0.4585653532273103,
+            80.20291431927116
+          ],
+          [
+            -5.432664668508388,
+            3.4259141719731883,
+            63.48932218487169
+          ],
+          [
+            -5.999999999999999,
+            -2.6179389252537706,
+            34.448527239263605
+          ],
+          [
+            -0.9534310722837342,
+            5.999999999999999,
+            6.318752257366758
+          ],
+          [
+            -2.4345152607137193,
+            1.8481398542355518,
+            4.965290883525272
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.09272480530660639,
+            0.4750275617612614,
+            80.04599404032291
+          ],
+          [
+            -5.452287297055069,
+            3.4468072158034024,
+            62.89649567625805
+          ],
+          [
+            -5.999999999999999,
+            -2.595029783574404,
+            34.47612454974724
+          ],
+          [
+            -0.6540083630042592,
+            5.999999999999999,
+            6.754152653963201
+          ],
+          [
+            -2.4496773343506364,
+            1.9136724454598566,
+            4.911475823362899
+          ]
+        ]
+      },
+      {
+        "patch_index": 8,
+        "source_valid_pixels": 352,
+        "fit_valid_pixels_by_exposure": [
+          352
+        ],
+        "flux_only_chi2": 4942.889141131523,
+        "flux_centroid_chi2": 4884.45727745805,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            -0.45182198151808795,
+            -0.5424795135106805,
+            2.16818029778296
+          ],
+          [
+            5.810719536185896,
+            0.3249031361124645,
+            0.42444044800498737
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            -0.45182198151808795,
+            -0.5424795135106805,
+            0.0
+          ],
+          [
+            5.810719536185896,
+            0.3249031361124645,
+            0.40442683198227025
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            -5.999999999999431,
+            -5.039028943748795,
+            0.08869394107250919
+          ],
+          [
+            5.884652603016688,
+            0.4491784976317428,
+            0.40315490017514743
+          ]
+        ]
+      },
+      {
+        "patch_index": 9,
+        "source_valid_pixels": 339,
+        "fit_valid_pixels_by_exposure": [
+          339
+        ],
+        "flux_only_chi2": 11987.622810191375,
+        "flux_centroid_chi2": 10777.28781959019,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            -0.012236538483840953,
+            0.43773091052606644,
+            66.37649716252606
+          ],
+          [
+            -2.221871005872004,
+            1.6800351933924882,
+            3.1253023286144703
+          ],
+          [
+            -0.4330526189195117,
+            -3.434349608214317,
+            1.4440813375452353
+          ],
+          [
+            -2.475645775151191,
+            -0.5130579361670934,
+            2.3938291659822086
+          ],
+          [
+            2.972273466159921,
+            1.740008704166139,
+            0.4790423415835752
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            -0.012236538483840953,
+            0.43773091052606644,
+            67.85749147968787
+          ],
+          [
+            -2.221871005872004,
+            1.6800351933924882,
+            2.4722693551398955
+          ],
+          [
+            -0.4330526189195117,
+            -3.434349608214317,
+            1.653685823647212
+          ],
+          [
+            -2.475645775151191,
+            -0.5130579361670934,
+            1.5254074165060751
+          ],
+          [
+            2.972273466159921,
+            1.740008704166139,
+            0.21626959368250484
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.06492032291783648,
+            0.5286282027427319,
+            68.0586053298453
+          ],
+          [
+            -1.9078094801878889,
+            1.5624526367145222,
+            3.100155015541941
+          ],
+          [
+            -0.5022598524868965,
+            -3.2679201099245665,
+            1.9108325803032988
+          ],
+          [
+            -2.135286074492608,
+            -0.622041178775285,
+            2.097052379182977
+          ],
+          [
+            5.333449975146748,
+            0.09193921817282306,
+            0.3329773245620668
+          ]
+        ]
+      },
+      {
+        "patch_index": 10,
+        "source_valid_pixels": 332,
+        "fit_valid_pixels_by_exposure": [
+          332
+        ],
+        "flux_only_chi2": 9218.322898416265,
+        "flux_centroid_chi2": 8163.20831338437,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            0.494228742273408,
+            0.14626777292794751,
+            62.60443492666728
+          ],
+          [
+            -1.893297554825424,
+            -0.8595629465372506,
+            2.227449484076153
+          ],
+          [
+            -1.7110272091543075,
+            1.3879617208380717,
+            2.854210247844506
+          ],
+          [
+            3.2894315529127667,
+            1.9803986233500717,
+            0.5278928272205093
+          ],
+          [
+            -1.9362205961095855,
+            4.98022958718792,
+            0.8290571358789135
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.494228742273408,
+            0.14626777292794751,
+            65.21738713864704
+          ],
+          [
+            -1.893297554825424,
+            -0.8595629465372506,
+            1.8322257775353603
+          ],
+          [
+            -1.7110272091543075,
+            1.3879617208380717,
+            2.0879230062559753
+          ],
+          [
+            3.2894315529127667,
+            1.9803986233500717,
+            0.7065397013212581
+          ],
+          [
+            -1.9362205961095855,
+            4.98022958718792,
+            0.9502246232777388
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.4566387507971499,
+            0.10577323475270045,
+            64.88413708247396
+          ],
+          [
+            -1.7471334065742545,
+            -0.9868344715264648,
+            1.9194587833032541
+          ],
+          [
+            -1.5581661401074478,
+            1.271956931897084,
+            2.3556375616798304
+          ],
+          [
+            3.643888730691525,
+            3.3370045913317856,
+            0.5259325455663624
+          ],
+          [
+            -1.9992864067276765,
+            5.012023193773468,
+            0.9615053578060969
+          ]
+        ]
+      },
+      {
+        "patch_index": 11,
+        "source_valid_pixels": 344,
+        "fit_valid_pixels_by_exposure": [
+          344
+        ],
+        "flux_only_chi2": 8026.871280169768,
+        "flux_centroid_chi2": 7993.465482251739,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            0.7748608891650058,
+            0.5739980269579456,
+            1.9027041293883247
+          ],
+          [
+            -1.3283202718915827,
+            -1.1436203880672606,
+            1.718854905158647
+          ],
+          [
+            -5.999999999999999,
+            -5.908904500422536,
+            0.6282339471395086
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.7748608891650058,
+            0.5739980269579456,
+            0.0
+          ],
+          [
+            -1.3283202718915827,
+            -1.1436203880672606,
+            0.0
+          ],
+          [
+            -5.999999999999999,
+            -5.908904500422536,
+            0.5085485030549606
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            -5.9002815374467215,
+            -5.813073907132452,
+            1.4278424729345404e-12
+          ],
+          [
+            5.8725316912958245,
+            -5.935113660473045,
+            1.176426840243557e-12
+          ],
+          [
+            -5.999999999998587,
+            -5.582697483571434,
+            0.5208276996890892
+          ]
+        ]
+      }
+    ],
+    "reference_source_scene_fits": [
+      {
+        "patch_index": 0,
+        "source_valid_pixels": 277,
+        "fit_valid_pixels_by_exposure": [
+          358,
+          357,
+          277
+        ],
+        "flux_only_chi2": 27149.14582625244,
+        "flux_centroid_chi2": 23195.372861824064,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            0.5170599641212053,
+            -0.09531248142992335,
+            175.22558995314313
+          ],
+          [
+            -1.8014743021805846,
+            -0.9996172125925306,
+            7.215261870786845
+          ],
+          [
+            -1.4219392938625885,
+            1.538856310070953,
+            5.621064473068777
+          ],
+          [
+            2.7157823015054836,
+            1.971178495616061,
+            1.6709013030443403
+          ],
+          [
+            3.316230691230599,
+            -1.6048176098797478,
+            1.1264524408349306
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.5170599641212053,
+            -0.09531248142992335,
+            175.20235974266234
+          ],
+          [
+            -1.8014743021805846,
+            -0.9996172125925306,
+            7.067886100939989
+          ],
+          [
+            -1.4219392938625885,
+            1.538856310070953,
+            6.536486216265868
+          ],
+          [
+            2.7157823015054836,
+            1.971178495616061,
+            1.5467671015405522
+          ],
+          [
+            3.316230691230599,
+            -1.6048176098797478,
+            1.779978201834138
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.5256389772022162,
+            -0.08458553576805697,
+            176.83961429441408
+          ],
+          [
+            -1.782481944648817,
+            -0.9248894403563828,
+            7.6993823168057975
+          ],
+          [
+            -1.3369186353767204,
+            2.2567465726372857,
+            4.371586083697315
+          ],
+          [
+            3.2120383384007556,
+            4.096210050696072,
+            1.1189065323868914
+          ],
+          [
+            2.5245169281461894,
+            -3.4036296405890503,
+            1.8749835357981486
+          ]
+        ]
+      },
+      {
+        "patch_index": 1,
+        "source_valid_pixels": 344,
+        "fit_valid_pixels_by_exposure": [
+          350,
+          358,
+          344
+        ],
+        "flux_only_chi2": 69399.53193921933,
+        "flux_centroid_chi2": 69052.34389112497,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            -0.10224786143371305,
+            -0.7060403923166632,
+            1.9048701898247467
+          ],
+          [
+            5.999999999999999,
+            -0.689830180998902,
+            0.5257105930532969
+          ],
+          [
+            0.657457401647551,
+            0.9057419409864116,
+            1.2103836122530989
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            -0.10224786143371305,
+            -0.7060403923166632,
+            0.014070052428919313
+          ],
+          [
+            5.999999999999999,
+            -0.689830180998902,
+            0.49401629559297544
+          ],
+          [
+            0.657457401647551,
+            0.9057419409864116,
+            0.13023257542321778
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            2.957855343985604,
+            -0.5716870519875852,
+            0.10504358712464021
+          ],
+          [
+            5.999999999999999,
+            -0.6838747683346905,
+            0.49238810840342356
+          ],
+          [
+            1.4887159583302745,
+            1.9315973057299676,
+            0.28593106146571473
+          ]
+        ]
+      },
+      {
+        "patch_index": 2,
+        "source_valid_pixels": 252,
+        "fit_valid_pixels_by_exposure": [
+          334,
+          338,
+          252
+        ],
+        "flux_only_chi2": 29394.071914309043,
+        "flux_centroid_chi2": 26483.931136683277,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            0.29424348856764077,
+            -0.4313005827533736,
+            151.15682645008852
+          ],
+          [
+            -2.1183179153791527,
+            -1.5084982863345462,
+            5.064857882629
+          ],
+          [
+            -1.960747086064666,
+            0.6667406002242627,
+            6.251282347624654
+          ],
+          [
+            0.576804673183501,
+            -3.711119702716493,
+            0.7918083865251153
+          ],
+          [
+            -1.1048135513064736,
+            2.352499292938064,
+            1.203478675379289
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.29424348856764077,
+            -0.4313005827533736,
+            151.9456594846099
+          ],
+          [
+            -2.1183179153791527,
+            -1.5084982863345462,
+            5.372778702765766
+          ],
+          [
+            -1.960747086064666,
+            0.6667406002242627,
+            4.847124242476936
+          ],
+          [
+            0.576804673183501,
+            -3.711119702716493,
+            1.2746389338044175
+          ],
+          [
+            -1.1048135513064736,
+            2.352499292938064,
+            1.2030451015008536
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.2915956235342664,
+            -0.43668235770015,
+            151.36555942624074
+          ],
+          [
+            -2.3688541280819533,
+            -1.3546164990250753,
+            5.279520347763121
+          ],
+          [
+            -1.6573812102311476,
+            0.9808855997605137,
+            5.641433593785147
+          ],
+          [
+            3.2565801107318255,
+            -4.861215881529492,
+            0.9912333813539117
+          ],
+          [
+            0.38213587636247126,
+            2.5052769362495195,
+            1.5143194590661446
+          ]
+        ]
+      },
+      {
+        "patch_index": 3,
+        "source_valid_pixels": 347,
+        "fit_valid_pixels_by_exposure": [
+          360,
+          349,
+          347
+        ],
+        "flux_only_chi2": 116895.34829479693,
+        "flux_centroid_chi2": 116822.2690706081,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            -0.40395862551122086,
+            -0.13538837140002988,
+            3.1721940628987118
+          ],
+          [
+            -1.9688203784531348,
+            -4.807594400112225,
+            2.0336092693588794
+          ],
+          [
+            -4.446972460618107,
+            2.4574924412636214,
+            0.8734709868024326
+          ],
+          [
+            3.1775829126635906,
+            3.9274661979990895,
+            0.7136686084928715
+          ],
+          [
+            5.999999999999999,
+            3.362338853372752,
+            0.42303510054675736
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            -0.40395862551122086,
+            -0.13538837140002988,
+            0.006669691452320866
+          ],
+          [
+            -1.9688203784531348,
+            -4.807594400112225,
+            0.0
+          ],
+          [
+            -4.446972460618107,
+            2.4574924412636214,
+            0.8720714929717138
+          ],
+          [
+            3.1775829126635906,
+            3.9274661979990895,
+            0.6453834980668471
+          ],
+          [
+            5.999999999999999,
+            3.362338853372752,
+            0.4077940833291314
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.4893057192147858,
+            2.2461753827870146,
+            0.07177626326870234
+          ],
+          [
+            -5.999999999999999,
+            -3.6929247453071468,
+            0.036310887535703947
+          ],
+          [
+            -4.34338815877301,
+            2.5621432689023536,
+            0.8886741899614947
+          ],
+          [
+            3.222256686443186,
+            3.9186691086369563,
+            0.6474963788210718
+          ],
+          [
+            5.999999999999999,
+            3.4206272725276508,
+            0.4076637147168561
+          ]
+        ]
+      },
+      {
+        "patch_index": 4,
+        "source_valid_pixels": 344,
+        "fit_valid_pixels_by_exposure": [
+          359,
+          356,
+          344
+        ],
+        "flux_only_chi2": 57640.99274266058,
+        "flux_centroid_chi2": 57626.51677369155,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            -0.30396498989531606,
+            0.48459475956674003,
+            2.228250044883486
+          ],
+          [
+            1.8699179150353908,
+            5.999999999999999,
+            1.1827245055768973
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            -0.30396498989531606,
+            0.48459475956674003,
+            0.03294636754095793
+          ],
+          [
+            1.8699179150353908,
+            5.999999999999999,
+            1.1022618669111812
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            -0.8281016011414637,
+            0.7735709730804263,
+            0.061950918283507135
+          ],
+          [
+            1.8263501721465256,
+            5.999999999999999,
+            1.1014310870562007
+          ]
+        ]
+      },
+      {
+        "patch_index": 5,
+        "source_valid_pixels": 328,
+        "fit_valid_pixels_by_exposure": [
+          349,
+          357,
+          328
+        ],
+        "flux_only_chi2": 26752.348146288725,
+        "flux_centroid_chi2": 25989.51066111958,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            0.10050917311963527,
+            0.48577567775185365,
+            117.49481715777584
+          ],
+          [
+            -2.068074795795488,
+            1.7962168751426704,
+            5.15302427299569
+          ],
+          [
+            -3.2170899308942826,
+            -5.999999999999999,
+            3.518409636932193
+          ],
+          [
+            -2.4143599292649567,
+            -0.5161776548623053,
+            3.7743061226427534
+          ],
+          [
+            2.6703346782193838,
+            2.065552688579544,
+            1.1274084690806128
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.10050917311963527,
+            0.48577567775185365,
+            117.61649910441237
+          ],
+          [
+            -2.068074795795488,
+            1.7962168751426704,
+            3.8592455011309212
+          ],
+          [
+            -3.2170899308942826,
+            -5.999999999999999,
+            4.022706538341844
+          ],
+          [
+            -2.4143599292649567,
+            -0.5161776548623053,
+            2.6663487844681497
+          ],
+          [
+            2.6703346782193838,
+            2.065552688579544,
+            0.9246735637989759
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.11319512354194952,
+            0.4768175256268856,
+            115.30296202951347
+          ],
+          [
+            -1.8208437776323947,
+            1.6799208173111566,
+            5.571645696203105
+          ],
+          [
+            -3.2236925157763894,
+            -5.999999999999999,
+            4.020802787980947
+          ],
+          [
+            -2.0562453268728484,
+            -0.6275271488061063,
+            4.257234549741399
+          ],
+          [
+            2.8257249426678963,
+            1.8661013490364917,
+            1.0564219070582384
+          ]
+        ]
+      },
+      {
+        "patch_index": 6,
+        "source_valid_pixels": 330,
+        "fit_valid_pixels_by_exposure": [
+          359,
+          352,
+          330
+        ],
+        "flux_only_chi2": 55244.9911228121,
+        "flux_centroid_chi2": 54461.41308417199,
+        "flux_centroid_converged": false,
+        "reference_scene_xy_flux": [
+          [
+            0.4647205595819249,
+            -0.3637856972992581,
+            94.34448737119816
+          ],
+          [
+            -1.7644983667905574,
+            0.79058011463679,
+            4.043054355831145
+          ],
+          [
+            -3.489780391630654,
+            5.999999999999999,
+            1.498167654740043
+          ],
+          [
+            -1.923788234249175,
+            -1.3483489678816425,
+            3.2530206864361055
+          ],
+          [
+            -5.999999999999999,
+            -3.9955949463022575,
+            1.7101701251060584
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.4647205595819249,
+            -0.3637856972992581,
+            96.14094142306476
+          ],
+          [
+            -1.7644983667905574,
+            0.79058011463679,
+            3.2859351591249295
+          ],
+          [
+            -3.489780391630654,
+            5.999999999999999,
+            1.6092160621273426
+          ],
+          [
+            -1.923788234249175,
+            -1.3483489678816425,
+            2.7193451984599224
+          ],
+          [
+            -5.999999999999999,
+            -3.9955949463022575,
+            0.0
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.4781203054735246,
+            -0.3488629263591481,
+            95.25825685743851
+          ],
+          [
+            -1.5926401166433495,
+            0.8577970874882227,
+            3.5084048705633815
+          ],
+          [
+            -3.2965116406110244,
+            5.999999999999999,
+            1.6108135288289303
+          ],
+          [
+            -1.7019838731469947,
+            -1.494206118492774,
+            3.1848085171515397
+          ],
+          [
+            -5.999999999906479,
+            4.907989210001147,
+            7.555741079117812e-15
+          ]
+        ]
+      },
+      {
+        "patch_index": 7,
+        "source_valid_pixels": 342,
+        "fit_valid_pixels_by_exposure": [
+          356,
+          356,
+          342
+        ],
+        "flux_only_chi2": 169272.715598949,
+        "flux_centroid_chi2": 167458.19075262063,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            0.15422732043419693,
+            0.4585653532273103,
+            73.3256227337415
+          ],
+          [
+            -5.432664668508388,
+            3.4259141719731883,
+            58.52838796056231
+          ],
+          [
+            -5.999999999999999,
+            -2.6179389252537706,
+            31.03734010028313
+          ],
+          [
+            -0.9534310722837342,
+            5.999999999999999,
+            5.27549760138477
+          ],
+          [
+            -2.4345152607137193,
+            1.8481398542355518,
+            5.641341329446783
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.15422732043419693,
+            0.4585653532273103,
+            76.52995488169043
+          ],
+          [
+            -5.432664668508388,
+            3.4259141719731883,
+            62.07602496365474
+          ],
+          [
+            -5.999999999999999,
+            -2.6179389252537706,
+            33.81672907448003
+          ],
+          [
+            -0.9534310722837342,
+            5.999999999999999,
+            6.139552827458746
+          ],
+          [
+            -2.4345152607137193,
+            1.8481398542355518,
+            5.1140148236781195
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.12224019161808672,
+            0.4743475235161043,
+            76.23074365156204
+          ],
+          [
+            -5.4490875511633865,
+            3.4427776873179448,
+            61.784071433474516
+          ],
+          [
+            -5.999999999999999,
+            -2.5976562966064085,
+            33.85239513208785
+          ],
+          [
+            -0.6920713609318555,
+            5.999999999999999,
+            6.459288785525696
+          ],
+          [
+            -2.4117618893076065,
+            1.8751434868977175,
+            5.106586376053949
+          ]
+        ]
+      },
+      {
+        "patch_index": 8,
+        "source_valid_pixels": 352,
+        "fit_valid_pixels_by_exposure": [
+          357,
+          357,
+          352
+        ],
+        "flux_only_chi2": 43478.23230140031,
+        "flux_centroid_chi2": 42998.68889171281,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            -0.45182198151808795,
+            -0.5424795135106805,
+            2.16818029778296
+          ],
+          [
+            5.810719536185896,
+            0.3249031361124645,
+            0.42444044800498737
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            -0.45182198151808795,
+            -0.5424795135106805,
+            0.02321226740656664
+          ],
+          [
+            5.810719536185896,
+            0.3249031361124645,
+            0.40410089963666956
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            -3.9152361434690715,
+            1.8895865805557694,
+            0.338610449322678
+          ],
+          [
+            5.878339637810422,
+            0.43961311584160073,
+            0.4069024060734774
+          ]
+        ]
+      },
+      {
+        "patch_index": 9,
+        "source_valid_pixels": 339,
+        "fit_valid_pixels_by_exposure": [
+          356,
+          357,
+          339
+        ],
+        "flux_only_chi2": 13503.726108335524,
+        "flux_centroid_chi2": 12397.72883665952,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            -0.012236538483840953,
+            0.43773091052606644,
+            66.37649716252606
+          ],
+          [
+            -2.221871005872004,
+            1.6800351933924882,
+            3.1253023286144703
+          ],
+          [
+            -0.4330526189195117,
+            -3.434349608214317,
+            1.4440813375452353
+          ],
+          [
+            -2.475645775151191,
+            -0.5130579361670934,
+            2.3938291659822086
+          ],
+          [
+            2.972273466159921,
+            1.740008704166139,
+            0.4790423415835752
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            -0.012236538483840953,
+            0.43773091052606644,
+            67.31197257557606
+          ],
+          [
+            -2.221871005872004,
+            1.6800351933924882,
+            2.545760564907284
+          ],
+          [
+            -0.4330526189195117,
+            -3.434349608214317,
+            1.6243819382967981
+          ],
+          [
+            -2.475645775151191,
+            -0.5130579361670934,
+            1.6133089763793438
+          ],
+          [
+            2.972273466159921,
+            1.740008704166139,
+            0.2500024682368077
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.008818947519365346,
+            0.4571090322905641,
+            66.67247643976903
+          ],
+          [
+            -1.9966677838237308,
+            1.5652034187991208,
+            2.8441152378666863
+          ],
+          [
+            -0.4474448892752332,
+            -3.388141721851913,
+            1.6710931341752013
+          ],
+          [
+            -2.221705639447155,
+            -0.645385429333933,
+            1.9327083474180176
+          ],
+          [
+            -0.9408066513571369,
+            3.9088837202219913,
+            0.5296784057255204
+          ]
+        ]
+      },
+      {
+        "patch_index": 10,
+        "source_valid_pixels": 332,
+        "fit_valid_pixels_by_exposure": [
+          359,
+          356,
+          332
+        ],
+        "flux_only_chi2": 11015.456953066601,
+        "flux_centroid_chi2": 10133.69721703868,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            0.494228742273408,
+            0.14626777292794751,
+            62.60443492666728
+          ],
+          [
+            -1.893297554825424,
+            -0.8595629465372506,
+            2.227449484076153
+          ],
+          [
+            -1.7110272091543075,
+            1.3879617208380717,
+            2.854210247844506
+          ],
+          [
+            3.2894315529127667,
+            1.9803986233500717,
+            0.5278928272205093
+          ],
+          [
+            -1.9362205961095855,
+            4.98022958718792,
+            0.8290571358789135
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.494228742273408,
+            0.14626777292794751,
+            64.42412484047021
+          ],
+          [
+            -1.893297554825424,
+            -0.8595629465372506,
+            1.8792748164998399
+          ],
+          [
+            -1.7110272091543075,
+            1.3879617208380717,
+            2.167254789419001
+          ],
+          [
+            3.2894315529127667,
+            1.9803986233500717,
+            0.6777687366277411
+          ],
+          [
+            -1.9362205961095855,
+            4.98022958718792,
+            0.9370989373795674
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.466024403621261,
+            0.12958095255388938,
+            64.39831928162013
+          ],
+          [
+            -1.7664533032619196,
+            -0.9669157218617571,
+            1.9464361797693885
+          ],
+          [
+            -1.6004178721329332,
+            1.292657865866033,
+            2.3419857805144884
+          ],
+          [
+            3.6321608997307298,
+            3.336127682067706,
+            0.5177432845167179
+          ],
+          [
+            -1.9955363348019284,
+            5.0118489787824885,
+            0.9470951252657053
+          ]
+        ]
+      },
+      {
+        "patch_index": 11,
+        "source_valid_pixels": 344,
+        "fit_valid_pixels_by_exposure": [
+          357,
+          353,
+          344
+        ],
+        "flux_only_chi2": 44099.79594263617,
+        "flux_centroid_chi2": 44069.829582171384,
+        "flux_centroid_converged": true,
+        "reference_scene_xy_flux": [
+          [
+            0.7748608891650058,
+            0.5739980269579456,
+            1.9027041293883247
+          ],
+          [
+            -1.3283202718915827,
+            -1.1436203880672606,
+            1.718854905158647
+          ],
+          [
+            -5.999999999999999,
+            -5.908904500422536,
+            0.6282339471395086
+          ]
+        ],
+        "flux_only_scene_xy_flux": [
+          [
+            0.7748608891650058,
+            0.5739980269579456,
+            0.008596704483633063
+          ],
+          [
+            -1.3283202718915827,
+            -1.1436203880672606,
+            0.0
+          ],
+          [
+            -5.999999999999999,
+            -5.908904500422536,
+            0.5129905922420438
+          ]
+        ],
+        "flux_centroid_scene_xy_flux": [
+          [
+            0.750634656904223,
+            0.27693198007215697,
+            0.010473743719525403
+          ],
+          [
+            -5.821479503654688,
+            5.724152967945384,
+            7.459869380740366e-16
+          ],
+          [
+            -5.999999999999999,
+            -5.624103842456569,
+            0.5224862460462001
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -270,6 +270,10 @@ torchfits = ">=1.3.3"
 canfar = "*"
 vos = "*"
 
+# M92 injection writes native SCI, ERR, VAR_POISSON and DQ subsets in place.
+[feature.psf-injection.pypi-dependencies]
+torchfits = ">=1.4.0"
+
 # Test feature with comparison libraries
 [feature.test.dependencies]
 astropy = ">=5.0"
@@ -620,7 +624,7 @@ oracle = { features = ["prod", "test", "oracle"], solve-group = "oracle" }
 stilts = { features = ["prod", "test", "stilts"], solve-group = "stilts" }
 nway = { features = ["prod", "test", "nway"], solve-group = "nway" }
 default = { features = ["prod"], solve-group = "default" }
-test = { features = ["prod", "test"], solve-group = "default" }
+test = { features = ["prod", "test", "psf-injection"], solve-group = "default" }
 bench = { features = ["prod", "bench"], solve-group = "default" }
 sphere-bench = { features = ["prod", "bench", "sphere-bench"], solve-group = "default" }
 # Optional s2fft peer. JAX is not locked here; run `pixi run sht-bench-bootstrap`.

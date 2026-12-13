@@ -1,0 +1,220 @@
+{
+  "case": "synthetic-broadband-empirical-psf-v1",
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "ce01850670cd26cc4cf84dab546bdfbcc558e63cda89c7ff2046ed71706f5965",
+      "import_path": "/tmp/torchsky-piff-weak-lensing-20261205/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-piff-weak-lensing-20261205/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "bf7af76d84ac2110cd8ad7abcc43acf3d0c68e927a5e6e53391e36b727931909",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-zly47z7m/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "ce01850670cd26cc4cf84dab546bdfbcc558e63cda89c7ff2046ed71706f5965"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "implementation_sha256": "57f652d9004c11b778282a69eb74c234977814bdd1a7c624755f060f91893462",
+  "fixture_sha256": "9849ecd9980b13b868fae39635b0e9c5b419b03da49b4c6a2fbeb9faeb925636",
+  "protocol": {
+    "seed": 7093,
+    "wavelength_range_nm": [
+      500,
+      900
+    ],
+    "gaussian_training_passband_center_width_nm": [
+      [
+        555,
+        63
+      ],
+      [
+        700,
+        70
+      ],
+      [
+        845,
+        70
+      ]
+    ],
+    "gaussian_heldout_passband_center_width_nm": [
+      745,
+      88
+    ],
+    "quadrature_truth_fit_orders": [
+      28,
+      7
+    ],
+    "star_counts_train_reserved": [
+      72,
+      24
+    ],
+    "model_settings": {
+      "knot_shape": [
+        15,
+        15
+      ],
+      "oversampling": 2,
+      "hidden_features": 24
+    },
+    "steps": 260,
+    "crowded_search": {
+      "min_delta_chi2": 50.0,
+      "max_sources": 4,
+      "candidate_batch_size": 24,
+      "max_trial_seeds": 2,
+      "max_refinement_steps": 20,
+      "max_topology_steps": 1
+    },
+    "crowded_spectral_input": "Known common photon SED per scene, with source positions, fluxes and count inferred from pixels.",
+    "dithers_fit_heldout": [
+      [
+        -0.3,
+        0.35
+      ],
+      [
+        0.23,
+        -0.18
+      ],
+      [
+        0.48,
+        0.53
+      ]
+    ]
+  },
+  "scenes": [
+    {
+      "patch_xy_pix": [
+        20,
+        23
+      ],
+      "photon_slope": -4.0,
+      "separation_pix": 1.35
+    },
+    {
+      "patch_xy_pix": [
+        43,
+        40
+      ],
+      "photon_slope": 4.0,
+      "separation_pix": 1.65
+    }
+  ],
+  "results": {
+    "chromatic": {
+      "parameters": 5721,
+      "final_training_loss": 8.383601652894868e-07,
+      "reserved": {
+        "pixel_fraction_rmse": 0.001435774378478527,
+        "blue_pixel_fraction_rmse": 0.0014726128429174423,
+        "red_pixel_fraction_rmse": 0.0013979655923321843
+      },
+      "crowded": [
+        {
+          "matches": [
+            {
+              "truth_index": 0,
+              "detection_index": 0,
+              "centroid_error_pixels": 0.013410961301961904,
+              "fractional_flux_error": 0.012656177122201573
+            },
+            {
+              "truth_index": 1,
+              "detection_index": 1,
+              "centroid_error_pixels": 0.013622047323384071,
+              "fractional_flux_error": 0.03148869441105773
+            }
+          ],
+          "unmatched_detections": 0,
+          "unmatched_truth": 0,
+          "heldout_signal_rmse_e": 5.695946088212132,
+          "stop_reason": "topology_stable"
+        },
+        {
+          "matches": [
+            {
+              "truth_index": 0,
+              "detection_index": 0,
+              "centroid_error_pixels": 0.011988096495394278,
+              "fractional_flux_error": 0.01962314890391781
+            },
+            {
+              "truth_index": 1,
+              "detection_index": 1,
+              "centroid_error_pixels": 0.018341554395508636,
+              "fractional_flux_error": 0.026964330428685956
+            }
+          ],
+          "unmatched_detections": 0,
+          "unmatched_truth": 0,
+          "heldout_signal_rmse_e": 7.181144103349978,
+          "stop_reason": "topology_stable"
+        }
+      ]
+    },
+    "constant_condition": {
+      "parameters": 5721,
+      "final_training_loss": 5.696581411029911e-06,
+      "reserved": {
+        "pixel_fraction_rmse": 0.0025559281930327415,
+        "blue_pixel_fraction_rmse": 0.0022878707386553288,
+        "red_pixel_fraction_rmse": 0.002798425732180476
+      },
+      "crowded": [
+        {
+          "matches": [
+            {
+              "truth_index": 0,
+              "detection_index": 0,
+              "centroid_error_pixels": 0.08130603672111049,
+              "fractional_flux_error": -0.07308980002332088
+            },
+            {
+              "truth_index": 1,
+              "detection_index": 1,
+              "centroid_error_pixels": 0.04331103730233492,
+              "fractional_flux_error": 0.021347593649839736
+            }
+          ],
+          "unmatched_detections": 1,
+          "unmatched_truth": 0,
+          "heldout_signal_rmse_e": 8.817130914391551,
+          "stop_reason": "topology_stable"
+        },
+        {
+          "matches": [
+            {
+              "truth_index": 0,
+              "detection_index": 0,
+              "centroid_error_pixels": 0.21051163781868398,
+              "fractional_flux_error": -0.32244344682835824
+            },
+            {
+              "truth_index": 1,
+              "detection_index": 2,
+              "centroid_error_pixels": 0.2477393543215645,
+              "fractional_flux_error": -0.42821589543269234
+            }
+          ],
+          "unmatched_detections": 2,
+          "unmatched_truth": 0,
+          "heldout_signal_rmse_e": 7.5534304356735875,
+          "stop_reason": "topology_limit"
+        }
+      ]
+    }
+  }
+}

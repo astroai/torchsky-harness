@@ -1,0 +1,1046 @@
+{
+  "piff": {
+    "schema_version": 1,
+    "case": "extragalactic",
+    "input_sha256": "1613029f9b8460c222b391cd89fb088fc72cc989ba670c30185e14ee0ca9d1bd",
+    "split_sha256": "68cde28b1aede00bad84c7a76da90b383b58615ae5ca5569f573bf89cc8fae1d",
+    "protocol_sha256": "6337bf247b70a665892ef0c42937d51badb3a082847f0b14d7fd5d166d9a5dda",
+    "reference": {
+      "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261211_psf_galaxies/reference.json",
+      "sha256": "ffc21754cf6f49e7a37833c6406882be7ad455fe89d33a260f7c13f18cdfceab"
+    },
+    "subject": {
+      "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261211_psf_galaxies/torchsky.json",
+      "sha256": "66a331d1ee8d228863db9cd3e1b61cf92443d4d928ae09c7413257aa0be0c6af",
+      "tool": "torchsky",
+      "version": "0.6.0",
+      "source": "/private/tmp/torchsky-sbf.3xiTlg/venv/lib/python3.13/site-packages/torchsky/__init__.py"
+    },
+    "comparator": {
+      "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261211_psf_galaxies/piff.json",
+      "sha256": "99040526a1c664001d7f102d87f0b5da5903f99e0aa61422634399c87ffc1f77",
+      "tool": "piff",
+      "version": "1.7.0",
+      "source": "/private/tmp/torchsky-sbf.3xiTlg/venv/lib/python3.13/site-packages/piff/__init__.py"
+    },
+    "overall": {
+      "rows": 324,
+      "independent_blocks": 4,
+      "metrics": {
+        "flux_fractional_bias": {
+          "torchsky": 0.0004736713377167616,
+          "peer": -0.0006621738100805227,
+          "difference": 0.0011358451477972843,
+          "paired_cluster_jackknife_95": [
+            0.0010873223931950984,
+            0.0011843679023994702
+          ]
+        },
+        "flux_fractional_rmse": {
+          "torchsky": 0.0013647774594891758,
+          "peer": 0.0012165940873860761,
+          "difference": 0.00014818337210309972,
+          "paired_cluster_jackknife_95": [
+            1.2116802098016753e-05,
+            0.0002842499421081827
+          ]
+        },
+        "east_bias_mas": {
+          "torchsky": -0.13155187248311426,
+          "peer": -0.11008893864008115,
+          "difference": -0.021462933843033105,
+          "paired_cluster_jackknife_95": [
+            -0.2184051727304608,
+            0.1754793050443946
+          ]
+        },
+        "north_bias_mas": {
+          "torchsky": 0.0761692091073478,
+          "peer": -0.1986996419143205,
+          "difference": 0.2748688510216683,
+          "paired_cluster_jackknife_95": [
+            0.23432896189532823,
+            0.3154087401480084
+          ]
+        },
+        "centroid_rmse_mas": {
+          "torchsky": 0.7350945580530935,
+          "peer": 0.8052057549639529,
+          "difference": -0.07011119691085932,
+          "paired_cluster_jackknife_95": [
+            -0.14201791922386503,
+            0.001795525402146378
+          ]
+        },
+        "half_light_radius_fractional_bias": {
+          "torchsky": -3.569879370477783e-05,
+          "peer": -0.00269222952765032,
+          "difference": 0.002656530733945542,
+          "paired_cluster_jackknife_95": [
+            0.002368054832206953,
+            0.002945006635684131
+          ]
+        },
+        "half_light_radius_fractional_rmse": {
+          "torchsky": 0.0013303471169019213,
+          "peer": 0.003572334075352849,
+          "difference": -0.0022419869584509276,
+          "paired_cluster_jackknife_95": [
+            -0.002498732781666548,
+            -0.0019852411352353073
+          ]
+        },
+        "ellipticity_rmse": {
+          "torchsky": 0.002684661539790957,
+          "peer": 0.0034841629293704403,
+          "difference": -0.0007995013895794835,
+          "paired_cluster_jackknife_95": [
+            -0.0010436861153573687,
+            -0.0005553166638015982
+          ]
+        }
+      }
+    },
+    "strata": {
+      "compact": {
+        "rows": 160,
+        "independent_blocks": 4,
+        "metrics": {
+          "flux_fractional_bias": {
+            "torchsky": 0.00046347729065471965,
+            "peer": -0.0007896645197270288,
+            "difference": 0.0012531418103817484,
+            "paired_cluster_jackknife_95": [
+              0.0011377742406957342,
+              0.0013685093800677626
+            ]
+          },
+          "flux_fractional_rmse": {
+            "torchsky": 0.001333104535238058,
+            "peer": 0.0012090959926945298,
+            "difference": 0.00012400854254352822,
+            "paired_cluster_jackknife_95": [
+              4.4650011665572535e-06,
+              0.0002435520839204992
+            ]
+          },
+          "east_bias_mas": {
+            "torchsky": -0.1209014341227554,
+            "peer": -0.10202597849059214,
+            "difference": -0.018875455632163265,
+            "paired_cluster_jackknife_95": [
+              -0.2989230190190656,
+              0.2611721077547391
+            ]
+          },
+          "north_bias_mas": {
+            "torchsky": 0.04346875821054056,
+            "peer": -0.20747913870891854,
+            "difference": 0.2509478969194591,
+            "paired_cluster_jackknife_95": [
+              0.17097315156459364,
+              0.3309226422743246
+            ]
+          },
+          "centroid_rmse_mas": {
+            "torchsky": 0.6524259007342509,
+            "peer": 0.7583346487454815,
+            "difference": -0.10590874801123062,
+            "paired_cluster_jackknife_95": [
+              -0.2246183311296498,
+              0.012800835107188532
+            ]
+          },
+          "half_light_radius_fractional_bias": {
+            "torchsky": -3.857770111252453e-05,
+            "peer": -0.004182576981590641,
+            "difference": 0.004143999280478116,
+            "paired_cluster_jackknife_95": [
+              0.0038691028545090726,
+              0.004418895706447159
+            ]
+          },
+          "half_light_radius_fractional_rmse": {
+            "torchsky": 0.0014277724134166688,
+            "peer": 0.004764822266835632,
+            "difference": -0.003337049853418963,
+            "paired_cluster_jackknife_95": [
+              -0.003618255639768327,
+              -0.003055844067069599
+            ]
+          },
+          "ellipticity_rmse": {
+            "torchsky": 0.0029892524127156424,
+            "peer": 0.004259621666495513,
+            "difference": -0.0012703692537798707,
+            "paired_cluster_jackknife_95": [
+              -0.0017037378304529409,
+              -0.0008370006771068006
+            ]
+          }
+        }
+      },
+      "resolved": {
+        "rows": 164,
+        "independent_blocks": 4,
+        "metrics": {
+          "flux_fractional_bias": {
+            "torchsky": 0.000483616749484606,
+            "peer": -0.0005377926299375893,
+            "difference": 0.0010214093794221953,
+            "paired_cluster_jackknife_95": [
+              0.0009572770955332008,
+              0.0010855416633111898
+            ]
+          },
+          "flux_fractional_rmse": {
+            "torchsky": 0.001394985012188189,
+            "peer": 0.0012238650318987408,
+            "difference": 0.00017111998028944832,
+            "paired_cluster_jackknife_95": [
+              1.6286295145145072e-05,
+              0.00032595366543375153
+            ]
+          },
+          "east_bias_mas": {
+            "torchsky": -0.141942544054196,
+            "peer": -0.11795524122494848,
+            "difference": -0.023987302829247534,
+            "paired_cluster_jackknife_95": [
+              -0.15458156213553526,
+              0.1066069564770402
+            ]
+          },
+          "north_bias_mas": {
+            "torchsky": 0.10807208803106219,
+            "peer": -0.19013427918788353,
+            "difference": 0.2982063672189457,
+            "paired_cluster_jackknife_95": [
+              0.25627468419308874,
+              0.3401380502448027
+            ]
+          },
+          "centroid_rmse_mas": {
+            "torchsky": 0.8076328330474339,
+            "peer": 0.8484419487231029,
+            "difference": -0.04080911567566892,
+            "paired_cluster_jackknife_95": [
+              -0.13416759656028326,
+              0.05254936520894543
+            ]
+          },
+          "half_light_radius_fractional_bias": {
+            "torchsky": -3.289010355087853e-05,
+            "peer": -0.00123823201161098,
+            "difference": 0.0012053419080601015,
+            "paired_cluster_jackknife_95": [
+              0.0010330288960687395,
+              0.0013776549200514635
+            ]
+          },
+          "half_light_radius_fractional_rmse": {
+            "torchsky": 0.0012278708221049408,
+            "peer": 0.0017498848815013653,
+            "difference": -0.0005220140593964245,
+            "paired_cluster_jackknife_95": [
+              -0.0006324253091009927,
+              -0.0004116028096918564
+            ]
+          },
+          "ellipticity_rmse": {
+            "torchsky": 0.0023497525285618836,
+            "peer": 0.0025061661864738257,
+            "difference": -0.00015641365791194215,
+            "paired_cluster_jackknife_95": [
+              -0.00030826067428325334,
+              -4.566641540630986e-06
+            ]
+          }
+        }
+      }
+    }
+  },
+  "oracle": {
+    "schema_version": 1,
+    "case": "extragalactic",
+    "input_sha256": "1613029f9b8460c222b391cd89fb088fc72cc989ba670c30185e14ee0ca9d1bd",
+    "split_sha256": "68cde28b1aede00bad84c7a76da90b383b58615ae5ca5569f573bf89cc8fae1d",
+    "protocol_sha256": "6337bf247b70a665892ef0c42937d51badb3a082847f0b14d7fd5d166d9a5dda",
+    "reference": {
+      "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261211_psf_galaxies/reference.json",
+      "sha256": "ffc21754cf6f49e7a37833c6406882be7ad455fe89d33a260f7c13f18cdfceab"
+    },
+    "subject": {
+      "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261211_psf_galaxies/torchsky.json",
+      "sha256": "66a331d1ee8d228863db9cd3e1b61cf92443d4d928ae09c7413257aa0be0c6af",
+      "tool": "torchsky",
+      "version": "0.6.0",
+      "source": "/private/tmp/torchsky-sbf.3xiTlg/venv/lib/python3.13/site-packages/torchsky/__init__.py"
+    },
+    "comparator": {
+      "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261211_psf_galaxies/oracle.json",
+      "sha256": "47580760f79c8c6478f34296ad7ecd84d935e490413cd67d332ff79d55408bb7",
+      "tool": "oracle",
+      "version": "analytic-v1",
+      "source": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/bench_psf_galaxies.py"
+    },
+    "overall": {
+      "rows": 324,
+      "independent_blocks": 4,
+      "metrics": {
+        "flux_fractional_bias": {
+          "torchsky": 0.0004736713377167616,
+          "peer": -2.5028623827367057e-05,
+          "difference": 0.0004986999615441286,
+          "paired_cluster_jackknife_95": [
+            0.0003683518923957982,
+            0.0006290480306924591
+          ]
+        },
+        "flux_fractional_rmse": {
+          "torchsky": 0.0013647774594891758,
+          "peer": 0.0009535409465029472,
+          "difference": 0.00041123651298622863,
+          "paired_cluster_jackknife_95": [
+            0.0003686825591492649,
+            0.00045379046682319233
+          ]
+        },
+        "east_bias_mas": {
+          "torchsky": -0.13155187248311426,
+          "peer": -0.01792208362553455,
+          "difference": -0.11362978885757971,
+          "paired_cluster_jackknife_95": [
+            -0.26280044821397536,
+            0.035540870498815935
+          ]
+        },
+        "north_bias_mas": {
+          "torchsky": 0.0761692091073478,
+          "peer": -0.012314268934358231,
+          "difference": 0.08848347804170603,
+          "paired_cluster_jackknife_95": [
+            -0.006131027504976322,
+            0.18309798358838839
+          ]
+        },
+        "centroid_rmse_mas": {
+          "torchsky": 0.7350945580530935,
+          "peer": 0.5836793430586176,
+          "difference": 0.15141521499447597,
+          "paired_cluster_jackknife_95": [
+            0.10455657392308246,
+            0.19827385606586947
+          ]
+        },
+        "half_light_radius_fractional_bias": {
+          "torchsky": -3.569879370477783e-05,
+          "peer": -6.132803541262627e-05,
+          "difference": 2.5629241707848447e-05,
+          "paired_cluster_jackknife_95": [
+            -5.427141010950012e-05,
+            0.00010552989352519701
+          ]
+        },
+        "half_light_radius_fractional_rmse": {
+          "torchsky": 0.0013303471169019213,
+          "peer": 0.001127573520441758,
+          "difference": 0.00020277359646016322,
+          "paired_cluster_jackknife_95": [
+            0.00010719686398301573,
+            0.0002983503289373107
+          ]
+        },
+        "ellipticity_rmse": {
+          "torchsky": 0.002684661539790957,
+          "peer": 0.002538126404771506,
+          "difference": 0.00014653513501945064,
+          "paired_cluster_jackknife_95": [
+            8.676329223642467e-05,
+            0.0002063069778024766
+          ]
+        }
+      }
+    },
+    "strata": {
+      "compact": {
+        "rows": 160,
+        "independent_blocks": 4,
+        "metrics": {
+          "flux_fractional_bias": {
+            "torchsky": 0.00046347729065471965,
+            "peer": 1.2443515438199933e-05,
+            "difference": 0.0004510337752165197,
+            "paired_cluster_jackknife_95": [
+              0.00026866198524871997,
+              0.0006334055651843195
+            ]
+          },
+          "flux_fractional_rmse": {
+            "torchsky": 0.001333104535238058,
+            "peer": 0.0008215813865006208,
+            "difference": 0.0005115231487374371,
+            "paired_cluster_jackknife_95": [
+              0.0004704157838329129,
+              0.0005526305136419613
+            ]
+          },
+          "east_bias_mas": {
+            "torchsky": -0.1209014341227554,
+            "peer": -0.019899686954715546,
+            "difference": -0.10100174716803986,
+            "paired_cluster_jackknife_95": [
+              -0.3031208644690947,
+              0.10111737013301494
+            ]
+          },
+          "north_bias_mas": {
+            "torchsky": 0.04346875821054056,
+            "peer": -0.006051377651809661,
+            "difference": 0.04952013586235022,
+            "paired_cluster_jackknife_95": [
+              -0.05899187106443186,
+              0.1580321427891323
+            ]
+          },
+          "centroid_rmse_mas": {
+            "torchsky": 0.6524259007342509,
+            "peer": 0.4064876934519793,
+            "difference": 0.24593820728227156,
+            "paired_cluster_jackknife_95": [
+              0.15522586856619963,
+              0.3366505459983435
+            ]
+          },
+          "half_light_radius_fractional_bias": {
+            "torchsky": -3.857770111252453e-05,
+            "peer": -4.451906136632379e-05,
+            "difference": 5.941360253799261e-06,
+            "paired_cluster_jackknife_95": [
+              -0.00012305544183924746,
+              0.00013493816234684598
+            ]
+          },
+          "half_light_radius_fractional_rmse": {
+            "torchsky": 0.0014277724134166688,
+            "peer": 0.0011035100668344137,
+            "difference": 0.00032426234658225516,
+            "paired_cluster_jackknife_95": [
+              0.00020418593533599736,
+              0.00044433875782851296
+            ]
+          },
+          "ellipticity_rmse": {
+            "torchsky": 0.0029892524127156424,
+            "peer": 0.0027598367610140845,
+            "difference": 0.0002294156517015579,
+            "paired_cluster_jackknife_95": [
+              0.0001445173926265756,
+              0.0003143139107765402
+            ]
+          }
+        }
+      },
+      "resolved": {
+        "rows": 164,
+        "independent_blocks": 4,
+        "metrics": {
+          "flux_fractional_bias": {
+            "torchsky": 0.000483616749484606,
+            "peer": -6.158680847670072e-05,
+            "difference": 0.0005452035579613068,
+            "paired_cluster_jackknife_95": [
+              0.00046472795099189175,
+              0.0006256791649307218
+            ]
+          },
+          "flux_fractional_rmse": {
+            "torchsky": 0.001394985012188189,
+            "peer": 0.0010666636871802238,
+            "difference": 0.0003283213250079653,
+            "paired_cluster_jackknife_95": [
+              0.00023504652651189621,
+              0.00042159612350403447
+            ]
+          },
+          "east_bias_mas": {
+            "torchsky": -0.141942544054196,
+            "peer": -0.015992714523894558,
+            "difference": -0.12594982953030145,
+            "paired_cluster_jackknife_95": [
+              -0.22985863927253375,
+              -0.022041019788069174
+            ]
+          },
+          "north_bias_mas": {
+            "torchsky": 0.10807208803106219,
+            "peer": -0.018424406770990984,
+            "difference": 0.12649649480205316,
+            "paired_cluster_jackknife_95": [
+              0.0445253645240237,
+              0.20846762508008262
+            ]
+          },
+          "centroid_rmse_mas": {
+            "torchsky": 0.8076328330474339,
+            "peer": 0.7154380854646122,
+            "difference": 0.09219474758282176,
+            "paired_cluster_jackknife_95": [
+              0.07107722833098466,
+              0.11331226683465885
+            ]
+          },
+          "half_light_radius_fractional_bias": {
+            "torchsky": -3.289010355087853e-05,
+            "peer": -7.77270344821897e-05,
+            "difference": 4.483693093131117e-05,
+            "paired_cluster_jackknife_95": [
+              -3.2392495956194e-05,
+              0.00012206635781881633
+            ]
+          },
+          "half_light_radius_fractional_rmse": {
+            "torchsky": 0.0012278708221049408,
+            "peer": 0.0011505651512691939,
+            "difference": 7.730567083574693e-05,
+            "paired_cluster_jackknife_95": [
+              6.48956288736279e-07,
+              0.00015396238538275758
+            ]
+          },
+          "ellipticity_rmse": {
+            "torchsky": 0.0023497525285618836,
+            "peer": 0.002301330365386651,
+            "difference": 4.842216317523266e-05,
+            "paired_cluster_jackknife_95": [
+              -1.2246297302155412e-05,
+              0.00010909062365262073
+            ]
+          }
+        }
+      }
+    }
+  },
+  "psfex": {
+    "schema_version": 1,
+    "case": "extragalactic",
+    "input_sha256": "1613029f9b8460c222b391cd89fb088fc72cc989ba670c30185e14ee0ca9d1bd",
+    "split_sha256": "68cde28b1aede00bad84c7a76da90b383b58615ae5ca5569f573bf89cc8fae1d",
+    "protocol_sha256": "6337bf247b70a665892ef0c42937d51badb3a082847f0b14d7fd5d166d9a5dda",
+    "reference": {
+      "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261211_psf_galaxies/reference.json",
+      "sha256": "ffc21754cf6f49e7a37833c6406882be7ad455fe89d33a260f7c13f18cdfceab"
+    },
+    "subject": {
+      "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261211_psf_galaxies/torchsky.json",
+      "sha256": "66a331d1ee8d228863db9cd3e1b61cf92443d4d928ae09c7413257aa0be0c6af",
+      "tool": "torchsky",
+      "version": "0.6.0",
+      "source": "/private/tmp/torchsky-sbf.3xiTlg/venv/lib/python3.13/site-packages/torchsky/__init__.py"
+    },
+    "comparator": {
+      "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261211_psf_galaxies/psfex.json",
+      "sha256": "a375f02ead12f98005215e470c27eae4c66f87ac296d405c4ce1810aaaaf7757",
+      "tool": "psfex",
+      "version": "PSFEx version 3.24.2 (2026-05-16)",
+      "source": "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/psfex"
+    },
+    "overall": {
+      "rows": 324,
+      "independent_blocks": 4,
+      "metrics": {
+        "flux_fractional_bias": {
+          "torchsky": 0.0004736713377167616,
+          "peer": 0.000383408951876443,
+          "difference": 9.02623858403186e-05,
+          "paired_cluster_jackknife_95": [
+            7.6232460159313185e-06,
+            0.00017290152566470587
+          ]
+        },
+        "flux_fractional_rmse": {
+          "torchsky": 0.0013647774594891758,
+          "peer": 0.0011216242275858266,
+          "difference": 0.00024315323190334925,
+          "paired_cluster_jackknife_95": [
+            0.00021226345721922125,
+            0.0002740430065874772
+          ]
+        },
+        "east_bias_mas": {
+          "torchsky": -0.13155187248311426,
+          "peer": -0.10852373911751999,
+          "difference": -0.02302813336559427,
+          "paired_cluster_jackknife_95": [
+            -0.2745262482128734,
+            0.22846998148168485
+          ]
+        },
+        "north_bias_mas": {
+          "torchsky": 0.0761692091073478,
+          "peer": -0.1387381983041782,
+          "difference": 0.21490740741152597,
+          "paired_cluster_jackknife_95": [
+            0.1434314326418044,
+            0.28638338218124754
+          ]
+        },
+        "centroid_rmse_mas": {
+          "torchsky": 0.7350945580530935,
+          "peer": 0.7937637615542215,
+          "difference": -0.05866920350112792,
+          "paired_cluster_jackknife_95": [
+            -0.17550314698897418,
+            0.05816473998671835
+          ]
+        },
+        "half_light_radius_fractional_bias": {
+          "torchsky": -3.569879370477783e-05,
+          "peer": 0.002742944497612536,
+          "difference": -0.002778643291317314,
+          "paired_cluster_jackknife_95": [
+            -0.003080592068106618,
+            -0.00247669451452801
+          ]
+        },
+        "half_light_radius_fractional_rmse": {
+          "torchsky": 0.0013303471169019213,
+          "peer": 0.0036601490975283293,
+          "difference": -0.002329801980626408,
+          "paired_cluster_jackknife_95": [
+            -0.0026972140698745413,
+            -0.0019623898913782747
+          ]
+        },
+        "ellipticity_rmse": {
+          "torchsky": 0.002684661539790957,
+          "peer": 0.0034434745882264534,
+          "difference": -0.0007588130484354966,
+          "paired_cluster_jackknife_95": [
+            -0.0008932889304220201,
+            -0.0006243371664489731
+          ]
+        }
+      }
+    },
+    "strata": {
+      "compact": {
+        "rows": 160,
+        "independent_blocks": 4,
+        "metrics": {
+          "flux_fractional_bias": {
+            "torchsky": 0.00046347729065471965,
+            "peer": 0.0005189916226306136,
+            "difference": -5.551433197589398e-05,
+            "paired_cluster_jackknife_95": [
+              -0.0002220293189795209,
+              0.00011100065502773294
+            ]
+          },
+          "flux_fractional_rmse": {
+            "torchsky": 0.001333104535238058,
+            "peer": 0.0011133377004659787,
+            "difference": 0.0002197668347720793,
+            "paired_cluster_jackknife_95": [
+              0.00018492229097566545,
+              0.00025461137856849314
+            ]
+          },
+          "east_bias_mas": {
+            "torchsky": -0.1209014341227554,
+            "peer": -0.10523985133264413,
+            "difference": -0.015661582790111275,
+            "paired_cluster_jackknife_95": [
+              -0.3220420609475763,
+              0.2907188953673538
+            ]
+          },
+          "north_bias_mas": {
+            "torchsky": 0.04346875821054056,
+            "peer": -0.12236595394006758,
+            "difference": 0.16583471215060813,
+            "paired_cluster_jackknife_95": [
+              0.02759786888736454,
+              0.3040715554138517
+            ]
+          },
+          "centroid_rmse_mas": {
+            "torchsky": 0.6524259007342509,
+            "peer": 0.7312174916832748,
+            "difference": -0.07879159094902388,
+            "paired_cluster_jackknife_95": [
+              -0.25684931598824523,
+              0.0992661340901975
+            ]
+          },
+          "half_light_radius_fractional_bias": {
+            "torchsky": -3.857770111252453e-05,
+            "peer": 0.004339993177996427,
+            "difference": -0.0043785708791089515,
+            "paired_cluster_jackknife_95": [
+              -0.004777486342938406,
+              -0.003979655415279497
+            ]
+          },
+          "half_light_radius_fractional_rmse": {
+            "torchsky": 0.0014277724134166688,
+            "peer": 0.004901587551146503,
+            "difference": -0.0034738151377298344,
+            "paired_cluster_jackknife_95": [
+              -0.003906372032423939,
+              -0.0030412582430357294
+            ]
+          },
+          "ellipticity_rmse": {
+            "torchsky": 0.0029892524127156424,
+            "peer": 0.00417693820469908,
+            "difference": -0.0011876857919834371,
+            "paired_cluster_jackknife_95": [
+              -0.0014295405253757275,
+              -0.0009458310585911468
+            ]
+          }
+        }
+      },
+      "resolved": {
+        "rows": 164,
+        "independent_blocks": 4,
+        "metrics": {
+          "flux_fractional_bias": {
+            "torchsky": 0.000483616749484606,
+            "peer": 0.00025113317553091024,
+            "difference": 0.00023248357395369579,
+            "paired_cluster_jackknife_95": [
+              0.00021052362029245334,
+              0.00025444352761493826
+            ]
+          },
+          "flux_fractional_rmse": {
+            "torchsky": 0.001394985012188189,
+            "peer": 0.001129650065926448,
+            "difference": 0.00026533494626174116,
+            "paired_cluster_jackknife_95": [
+              0.00017563274119786705,
+              0.00035503715132561523
+            ]
+          },
+          "east_bias_mas": {
+            "torchsky": -0.141942544054196,
+            "peer": -0.11172753207837442,
+            "difference": -0.03021501197582159,
+            "paired_cluster_jackknife_95": [
+              -0.22951005536481,
+              0.1690800314131668
+            ]
+          },
+          "north_bias_mas": {
+            "torchsky": 0.10807208803106219,
+            "peer": -0.1547111196350177,
+            "difference": 0.2627832076660799,
+            "paired_cluster_jackknife_95": [
+              0.24247743984668912,
+              0.28308897548547063
+            ]
+          },
+          "centroid_rmse_mas": {
+            "torchsky": 0.8076328330474339,
+            "peer": 0.8503625171848345,
+            "difference": -0.042729684137400525,
+            "paired_cluster_jackknife_95": [
+              -0.14790670580868812,
+              0.062447337533887065
+            ]
+          },
+          "half_light_radius_fractional_bias": {
+            "torchsky": -3.289010355087853e-05,
+            "peer": 0.0011848482240672767,
+            "difference": -0.0012177383276181552,
+            "paired_cluster_jackknife_95": [
+              -0.0013143799329146898,
+              -0.0011210967223216205
+            ]
+          },
+          "half_light_radius_fractional_rmse": {
+            "torchsky": 0.0012278708221049408,
+            "peer": 0.0017398456887347002,
+            "difference": -0.0005119748666297594,
+            "paired_cluster_jackknife_95": [
+              -0.0006613901510303284,
+              -0.0003625595822291904
+            ]
+          },
+          "ellipticity_rmse": {
+            "torchsky": 0.0023497525285618836,
+            "peer": 0.0025307204497479847,
+            "difference": -0.00018096792118610112,
+            "paired_cluster_jackknife_95": [
+              -0.0002171561334088129,
+              -0.00014477970896338934
+            ]
+          }
+        }
+      }
+    }
+  },
+  "sourcextractorpp": {
+    "schema_version": 1,
+    "case": "extragalactic",
+    "input_sha256": "1613029f9b8460c222b391cd89fb088fc72cc989ba670c30185e14ee0ca9d1bd",
+    "split_sha256": "68cde28b1aede00bad84c7a76da90b383b58615ae5ca5569f573bf89cc8fae1d",
+    "protocol_sha256": "6337bf247b70a665892ef0c42937d51badb3a082847f0b14d7fd5d166d9a5dda",
+    "reference": {
+      "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261211_psf_galaxies/reference.json",
+      "sha256": "ffc21754cf6f49e7a37833c6406882be7ad455fe89d33a260f7c13f18cdfceab"
+    },
+    "subject": {
+      "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261211_psf_galaxies/torchsky.json",
+      "sha256": "66a331d1ee8d228863db9cd3e1b61cf92443d4d928ae09c7413257aa0be0c6af",
+      "tool": "torchsky",
+      "version": "0.6.0",
+      "source": "/private/tmp/torchsky-sbf.3xiTlg/venv/lib/python3.13/site-packages/torchsky/__init__.py"
+    },
+    "comparator": {
+      "path": "/Users/fabbros/src/astroai/torchsky-harness/benchmarks/scorecards/20261211_psf_galaxies/sourcextractorpp.json",
+      "sha256": "f8f4c5283dafd241f7fb062305a9ad5a0cffd1824cd17ce90e20fda22eb30dad",
+      "tool": "sourcextractorpp",
+      "version": "SourceXtractorPlusPlus 1.1.0",
+      "source": "/private/tmp/torchsky-galaxy.0eF1em/sx-cache/cached-envs-v0/f6ef5315c2a8916e/bin/sourcextractor++"
+    },
+    "overall": {
+      "rows": 324,
+      "independent_blocks": 4,
+      "metrics": {
+        "flux_fractional_bias": {
+          "torchsky": 0.0004736713377167616,
+          "peer": -0.000640801275195708,
+          "difference": 0.0011144726129124695,
+          "paired_cluster_jackknife_95": [
+            0.001012078147162723,
+            0.001216867078662216
+          ]
+        },
+        "flux_fractional_rmse": {
+          "torchsky": 0.0013647774594891758,
+          "peer": 0.0011693016608184672,
+          "difference": 0.00019547579867070864,
+          "paired_cluster_jackknife_95": [
+            0.00014037100036150372,
+            0.00025058059697991356
+          ]
+        },
+        "east_bias_mas": {
+          "torchsky": -0.13155187248311426,
+          "peer": -0.04095465886980313,
+          "difference": -0.09059721361331113,
+          "paired_cluster_jackknife_95": [
+            -0.3437920196780513,
+            0.16259759245142902
+          ]
+        },
+        "north_bias_mas": {
+          "torchsky": 0.0761692091073478,
+          "peer": -0.14171207850710432,
+          "difference": 0.21788128761445213,
+          "paired_cluster_jackknife_95": [
+            0.14453039924372507,
+            0.2912321759851792
+          ]
+        },
+        "centroid_rmse_mas": {
+          "torchsky": 0.7350945580530935,
+          "peer": 1.4774912760582752,
+          "difference": -0.7423967180051817,
+          "paired_cluster_jackknife_95": [
+            -0.8230026442274976,
+            -0.6617907917828658
+          ]
+        },
+        "half_light_radius_fractional_bias": {
+          "torchsky": -3.569879370477783e-05,
+          "peer": -0.007428853215143322,
+          "difference": 0.007393154421438544,
+          "paired_cluster_jackknife_95": [
+            0.0068876269857860335,
+            0.007898681857091054
+          ]
+        },
+        "half_light_radius_fractional_rmse": {
+          "torchsky": 0.0013303471169019213,
+          "peer": 0.010309272569871209,
+          "difference": -0.008978925452969288,
+          "paired_cluster_jackknife_95": [
+            -0.009617428598388711,
+            -0.008340422307549864
+          ]
+        },
+        "ellipticity_rmse": {
+          "torchsky": 0.002684661539790957,
+          "peer": 0.009663960165614945,
+          "difference": -0.006979298625823988,
+          "paired_cluster_jackknife_95": [
+            -0.007426049754937607,
+            -0.0065325474967103695
+          ]
+        }
+      }
+    },
+    "strata": {
+      "compact": {
+        "rows": 160,
+        "independent_blocks": 4,
+        "metrics": {
+          "flux_fractional_bias": {
+            "torchsky": 0.00046347729065471965,
+            "peer": -0.0006540474072217418,
+            "difference": 0.0011175246978764614,
+            "paired_cluster_jackknife_95": [
+              0.0009220618015206539,
+              0.001312987594232269
+            ]
+          },
+          "flux_fractional_rmse": {
+            "torchsky": 0.001333104535238058,
+            "peer": 0.0011152552273257013,
+            "difference": 0.00021784930791235663,
+            "paired_cluster_jackknife_95": [
+              0.00016260994957432488,
+              0.00027308866625038835
+            ]
+          },
+          "east_bias_mas": {
+            "torchsky": -0.1209014341227554,
+            "peer": -0.12093175998931471,
+            "difference": 3.0325866559308134e-05,
+            "paired_cluster_jackknife_95": [
+              -0.29737676236285815,
+              0.2974374140959768
+            ]
+          },
+          "north_bias_mas": {
+            "torchsky": 0.04346875821054056,
+            "peer": -0.11631205146620927,
+            "difference": 0.15978080967674982,
+            "paired_cluster_jackknife_95": [
+              0.060867018991370384,
+              0.25869460036212927
+            ]
+          },
+          "centroid_rmse_mas": {
+            "torchsky": 0.6524259007342509,
+            "peer": 1.1340684182812475,
+            "difference": -0.4816425175469966,
+            "paired_cluster_jackknife_95": [
+              -0.578648759811975,
+              -0.38463627528201816
+            ]
+          },
+          "half_light_radius_fractional_bias": {
+            "torchsky": -3.857770111252453e-05,
+            "peer": -0.012019782354002147,
+            "difference": 0.011981204652889621,
+            "paired_cluster_jackknife_95": [
+              0.011283366571094149,
+              0.012679042734685094
+            ]
+          },
+          "half_light_radius_fractional_rmse": {
+            "torchsky": 0.0014277724134166688,
+            "peer": 0.014291189622865115,
+            "difference": -0.012863417209448447,
+            "paired_cluster_jackknife_95": [
+              -0.013616839318509311,
+              -0.012109995100387582
+            ]
+          },
+          "ellipticity_rmse": {
+            "torchsky": 0.0029892524127156424,
+            "peer": 0.013472723933875717,
+            "difference": -0.010483471521160075,
+            "paired_cluster_jackknife_95": [
+              -0.01118744271493732,
+              -0.00977950032738283
+            ]
+          }
+        }
+      },
+      "resolved": {
+        "rows": 164,
+        "independent_blocks": 4,
+        "metrics": {
+          "flux_fractional_bias": {
+            "torchsky": 0.000483616749484606,
+            "peer": -0.0006278782195605532,
+            "difference": 0.0011114949690451592,
+            "paired_cluster_jackknife_95": [
+              0.001087450577396466,
+              0.0011355393606938525
+            ]
+          },
+          "flux_fractional_rmse": {
+            "torchsky": 0.001394985012188189,
+            "peer": 0.0012197241532444828,
+            "difference": 0.0001752608589437063,
+            "paired_cluster_jackknife_95": [
+              8.010825808319723e-05,
+              0.0002704134598042154
+            ]
+          },
+          "east_bias_mas": {
+            "torchsky": -0.141942544054196,
+            "peer": 0.03707178124679358,
+            "difference": -0.1790143253009896,
+            "paired_cluster_jackknife_95": [
+              -0.3956741313284967,
+              0.03764548072651755
+            ]
+          },
+          "north_bias_mas": {
+            "torchsky": 0.10807208803106219,
+            "peer": -0.1664925926933434,
+            "difference": 0.2745646807244056,
+            "paired_cluster_jackknife_95": [
+              0.20510408725151721,
+              0.344025274197294
+            ]
+          },
+          "centroid_rmse_mas": {
+            "torchsky": 0.8076328330474339,
+            "peer": 1.7487066373457187,
+            "difference": -0.9410738042982848,
+            "paired_cluster_jackknife_95": [
+              -1.0887747997383292,
+              -0.7933728088582402
+            ]
+          },
+          "half_light_radius_fractional_bias": {
+            "torchsky": -3.289010355087853e-05,
+            "peer": -0.0029498979577200746,
+            "difference": 0.002917007854169196,
+            "paired_cluster_jackknife_95": [
+              0.002784946116581133,
+              0.003049069591757259
+            ]
+          },
+          "half_light_radius_fractional_rmse": {
+            "torchsky": 0.0012278708221049408,
+            "peer": 0.003273117187488405,
+            "difference": -0.002045246365383464,
+            "paired_cluster_jackknife_95": [
+              -0.002228873729576261,
+              -0.0018616190011906673
+            ]
+          },
+          "ellipticity_rmse": {
+            "torchsky": 0.0023497525285618836,
+            "peer": 0.002723836089553351,
+            "difference": -0.00037408356099146757,
+            "paired_cluster_jackknife_95": [
+              -0.0004469004007261417,
+              -0.00030126672125679345
+            ]
+          }
+        }
+      }
+    }
+  }
+}

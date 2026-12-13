@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "case": "weak_lensing",
+  "input_sha256": "3dc1a3e83e5776e42d2dfac4f07254a00b1cc3aefb73bfbb6397c9890e3fb459",
+  "split_sha256": "85ccee7cf0827c7f1c764e7854a7ddba09a5ebd3a5d8a1b6c6c0c979eb864108",
+  "protocol_sha256": "b988876216e46b1d6adc615d10fe2496113d18bab32dff619b937126d76d30de",
+  "reference": {
+    "path": "/private/tmp/torchsky-wavediff-staged/seed-63351/reference.json",
+    "sha256": "9bb304ba6d49e146ac1ffea4d066b98d68fff448860baafc95688274e73f9457"
+  },
+  "subject": {
+    "path": "/private/tmp/torchsky-wavediff-staged/seed-63351/torchsky_wavefront_shear.json",
+    "sha256": "01ddb4f7bc4c42a58aab5f761f8b72fab1d38087e06225465cdad8ae53c7b49b",
+    "tool": "torchsky",
+    "version": "0.6.0",
+    "source": "/private/tmp/torchsky-psf-20261210-subject/lib/python3.13/site-packages/torchsky/__init__.py"
+  },
+  "comparator": {
+    "path": "/private/tmp/torchsky-wavediff-staged/seed-63351/wavediff_shear.json",
+    "sha256": "7748cae46f1a4cda1fbe67e35a5d12327576aebd7bca9464ae6af902757188ef",
+    "tool": "wavediff",
+    "version": "3.2.0",
+    "source": "/private/tmp/torchsky-wavediff-run/.pixi/envs/default/lib/python3.11/site-packages/wf_psf/__init__.py"
+  },
+  "overall": {
+    "rows": 420,
+    "independent_blocks": 42,
+    "metrics": {
+      "m1": {
+        "torchsky": -0.10305022456178592,
+        "peer": -0.10246863093522496,
+        "difference": -0.0005815936265609611,
+        "paired_cluster_jackknife_95": [
+          -0.0009966238720629295,
+          -0.0001665633810589928
+        ]
+      },
+      "m2": {
+        "torchsky": -0.19217364981692053,
+        "peer": -0.1921639461041713,
+        "difference": -9.70371274922055e-06,
+        "paired_cluster_jackknife_95": [
+          -0.00046390868215282703,
+          0.00044450125665438593
+        ]
+      },
+      "c1": {
+        "torchsky": 0.011204870249734584,
+        "peer": 0.012202536133722281,
+        "difference": -0.0009976658839876973,
+        "paired_cluster_jackknife_95": [
+          -0.001140758985222602,
+          -0.0008545727827527925
+        ]
+      },
+      "c2": {
+        "torchsky": 0.015865328629055556,
+        "peer": 0.01707030507526876,
+        "difference": -0.0012049764462132052,
+        "paired_cluster_jackknife_95": [
+          -0.001595655587628586,
+          -0.0008142973047978244
+        ]
+      },
+      "g1_to_g2": {
+        "torchsky": 0.02155394345451558,
+        "peer": 0.021999387379892373,
+        "difference": -0.0004454439253767928,
+        "paired_cluster_jackknife_95": [
+          -0.0005416344475468889,
+          -0.00034925340320669665
+        ]
+      },
+      "g2_to_g1": {
+        "torchsky": 0.02152113383481234,
+        "peer": 0.02193044878405343,
+        "difference": -0.0004093149492410929,
+        "paired_cluster_jackknife_95": [
+          -0.0005255578000440794,
+          -0.0002930720984381063
+        ]
+      }
+    }
+  },
+  "strata": {
+    "blue_noiseless": {
+      "rows": 105,
+      "independent_blocks": 21,
+      "metrics": {
+        "m1": {
+          "torchsky": -0.1228565212052638,
+          "peer": -0.12289317168608549,
+          "difference": 3.6650480821687204e-05,
+          "paired_cluster_jackknife_95": [
+            -0.00048089014984806287,
+            0.0005541911114914373
+          ]
+        },
+        "m2": {
+          "torchsky": -0.20393463898290476,
+          "peer": -0.2044602522601895,
+          "difference": 0.0005256132772847311,
+          "paired_cluster_jackknife_95": [
+            -9.108436325246203e-05,
+            0.001142310917821924
+          ]
+        },
+        "c1": {
+          "torchsky": 0.013787761374539874,
+          "peer": 0.015045400836556541,
+          "difference": -0.0012576394620166676,
+          "paired_cluster_jackknife_95": [
+            -0.0014166062603335938,
+            -0.0010986726636997414
+          ]
+        },
+        "c2": {
+          "torchsky": 0.01639068697542415,
+          "peer": 0.018175438459057676,
+          "difference": -0.0017847514836335267,
+          "paired_cluster_jackknife_95": [
+            -0.002311050570633732,
+            -0.0012584523966333214
+          ]
+        },
+        "g1_to_g2": {
+          "torchsky": 0.024523556611689812,
+          "peer": 0.024934046957331216,
+          "difference": -0.00041049034564140385,
+          "paired_cluster_jackknife_95": [
+            -0.000496464064958531,
+            -0.0003245166263242767
+          ]
+        },
+        "g2_to_g1": {
+          "torchsky": 0.02442235980109896,
+          "peer": 0.024856322918402105,
+          "difference": -0.0004339631173031454,
+          "paired_cluster_jackknife_95": [
+            -0.0005777401717154099,
+            -0.0002901860628908809
+          ]
+        }
+      }
+    },
+    "blue_sky_noise": {
+      "rows": 105,
+      "independent_blocks": 21,
+      "metrics": {
+        "m1": {
+          "torchsky": -0.11762492777245281,
+          "peer": -0.1174206010076243,
+          "difference": -0.00020432676482851075,
+          "paired_cluster_jackknife_95": [
+            -0.0008016406474503858,
+            0.0003929871177933643
+          ]
+        },
+        "m2": {
+          "torchsky": -0.19967127323867262,
+          "peer": -0.20006722836997126,
+          "difference": 0.000395955131298642,
+          "paired_cluster_jackknife_95": [
+            -0.0004425787924233636,
+            0.0012344890550206476
+          ]
+        },
+        "c1": {
+          "torchsky": 0.01726665811856322,
+          "peer": 0.01850907012457559,
+          "difference": -0.0012424120060123695,
+          "paired_cluster_jackknife_95": [
+            -0.0014076838418048264,
+            -0.0010771401702199125
+          ]
+        },
+        "c2": {
+          "torchsky": 0.020638968082607588,
+          "peer": 0.022370428663447153,
+          "difference": -0.0017314605808395646,
+          "paired_cluster_jackknife_95": [
+            -0.0022620333746643977,
+            -0.0012008877870147315
+          ]
+        },
+        "g1_to_g2": {
+          "torchsky": 0.026021540527472995,
+          "peer": 0.02647565718464211,
+          "difference": -0.0004541166571691152,
+          "paired_cluster_jackknife_95": [
+            -0.0006584016489578483,
+            -0.00024983166538038214
+          ]
+        },
+        "g2_to_g1": {
+          "torchsky": 0.02580946157835668,
+          "peer": 0.0262400030622345,
+          "difference": -0.0004305414838778193,
+          "paired_cluster_jackknife_95": [
+            -0.000686283166781334,
+            -0.00017479980097430474
+          ]
+        }
+      }
+    },
+    "red_noiseless": {
+      "rows": 105,
+      "independent_blocks": 21,
+      "metrics": {
+        "m1": {
+          "torchsky": -0.0803387426080393,
+          "peer": -0.0791796104141198,
+          "difference": -0.0011591321939194987,
+          "paired_cluster_jackknife_95": [
+            -0.0017392730062215046,
+            -0.000578991381617493
+          ]
+        },
+        "m2": {
+          "torchsky": -0.17468342806480885,
+          "peer": -0.1741653863784931,
+          "difference": -0.0005180416863157511,
+          "paired_cluster_jackknife_95": [
+            -0.0011127428254868415,
+            7.665945285533935e-05
+          ]
+        },
+        "c1": {
+          "torchsky": 0.0049147263972806055,
+          "peer": 0.005666952234961029,
+          "difference": -0.0007522258376804238,
+          "paired_cluster_jackknife_95": [
+            -0.0009330513558253304,
+            -0.0005714003195355171
+          ]
+        },
+        "c2": {
+          "torchsky": 0.011567555656833187,
+          "peer": 0.012256474873174703,
+          "difference": -0.0006889192163415155,
+          "paired_cluster_jackknife_95": [
+            -0.0011701324869782855,
+            -0.00020770594570474556
+          ]
+        },
+        "g1_to_g2": {
+          "torchsky": 0.01810705373099706,
+          "peer": 0.018621695523008117,
+          "difference": -0.0005146417920110571,
+          "paired_cluster_jackknife_95": [
+            -0.0006286236089297905,
+            -0.00040065997509232377
+          ]
+        },
+        "g2_to_g1": {
+          "torchsky": 0.017846153272375764,
+          "peer": 0.01828071805522723,
+          "difference": -0.0004345647828514661,
+          "paired_cluster_jackknife_95": [
+            -0.0005564962729862411,
+            -0.00031263329271669104
+          ]
+        }
+      }
+    },
+    "red_sky_noise": {
+      "rows": 105,
+      "independent_blocks": 21,
+      "metrics": {
+        "m1": {
+          "torchsky": -0.09138070666138809,
+          "peer": -0.09038114063307134,
+          "difference": -0.0009995660283167451,
+          "paired_cluster_jackknife_95": [
+            -0.001562787491199399,
+            -0.0004363445654340912
+          ]
+        },
+        "m2": {
+          "torchsky": -0.19040525898129612,
+          "peer": -0.18996291740803173,
+          "difference": -0.00044234157326439316,
+          "paired_cluster_jackknife_95": [
+            -0.0009685570559068947,
+            8.387390937810834e-05
+          ]
+        },
+        "c1": {
+          "torchsky": 0.008850335108554614,
+          "peer": 0.009588721338795934,
+          "difference": -0.0007383862302413197,
+          "paired_cluster_jackknife_95": [
+            -0.0009288487516193604,
+            -0.0005479237088632789
+          ]
+        },
+        "c2": {
+          "torchsky": 0.014864103801357262,
+          "peer": 0.015478878305395481,
+          "difference": -0.0006147745040382194,
+          "paired_cluster_jackknife_95": [
+            -0.001096659547740035,
+            -0.00013288946033640362
+          ]
+        },
+        "g1_to_g2": {
+          "torchsky": 0.017563622947902455,
+          "peer": 0.017966149854588036,
+          "difference": -0.00040252690668558105,
+          "paired_cluster_jackknife_95": [
+            -0.0006212379809273586,
+            -0.00018381583244380355
+          ]
+        },
+        "g2_to_g1": {
+          "torchsky": 0.01800656068741797,
+          "peer": 0.01834475110034982,
+          "difference": -0.00033819041293185054,
+          "paired_cluster_jackknife_95": [
+            -0.0005268386023638382,
+            -0.00014954222349986278
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,756 @@
+{
+  "scope": "Native M92 F277W pixel prediction within one nominal visit in the frozen inner-detector footprint",
+  "footprint": {
+    "box": {
+      "ra": 259.293816442285,
+      "dec": 43.1375374185785,
+      "size_arcsec": 20.48
+    },
+    "boundary_radec_min_deg": [
+      259.28991823706536,
+      43.134692907984146
+    ],
+    "boundary_radec_max_deg": [
+      259.2977146475046,
+      43.14038186302059
+    ],
+    "first_dither_center_xy_zero_based": [
+      224,
+      992
+    ],
+    "distance_from_nominal_target_arcsec": 36.85167030301126,
+    "minimum_crop_detector_edge_clearance_px": 16,
+    "selection": "Use only SCI celestial WCS geometry. In the first nominal NRCBLONG dither, round the nominal target detector y to the nearest pixel, then try x = 32, 64, ... inward from the detector edge. Select the first centre for which all three exposures contain the 20.48 arcsec east/north TAN square, sampled at 129 positions per edge, and each guarded cutout leaves at least 16 pixels before the detector boundary."
+  },
+  "ingestion_sha256": "50ec202a799ce72c99258f1f34c22cee75465939914677c5214a9c0db3d51321",
+  "manifest_sha256": "a8fab871ffa630904fcfe1dd84cfd272381348d1f01589d520d9b91daf071016",
+  "source_sha256": {
+    "bench_psf_m92_native.py": "c8f34ad28aef33b1a61954c235d2c7d26693e05603e104540bcc8c505d2e3d6e",
+    "bench_psf_lmc_photutils.py": "156a3be663759bb68e3ad55e7696db76047b46c0a62cacf92f92960f24c8b710",
+    "bench_psf_lmc_spatial.py": "7bec8441a60ddb96a27375a632465d9bab6d2fabb93384547c10ad96570ff36d",
+    "smoke_psf_lmc_dithers.py": "1cdd6c5b3cdfb89e05ca12114b55f564d5bddbd8ae846811501132568e09ed7a",
+    "stage_psf_lmc_native.py": "d36f4aea5872fd36f7b878c4c94ca1703a7ac6c4a0348ad2c83adad0d95042d6",
+    "stage_psf_m92_native.py": "1cd7a3afea7642d28af69f5707d7aaa1911fea03e4b6939a9fc2a1896d45ac39"
+  },
+  "dithers": [
+    "mast:JWST/product/jw01334001001_02101_00001_nrcblong_cal.fits",
+    "mast:JWST/product/jw01334001001_02101_00002_nrcblong_cal.fits",
+    "mast:JWST/product/jw01334001001_02101_00004_nrcblong_cal.fits"
+  ],
+  "training": [
+    "mast:JWST/product/jw01334001001_02101_00001_nrcblong_cal.fits",
+    "mast:JWST/product/jw01334001001_02101_00002_nrcblong_cal.fits"
+  ],
+  "reserved": "mast:JWST/product/jw01334001001_02101_00004_nrcblong_cal.fits",
+  "held_background_convention": "Fit one constant per method using valid pixels farther than 7.5 px from the patch centre. Score the valid interior on the reserved dither.",
+  "patches": [
+    {
+      "patch_index": 0,
+      "first_dither_cutout_xy": [
+        198,
+        243
+      ],
+      "patch_center_radec_deg": [
+        259.29424456206533,
+        43.13662772298695
+      ],
+      "wcs_affine_validation_max_px": [
+        9.321752258983906e-10,
+        2.804215199603277e-06,
+        3.551544011770602e-06
+      ],
+      "regions_by_dither": [
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            223,
+            1037,
+            242,
+            1056
+          ],
+          "native_center_xy_zero_based": [
+            232.00000000085018,
+            1045.9999999999668
+          ],
+          "valid_pixels": 240
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            225,
+            1046,
+            244,
+            1065
+          ],
+          "native_center_xy_zero_based": [
+            233.9674191690438,
+            1054.728490989898
+          ],
+          "valid_pixels": 215
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            234,
+            1043,
+            253,
+            1062
+          ],
+          "native_center_xy_zero_based": [
+            242.7661972546964,
+            1051.7631385256182
+          ],
+          "valid_pixels": 242
+        }
+      ],
+      "reserved_score_pixels": 126,
+      "reserved_background_pixels": 116
+    },
+    {
+      "patch_index": 1,
+      "first_dither_cutout_xy": [
+        246,
+        40
+      ],
+      "patch_center_radec_deg": [
+        259.294485743383,
+        43.140297813552436
+      ],
+      "wcs_affine_validation_max_px": [
+        1.6189289908652427e-09,
+        2.766104600482322e-06,
+        3.6057450074622466e-06
+      ],
+      "regions_by_dither": [
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            271,
+            834,
+            290,
+            853
+          ],
+          "native_center_xy_zero_based": [
+            279.9999999997803,
+            842.9999999996827
+          ],
+          "valid_pixels": 240
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            273,
+            843,
+            292,
+            862
+          ],
+          "native_center_xy_zero_based": [
+            281.9676432453094,
+            851.701026450735
+          ],
+          "valid_pixels": 248
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            282,
+            840,
+            301,
+            859
+          ],
+          "native_center_xy_zero_based": [
+            290.74740404006826,
+            848.7283846925845
+          ],
+          "valid_pixels": 239
+        }
+      ],
+      "reserved_score_pixels": 124,
+      "reserved_background_pixels": 115
+    },
+    {
+      "patch_index": 2,
+      "first_dither_cutout_xy": [
+        167,
+        344
+      ],
+      "patch_center_radec_deg": [
+        259.2939575833168,
+        43.13478214054922
+      ],
+      "wcs_affine_validation_max_px": [
+        1.7266472696064739e-09,
+        2.8391495447976922e-06,
+        3.5225838814767485e-06
+      ],
+      "regions_by_dither": [
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            192,
+            1138,
+            211,
+            1157
+          ],
+          "native_center_xy_zero_based": [
+            200.99999999955637,
+            1147.000000000118
+          ],
+          "valid_pixels": 197
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            194,
+            1147,
+            213,
+            1166
+          ],
+          "native_center_xy_zero_based": [
+            202.96648582063253,
+            1155.7406209140354
+          ],
+          "valid_pixels": 208
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            203,
+            1144,
+            222,
+            1163
+          ],
+          "native_center_xy_zero_based": [
+            211.77359215691718,
+            1152.780417807739
+          ],
+          "valid_pixels": 209
+        }
+      ],
+      "reserved_score_pixels": 131,
+      "reserved_background_pixels": 78
+    },
+    {
+      "patch_index": 3,
+      "first_dither_cutout_xy": [
+        116,
+        216
+      ],
+      "patch_center_radec_deg": [
+        259.2921828489837,
+        43.13683468660372
+      ],
+      "wcs_affine_validation_max_px": [
+        1.8194725726061733e-09,
+        2.8128465885401965e-06,
+        3.549782562117798e-06
+      ],
+      "regions_by_dither": [
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            141,
+            1010,
+            160,
+            1029
+          ],
+          "native_center_xy_zero_based": [
+            149.99999999944072,
+            1018.9999999998984
+          ],
+          "valid_pixels": 288
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            143,
+            1019,
+            162,
+            1038
+          ],
+          "native_center_xy_zero_based": [
+            151.95613184788306,
+            1027.7226839577488
+          ],
+          "valid_pixels": 300
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            152,
+            1016,
+            171,
+            1035
+          ],
+          "native_center_xy_zero_based": [
+            160.74613139523825,
+            1024.7656215934464
+          ],
+          "valid_pixels": 275
+        }
+      ],
+      "reserved_score_pixels": 119,
+      "reserved_background_pixels": 156
+    },
+    {
+      "patch_index": 4,
+      "first_dither_cutout_xy": [
+        57,
+        138
+      ],
+      "patch_center_radec_deg": [
+        259.2904358226943,
+        43.137998574609405
+      ],
+      "wcs_affine_validation_max_px": [
+        7.564509019175603e-10,
+        2.806498599738916e-06,
+        3.5613707680681728e-06
+      ],
+      "regions_by_dither": [
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            82,
+            932,
+            101,
+            951
+          ],
+          "native_center_xy_zero_based": [
+            90.99999999982278,
+            940.9999999999682
+          ],
+          "valid_pixels": 243
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            84,
+            941,
+            103,
+            960
+          ],
+          "native_center_xy_zero_based": [
+            92.94581732668745,
+            949.7101307724888
+          ],
+          "valid_pixels": 213
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            93,
+            938,
+            112,
+            957
+          ],
+          "native_center_xy_zero_based": [
+            101.7228758576899,
+            946.7579685534309
+          ],
+          "valid_pixels": 208
+        }
+      ],
+      "reserved_score_pixels": 119,
+      "reserved_background_pixels": 89
+    },
+    {
+      "patch_index": 5,
+      "first_dither_cutout_xy": [
+        352,
+        122
+      ],
+      "patch_center_radec_deg": [
+        259.29735809586305,
+        43.139208235486734
+      ],
+      "wcs_affine_validation_max_px": [
+        2.2126869225758128e-09,
+        2.7623583207514457e-06,
+        3.588656113606703e-06
+      ],
+      "regions_by_dither": [
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            377,
+            916,
+            396,
+            935
+          ],
+          "native_center_xy_zero_based": [
+            385.9999999998714,
+            924.9999999998519
+          ],
+          "valid_pixels": 330
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            379,
+            925,
+            398,
+            944
+          ],
+          "native_center_xy_zero_based": [
+            387.9836061315978,
+            933.7154687997051
+          ],
+          "valid_pixels": 349
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            388,
+            922,
+            407,
+            941
+          ],
+          "native_center_xy_zero_based": [
+            396.778663224539,
+            930.732741600043
+          ],
+          "valid_pixels": 327
+        }
+      ],
+      "reserved_score_pixels": 158,
+      "reserved_background_pixels": 169
+    },
+    {
+      "patch_index": 6,
+      "first_dither_cutout_xy": [
+        244,
+        344
+      ],
+      "patch_center_radec_deg": [
+        259.2957776093221,
+        43.1350266393383
+      ],
+      "wcs_affine_validation_max_px": [
+        1.2598491139215184e-09,
+        2.8254542598915577e-06,
+        3.529923901623988e-06
+      ],
+      "regions_by_dither": [
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            269,
+            1138,
+            288,
+            1157
+          ],
+          "native_center_xy_zero_based": [
+            277.99999999984243,
+            1146.9999999999584
+          ],
+          "valid_pixels": 339
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            271,
+            1147,
+            290,
+            1166
+          ],
+          "native_center_xy_zero_based": [
+            279.9759517724308,
+            1155.7425201183928
+          ],
+          "valid_pixels": 328
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            280,
+            1144,
+            299,
+            1163
+          ],
+          "native_center_xy_zero_based": [
+            288.78836732713313,
+            1152.7738623530172
+          ],
+          "valid_pixels": 325
+        }
+      ],
+      "reserved_score_pixels": 151,
+      "reserved_background_pixels": 174
+    },
+    {
+      "patch_index": 7,
+      "first_dither_cutout_xy": [
+        131,
+        180
+      ],
+      "patch_center_radec_deg": [
+        259.29237841151615,
+        43.137506128740455
+      ],
+      "wcs_affine_validation_max_px": [
+        4.956461907568155e-10,
+        2.8012497068630182e-06,
+        3.5611978148608614e-06
+      ],
+      "regions_by_dither": [
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            156,
+            974,
+            175,
+            993
+          ],
+          "native_center_xy_zero_based": [
+            164.9999999998514,
+            982.9999999998253
+          ],
+          "valid_pixels": 256
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            158,
+            983,
+            177,
+            1002
+          ],
+          "native_center_xy_zero_based": [
+            166.95692277104925,
+            991.7181798129199
+          ],
+          "valid_pixels": 276
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            167,
+            980,
+            186,
+            999
+          ],
+          "native_center_xy_zero_based": [
+            175.7442103684251,
+            988.7589400811114
+          ],
+          "valid_pixels": 291
+        }
+      ],
+      "reserved_score_pixels": 161,
+      "reserved_background_pixels": 130
+    },
+    {
+      "patch_index": 8,
+      "first_dither_cutout_xy": [
+        118,
+        99
+      ],
+      "patch_center_radec_deg": [
+        259.29170984787777,
+        43.138869363661875
+      ],
+      "wcs_affine_validation_max_px": [
+        9.865459560387535e-10,
+        2.7896650749426044e-06,
+        3.5804251723448033e-06
+      ],
+      "regions_by_dither": [
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            143,
+            893,
+            162,
+            912
+          ],
+          "native_center_xy_zero_based": [
+            151.9999999991354,
+            901.9999999993884
+          ],
+          "valid_pixels": 231
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            145,
+            902,
+            164,
+            921
+          ],
+          "native_center_xy_zero_based": [
+            153.9525860372582,
+            910.7063125633981
+          ],
+          "valid_pixels": 235
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            154,
+            899,
+            173,
+            918
+          ],
+          "native_center_xy_zero_based": [
+            162.7301286411917,
+            907.7472532772887
+          ],
+          "valid_pixels": 237
+        }
+      ],
+      "reserved_score_pixels": 118,
+      "reserved_background_pixels": 119
+    },
+    {
+      "patch_index": 9,
+      "first_dither_cutout_xy": [
+        181,
+        101
+      ],
+      "patch_center_radec_deg": [
+        259.2932135596413,
+        43.139034334959184
+      ],
+      "wcs_affine_validation_max_px": [
+        1.2912551028421149e-09,
+        2.7802791180420172e-06,
+        3.5857169962127955e-06
+      ],
+      "regions_by_dither": [
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            206,
+            895,
+            225,
+            914
+          ],
+          "native_center_xy_zero_based": [
+            215.00000000008382,
+            903.9999999995981
+          ],
+          "valid_pixels": 330
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            208,
+            904,
+            227,
+            923
+          ],
+          "native_center_xy_zero_based": [
+            216.96095936240468,
+            912.7083469702072
+          ],
+          "valid_pixels": 317
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            217,
+            901,
+            236,
+            920
+          ],
+          "native_center_xy_zero_based": [
+            225.7432381772079,
+            909.7428547173861
+          ],
+          "valid_pixels": 320
+        }
+      ],
+      "reserved_score_pixels": 159,
+      "reserved_background_pixels": 161
+    },
+    {
+      "patch_index": 10,
+      "first_dither_cutout_xy": [
+        235,
+        303
+      ],
+      "patch_center_radec_deg": [
+        259.29538445268923,
+        43.1357069102752
+      ],
+      "wcs_affine_validation_max_px": [
+        8.53901838127058e-10,
+        2.8142241603745788e-06,
+        3.539176134381705e-06
+      ],
+      "regions_by_dither": [
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            260,
+            1097,
+            279,
+            1116
+          ],
+          "native_center_xy_zero_based": [
+            268.99999999884227,
+            1105.9999999998943
+          ],
+          "valid_pixels": 325
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            262,
+            1106,
+            281,
+            1125
+          ],
+          "native_center_xy_zero_based": [
+            270.9737365900928,
+            1114.7371812114388
+          ],
+          "valid_pixels": 341
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            271,
+            1103,
+            290,
+            1122
+          ],
+          "native_center_xy_zero_based": [
+            279.7813077719925,
+            1111.7688110837357
+          ],
+          "valid_pixels": 348
+        }
+      ],
+      "reserved_score_pixels": 173,
+      "reserved_background_pixels": 175
+    },
+    {
+      "patch_index": 11,
+      "first_dither_cutout_xy": [
+        23,
+        269
+      ],
+      "patch_center_radec_deg": [
+        259.29021484436987,
+        43.13561944439242
+      ],
+      "wcs_affine_validation_max_px": [
+        8.713456622899685e-10,
+        2.844903292498202e-06,
+        3.5213020268543005e-06
+      ],
+      "regions_by_dither": [
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            48,
+            1063,
+            67,
+            1082
+          ],
+          "native_center_xy_zero_based": [
+            56.99999999991801,
+            1072.0000000000603
+          ],
+          "valid_pixels": 282
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            50,
+            1072,
+            69,
+            1091
+          ],
+          "native_center_xy_zero_based": [
+            58.9458993973875,
+            1080.7269927613588
+          ],
+          "valid_pixels": 287
+        },
+        {
+          "native_bounds_xyxy_zero_based_half_open": [
+            59,
+            1069,
+            78,
+            1088
+          ],
+          "native_center_xy_zero_based": [
+            67.73398137731542,
+            1077.780975651886
+          ],
+          "valid_pixels": 271
+        }
+      ],
+      "reserved_score_pixels": 127,
+      "reserved_background_pixels": 144
+    }
+  ]
+}

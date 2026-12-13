@@ -1,0 +1,1289 @@
+{
+  "scope": "Single real ADI sequence; rankings and controlled cubic injections on one shared background",
+  "subject": {
+    "install_record": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-visit-20261205-161341/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0",
+      "import_path": "/scratch/src/psf-naco-20261205-223219/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/scratch/src/psf-naco-20261205-223219/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "2991e0a16f48dffc5af1651d573b3e384d4cc14a7ee966c8582a09ed1dd9d9ab",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0",
+        "hashes": {
+          "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0"
+        }
+      },
+      "url": "file:///arc/projects/ots/torchsky-runs/psf-visit-20261205-161341/torchsky.tar.gz"
+    },
+    "source": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-visit-20261205-161341/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+    "platform": "Linux-5.14.0-741.28.1.el9_9.x86_64-x86_64-with-glibc2.41"
+  },
+  "source_url": "https://github.com/vortex-exoplanet/VIP_extras/tree/master/datasets",
+  "reference_astrometry_url": "https://vip.readthedocs.io/en/latest/tutorials/03A_psfsub_ADI.html",
+  "paper": "https://doi.org/10.1051/0004-6361/201322748",
+  "inputs": {
+    "naco_betapic_cube_cen.fits": "78894e3ad0e27267c72ecd7e4321df8795b92d8069883ec0ba8cdfcc64230a61",
+    "naco_betapic_derot_angles.fits": "c7acaa8d5eeb1929b825d395f6214cd53a0c09f9e383d8f5047f2fda49621610",
+    "naco_betapic_psf.fits": "ca4e0ad99c4119f3ad4e9b33fad9b157746343d8b54f4668681dfa1a398315be"
+  },
+  "generator_sha256": "7256f25136a3de0ca1c2eb9cb398517af5a6237bd08569486fbd217949425429",
+  "pyklip_version": "2.10.1",
+  "pyklip_fm_sha256": "b2b185829110779c326a11535038f244fd16e94af8742a5031005a0193bdabe5",
+  "cube_shape": [
+    61,
+    101,
+    101
+  ],
+  "field_rotation_deg": 81.36648178100586,
+  "calibrator_centroid_xy_px": [
+    19.034855453557526,
+    19.012519190317942
+  ],
+  "candidate_count": 420,
+  "annular_analysis_region_px": [
+    8,
+    31
+  ],
+  "annular_search_region_px": [
+    10,
+    25
+  ],
+  "search_grid_step_px": 2,
+  "ranking": "Largest residual/template correlation in native time and detector coordinates after scaling by the baseline cube annular median and MAD; peaks separated by 4.8 px",
+  "reference_frames": [
+    [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+    ],
+    [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24
+    ],
+    [
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+    ],
+    [
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+    ],
+    [
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    [
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    [
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
+    ],
+    [
+      1,
+      23,
+      0,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    [
+      25,
+      2,
+      26,
+      1,
+      27,
+      0,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
+    ],
+    [
+      26,
+      3,
+      27,
+      28,
+      2,
+      1,
+      0,
+      29,
+      30,
+      31,
+      32,
+      33
+    ],
+    [
+      5,
+      29,
+      4,
+      30,
+      3,
+      31,
+      32,
+      2,
+      33,
+      1,
+      34,
+      0
+    ],
+    [
+      30,
+      31,
+      6,
+      32,
+      5,
+      33,
+      34,
+      4,
+      35,
+      36,
+      3,
+      37
+    ],
+    [
+      31,
+      32,
+      33,
+      34,
+      6,
+      35,
+      5,
+      36,
+      4,
+      37,
+      38,
+      3
+    ],
+    [
+      36,
+      8,
+      37,
+      7,
+      38,
+      39,
+      40,
+      41,
+      6,
+      42,
+      5,
+      4
+    ],
+    [
+      37,
+      38,
+      9,
+      39,
+      8,
+      40,
+      41,
+      7,
+      42,
+      43,
+      6,
+      44
+    ],
+    [
+      11,
+      39,
+      10,
+      40,
+      41,
+      9,
+      42,
+      8,
+      43,
+      44,
+      7,
+      45
+    ],
+    [
+      12,
+      41,
+      42,
+      11,
+      10,
+      43,
+      44,
+      9,
+      45,
+      46,
+      8,
+      47
+    ],
+    [
+      41,
+      13,
+      42,
+      12,
+      43,
+      11,
+      44,
+      10,
+      45,
+      46,
+      9,
+      47
+    ],
+    [
+      42,
+      13,
+      43,
+      12,
+      44,
+      45,
+      11,
+      46,
+      10,
+      47,
+      48,
+      49
+    ],
+    [
+      14,
+      43,
+      44,
+      13,
+      45,
+      46,
+      12,
+      47,
+      48,
+      11,
+      49,
+      10
+    ],
+    [
+      43,
+      15,
+      44,
+      14,
+      45,
+      46,
+      47,
+      13,
+      48,
+      49,
+      12,
+      50
+    ],
+    [
+      44,
+      45,
+      15,
+      46,
+      47,
+      14,
+      48,
+      49,
+      13,
+      50,
+      51,
+      12
+    ],
+    [
+      46,
+      47,
+      48,
+      15,
+      49,
+      14,
+      50,
+      51,
+      13,
+      52,
+      53,
+      12
+    ],
+    [
+      49,
+      16,
+      50,
+      51,
+      52,
+      53,
+      15,
+      54,
+      14,
+      55,
+      13,
+      56
+    ],
+    [
+      50,
+      17,
+      51,
+      52,
+      53,
+      16,
+      54,
+      55,
+      15,
+      56,
+      14,
+      57
+    ],
+    [
+      51,
+      18,
+      52,
+      17,
+      53,
+      54,
+      16,
+      55,
+      56,
+      57,
+      15,
+      58
+    ],
+    [
+      53,
+      18,
+      54,
+      17,
+      55,
+      16,
+      56,
+      57,
+      58,
+      59,
+      15,
+      60
+    ],
+    [
+      53,
+      54,
+      18,
+      55,
+      17,
+      56,
+      57,
+      16,
+      58,
+      59,
+      60,
+      15
+    ],
+    [
+      54,
+      55,
+      18,
+      56,
+      17,
+      57,
+      58,
+      59,
+      16,
+      60,
+      15,
+      14
+    ],
+    [
+      55,
+      56,
+      18,
+      57,
+      58,
+      17,
+      59,
+      60,
+      16,
+      15,
+      14,
+      13
+    ],
+    [
+      19,
+      56,
+      57,
+      58,
+      59,
+      18,
+      60,
+      17,
+      16,
+      15,
+      14,
+      13
+    ],
+    [
+      56,
+      20,
+      57,
+      58,
+      59,
+      19,
+      60,
+      18,
+      17,
+      16,
+      15,
+      14
+    ],
+    [
+      57,
+      58,
+      59,
+      20,
+      60,
+      19,
+      18,
+      17,
+      16,
+      15,
+      14,
+      13
+    ],
+    [
+      59,
+      21,
+      60,
+      20,
+      19,
+      18,
+      17,
+      16,
+      15,
+      14,
+      13,
+      12
+    ],
+    [
+      60,
+      21,
+      20,
+      19,
+      18,
+      17,
+      16,
+      15,
+      14,
+      13,
+      12,
+      11
+    ],
+    [
+      23,
+      22,
+      21,
+      20,
+      19,
+      18,
+      17,
+      16,
+      15,
+      14,
+      13,
+      12
+    ],
+    [
+      24,
+      23,
+      22,
+      21,
+      20,
+      19,
+      18,
+      17,
+      16,
+      15,
+      14,
+      13
+    ],
+    [
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      20,
+      19,
+      18,
+      17,
+      16,
+      15
+    ],
+    [
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      20,
+      19,
+      18,
+      17,
+      16
+    ],
+    [
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      20,
+      19,
+      18,
+      17,
+      16
+    ],
+    [
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      20,
+      19,
+      18,
+      17
+    ],
+    [
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      20,
+      19,
+      18,
+      17
+    ],
+    [
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      20,
+      19,
+      18,
+      17
+    ],
+    [
+      29,
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      20,
+      19,
+      18
+    ],
+    [
+      30,
+      29,
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      20,
+      19
+    ],
+    [
+      31,
+      30,
+      29,
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      20
+    ],
+    [
+      31,
+      30,
+      29,
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      20
+    ],
+    [
+      33,
+      32,
+      31,
+      30,
+      29,
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22
+    ],
+    [
+      34,
+      33,
+      32,
+      31,
+      30,
+      29,
+      28,
+      27,
+      26,
+      25,
+      24,
+      23
+    ],
+    [
+      35,
+      34,
+      33,
+      32,
+      31,
+      30,
+      29,
+      28,
+      27,
+      26,
+      25,
+      24
+    ],
+    [
+      37,
+      36,
+      35,
+      34,
+      33,
+      32,
+      31,
+      30,
+      29,
+      28,
+      27,
+      26
+    ],
+    [
+      38,
+      37,
+      36,
+      35,
+      34,
+      33,
+      32,
+      31,
+      30,
+      29,
+      28,
+      27
+    ],
+    [
+      38,
+      37,
+      36,
+      35,
+      34,
+      33,
+      32,
+      31,
+      30,
+      29,
+      28,
+      27
+    ],
+    [
+      39,
+      38,
+      37,
+      36,
+      35,
+      34,
+      33,
+      32,
+      31,
+      30,
+      29,
+      28
+    ],
+    [
+      40,
+      39,
+      38,
+      37,
+      36,
+      35,
+      34,
+      33,
+      32,
+      31,
+      30,
+      29
+    ]
+  ],
+  "photometry_scope": "Integrated detector units for the common empirical PSF stamp. No AGPM throughput or exposure normalization for an absolute contrast, no spectrum, and no independent blank field to estimate false-alarm probability.",
+  "algorithm_throughput": [
+    {
+      "position_xy_px": [
+        35.7,
+        39.3
+      ],
+      "detector_flux": 1000.0,
+      "algorithm_throughput": 0.8307732568247058
+    },
+    {
+      "position_xy_px": [
+        63.9,
+        64.1
+      ],
+      "detector_flux": 1000.0,
+      "algorithm_throughput": 0.8699781166171403
+    }
+  ],
+  "measurements": {
+    "torchsky": [
+      {
+        "target_xy_px": [
+          58.5,
+          35.5
+        ],
+        "top_five_xy_px": [
+          [
+            56,
+            58
+          ],
+          [
+            42,
+            44
+          ],
+          [
+            58,
+            36
+          ],
+          [
+            60,
+            68
+          ],
+          [
+            36,
+            46
+          ]
+        ],
+        "rank": 3,
+        "estimate_xy_px": [
+          58,
+          36
+        ],
+        "centroid_error_px": 0.7071067811865476,
+        "annular_score_mad_units": 1.8684304488615444,
+        "detector_flux": 1462.2256646975654
+      },
+      {
+        "target_xy_px": [
+          35.7,
+          39.3
+        ],
+        "top_five_xy_px": [
+          [
+            34,
+            38
+          ],
+          [
+            56,
+            58
+          ],
+          [
+            42,
+            44
+          ],
+          [
+            58,
+            36
+          ],
+          [
+            60,
+            68
+          ]
+        ],
+        "rank": 1,
+        "estimate_xy_px": [
+          34,
+          38
+        ],
+        "centroid_error_px": 2.1400934559032696,
+        "annular_score_mad_units": 3.639259631837846,
+        "detector_flux": 1178.2951959999903,
+        "injected_detector_flux": 1000.0,
+        "detector_flux_after_baseline_subtraction": 713.7613283922976,
+        "fractional_flux_error": -0.28623867160770233
+      },
+      {
+        "target_xy_px": [
+          63.9,
+          64.1
+        ],
+        "top_five_xy_px": [
+          [
+            64,
+            66
+          ],
+          [
+            56,
+            58
+          ],
+          [
+            42,
+            44
+          ],
+          [
+            58,
+            36
+          ],
+          [
+            36,
+            46
+          ]
+        ],
+        "rank": 1,
+        "estimate_xy_px": [
+          64,
+          66
+        ],
+        "centroid_error_px": 1.902629759044045,
+        "annular_score_mad_units": 3.843368015607302,
+        "detector_flux": 1224.6999459131623,
+        "injected_detector_flux": 1000.0,
+        "detector_flux_after_baseline_subtraction": 779.6407839434194,
+        "fractional_flux_error": -0.2203592160565806
+      }
+    ],
+    "pyklip": [
+      {
+        "target_xy_px": [
+          58.5,
+          35.5
+        ],
+        "top_five_xy_px": [
+          [
+            56,
+            58
+          ],
+          [
+            42,
+            44
+          ],
+          [
+            58,
+            36
+          ],
+          [
+            60,
+            68
+          ],
+          [
+            36,
+            46
+          ]
+        ],
+        "rank": 3,
+        "estimate_xy_px": [
+          58,
+          36
+        ],
+        "centroid_error_px": 0.7071067811865476,
+        "annular_score_mad_units": 1.8684304488615322,
+        "detector_flux": 1462.225664697572
+      },
+      {
+        "target_xy_px": [
+          35.7,
+          39.3
+        ],
+        "top_five_xy_px": [
+          [
+            34,
+            38
+          ],
+          [
+            56,
+            58
+          ],
+          [
+            42,
+            44
+          ],
+          [
+            58,
+            36
+          ],
+          [
+            60,
+            68
+          ]
+        ],
+        "rank": 1,
+        "estimate_xy_px": [
+          34,
+          38
+        ],
+        "centroid_error_px": 2.1400934559032696,
+        "annular_score_mad_units": 3.6392596318377093,
+        "detector_flux": 1178.2951959999928,
+        "injected_detector_flux": 1000.0,
+        "detector_flux_after_baseline_subtraction": 713.7613283923033,
+        "fractional_flux_error": -0.28623867160769667
+      },
+      {
+        "target_xy_px": [
+          63.9,
+          64.1
+        ],
+        "top_five_xy_px": [
+          [
+            64,
+            66
+          ],
+          [
+            56,
+            58
+          ],
+          [
+            42,
+            44
+          ],
+          [
+            58,
+            36
+          ],
+          [
+            36,
+            46
+          ]
+        ],
+        "rank": 1,
+        "estimate_xy_px": [
+          64,
+          66
+        ],
+        "centroid_error_px": 1.902629759044045,
+        "annular_score_mad_units": 3.8433680156071555,
+        "detector_flux": 1224.6999459131634,
+        "injected_detector_flux": 1000.0,
+        "detector_flux_after_baseline_subtraction": 779.6407839434203,
+        "fractional_flux_error": -0.2203592160565797
+      }
+    ],
+    "fixed_basis": [
+      {
+        "target_xy_px": [
+          58.5,
+          35.5
+        ],
+        "top_five_xy_px": [
+          [
+            56,
+            58
+          ],
+          [
+            58,
+            36
+          ],
+          [
+            62,
+            66
+          ],
+          [
+            56,
+            70
+          ],
+          [
+            32,
+            40
+          ]
+        ],
+        "rank": 2,
+        "estimate_xy_px": [
+          58,
+          36
+        ],
+        "centroid_error_px": 0.7071067811865476,
+        "annular_score_mad_units": 1.521421679600382,
+        "detector_flux": 1047.1661278758736
+      },
+      {
+        "target_xy_px": [
+          35.7,
+          39.3
+        ],
+        "top_five_xy_px": [
+          [
+            34,
+            38
+          ],
+          [
+            56,
+            58
+          ],
+          [
+            62,
+            66
+          ],
+          [
+            58,
+            36
+          ],
+          [
+            36,
+            44
+          ]
+        ],
+        "rank": 1,
+        "estimate_xy_px": [
+          34,
+          38
+        ],
+        "centroid_error_px": 2.1400934559032696,
+        "annular_score_mad_units": 3.0740489220821408,
+        "detector_flux": 980.9882687270515,
+        "injected_detector_flux": 1000.0,
+        "detector_flux_after_baseline_subtraction": 639.3729196836853,
+        "fractional_flux_error": -0.36062708031631474
+      },
+      {
+        "target_xy_px": [
+          63.9,
+          64.1
+        ],
+        "top_five_xy_px": [
+          [
+            64,
+            66
+          ],
+          [
+            56,
+            58
+          ],
+          [
+            58,
+            36
+          ],
+          [
+            60,
+            62
+          ],
+          [
+            32,
+            40
+          ]
+        ],
+        "rank": 1,
+        "estimate_xy_px": [
+          64,
+          66
+        ],
+        "centroid_error_px": 1.902629759044045,
+        "annular_score_mad_units": 3.2134292219627842,
+        "detector_flux": 1029.7785199668217,
+        "injected_detector_flux": 1000.0,
+        "detector_flux_after_baseline_subtraction": 707.6793426021347,
+        "fractional_flux_error": -0.2923206573978653
+      }
+    ]
+  }
+}

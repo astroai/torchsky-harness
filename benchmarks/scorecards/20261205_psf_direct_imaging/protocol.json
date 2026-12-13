@@ -1,0 +1,102 @@
+{
+  "analysis_region_radius_px": [
+    4,
+    16
+  ],
+  "search_region_radius_px": [
+    5.5,
+    13.5
+  ],
+  "search_grid_points": 480,
+  "pupil_pitch_m": 0.12,
+  "image_size_px": 39,
+  "wavelength_m": 1.6e-06,
+  "rotation_deg": [
+    -59.99999999999999,
+    -45.0,
+    -29.999999999999996,
+    -14.999999999999998,
+    0.0,
+    14.999999999999998,
+    29.999999999999996,
+    45.0,
+    59.99999999999999
+  ],
+  "reference_frame_indices": [
+    [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    [
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    [
+      5,
+      6,
+      7,
+      8
+    ],
+    [
+      0,
+      6,
+      7,
+      8
+    ],
+    [
+      0,
+      1,
+      7,
+      8
+    ],
+    [
+      0,
+      1,
+      2,
+      8
+    ],
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  ],
+  "reference_movement_px_at_inner_edge": 3.0,
+  "kl_rank": 2,
+  "nms_radius_px": 2.0,
+  "blank_field_false_alarm_budget": 0.1,
+  "normalization": "candidate-wise: subtract the mean and divide by the standard deviation of first-split blank scores",
+  "threshold": "second-split order statistic of maximum signed score across the whole search region",
+  "common_detector": "signed unit-norm forward-template correlation in native detector-time coordinates",
+  "shared_forward_optics": "nominal TorchSky FFT Lyot pupil model with zero OPD",
+  "independent_truth": "explicit matrix DFT Lyot model with unseen time-correlated aberrations",
+  "fixed_basis": "stellar basis frozen during candidate propagation; corrects oversubtraction only",
+  "contrast": "companion to stellar flux ratio before focal mask and Lyot stop at the single wavelength",
+  "algorithm_throughput": "projection of paired post-KLIP difference onto the centered pre-KLIP planet signal, divided by its energy and the injected contrast",
+  "precision": "float64",
+  "propagation_device": "cpu",
+  "reduction_device": "cpu"
+}

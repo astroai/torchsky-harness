@@ -1,0 +1,2298 @@
+{
+  "scope": "Paired forced M92 flux recovery with frozen LMC PSF corrections, matched fixed source and nuisance positions, and native masks",
+  "flux_convention": "Library and learned fits use the aperture-10 injection truth averaged over the first two dithers. Archived DOLPHOT fluxes use total-flux truth.",
+  "subject": {
+    "install_record": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-transfer-20261205-042600-injections/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0",
+      "import_path": "/scratch/src/psf-transfer-20261205-042600-injections/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/scratch/src/psf-transfer-20261205-042600-injections/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "2991e0a16f48dffc5af1651d573b3e384d4cc14a7ee966c8582a09ed1dd9d9ab",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0",
+        "hashes": {
+          "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0"
+        }
+      },
+      "url": "file:///arc/projects/ots/torchsky-runs/psf-transfer-20261205-042600-injections/torchsky.tar.gz"
+    },
+    "source": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-transfer-20261205-042600-injections/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+    "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+  },
+  "input_sha256": {
+    "control_ingestion": "14188b85f8108c89093968f049d851d2b65f35bf3871ffb2b80348070f7db228",
+    "injected_ingestion": "edcada0ce21d7d80faa40ea9d4a5894fa81378922d3469066c7126d41f8d4499",
+    "geometry": "cc6054c331915fc1344dfc0b8ea52620faf717619d0290b376aa7a3b5c1e273a",
+    "library": "265fbe268cd93a4ec0f60e0381afa91e0624f6a19941967410c877ed11952642",
+    "targets": "482be6500133f8d70c6aebf4b3b52631fc29bc69509b57c2391f23270f6c02f5",
+    "nuisance": "fc179a15609f076c2c85332122c740baf0752eb2a485488fcdcdc614ae230801",
+    "transfer_result": "86e2a0a61b509f5dcf1adaac75a64d36d7a2e311fcaef504394df8bc53f34503",
+    "truth": "5a225944d665ad8199819fe1056868c1a383f38a0d1989c0660996f55a302613",
+    "archived_recovery": "5689d53fc8185e5ee659b03e1a4bc353d2bad544373c4c74756277d10ef8528c"
+  },
+  "weights": {
+    "library": [],
+    "shared_2_exposures": [
+      0.002817131412734132,
+      -0.061805340782195906,
+      0.15099071343163017,
+      -0.08344247924341248,
+      0.0400878513244204,
+      0.0008263280024100315,
+      -0.013594048072614886,
+      0.10333998599237615,
+      0.03507132823375693,
+      -0.008024793504448832
+    ],
+    "spatial_2_exposures": [
+      -0.006342394972172921,
+      -0.021538013235827397,
+      0.07378134725494431,
+      -0.03716610179558363,
+      0.02054593419557915,
+      0.004601952131861091,
+      -0.0085080581444447,
+      0.04809740722069785,
+      0.01818841229552664,
+      -0.003277652014268066,
+      -0.030216158565943074,
+      0.03448943080042877,
+      -0.010204827263032422,
+      0.01600689463919081,
+      -0.009230167889129906,
+      0.015061901385848566,
+      -0.013732000969238755,
+      -0.015437557436631638,
+      -0.0015077419939971337,
+      0.013736661157455447,
+      0.002122999200117199,
+      -0.0016744634828685153,
+      -0.004898259694370231,
+      -0.014364773699943923,
+      -0.016832843770204383,
+      -0.005303797397793394,
+      -0.013377607442081411,
+      0.014355519683153807,
+      0.0046018665892234595,
+      0.020797253678441485
+    ],
+    "shared_5_exposures": [
+      0.011942651144794985,
+      -0.08880741873308318,
+      0.1961496611309929,
+      -0.12297599778942905,
+      0.016087205397289476,
+      -0.0026910015490568782,
+      -0.009057767692331988,
+      0.039574387399657976,
+      0.011447936553763652,
+      0.0012659726095999764
+    ],
+    "spatial_5_exposures": [
+      0.001919801804849352,
+      -0.032181198819504285,
+      0.08109822880105329,
+      -0.055728902878001065,
+      0.008136884539331488,
+      0.00021932810666779506,
+      -0.004776719161554642,
+      0.03306773978771885,
+      0.0065406319757029185,
+      0.0004185244718506249,
+      -0.015652066358943274,
+      0.027950132061793562,
+      -0.03564110147892229,
+      0.015231102031761519,
+      -0.005641156998819298,
+      0.005029747651165151,
+      -0.00010325605678770795,
+      0.016375847518041914,
+      -0.00595843596499735,
+      0.0017384394549232432,
+      -0.004995502220287271,
+      0.033361195760927685,
+      -0.059614598990956155,
+      0.03012202628051852,
+      2.033746878563167e-05,
+      0.0018177771404491194,
+      0.0005572408661418574,
+      0.01310967907807531,
+      0.002109833368921625,
+      -0.0008825629025471256
+    ]
+  },
+  "dolphot_paired_source_ids": [
+    "m92-00-primary",
+    "m92-02-primary",
+    "m92-04-companion",
+    "m92-04-primary",
+    "m92-06-companion",
+    "m92-08-primary",
+    "m92-11-companion"
+  ],
+  "library_replay": {
+    "control": {
+      "archived_sources": 24,
+      "refitted_sources": 24,
+      "matched_sources": 24,
+      "max_absolute_flux_difference_ujy": 3.552713678800501e-15
+    },
+    "injected": {
+      "archived_sources": 24,
+      "refitted_sources": 24,
+      "matched_sources": 24,
+      "max_absolute_flux_difference_ujy": 2.842170943040401e-14
+    }
+  },
+  "forced": {
+    "dolphot": {
+      "summary": {
+        "all": {
+          "truth": 24,
+          "matched": 13,
+          "n_paired_flux": 7,
+          "median_signed_fractional_flux_error": 0.13585868771919518,
+          "median_absolute_fractional_flux_error": 0.13585868771919518
+        },
+        "companions": {
+          "truth": 12,
+          "matched": 7,
+          "n_paired_flux": 3,
+          "median_signed_fractional_flux_error": 0.22862742447081752,
+          "median_absolute_fractional_flux_error": 0.22862742447081752
+        },
+        "boundary_companions": {
+          "truth": 6,
+          "matched": 5,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.2780413696368633,
+          "median_absolute_fractional_flux_error": 0.2780413696368633
+        },
+        "masked_pair_companions": {
+          "truth": 6,
+          "matched": 3,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.18385249716048602,
+          "median_absolute_fractional_flux_error": 0.18385249716048602
+        }
+      },
+      "common_measured_summary": {
+        "all": {
+          "truth": 7,
+          "matched": 7,
+          "n_paired_flux": 7,
+          "median_signed_fractional_flux_error": 0.13585868771919518,
+          "median_absolute_fractional_flux_error": 0.13585868771919518
+        },
+        "companions": {
+          "truth": 3,
+          "matched": 3,
+          "n_paired_flux": 3,
+          "median_signed_fractional_flux_error": 0.22862742447081752,
+          "median_absolute_fractional_flux_error": 0.22862742447081752
+        },
+        "boundary_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.2780413696368633,
+          "median_absolute_fractional_flux_error": 0.2780413696368633
+        },
+        "masked_pair_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.18385249716048602,
+          "median_absolute_fractional_flux_error": 0.18385249716048602
+        }
+      },
+      "sources": [
+        {
+          "source_id": "m92-00-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 10.844261957670735,
+          "injected_image_flux_ujy": 33.296608520688004,
+          "paired_flux_ujy": 22.45234656301727,
+          "injected_flux_ujy": 20.0
+        },
+        {
+          "source_id": "m92-00-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 1.6
+        },
+        {
+          "source_id": "m92-01-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 35.0
+        },
+        {
+          "source_id": "m92-01-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": 5.321082592667931,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 6.3
+        },
+        {
+          "source_id": "m92-02-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 11.470966197735553,
+          "injected_image_flux_ujy": 75.71815097147041,
+          "paired_flux_ujy": 64.24718477373486,
+          "injected_flux_ujy": 60.0
+        },
+        {
+          "source_id": "m92-02-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": 20.230191786782676,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 21.0
+        },
+        {
+          "source_id": "m92-03-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 35.0
+        },
+        {
+          "source_id": "m92-03-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 6.3
+        },
+        {
+          "source_id": "m92-04-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 5.706896548928049,
+          "injected_image_flux_ujy": 73.85841781207975,
+          "paired_flux_ujy": 68.15152126315171,
+          "injected_flux_ujy": 60.0
+        },
+        {
+          "source_id": "m92-04-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 4.621681360922442,
+          "injected_image_flux_ujy": 30.42285727480961,
+          "paired_flux_ujy": 25.801175913887167,
+          "injected_flux_ujy": 21.0
+        },
+        {
+          "source_id": "m92-05-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 20.0
+        },
+        {
+          "source_id": "m92-05-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": 1.8758581737992839,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 1.6
+        },
+        {
+          "source_id": "m92-06-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": 65.82638416409024,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 60.0
+        },
+        {
+          "source_id": "m92-06-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 2.5917911346159435,
+          "injected_image_flux_ujy": 29.430659896990072,
+          "paired_flux_ujy": 26.83886876237413,
+          "injected_flux_ujy": 21.0
+        },
+        {
+          "source_id": "m92-07-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 20.0
+        },
+        {
+          "source_id": "m92-07-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 1.6
+        },
+        {
+          "source_id": "m92-08-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 10.0,
+          "injected_image_flux_ujy": 47.55541763152084,
+          "paired_flux_ujy": 37.55541763152084,
+          "injected_flux_ujy": 35.0
+        },
+        {
+          "source_id": "m92-08-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 6.3
+        },
+        {
+          "source_id": "m92-09-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 20.0
+        },
+        {
+          "source_id": "m92-09-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 1.6
+        },
+        {
+          "source_id": "m92-10-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": 37.73983525365862,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 35.0
+        },
+        {
+          "source_id": "m92-10-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": 5.011872336272725,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 6.3
+        },
+        {
+          "source_id": "m92-11-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": false,
+          "control_flux_ujy": null,
+          "injected_image_flux_ujy": null,
+          "paired_flux_ujy": null,
+          "injected_flux_ujy": 60.0
+        },
+        {
+          "source_id": "m92-11-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 21.99885109049247,
+          "injected_image_flux_ujy": 46.859753530862676,
+          "paired_flux_ujy": 24.860902440370207,
+          "injected_flux_ujy": 21.0
+        }
+      ]
+    },
+    "library": {
+      "summary": {
+        "all": {
+          "truth": 24,
+          "matched": 24,
+          "n_paired_flux": 24,
+          "median_signed_fractional_flux_error": 0.04361879769604693,
+          "median_absolute_fractional_flux_error": 0.1273675481996931
+        },
+        "companions": {
+          "truth": 12,
+          "matched": 12,
+          "n_paired_flux": 12,
+          "median_signed_fractional_flux_error": 0.05196524462939711,
+          "median_absolute_fractional_flux_error": 0.11425949008826669
+        },
+        "boundary_companions": {
+          "truth": 6,
+          "matched": 6,
+          "n_paired_flux": 6,
+          "median_signed_fractional_flux_error": 0.03886638512576818,
+          "median_absolute_fractional_flux_error": 0.10366116822888038
+        },
+        "masked_pair_companions": {
+          "truth": 6,
+          "matched": 6,
+          "n_paired_flux": 6,
+          "median_signed_fractional_flux_error": -0.004439162391488283,
+          "median_absolute_fractional_flux_error": 0.1073845633651615
+        }
+      },
+      "common_measured_summary": {
+        "all": {
+          "truth": 7,
+          "matched": 7,
+          "n_paired_flux": 7,
+          "median_signed_fractional_flux_error": 0.11053609495198558,
+          "median_absolute_fractional_flux_error": 0.11053609495198558
+        },
+        "companions": {
+          "truth": 3,
+          "matched": 3,
+          "n_paired_flux": 3,
+          "median_signed_fractional_flux_error": 0.1095702021444831,
+          "median_absolute_fractional_flux_error": 0.1095702021444831
+        },
+        "boundary_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.11053609495198558,
+          "median_absolute_fractional_flux_error": 0.11053609495198558
+        },
+        "masked_pair_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.008659697112140652,
+          "median_absolute_fractional_flux_error": 0.008659697112140652
+        }
+      },
+      "sources": [
+        {
+          "source_id": "m92-00-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 4.524289449515017,
+          "injected_image_flux_ujy": 27.009425034752333,
+          "paired_flux_ujy": 22.485135585237316,
+          "injected_flux_ujy": 18.471468979297818
+        },
+        {
+          "source_id": "m92-00-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 5.983734181745535,
+          "injected_image_flux_ujy": 5.61648573653819,
+          "paired_flux_ujy": -0.3672484452073448,
+          "injected_flux_ujy": 1.4778087834154423
+        },
+        {
+          "source_id": "m92-01-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 19.01992231637294,
+          "injected_image_flux_ujy": 42.95555521861842,
+          "paired_flux_ujy": 23.93563290224548,
+          "injected_flux_ujy": 32.32886893476589
+        },
+        {
+          "source_id": "m92-01-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 5.716965682642561,
+          "paired_flux_ujy": 5.716965682642561,
+          "injected_flux_ujy": 5.819019778933619
+        },
+        {
+          "source_id": "m92-02-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 8.642818185522247,
+          "injected_image_flux_ujy": 67.88691338548261,
+          "paired_flux_ujy": 59.24409519996037,
+          "injected_flux_ujy": 55.41660438339906
+        },
+        {
+          "source_id": "m92-02-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.3033533123888252,
+          "injected_image_flux_ujy": 21.548845886947067,
+          "paired_flux_ujy": 21.24549257455824,
+          "injected_flux_ujy": 19.397479351127927
+        },
+        {
+          "source_id": "m92-03-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.26762424365882986,
+          "injected_image_flux_ujy": 33.29673246115113,
+          "paired_flux_ujy": 33.0291082174923,
+          "injected_flux_ujy": 32.3284522262441
+        },
+        {
+          "source_id": "m92-03-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 5.132196248290839,
+          "paired_flux_ujy": 5.132196248290839,
+          "injected_flux_ujy": 5.8187036989610075
+        },
+        {
+          "source_id": "m92-04-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.3228139331018256,
+          "injected_image_flux_ujy": 63.669520745951324,
+          "paired_flux_ujy": 62.3467068128495,
+          "injected_flux_ujy": 55.42173314434309
+        },
+        {
+          "source_id": "m92-04-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.593817417430756,
+          "injected_image_flux_ujy": 23.11547418548704,
+          "paired_flux_ujy": 21.521656768056285,
+          "injected_flux_ujy": 19.3963903558883
+        },
+        {
+          "source_id": "m92-05-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 12.94434546657687,
+          "paired_flux_ujy": 12.94434546657687,
+          "injected_flux_ujy": 18.47277379521153
+        },
+        {
+          "source_id": "m92-05-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 1.6209480692798695,
+          "paired_flux_ujy": 1.6209480692798695,
+          "injected_flux_ujy": 1.4779070049734337
+        },
+        {
+          "source_id": "m92-06-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 56.844059302768954,
+          "paired_flux_ujy": 56.844059302768954,
+          "injected_flux_ujy": 55.42282160810589
+        },
+        {
+          "source_id": "m92-06-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.432826375570553,
+          "injected_image_flux_ujy": 22.974927659547276,
+          "paired_flux_ujy": 21.542101283976724,
+          "injected_flux_ujy": 19.397929866393135
+        },
+        {
+          "source_id": "m92-07-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 13.828795764055592,
+          "paired_flux_ujy": 13.828795764055592,
+          "injected_flux_ujy": 18.47307666249155
+        },
+        {
+          "source_id": "m92-07-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 4.372204848461542,
+          "injected_image_flux_ujy": 6.745583628856857,
+          "paired_flux_ujy": 2.3733787803953152,
+          "injected_flux_ujy": 1.4779049716546289
+        },
+        {
+          "source_id": "m92-08-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 7.643446671515097,
+          "injected_image_flux_ujy": 45.01842043680814,
+          "paired_flux_ujy": 37.37497376529305,
+          "injected_flux_ujy": 32.32672086582034
+        },
+        {
+          "source_id": "m92-08-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 3.884940168277896,
+          "injected_image_flux_ujy": 10.921120735319509,
+          "paired_flux_ujy": 7.036180567041613,
+          "injected_flux_ujy": 5.8190032567299905
+        },
+        {
+          "source_id": "m92-09-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 3.211152910915897,
+          "injected_image_flux_ujy": 19.184551509112524,
+          "paired_flux_ujy": 15.973398598196626,
+          "injected_flux_ujy": 18.474155511173315
+        },
+        {
+          "source_id": "m92-09-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 0.3427049128553149,
+          "paired_flux_ujy": 0.3427049128553149,
+          "injected_flux_ujy": 1.4779524153291317
+        },
+        {
+          "source_id": "m92-10-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.43300109125917036,
+          "injected_image_flux_ujy": 34.75484433421864,
+          "paired_flux_ujy": 34.32184324295947,
+          "injected_flux_ujy": 32.33047818408106
+        },
+        {
+          "source_id": "m92-10-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.21004039337425306,
+          "injected_image_flux_ujy": 5.274040654102933,
+          "paired_flux_ujy": 5.06400026072868,
+          "injected_flux_ujy": 5.819249116534092
+        },
+        {
+          "source_id": "m92-11-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 65.95224315427815,
+          "paired_flux_ujy": 65.95224315427815,
+          "injected_flux_ujy": 55.42317832827032
+        },
+        {
+          "source_id": "m92-11-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 32.8508943069539,
+          "injected_image_flux_ujy": 52.416644454632156,
+          "paired_flux_ujy": 19.56575014767826,
+          "injected_flux_ujy": 19.39777132336733
+        }
+      ],
+      "failed_patches": {
+        "control": [],
+        "injected": []
+      },
+      "fit_chi2_by_patch": {
+        "control": {
+          "0": 500872.3419221156,
+          "1": 376990.2804018036,
+          "2": 397764.1101678851,
+          "3": 120773.94330145464,
+          "4": 478764.556208162,
+          "5": 91184.97412233794,
+          "6": 343450.0065713711,
+          "7": 211051.87413351357,
+          "8": 338015.2408567235,
+          "9": 303077.87568702677,
+          "10": 137386.70986865633,
+          "11": 294195.6360387218
+        },
+        "injected": {
+          "0": 487837.2560230454,
+          "1": 376010.21698696364,
+          "2": 401547.33462607535,
+          "3": 122486.60600826055,
+          "4": 468642.99391155876,
+          "5": 94790.08184014155,
+          "6": 310294.28009550966,
+          "7": 210474.80513890524,
+          "8": 298215.8605150227,
+          "9": 303908.66944280633,
+          "10": 142648.84821693494,
+          "11": 282954.7449822065
+        }
+      }
+    },
+    "shared_2_exposures": {
+      "summary": {
+        "all": {
+          "truth": 24,
+          "matched": 24,
+          "n_paired_flux": 24,
+          "median_signed_fractional_flux_error": 0.04443093399081999,
+          "median_absolute_fractional_flux_error": 0.13211645465379523
+        },
+        "companions": {
+          "truth": 12,
+          "matched": 12,
+          "n_paired_flux": 12,
+          "median_signed_fractional_flux_error": 0.05689264619741974,
+          "median_absolute_fractional_flux_error": 0.11289485540000199
+        },
+        "boundary_companions": {
+          "truth": 6,
+          "matched": 6,
+          "n_paired_flux": 6,
+          "median_signed_fractional_flux_error": 0.05689264619741974,
+          "median_absolute_fractional_flux_error": 0.11208291516180147
+        },
+        "masked_pair_companions": {
+          "truth": 6,
+          "matched": 6,
+          "n_paired_flux": 6,
+          "median_signed_fractional_flux_error": 0.013350311798310088,
+          "median_absolute_fractional_flux_error": 0.07154901247482948
+        }
+      },
+      "common_measured_summary": {
+        "all": {
+          "truth": 7,
+          "matched": 7,
+          "n_paired_flux": 7,
+          "median_signed_fractional_flux_error": 0.10995877903916496,
+          "median_absolute_fractional_flux_error": 0.10995877903916496
+        },
+        "companions": {
+          "truth": 3,
+          "matched": 3,
+          "n_paired_flux": 3,
+          "median_signed_fractional_flux_error": 0.1083348985627639,
+          "median_absolute_fractional_flux_error": 0.1083348985627639
+        },
+        "boundary_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.1083348985627639,
+          "median_absolute_fractional_flux_error": 0.1083348985627639
+        },
+        "masked_pair_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": -0.0005664695921997476,
+          "median_absolute_fractional_flux_error": 0.0005664695921997476
+        }
+      },
+      "sources": [
+        {
+          "source_id": "m92-00-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 4.4487415752513,
+          "injected_image_flux_ujy": 26.982542102959563,
+          "paired_flux_ujy": 22.533800527708262,
+          "injected_flux_ujy": 18.471468979297818
+        },
+        {
+          "source_id": "m92-00-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 6.031634814922093,
+          "injected_image_flux_ujy": 5.640492343327995,
+          "paired_flux_ujy": -0.39114247159409743,
+          "injected_flux_ujy": 1.4778087834154423
+        },
+        {
+          "source_id": "m92-01-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 18.792896112721515,
+          "injected_image_flux_ujy": 42.275089081828746,
+          "paired_flux_ujy": 23.48219296910723,
+          "injected_flux_ujy": 32.32886893476589
+        },
+        {
+          "source_id": "m92-01-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 5.977687533513388,
+          "paired_flux_ujy": 5.977687533513388,
+          "injected_flux_ujy": 5.819019778933619
+        },
+        {
+          "source_id": "m92-02-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 8.628894211796876,
+          "injected_image_flux_ujy": 67.73136485687047,
+          "paired_flux_ujy": 59.102470645073595,
+          "injected_flux_ujy": 55.41660438339906
+        },
+        {
+          "source_id": "m92-02-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.3116839636590949,
+          "injected_image_flux_ujy": 21.38739829738256,
+          "paired_flux_ujy": 21.075714333723464,
+          "injected_flux_ujy": 19.397479351127927
+        },
+        {
+          "source_id": "m92-03-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.20934087371153975,
+          "injected_image_flux_ujy": 32.384827009430765,
+          "paired_flux_ujy": 32.175486135719225,
+          "injected_flux_ujy": 32.3284522262441
+        },
+        {
+          "source_id": "m92-03-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 5.679438425053581,
+          "paired_flux_ujy": 5.679438425053581,
+          "injected_flux_ujy": 5.8187036989610075
+        },
+        {
+          "source_id": "m92-04-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.2666493932853045,
+          "injected_image_flux_ujy": 63.770567314642065,
+          "paired_flux_ujy": 62.50391792135676,
+          "injected_flux_ujy": 55.42173314434309
+        },
+        {
+          "source_id": "m92-04-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.5737482038308779,
+          "injected_image_flux_ujy": 23.102941961019688,
+          "paired_flux_ujy": 21.52919375718881,
+          "injected_flux_ujy": 19.3963903558883
+        },
+        {
+          "source_id": "m92-05-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 12.964366829865623,
+          "paired_flux_ujy": 12.964366829865623,
+          "injected_flux_ujy": 18.47277379521153
+        },
+        {
+          "source_id": "m92-05-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 1.6490943504153774,
+          "paired_flux_ujy": 1.6490943504153774,
+          "injected_flux_ujy": 1.4779070049734337
+        },
+        {
+          "source_id": "m92-06-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 56.842811729988746,
+          "paired_flux_ujy": 56.842811729988746,
+          "injected_flux_ujy": 55.42282160810589
+        },
+        {
+          "source_id": "m92-06-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.4327355403718196,
+          "injected_image_flux_ujy": 22.932138171168262,
+          "paired_flux_ujy": 21.499402630796443,
+          "injected_flux_ujy": 19.397929866393135
+        },
+        {
+          "source_id": "m92-07-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 14.045778830171566,
+          "paired_flux_ujy": 14.045778830171566,
+          "injected_flux_ujy": 18.47307666249155
+        },
+        {
+          "source_id": "m92-07-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 4.386441033535048,
+          "injected_image_flux_ujy": 6.734168968640134,
+          "paired_flux_ujy": 2.3477279351050857,
+          "injected_flux_ujy": 1.4779049716546289
+        },
+        {
+          "source_id": "m92-08-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 7.6759089242603045,
+          "injected_image_flux_ujy": 45.05558038057042,
+          "paired_flux_ujy": 37.37967145631011,
+          "injected_flux_ujy": 32.32672086582034
+        },
+        {
+          "source_id": "m92-08-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 3.8914572408323926,
+          "injected_image_flux_ujy": 10.929224413124908,
+          "paired_flux_ujy": 7.037767172292515,
+          "injected_flux_ujy": 5.8190032567299905
+        },
+        {
+          "source_id": "m92-09-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 3.464298885216898,
+          "injected_image_flux_ujy": 19.41773403691175,
+          "paired_flux_ujy": 15.953435151694851,
+          "injected_flux_ujy": 18.474155511173315
+        },
+        {
+          "source_id": "m92-09-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 0.2840088027333784,
+          "paired_flux_ujy": 0.2840088027333784,
+          "injected_flux_ujy": 1.4779524153291317
+        },
+        {
+          "source_id": "m92-10-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.42979200538427387,
+          "injected_image_flux_ujy": 34.75165871215798,
+          "paired_flux_ujy": 34.32186670677371,
+          "injected_flux_ujy": 32.33047818408106
+        },
+        {
+          "source_id": "m92-10-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.2005183561481585,
+          "injected_image_flux_ujy": 5.1747849122768645,
+          "paired_flux_ujy": 4.974266556128706,
+          "injected_flux_ujy": 5.819249116534092
+        },
+        {
+          "source_id": "m92-11-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 65.79113733272796,
+          "paired_flux_ujy": 65.79113733272796,
+          "injected_flux_ujy": 55.42317832827032
+        },
+        {
+          "source_id": "m92-11-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 32.114245656363586,
+          "injected_image_flux_ujy": 51.501028732119785,
+          "paired_flux_ujy": 19.3867830757562,
+          "injected_flux_ujy": 19.39777132336733
+        }
+      ],
+      "failed_patches": {
+        "control": [],
+        "injected": []
+      },
+      "fit_chi2_by_patch": {
+        "control": {
+          "0": 495613.0366846748,
+          "1": 375758.381272355,
+          "2": 396056.26811752305,
+          "3": 118878.33366701155,
+          "4": 477730.58595570235,
+          "5": 90390.96972212108,
+          "6": 341201.7831694555,
+          "7": 209253.74512028965,
+          "8": 335985.9096435601,
+          "9": 301844.96802059957,
+          "10": 136282.99975884907,
+          "11": 294407.03138466267
+        },
+        "injected": {
+          "0": 482890.36004791234,
+          "1": 375195.246773873,
+          "2": 401975.1620093769,
+          "3": 120776.48751848245,
+          "4": 468441.1002490448,
+          "5": 94422.07361277787,
+          "6": 308848.43692103715,
+          "7": 208608.35489917576,
+          "8": 296486.1225120142,
+          "9": 302734.54553751554,
+          "10": 142191.7937294963,
+          "11": 284261.9120311302
+        }
+      }
+    },
+    "spatial_2_exposures": {
+      "summary": {
+        "all": {
+          "truth": 24,
+          "matched": 24,
+          "n_paired_flux": 24,
+          "median_signed_fractional_flux_error": 0.04556180308823621,
+          "median_absolute_fractional_flux_error": 0.132673505058987
+        },
+        "companions": {
+          "truth": 12,
+          "matched": 12,
+          "n_paired_flux": 12,
+          "median_signed_fractional_flux_error": 0.050353487970879574,
+          "median_absolute_fractional_flux_error": 0.10906143377847366
+        },
+        "boundary_companions": {
+          "truth": 6,
+          "matched": 6,
+          "n_paired_flux": 6,
+          "median_signed_fractional_flux_error": 0.050353487970879574,
+          "median_absolute_fractional_flux_error": 0.10906143377847366
+        },
+        "masked_pair_companions": {
+          "truth": 6,
+          "matched": 6,
+          "n_paired_flux": 6,
+          "median_signed_fractional_flux_error": 0.0067997145319085295,
+          "median_absolute_fractional_flux_error": 0.09024118280298277
+        }
+      },
+      "common_measured_summary": {
+        "all": {
+          "truth": 7,
+          "matched": 7,
+          "n_paired_flux": 7,
+          "median_signed_fractional_flux_error": 0.10939558033369057,
+          "median_absolute_fractional_flux_error": 0.10939558033369057
+        },
+        "companions": {
+          "truth": 3,
+          "matched": 3,
+          "n_paired_flux": 3,
+          "median_signed_fractional_flux_error": 0.10847175463179459,
+          "median_absolute_fractional_flux_error": 0.10847175463179459
+        },
+        "boundary_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.10939558033369057,
+          "median_absolute_fractional_flux_error": 0.10939558033369057
+        },
+        "masked_pair_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.003538302331464349,
+          "median_absolute_fractional_flux_error": 0.003538302331464349
+        }
+      },
+      "sources": [
+        {
+          "source_id": "m92-00-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 4.51943216075093,
+          "injected_image_flux_ujy": 27.048782188481653,
+          "paired_flux_ujy": 22.52935002773072,
+          "injected_flux_ujy": 18.471468979297818
+        },
+        {
+          "source_id": "m92-00-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 6.011370619130015,
+          "injected_image_flux_ujy": 5.60594975971002,
+          "paired_flux_ujy": -0.40542085941999506,
+          "injected_flux_ujy": 1.4778087834154423
+        },
+        {
+          "source_id": "m92-01-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 18.57156748219324,
+          "injected_image_flux_ujy": 42.04633860571923,
+          "paired_flux_ujy": 23.474771123525986,
+          "injected_flux_ujy": 32.32886893476589
+        },
+        {
+          "source_id": "m92-01-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 5.877565674387537,
+          "paired_flux_ujy": 5.877565674387537,
+          "injected_flux_ujy": 5.819019778933619
+        },
+        {
+          "source_id": "m92-02-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 8.649290020584727,
+          "injected_image_flux_ujy": 67.9528420083704,
+          "paired_flux_ujy": 59.30355198778567,
+          "injected_flux_ujy": 55.41660438339906
+        },
+        {
+          "source_id": "m92-02-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.3053737554471534,
+          "injected_image_flux_ujy": 21.461154094879998,
+          "paired_flux_ujy": 21.155780339432845,
+          "injected_flux_ujy": 19.397479351127927
+        },
+        {
+          "source_id": "m92-03-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.29324177527945494,
+          "injected_image_flux_ujy": 32.632052511414315,
+          "paired_flux_ujy": 32.33881073613486,
+          "injected_flux_ujy": 32.3284522262441
+        },
+        {
+          "source_id": "m92-03-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 5.401182158956303,
+          "paired_flux_ujy": 5.401182158956303,
+          "injected_flux_ujy": 5.8187036989610075
+        },
+        {
+          "source_id": "m92-04-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.3259451611808237,
+          "injected_image_flux_ujy": 63.74407987082792,
+          "paired_flux_ujy": 62.41813470964709,
+          "injected_flux_ujy": 55.42173314434309
+        },
+        {
+          "source_id": "m92-04-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.566048347291585,
+          "injected_image_flux_ujy": 23.06639919860631,
+          "paired_flux_ujy": 21.500350851314725,
+          "injected_flux_ujy": 19.3963903558883
+        },
+        {
+          "source_id": "m92-05-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 12.92112726217826,
+          "paired_flux_ujy": 12.92112726217826,
+          "injected_flux_ujy": 18.47277379521153
+        },
+        {
+          "source_id": "m92-05-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 1.6385958243924434,
+          "paired_flux_ujy": 1.6385958243924434,
+          "injected_flux_ujy": 1.4779070049734337
+        },
+        {
+          "source_id": "m92-06-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 56.944802286689416,
+          "paired_flux_ujy": 56.944802286689416,
+          "injected_flux_ujy": 55.42282160810589
+        },
+        {
+          "source_id": "m92-06-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.435664213874735,
+          "injected_image_flux_ujy": 22.955641875274175,
+          "paired_flux_ujy": 21.51997766139944,
+          "injected_flux_ujy": 19.397929866393135
+        },
+        {
+          "source_id": "m92-07-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 13.315231482542083,
+          "paired_flux_ujy": 13.315231482542083,
+          "injected_flux_ujy": 18.47307666249155
+        },
+        {
+          "source_id": "m92-07-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 4.3727653053720585,
+          "injected_image_flux_ujy": 6.776023323439538,
+          "paired_flux_ujy": 2.403258018067479,
+          "injected_flux_ujy": 1.4779049716546289
+        },
+        {
+          "source_id": "m92-08-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 7.649464806224896,
+          "injected_image_flux_ujy": 45.08540961230921,
+          "paired_flux_ujy": 37.435944806084315,
+          "injected_flux_ujy": 32.32672086582034
+        },
+        {
+          "source_id": "m92-08-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 3.903486105022952,
+          "injected_image_flux_ujy": 10.938935940748364,
+          "paired_flux_ujy": 7.035449835725411,
+          "injected_flux_ujy": 5.8190032567299905
+        },
+        {
+          "source_id": "m92-09-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 3.2455892804720943,
+          "injected_image_flux_ujy": 19.14984757825124,
+          "paired_flux_ujy": 15.904258297779146,
+          "injected_flux_ujy": 18.474155511173315
+        },
+        {
+          "source_id": "m92-09-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 0.29339822121809833,
+          "paired_flux_ujy": 0.29339822121809833,
+          "injected_flux_ujy": 1.4779524153291317
+        },
+        {
+          "source_id": "m92-10-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.4257383384367048,
+          "injected_image_flux_ujy": 34.81445052078148,
+          "paired_flux_ujy": 34.388712182344776,
+          "injected_flux_ujy": 32.33047818408106
+        },
+        {
+          "source_id": "m92-10-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.20540524247441158,
+          "injected_image_flux_ujy": 5.1985800451733555,
+          "paired_flux_ujy": 4.9931748026989435,
+          "injected_flux_ujy": 5.819249116534092
+        },
+        {
+          "source_id": "m92-11-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 64.77923565564072,
+          "paired_flux_ujy": 64.77923565564072,
+          "injected_flux_ujy": 55.42317832827032
+        },
+        {
+          "source_id": "m92-11-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 32.53114953567054,
+          "injected_image_flux_ujy": 51.99755603853655,
+          "paired_flux_ujy": 19.466406502866015,
+          "injected_flux_ujy": 19.39777132336733
+        }
+      ],
+      "failed_patches": {
+        "control": [],
+        "injected": []
+      },
+      "fit_chi2_by_patch": {
+        "control": {
+          "0": 499320.07202524185,
+          "1": 376848.17816007236,
+          "2": 397128.54301259463,
+          "3": 119733.68887772865,
+          "4": 478216.2324707801,
+          "5": 90878.79999412921,
+          "6": 341394.52669449296,
+          "7": 210349.80338948773,
+          "8": 336599.72706836206,
+          "9": 302713.89940368384,
+          "10": 136605.78926779825,
+          "11": 294428.9880894253
+        },
+        "injected": {
+          "0": 486172.83985474735,
+          "1": 376182.74666759087,
+          "2": 400900.9581199787,
+          "3": 121492.60734670254,
+          "4": 468074.241119859,
+          "5": 94698.86151991416,
+          "6": 308173.098434278,
+          "7": 209731.9453347081,
+          "8": 296652.1769319503,
+          "9": 303462.97006953496,
+          "10": 141842.80880412448,
+          "11": 283611.9510802911
+        }
+      }
+    },
+    "shared_5_exposures": {
+      "summary": {
+        "all": {
+          "truth": 24,
+          "matched": 24,
+          "n_paired_flux": 24,
+          "median_signed_fractional_flux_error": 0.04469589257163409,
+          "median_absolute_fractional_flux_error": 0.13703573012880033
+        },
+        "companions": {
+          "truth": 12,
+          "matched": 12,
+          "n_paired_flux": 12,
+          "median_signed_fractional_flux_error": 0.0483631920098746,
+          "median_absolute_fractional_flux_error": 0.10994571060215819
+        },
+        "boundary_companions": {
+          "truth": 6,
+          "matched": 6,
+          "n_paired_flux": 6,
+          "median_signed_fractional_flux_error": 0.0483631920098746,
+          "median_absolute_fractional_flux_error": 0.10994571060215819
+        },
+        "masked_pair_companions": {
+          "truth": 6,
+          "matched": 6,
+          "n_paired_flux": 6,
+          "median_signed_fractional_flux_error": -0.0015790995791171714,
+          "median_absolute_fractional_flux_error": 0.09221921847922454
+        }
+      },
+      "common_measured_summary": {
+        "all": {
+          "truth": 7,
+          "matched": 7,
+          "n_paired_flux": 7,
+          "median_signed_fractional_flux_error": 0.10871883726067266,
+          "median_absolute_fractional_flux_error": 0.10871883726067266
+        },
+        "companions": {
+          "truth": 3,
+          "matched": 3,
+          "n_paired_flux": 3,
+          "median_signed_fractional_flux_error": 0.10795116921398651,
+          "median_absolute_fractional_flux_error": 0.10795116921398651
+        },
+        "boundary_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.10871883726067266,
+          "median_absolute_fractional_flux_error": 0.10871883726067266
+        },
+        "masked_pair_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": -0.0051305593550659,
+          "median_absolute_fractional_flux_error": 0.0051305593550659
+        }
+      },
+      "sources": [
+        {
+          "source_id": "m92-00-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 4.484262210514701,
+          "injected_image_flux_ujy": 27.108118661619947,
+          "paired_flux_ujy": 22.623856451105247,
+          "injected_flux_ujy": 18.471468979297818
+        },
+        {
+          "source_id": "m92-00-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 6.0314922538569595,
+          "injected_image_flux_ujy": 5.585616284064252,
+          "paired_flux_ujy": -0.4458759697927075,
+          "injected_flux_ujy": 1.4778087834154423
+        },
+        {
+          "source_id": "m92-01-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 18.86015642293856,
+          "injected_image_flux_ujy": 42.44522450938777,
+          "paired_flux_ujy": 23.585068086449212,
+          "injected_flux_ujy": 32.32886893476589
+        },
+        {
+          "source_id": "m92-01-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 5.830496981930163,
+          "paired_flux_ujy": 5.830496981930163,
+          "injected_flux_ujy": 5.819019778933619
+        },
+        {
+          "source_id": "m92-02-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 8.682773883323609,
+          "injected_image_flux_ujy": 67.94609069957994,
+          "paired_flux_ujy": 59.263316816256335,
+          "injected_flux_ujy": 55.41660438339906
+        },
+        {
+          "source_id": "m92-02-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.30347556963996086,
+          "injected_image_flux_ujy": 21.538944141309216,
+          "paired_flux_ujy": 21.235468571669255,
+          "injected_flux_ujy": 19.397479351127927
+        },
+        {
+          "source_id": "m92-03-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.33855577795055763,
+          "injected_image_flux_ujy": 32.87102154962173,
+          "paired_flux_ujy": 32.53246577167117,
+          "injected_flux_ujy": 32.3284522262441
+        },
+        {
+          "source_id": "m92-03-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 5.392391409016226,
+          "paired_flux_ujy": 5.392391409016226,
+          "injected_flux_ujy": 5.8187036989610075
+        },
+        {
+          "source_id": "m92-04-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.280750309732209,
+          "injected_image_flux_ujy": 64.06779328605302,
+          "paired_flux_ujy": 62.787042976320805,
+          "injected_flux_ujy": 55.42173314434309
+        },
+        {
+          "source_id": "m92-04-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.5835282070715062,
+          "injected_image_flux_ujy": 23.07378158040884,
+          "paired_flux_ujy": 21.490253373337335,
+          "injected_flux_ujy": 19.3963903558883
+        },
+        {
+          "source_id": "m92-05-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 12.810866736727883,
+          "paired_flux_ujy": 12.810866736727883,
+          "injected_flux_ujy": 18.47277379521153
+        },
+        {
+          "source_id": "m92-05-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 1.6422097455447418,
+          "paired_flux_ujy": 1.6422097455447418,
+          "injected_flux_ujy": 1.4779070049734337
+        },
+        {
+          "source_id": "m92-06-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 56.866503905975335,
+          "paired_flux_ujy": 56.866503905975335,
+          "injected_flux_ujy": 55.42282160810589
+        },
+        {
+          "source_id": "m92-06-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.4442923811933628,
+          "injected_image_flux_ujy": 22.951142627924835,
+          "paired_flux_ujy": 21.50685024673147,
+          "injected_flux_ujy": 19.397929866393135
+        },
+        {
+          "source_id": "m92-07-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 13.943748528820363,
+          "paired_flux_ujy": 13.943748528820363,
+          "injected_flux_ujy": 18.47307666249155
+        },
+        {
+          "source_id": "m92-07-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 4.392076814955358,
+          "injected_image_flux_ujy": 6.751639432154737,
+          "paired_flux_ujy": 2.359562617199379,
+          "injected_flux_ujy": 1.4779049716546289
+        },
+        {
+          "source_id": "m92-08-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 7.702005936665308,
+          "injected_image_flux_ujy": 45.17657362428514,
+          "paired_flux_ujy": 37.47456768761983,
+          "injected_flux_ujy": 32.32672086582034
+        },
+        {
+          "source_id": "m92-08-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 3.915629197206299,
+          "injected_image_flux_ujy": 10.930468264734717,
+          "paired_flux_ujy": 7.014839067528419,
+          "injected_flux_ujy": 5.8190032567299905
+        },
+        {
+          "source_id": "m92-09-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 3.2616956264772403,
+          "injected_image_flux_ujy": 19.1277481250917,
+          "paired_flux_ujy": 15.866052498614458,
+          "injected_flux_ujy": 18.474155511173315
+        },
+        {
+          "source_id": "m92-09-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 0.2817556428355044,
+          "paired_flux_ujy": 0.2817556428355044,
+          "injected_flux_ujy": 1.4779524153291317
+        },
+        {
+          "source_id": "m92-10-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.435793646955445,
+          "injected_image_flux_ujy": 34.814189987421024,
+          "paired_flux_ujy": 34.37839634046558,
+          "injected_flux_ujy": 32.33047818408106
+        },
+        {
+          "source_id": "m92-10-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.2074781183722856,
+          "injected_image_flux_ujy": 5.195460617546301,
+          "paired_flux_ujy": 4.987982499174016,
+          "injected_flux_ujy": 5.819249116534092
+        },
+        {
+          "source_id": "m92-11-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 66.29312352351091,
+          "paired_flux_ujy": 66.29312352351091,
+          "injected_flux_ujy": 55.42317832827032
+        },
+        {
+          "source_id": "m92-11-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 32.31662002077803,
+          "injected_image_flux_ujy": 51.61486992701483,
+          "paired_flux_ujy": 19.298249906236798,
+          "injected_flux_ujy": 19.39777132336733
+        }
+      ],
+      "failed_patches": {
+        "control": [],
+        "injected": []
+      },
+      "fit_chi2_by_patch": {
+        "control": {
+          "0": 494082.39534522704,
+          "1": 374648.7140324884,
+          "2": 396310.4220604856,
+          "3": 119415.22853214253,
+          "4": 477016.6415954198,
+          "5": 90374.4960131622,
+          "6": 340654.2697758625,
+          "7": 209526.97783026192,
+          "8": 334660.02306609653,
+          "9": 301220.36187583674,
+          "10": 136464.98401237527,
+          "11": 293933.3373978959
+        },
+        "injected": {
+          "0": 481218.1857264251,
+          "1": 373844.91304684925,
+          "2": 402331.21307280276,
+          "3": 121129.1043492898,
+          "4": 467762.60883480567,
+          "5": 94142.39680650728,
+          "6": 309544.3740332724,
+          "7": 208909.93740810256,
+          "8": 295045.5681290573,
+          "9": 302066.1709172314,
+          "10": 142750.18026976634,
+          "11": 283156.55447896477
+        }
+      }
+    },
+    "spatial_5_exposures": {
+      "summary": {
+        "all": {
+          "truth": 24,
+          "matched": 24,
+          "n_paired_flux": 24,
+          "median_signed_fractional_flux_error": 0.044664054096190786,
+          "median_absolute_fractional_flux_error": 0.13225786949764534
+        },
+        "companions": {
+          "truth": 12,
+          "matched": 12,
+          "n_paired_flux": 12,
+          "median_signed_fractional_flux_error": 0.04823415800009079,
+          "median_absolute_fractional_flux_error": 0.10860286417020226
+        },
+        "boundary_companions": {
+          "truth": 6,
+          "matched": 6,
+          "n_paired_flux": 6,
+          "median_signed_fractional_flux_error": 0.04386132632045425,
+          "median_absolute_fractional_flux_error": 0.10726339211406233
+        },
+        "masked_pair_companions": {
+          "truth": 6,
+          "matched": 6,
+          "n_paired_flux": 6,
+          "median_signed_fractional_flux_error": -0.0009553114690132869,
+          "median_absolute_fractional_flux_error": 0.0944464921709906
+        }
+      },
+      "common_measured_summary": {
+        "all": {
+          "truth": 7,
+          "matched": 7,
+          "n_paired_flux": 7,
+          "median_signed_fractional_flux_error": 0.1097810773592709,
+          "median_absolute_fractional_flux_error": 0.1097810773592709
+        },
+        "companions": {
+          "truth": 3,
+          "matched": 3,
+          "n_paired_flux": 3,
+          "median_signed_fractional_flux_error": 0.10742465098113363,
+          "median_absolute_fractional_flux_error": 0.10742465098113363
+        },
+        "boundary_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.1097810773592709,
+          "median_absolute_fractional_flux_error": 0.1097810773592709
+        },
+        "masked_pair_companions": {
+          "truth": 1,
+          "matched": 1,
+          "n_paired_flux": 1,
+          "median_signed_fractional_flux_error": 0.0034175202106232483,
+          "median_absolute_fractional_flux_error": 0.0034175202106232483
+        }
+      },
+      "sources": [
+        {
+          "source_id": "m92-00-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 4.516390498577358,
+          "injected_image_flux_ujy": 27.04061017617485,
+          "paired_flux_ujy": 22.524219677597493,
+          "injected_flux_ujy": 18.471468979297818
+        },
+        {
+          "source_id": "m92-00-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 6.006333320199457,
+          "injected_image_flux_ujy": 5.598858855056058,
+          "paired_flux_ujy": -0.407474465143399,
+          "injected_flux_ujy": 1.4778087834154423
+        },
+        {
+          "source_id": "m92-01-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 18.84038797408752,
+          "injected_image_flux_ujy": 42.521900390534164,
+          "paired_flux_ujy": 23.681512416446644,
+          "injected_flux_ujy": 32.32886893476589
+        },
+        {
+          "source_id": "m92-01-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 5.788015208566636,
+          "paired_flux_ujy": 5.788015208566636,
+          "injected_flux_ujy": 5.819019778933619
+        },
+        {
+          "source_id": "m92-02-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 8.650586208701917,
+          "injected_image_flux_ujy": 67.9025150909136,
+          "paired_flux_ujy": 59.25192888221168,
+          "injected_flux_ujy": 55.41660438339906
+        },
+        {
+          "source_id": "m92-02-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.30500156005113344,
+          "injected_image_flux_ujy": 21.50743180111304,
+          "paired_flux_ujy": 21.202430241061904,
+          "injected_flux_ujy": 19.397479351127927
+        },
+        {
+          "source_id": "m92-03-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.29485329911371405,
+          "injected_image_flux_ujy": 32.92999879805769,
+          "paired_flux_ujy": 32.63514549894398,
+          "injected_flux_ujy": 32.3284522262441
+        },
+        {
+          "source_id": "m92-03-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 5.329075624270622,
+          "paired_flux_ujy": 5.329075624270622,
+          "injected_flux_ujy": 5.8187036989610075
+        },
+        {
+          "source_id": "m92-04-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.3176944483654927,
+          "injected_image_flux_ujy": 63.820823408352986,
+          "paired_flux_ujy": 62.50312895998749,
+          "injected_flux_ujy": 55.42173314434309
+        },
+        {
+          "source_id": "m92-04-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.5812792553501425,
+          "injected_image_flux_ujy": 23.06132007551357,
+          "paired_flux_ujy": 21.480040820163428,
+          "injected_flux_ujy": 19.3963903558883
+        },
+        {
+          "source_id": "m92-05-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 12.878118205033354,
+          "paired_flux_ujy": 12.878118205033354,
+          "injected_flux_ujy": 18.47277379521153
+        },
+        {
+          "source_id": "m92-05-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 1.6327114188958065,
+          "paired_flux_ujy": 1.6327114188958065,
+          "injected_flux_ujy": 1.4779070049734337
+        },
+        {
+          "source_id": "m92-06-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 56.8924790955813,
+          "paired_flux_ujy": 56.8924790955813,
+          "injected_flux_ujy": 55.42282160810589
+        },
+        {
+          "source_id": "m92-06-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 1.4351298722412373,
+          "injected_image_flux_ujy": 22.96258537790659,
+          "paired_flux_ujy": 21.52745550566535,
+          "injected_flux_ujy": 19.397929866393135
+        },
+        {
+          "source_id": "m92-07-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 13.651151535413998,
+          "paired_flux_ujy": 13.651151535413998,
+          "injected_flux_ujy": 18.47307666249155
+        },
+        {
+          "source_id": "m92-07-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 4.3758505753942805,
+          "injected_image_flux_ujy": 6.762922775214029,
+          "paired_flux_ujy": 2.387072199819748,
+          "injected_flux_ujy": 1.4779049716546289
+        },
+        {
+          "source_id": "m92-08-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 7.657409881661365,
+          "injected_image_flux_ujy": 45.0835841145532,
+          "paired_flux_ujy": 37.42617423289183,
+          "injected_flux_ujy": 32.32672086582034
+        },
+        {
+          "source_id": "m92-08-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 3.9021361517589206,
+          "injected_image_flux_ujy": 10.929151515827053,
+          "paired_flux_ujy": 7.0270153640681325,
+          "injected_flux_ujy": 5.8190032567299905
+        },
+        {
+          "source_id": "m92-09-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 3.2319887013524182,
+          "injected_image_flux_ujy": 19.145337272647055,
+          "paired_flux_ujy": 15.913348571294637,
+          "injected_flux_ujy": 18.474155511173315
+        },
+        {
+          "source_id": "m92-09-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 1.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 0.3077239335737898,
+          "paired_flux_ujy": 0.3077239335737898,
+          "injected_flux_ujy": 1.4779524153291317
+        },
+        {
+          "source_id": "m92-10-primary",
+          "component": "primary",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.43176796031636194,
+          "injected_image_flux_ujy": 34.79295316674667,
+          "paired_flux_ujy": 34.36118520643031,
+          "injected_flux_ujy": 32.33047818408106
+        },
+        {
+          "source_id": "m92-10-companion",
+          "component": "companion",
+          "boundary_case": true,
+          "primary_core_mask_radius_pixel": 0,
+          "matched": true,
+          "control_flux_ujy": 0.20719552029887855,
+          "injected_image_flux_ujy": 5.230704017937499,
+          "paired_flux_ujy": 5.023508497638621,
+          "injected_flux_ujy": 5.819249116534092
+        },
+        {
+          "source_id": "m92-11-primary",
+          "component": "primary",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 0.0,
+          "injected_image_flux_ujy": 66.0441825537845,
+          "paired_flux_ujy": 66.0441825537845,
+          "injected_flux_ujy": 55.42317832827032
+        },
+        {
+          "source_id": "m92-11-companion",
+          "component": "companion",
+          "boundary_case": false,
+          "primary_core_mask_radius_pixel": 2.5,
+          "matched": true,
+          "control_flux_ujy": 32.613977779457166,
+          "injected_image_flux_ujy": 52.07804137836315,
+          "paired_flux_ujy": 19.464063598905987,
+          "injected_flux_ujy": 19.39777132336733
+        }
+      ],
+      "failed_patches": {
+        "control": [],
+        "injected": []
+      },
+      "fit_chi2_by_patch": {
+        "control": {
+          "0": 499037.66910740203,
+          "1": 376131.4085049679,
+          "2": 397544.23752305214,
+          "3": 120083.38452018531,
+          "4": 478055.79437876365,
+          "5": 90876.71804693839,
+          "6": 342102.36594613176,
+          "7": 210503.45440471664,
+          "8": 336586.6900583162,
+          "9": 302409.3862849947,
+          "10": 136829.53950928542,
+          "11": 294376.54669036815
+        },
+        "injected": {
+          "0": 486003.9825269457,
+          "1": 375265.28992818797,
+          "2": 401590.3836843085,
+          "3": 121791.15111359757,
+          "4": 468190.72190976364,
+          "5": 94570.40248033461,
+          "6": 309196.3846452676,
+          "7": 209903.38194265447,
+          "8": 296798.677441319,
+          "9": 303214.92657742434,
+          "10": 142292.13718214518,
+          "11": 283314.02084797225
+        }
+      }
+    }
+  }
+}

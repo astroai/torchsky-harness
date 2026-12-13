@@ -1,0 +1,210 @@
+{
+  "scope": "Sampled scalar diffraction on a matched angular grid and periodic plane-to-plane propagation",
+  "fresnel_reference": "Closed-form interference of two propagating Helmholtz plane waves and the quadratic paraxial limit",
+  "geometry_reference": "Spherical direction and ideal gnomonic projection from the prescribed input wavevector",
+  "pupil_pitch_m": 1e-06,
+  "wavelength_m": 1e-06,
+  "grid_size": 256,
+  "poppy_version": "1.2.1",
+  "poppy_wheel_sha256": "6409479e6d2d5d0be826fcfdd9524e0df8e9e0ff85d0f9f70fe5b5032f04d11a",
+  "generator_sha256": "578f3d9847e373390f09d690d7d3f84b544025c2818caf2f080bfce88f1c5846",
+  "subject": {
+    "install_record": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-poppy-20261202-013600-wide/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "e10674004ffcaa3bd9897abc45e9c2c3a28a56b859bd7049cf8d1f6519dd375a",
+      "import_path": "/scratch/src/psf-poppy-20261202-013600-wide/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/scratch/src/psf-poppy-20261202-013600-wide/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "9552113337a08f049c2c73211c607d7e60f62764c4200b3919af21ccfc603a89",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=e10674004ffcaa3bd9897abc45e9c2c3a28a56b859bd7049cf8d1f6519dd375a",
+        "hashes": {
+          "sha256": "e10674004ffcaa3bd9897abc45e9c2c3a28a56b859bd7049cf8d1f6519dd375a"
+        }
+      },
+      "url": "file:///arc/projects/ots/torchsky-runs/psf-poppy-20261202-013600-wide/torchsky.tar.gz"
+    },
+    "source": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-poppy-20261202-013600-wide/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "e10674004ffcaa3bd9897abc45e9c2c3a28a56b859bd7049cf8d1f6519dd375a"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+    "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+  },
+  "fields": [
+    {
+      "dft_mode_xy": [
+        2,
+        1
+      ],
+      "source_angle_deg": 0.500464402211726,
+      "coordinates_as_angle_error_arcsec": 0.022909937483856096,
+      "coordinates_as_tan_radius_error_arcsec_equivalent": 0.06873138564141876,
+      "max_torchsky_poppy_fraction_difference": 8.326672684688674e-17,
+      "fresnel": [
+        {
+          "distance_wavelengths": 8,
+          "phase_error_rad": 3.657434719558754e-08,
+          "max_relative_intensity_error_vs_fresnel": 1.7763568394002505e-15,
+          "rms_relative_intensity_error_vs_helmholtz": 1.6833368854239832e-08
+        },
+        {
+          "distance_wavelengths": 24,
+          "phase_error_rad": 1.0972304158654578e-07,
+          "max_relative_intensity_error_vs_fresnel": 2.1094237467877974e-15,
+          "rms_relative_intensity_error_vs_helmholtz": 5.050010643222469e-08
+        }
+      ]
+    },
+    {
+      "dft_mode_xy": [
+        4,
+        3
+      ],
+      "source_angle_deg": 1.1191293536348474,
+      "coordinates_as_angle_error_arcsec": 0.2561760718497003,
+      "coordinates_as_tan_radius_error_arcsec_equivalent": 0.7686161914746886,
+      "max_torchsky_poppy_fraction_difference": 1.249000902703301e-16,
+      "fresnel": [
+        {
+          "distance_wavelengths": 8,
+          "phase_error_rad": 9.14498234555472e-07,
+          "max_relative_intensity_error_vs_fresnel": 2.6645352591003757e-15,
+          "rms_relative_intensity_error_vs_helmholtz": 4.2089845034879176e-07
+        },
+        {
+          "distance_wavelengths": 24,
+          "phase_error_rad": 2.743494703666416e-06,
+          "max_relative_intensity_error_vs_fresnel": 2.6645352591003757e-15,
+          "rms_relative_intensity_error_vs_helmholtz": 1.2626953510932856e-06
+        }
+      ]
+    },
+    {
+      "dft_mode_xy": [
+        8,
+        6
+      ],
+      "source_angle_deg": 2.238685960842514,
+      "coordinates_as_angle_error_arcsec": 2.050465005847539,
+      "coordinates_as_tan_radius_error_arcsec_equivalent": 6.154214088347688,
+      "max_torchsky_poppy_fraction_difference": 2.7755575615628914e-16,
+      "fresnel": [
+        {
+          "distance_wavelengths": 8,
+          "phase_error_rad": 1.4640352627375008e-05,
+          "max_relative_intensity_error_vs_fresnel": 4.440892098500626e-15,
+          "rms_relative_intensity_error_vs_helmholtz": 6.738232509260598e-06
+        },
+        {
+          "distance_wavelengths": 24,
+          "phase_error_rad": 4.3921057882118086e-05,
+          "max_relative_intensity_error_vs_fresnel": 5.995204332975845e-15,
+          "rms_relative_intensity_error_vs_helmholtz": 2.0214697527012746e-05
+        }
+      ]
+    },
+    {
+      "dft_mode_xy": [
+        16,
+        6
+      ],
+      "source_angle_deg": 3.827340716992064,
+      "coordinates_as_angle_error_arcsec": 10.244728809039735,
+      "coordinates_as_tan_radius_error_arcsec_equivalent": 30.775403930205616,
+      "max_torchsky_poppy_fraction_difference": 5.134781488891349e-16,
+      "fresnel": [
+        {
+          "distance_wavelengths": 8,
+          "phase_error_rad": 0.00012501290421565447,
+          "max_relative_intensity_error_vs_fresnel": 9.103828801926284e-15,
+          "rms_relative_intensity_error_vs_helmholtz": 5.753727633417273e-05
+        },
+        {
+          "distance_wavelengths": 24,
+          "phase_error_rad": 0.00037503871264693567,
+          "max_relative_intensity_error_vs_fresnel": 9.992007221626409e-15,
+          "rms_relative_intensity_error_vs_helmholtz": 0.00017261182810324858
+        }
+      ]
+    },
+    {
+      "dft_mode_xy": [
+        32,
+        21
+      ],
+      "source_angle_deg": 8.598703090654885,
+      "coordinates_as_angle_error_arcsec": 116.06887035523421,
+      "coordinates_as_tan_radius_error_arcsec_equivalent": 350.5811515242987,
+      "max_torchsky_poppy_fraction_difference": 7.91033905045424e-16,
+      "fresnel": [
+        {
+          "distance_wavelengths": 8,
+          "phase_error_rad": 0.0031753426550156227,
+          "max_relative_intensity_error_vs_fresnel": 2.1094237467877974e-14,
+          "rms_relative_intensity_error_vs_helmholtz": 0.0014614530580435406
+        },
+        {
+          "distance_wavelengths": 24,
+          "phase_error_rad": 0.009526027965046646,
+          "max_relative_intensity_error_vs_fresnel": 2.19824158875781e-14,
+          "rms_relative_intensity_error_vs_helmholtz": 0.004384344438602056
+        }
+      ]
+    },
+    {
+      "dft_mode_xy": [
+        62,
+        44
+      ],
+      "source_angle_deg": 17.276171579814154,
+      "coordinates_as_angle_error_arcsec": 938.1537944901561,
+      "coordinates_as_tan_radius_error_arcsec_equivalent": 2894.177227789905,
+      "max_torchsky_poppy_fraction_difference": 1.4849232954361469e-15,
+      "fresnel": [
+        {
+          "distance_wavelengths": 8,
+          "phase_error_rad": 0.051155639431609945,
+          "max_relative_intensity_error_vs_fresnel": 4.374278717023117e-14,
+          "rms_relative_intensity_error_vs_helmholtz": 0.0235418515934815
+        },
+        {
+          "distance_wavelengths": 24,
+          "phase_error_rad": 0.1534669182948294,
+          "max_relative_intensity_error_vs_fresnel": 4.218847493575595e-14,
+          "rms_relative_intensity_error_vs_helmholtz": 0.0705639615557604
+        }
+      ]
+    },
+    {
+      "dft_mode_xy": [
+        106,
+        76
+      ],
+      "source_angle_deg": 30.63002558189164,
+      "coordinates_as_angle_error_arcsec": 5177.738116144069,
+      "coordinates_as_tan_radius_error_arcsec_equivalent": 17040.255153706774,
+      "max_torchsky_poppy_fraction_difference": 2.55351295663786e-15,
+      "fresnel": [
+        {
+          "distance_wavelengths": 8,
+          "phase_error_rad": 0.48926370552433607,
+          "max_relative_intensity_error_vs_fresnel": 7.183142969324763e-14,
+          "rms_relative_intensity_error_vs_helmholtz": 0.22294466006816166
+        },
+        {
+          "distance_wavelengths": 24,
+          "phase_error_rad": 1.4677911165730073,
+          "max_relative_intensity_error_vs_fresnel": 1.0635936575909e-13,
+          "rms_relative_intensity_error_vs_helmholtz": 0.6165218610997737
+        }
+      ]
+    }
+  ]
+}

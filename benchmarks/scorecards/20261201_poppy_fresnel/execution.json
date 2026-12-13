@@ -1,0 +1,66 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/private/tmp/psf-gpu-20261202-021300-exact/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "59cd90a05238fff13e06e1b7301696d8067c46e0469ec47ac4afc70c74631cfe",
+      "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "22ee12552985ff92502f39bdca98f2c2157161da9bdcc61d6134536dcedd6c37",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=59cd90a05238fff13e06e1b7301696d8067c46e0469ec47ac4afc70c74631cfe",
+        "hashes": {
+          "sha256": "59cd90a05238fff13e06e1b7301696d8067c46e0469ec47ac4afc70c74631cfe"
+        }
+      },
+      "url": "file:///private/tmp/psf-gpu-20261202-021300-exact/torchsky.tar.gz"
+    },
+    "source": {
+      "requested": "/private/tmp/psf-gpu-20261202-021300-exact/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "59cd90a05238fff13e06e1b7301696d8067c46e0469ec47ac4afc70c74631cfe"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "fixtures": [
+    {
+      "fixture": "near_axis_fringe",
+      "distance_wavelengths": 4,
+      "torchsky_max_error_per_pixel": 8.239936510889834e-18,
+      "poppy_max_error_against_quadratic_Fresnel": 8.294146619514109e-18,
+      "torchsky_rms_relative_to_mean_intensity": 1.2328011219637032e-14,
+      "poppy_rms_relative_to_mean_intensity": 1.4963555029998928e-07
+    },
+    {
+      "fixture": "high_angle_fringe",
+      "distance_wavelengths": 24,
+      "torchsky_max_error_per_pixel": 8.40256683676266e-18,
+      "poppy_max_error_against_quadratic_Fresnel": 6.965998958219366e-18,
+      "torchsky_rms_relative_to_mean_intensity": 1.3860385807336912e-14,
+      "poppy_rms_relative_to_mean_intensity": 0.3643976832568662
+    },
+    {
+      "fixture": "tilted_elliptical_beam",
+      "distance_wavelengths": 18,
+      "torchsky_max_error_per_pixel": 4.5102810375396984e-17,
+      "poppy_max_error_against_quadratic_Fresnel": 4.85722573273506e-17,
+      "torchsky_rms_relative_to_mean_intensity": 2.1952658168656863e-14,
+      "poppy_rms_relative_to_mean_intensity": 0.295908186781005
+    },
+    {
+      "fixture": "intersecting_localized_beams",
+      "distance_wavelengths": 22,
+      "torchsky_max_error_per_pixel": 9.540979117872439e-17,
+      "poppy_max_error_against_quadratic_Fresnel": 7.806255641895632e-17,
+      "torchsky_rms_relative_to_mean_intensity": 2.3636807908691734e-14,
+      "poppy_rms_relative_to_mean_intensity": 0.4684078528118693
+    }
+  ],
+  "cuda_scale": null
+}

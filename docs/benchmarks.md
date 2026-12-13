@@ -6,6 +6,8 @@
 
 torchsky is benchmarked for both **correctness** and **throughput** against upstream libraries across WCS, sphere, catalog, map, and field workloads. This page documents the methodology, comparator environments, real-data benchmark setup, and how to reproduce the results.
 
+The [PSF benchmark guide](psf-benchmarks.md) lists the science cases, comparison software, measured fixtures and commands for scoring coverage.
+
 ## Optimization evidence program
 
 The harness-first optimization program is defined in

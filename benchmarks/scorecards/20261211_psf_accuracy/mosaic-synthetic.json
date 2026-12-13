@@ -1,0 +1,116 @@
+{
+  "fixture_sha256": "981fb7a3f875ab3b157b50da30bcd00399f503320e1e70522939ffdb672eea22",
+  "fixture": "archived achromatic 40-CCD MCCD comparison",
+  "subject": {
+    "install_record": {
+      "requested": "/private/tmp/torchsky-mosaic-verify.HB9EbF/torchsky-source.tar.gz",
+      "kind": "sdist",
+      "sha256": "ff5106a2f7e5f7d687ce3bbca6a2227ab047a906dc1471f3e044ac1f32dc634b",
+      "import_path": "/private/tmp/torchsky-mosaic-verify.HB9EbF/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-mosaic-verify.HB9EbF/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "2e86c03d2d59b8a0532507f6ee3601b06c5f4cbb6419ebc4da32a4dbdb2b8847",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=ff5106a2f7e5f7d687ce3bbca6a2227ab047a906dc1471f3e044ac1f32dc634b",
+        "hashes": {
+          "sha256": "ff5106a2f7e5f7d687ce3bbca6a2227ab047a906dc1471f3e044ac1f32dc634b"
+        }
+      },
+      "url": "file:///private/tmp/torchsky-mosaic-verify.HB9EbF/torchsky-source.tar.gz"
+    },
+    "source": {
+      "requested": "/private/tmp/torchsky-mosaic-verify.HB9EbF/torchsky-source.tar.gz",
+      "kind": "sdist",
+      "sha256": "ff5106a2f7e5f7d687ce3bbca6a2227ab047a906dc1471f3e044ac1f32dc634b"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "calibration_stars": 800,
+  "held_stars": 160,
+  "detectors": 40,
+  "shape_fields": [
+    "fractional_T",
+    "e1",
+    "e2",
+    "rho4"
+  ],
+  "metrics": {
+    "empirical": {
+      "relative_pixel_rms": 0.04373242458638856,
+      "equal_ccd_shape_rms": [
+        0.008913699920025952,
+        0.012552030828854406,
+        0.012412002625553765,
+        0.006679587978509652
+      ],
+      "fit": {
+        "steps": 120,
+        "device": "cpu",
+        "detector_penalty": 0.0,
+        "wing_grid": null,
+        "calibration_loss": 1.262708337890217e-07
+      },
+      "wall_seconds": 4.477919582976028
+    },
+    "empirical_extended": {
+      "relative_pixel_rms": 0.024903050057229478,
+      "equal_ccd_shape_rms": [
+        0.0034210065203109726,
+        0.0027798207404071875,
+        0.0033374410376732426,
+        0.004540114274218698
+      ],
+      "fit": {
+        "steps": 360,
+        "device": "cpu",
+        "detector_penalty": 0.0,
+        "wing_grid": null,
+        "calibration_loss": 2.8118892103634607e-08
+      },
+      "wall_seconds": 11.92612879211083
+    },
+    "hierarchical_core": {
+      "relative_pixel_rms": 0.01069382956158506,
+      "equal_ccd_shape_rms": [
+        0.0040626818964843315,
+        0.0018861184377892278,
+        0.0018088013753565627,
+        0.0064668886603128205
+      ],
+      "fit": {
+        "steps": 360,
+        "device": "cpu",
+        "detector_penalty": 1e-07,
+        "wing_grid": null,
+        "calibration_loss": 9.154235591779525e-09
+      },
+      "wall_seconds": 12.165205624885857
+    },
+    "hierarchical_wings": {
+      "relative_pixel_rms": 0.03030610770267123,
+      "equal_ccd_shape_rms": [
+        0.005407699290179787,
+        0.0017889386242890112,
+        0.0017497985993743786,
+        0.0073042865538420244
+      ],
+      "fit": {
+        "steps": 360,
+        "device": "cpu",
+        "detector_penalty": 1e-07,
+        "wing_grid": [
+          7,
+          7,
+          2.5
+        ],
+        "calibration_loss": 8.16010992110705e-09
+      },
+      "wall_seconds": 20.66844812501222
+    }
+  }
+}

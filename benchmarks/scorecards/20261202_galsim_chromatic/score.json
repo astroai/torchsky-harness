@@ -1,0 +1,67 @@
+{
+  "inventory_sha256": "9306bd609365f0a0defc38ac50be1d7fe6281dcc9a8395f303fc35788b054b83",
+  "counts": {
+    "scored": 1,
+    "missing": 0,
+    "invalid": 0
+  },
+  "all_selected_scored": true,
+  "comparisons": [
+    {
+      "case": "chromatic_response",
+      "tool": "galsim",
+      "role": "component_reference",
+      "track": "common_grid",
+      "observable": "Integrate known SEDs through the same measured passband and measure the chromatic galaxy and point-source pixel responses.",
+      "status": "scored",
+      "result": {
+        "case": "chromatic_response",
+        "channels": {
+          "expected_electrons": {
+            "unit": "electron",
+            "sample_count": 867,
+            "rmse": 2.185953484778835e-05,
+            "bias": 2.1151096577835864e-06,
+            "max_absolute_difference": 0.00035268883821970576,
+            "torchsky_vs_reference": {
+              "rmse": 1.1409171671718898e-10,
+              "bias": 4.320875245125604e-12,
+              "max_absolute_difference": 1.270640481720875e-09
+            },
+            "peer_vs_reference": {
+              "rmse": 2.1859520944480115e-05,
+              "bias": -2.1151053369083414e-06,
+              "max_absolute_difference": 0.0003526895843464217
+            }
+          }
+        },
+        "tools": [
+          {
+            "tool": "torchsky",
+            "version": "0.6.0",
+            "source": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py"
+          },
+          {
+            "tool": "galsim",
+            "version": "2.8.5",
+            "source": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/galsim/__init__.py"
+          }
+        ]
+      },
+      "files": {
+        "reference": {
+          "path": "benchmarks/scorecards/20261202_galsim_chromatic/reference.json",
+          "sha256": "856433a5009e554d39c6a9cdb8db25bbc508ff856e7ab5b08fa6f8c4fd6ffdf8"
+        },
+        "subject": {
+          "path": "benchmarks/scorecards/20261202_galsim_chromatic/torchsky.json",
+          "sha256": "017c2a103b50c52a23ae43a7bea1fb41fec2387d35342025559745659bbea77d"
+        },
+        "comparator": {
+          "path": "benchmarks/scorecards/20261202_galsim_chromatic/galsim.json",
+          "sha256": "c462e3cef718e07b235250260750ae744e78e923323c10af5df76d5d28ca11e0"
+        }
+      }
+    }
+  ]
+}

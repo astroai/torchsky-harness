@@ -1,0 +1,21 @@
+{
+  "case": "extragalactic",
+  "track": "single_band_galaxy_measurements",
+  "seeds": [
+    481108,
+    481109,
+    481110,
+    481111
+  ],
+  "astrometry": "Fitted origin plus first moment of each normalized ePSF at the anchor. Both PSFEx arms use the same shift. Raw origins retained.",
+  "scale_arcsec": 0.2,
+  "calibration": "Source Extractor, manual sky, unmasked VIGNET, FLAGS=0",
+  "fixed_information": "common integer anchors only, independent N(0,3^2) noise, sky 100 counts",
+  "psf": "shifted asymmetric two-component Gaussian with a zero first moment, integrated on native pixels",
+  "torchsky": "empirical neural spline, stack-initialized inverse root probability scaling, fitted centers, fixed calibration sky, oversampling 2",
+  "piff": "PixelGrid, pitch 1, 21 knots, degree 2, fit centers",
+  "psfex": "PSFEx polynomial degree 2, native sampling, recenter enabled",
+  "common_fit": "27x27 pixels, finite normalized ePSF at anchor, free center and Cholesky covariance, profiled flux and sky",
+  "native_fit": "SourceXtractor++ supplied the PSFEx model and integer anchors, fixed sky and Sersic n=0.5",
+  "uncertainty": "independent calibration and science noise, star phases and galaxies per seed, same spatial PSF law"
+}

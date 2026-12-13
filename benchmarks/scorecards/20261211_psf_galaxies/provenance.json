@@ -1,0 +1,570 @@
+{
+  "setup": {
+    "seeds": [
+      481108,
+      481109,
+      481110,
+      481111
+    ],
+    "oversampling": 2,
+    "torchsky": {
+      "install_record": {
+        "requested": "/Users/fabbros/src/astroai/torchsky",
+        "kind": "source_tree",
+        "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+        "dirty": true,
+        "tracked_diff_sha256": "3baa10f7b5aa1ef17ca7ef97609188593ca0e548d29870e88fa86ab4aefd6a06",
+        "import_path": "/private/tmp/torchsky-sbf.3xiTlg/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+        "version": "0.6.0"
+      },
+      "distribution": "torchsky",
+      "version": "0.6.0",
+      "import_path": "/private/tmp/torchsky-sbf.3xiTlg/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+      "package_content_sha256": "7c41382109d62466ad2faf08811cd38c11f75987bb1dc6926703ef7613026963",
+      "direct_url": {
+        "dir_info": {},
+        "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-s_3r4h_9/src"
+      },
+      "source": {
+        "requested": "/Users/fabbros/src/astroai/torchsky",
+        "kind": "source_tree",
+        "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+        "dirty": true,
+        "tracked_diff_sha256": "3baa10f7b5aa1ef17ca7ef97609188593ca0e548d29870e88fa86ab4aefd6a06"
+      },
+      "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+      "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+    },
+    "torch": "2.14.1",
+    "piff": {
+      "version": "1.7.0",
+      "source": "/private/tmp/torchsky-sbf.3xiTlg/venv/lib/python3.13/site-packages/piff/__init__.py"
+    },
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "galsim": "2.8.5",
+    "torch_cpu_threads": 2,
+    "scripts": {
+      "bench_psf_galaxies.py": "02cf553a91d5c8c297385eae79007c06cd5426924bc9900fba676bedb9edd36a",
+      "bench_psf_wavediff_shear_control.py": "6247a4817faa5d587da26ed4591bbfa4115d94e107acc16e09deda6203d10e86",
+      "bench_psf_matched_shapes.py": "42ceec05a374ca573c6b4da48ef9327cf54304f9d164e2a8a8cd318722bf3b4b",
+      "bench_psf_weak_lensing.py": "b34c399c2eac3e8d5b19563bec4f4358e72076f45d29420e0f410e9953c0b38a",
+      "_psfex.py": "af22246c12a30a4d09992cf5c95eb3d130a9e8e9155cab962ac2b07764fdaf9a"
+    }
+  },
+  "blocks": [
+    {
+      "seed": 481108,
+      "psfex": {
+        "executable": "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/psfex",
+        "version": "PSFEx version 3.24.2 (2026-05-16)",
+        "spatial_degree": 2,
+        "training_rows": 100,
+        "loaded_rows": 91,
+        "accepted_rows": 86,
+        "sample_scale_px": 1.0,
+        "recenter": true,
+        "fit_seconds": 4.836850500199944,
+        "extraction_command": [
+          "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/source-extractor",
+          "stars.fits",
+          "-CATALOG_NAME",
+          "stars.ldac",
+          "-CATALOG_TYPE",
+          "FITS_LDAC",
+          "-PARAMETERS_NAME",
+          "sex.param",
+          "-FILTER",
+          "N",
+          "-DETECT_THRESH",
+          "5",
+          "-ANALYSIS_THRESH",
+          "5",
+          "-MASK_TYPE",
+          "NONE",
+          "-BACK_TYPE",
+          "MANUAL",
+          "-BACK_VALUE",
+          "100.0",
+          "-PHOT_APERTURES",
+          "24",
+          "-SATUR_LEVEL",
+          "65535",
+          "-VERBOSE_TYPE",
+          "QUIET"
+        ],
+        "extractor_version": "SExtractor version 2.28.2 (2026-05-04)"
+      },
+      "models": {
+        "oracle": {
+          "relative_pixel_rms": 0.0,
+          "wing_flux_rms": 0.0,
+          "first_moment_rms_mas": 0.0017284524768138353,
+          "total_photocentre_rms_mas": 0.5063229115503393,
+          "psf_fit_and_render_seconds": 2.499902620911598e-06,
+          "galaxy_fit_seconds": 1.349507624981925
+        },
+        "psfex": {
+          "relative_pixel_rms": 0.05805808276255803,
+          "wing_flux_rms": 0.0011579002329245563,
+          "first_moment_rms_mas": 21.99711132791431,
+          "total_photocentre_rms_mas": 0.8547948096640429,
+          "psf_fit_and_render_seconds": 4.899289542110637,
+          "galaxy_fit_seconds": 1.3264872911386192
+        },
+        "piff": {
+          "relative_pixel_rms": 0.057013345531133956,
+          "wing_flux_rms": 0.0003485060661587949,
+          "first_moment_rms_mas": 21.878950561444853,
+          "total_photocentre_rms_mas": 0.8513869528241148,
+          "psf_fit_and_render_seconds": 7.671723166946322,
+          "galaxy_fit_seconds": 2.3589712500106543
+        },
+        "torchsky": {
+          "evaluations": 186,
+          "initial_loss": 354.2720108670909,
+          "final_loss": 0.9992534124701385,
+          "calibration_shift_rms_px": 0.013858894941466221,
+          "relative_pixel_rms": 0.002514019013675528,
+          "wing_flux_rms": 0.0009838846702228989,
+          "first_moment_rms_mas": 0.07823011363788612,
+          "total_photocentre_rms_mas": 0.7231111647737941,
+          "psf_fit_and_render_seconds": 38.45091270795092,
+          "galaxy_fit_seconds": 2.0220414579380304
+        }
+      },
+      "input_sha256": {
+        "stars.fits": "c8db937af70f67bca9221ac58f47dab290442952c12a1087fe128a2003b3f629",
+        "galaxies.fits": "200789447ac828e64c1af88ccf2964985014497314865d804c8d9530d7eb631e",
+        "anchors.txt": "7e767e71873f0f5183d16f32ff600bb92689362e1e830c22c5cec6ea31806bbf",
+        "psfex/training.psf": "0e86a6fd7a6037db409cd9719612c4fe3f2ed0ce3314b6849041a2c28a18bfa7"
+      },
+      "star_pixels_sha256": "b43e6c25668a3deb4191562423b220ea05d08274d46fdb2f9f78c3016aa5db47",
+      "star_centres_sha256": "bf33576c36a71f8a69b58325f4da39df101d31f20a50865b3bd8f9a0d0a33fa9",
+      "sourcextractorpp": {
+        "executable": "/private/tmp/torchsky-galaxy.0eF1em/sx-cache/cached-envs-v0/f6ef5315c2a8916e/bin/sourcextractor++",
+        "version": "SourceXtractorPlusPlus 1.1.0",
+        "command": [
+          "/private/tmp/torchsky-galaxy.0eF1em/sx-cache/cached-envs-v0/f6ef5315c2a8916e/bin/sourcextractor++",
+          "--reference-image=/private/tmp/torchsky-galaxy.0eF1em/fresh/481108/galaxies.fits",
+          "--assoc-catalog=anchors.txt",
+          "--assoc-columns=1,2",
+          "--assoc-copy=5,6,3,4",
+          "--assoc-coord-type=WORLD",
+          "--assoc-default-pixel-size=4",
+          "--segmentation-algorithm=ASSOC",
+          "--grouping-algorithm=NONE",
+          "--partition-multithreshold=false",
+          "--python-config-file=measure.py",
+          "--output-properties=FlexibleModelFitting,AssocMode",
+          "--output-catalog-format=FITS",
+          "--output-catalog-filename=catalog.fits",
+          "--progress-bar=0",
+          "--thread-count=0"
+        ],
+        "model": "PSFEx-convolved elliptical S\u00e9rsic with n=0.5",
+        "weighting": "SourceXtractor++ constant variance estimated from the image",
+        "native_window_sizes": [
+          [
+            26.0,
+            26.0
+          ]
+        ],
+        "native_seconds": 2.959242249839008,
+        "end_to_end_seconds": 2.9940502080135047,
+        "requested_rows": 81,
+        "fit_rows": 81,
+        "failed_rows": 0,
+        "missing_rows": 0,
+        "measurement_config": "/private/tmp/torchsky-galaxy.0eF1em/fresh/481108/native/measure.py",
+        "log": "/private/tmp/torchsky-galaxy.0eF1em/fresh/481108/native/sourcextractor.log",
+        "catalog": "/private/tmp/torchsky-galaxy.0eF1em/fresh/481108/native/catalog.fits"
+      }
+    },
+    {
+      "seed": 481109,
+      "psfex": {
+        "executable": "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/psfex",
+        "version": "PSFEx version 3.24.2 (2026-05-16)",
+        "spatial_degree": 2,
+        "training_rows": 100,
+        "loaded_rows": 91,
+        "accepted_rows": 90,
+        "sample_scale_px": 1.0,
+        "recenter": true,
+        "fit_seconds": 5.695676791947335,
+        "extraction_command": [
+          "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/source-extractor",
+          "stars.fits",
+          "-CATALOG_NAME",
+          "stars.ldac",
+          "-CATALOG_TYPE",
+          "FITS_LDAC",
+          "-PARAMETERS_NAME",
+          "sex.param",
+          "-FILTER",
+          "N",
+          "-DETECT_THRESH",
+          "5",
+          "-ANALYSIS_THRESH",
+          "5",
+          "-MASK_TYPE",
+          "NONE",
+          "-BACK_TYPE",
+          "MANUAL",
+          "-BACK_VALUE",
+          "100.0",
+          "-PHOT_APERTURES",
+          "24",
+          "-SATUR_LEVEL",
+          "65535",
+          "-VERBOSE_TYPE",
+          "QUIET"
+        ],
+        "extractor_version": "SExtractor version 2.28.2 (2026-05-04)"
+      },
+      "models": {
+        "oracle": {
+          "relative_pixel_rms": 0.0,
+          "wing_flux_rms": 0.0,
+          "first_moment_rms_mas": 0.0017284524768138353,
+          "total_photocentre_rms_mas": 0.6113362672589512,
+          "psf_fit_and_render_seconds": 1.375097781419754e-06,
+          "galaxy_fit_seconds": 1.8784952498972416
+        },
+        "psfex": {
+          "relative_pixel_rms": 0.05825838933653343,
+          "wing_flux_rms": 0.0010526073547454866,
+          "first_moment_rms_mas": 22.043420976008356,
+          "total_photocentre_rms_mas": 0.7063366250815135,
+          "psf_fit_and_render_seconds": 5.769558707950637,
+          "galaxy_fit_seconds": 1.8380968749988824
+        },
+        "piff": {
+          "relative_pixel_rms": 0.05721779020596259,
+          "wing_flux_rms": 0.000491070496336238,
+          "first_moment_rms_mas": 21.927163385303537,
+          "total_photocentre_rms_mas": 0.8314322654395909,
+          "psf_fit_and_render_seconds": 8.832163583021611,
+          "galaxy_fit_seconds": 1.4785972079262137
+        },
+        "torchsky": {
+          "evaluations": 188,
+          "initial_loss": 391.03258919244905,
+          "final_loss": 1.0101676197562113,
+          "calibration_shift_rms_px": 0.012318564259204608,
+          "relative_pixel_rms": 0.002657333981150601,
+          "wing_flux_rms": 0.0010024144284606804,
+          "first_moment_rms_mas": 0.18389672870354606,
+          "total_photocentre_rms_mas": 0.7772793651547275,
+          "psf_fit_and_render_seconds": 40.85627866606228,
+          "galaxy_fit_seconds": 1.0960560829844326
+        }
+      },
+      "input_sha256": {
+        "stars.fits": "fe6b6f44bbff500cd4d8c0d69e46ee653b9f96b8045f425ba7cbb1a310b23b7f",
+        "galaxies.fits": "d57fbf3e2baff26bcb6f873636c562f2fb4ffc10a32c89392b2d66ff13f7927a",
+        "anchors.txt": "7e767e71873f0f5183d16f32ff600bb92689362e1e830c22c5cec6ea31806bbf",
+        "psfex/training.psf": "03244cc0d5c5a30daaf2a6c19e1000928775cb7689e0069646dd127ebd504548"
+      },
+      "star_pixels_sha256": "e13f356ed792b9237cdb4be45e6d0087b75d37daa4cb04e78013b3860b815ddb",
+      "star_centres_sha256": "6c4716713f726880a6191bf092568b7c786e340b19a91699176add59e24e6e7b",
+      "sourcextractorpp": {
+        "executable": "/private/tmp/torchsky-galaxy.0eF1em/sx-cache/cached-envs-v0/f6ef5315c2a8916e/bin/sourcextractor++",
+        "version": "SourceXtractorPlusPlus 1.1.0",
+        "command": [
+          "/private/tmp/torchsky-galaxy.0eF1em/sx-cache/cached-envs-v0/f6ef5315c2a8916e/bin/sourcextractor++",
+          "--reference-image=/private/tmp/torchsky-galaxy.0eF1em/fresh/481109/galaxies.fits",
+          "--assoc-catalog=anchors.txt",
+          "--assoc-columns=1,2",
+          "--assoc-copy=5,6,3,4",
+          "--assoc-coord-type=WORLD",
+          "--assoc-default-pixel-size=4",
+          "--segmentation-algorithm=ASSOC",
+          "--grouping-algorithm=NONE",
+          "--partition-multithreshold=false",
+          "--python-config-file=measure.py",
+          "--output-properties=FlexibleModelFitting,AssocMode",
+          "--output-catalog-format=FITS",
+          "--output-catalog-filename=catalog.fits",
+          "--progress-bar=0",
+          "--thread-count=0"
+        ],
+        "model": "PSFEx-convolved elliptical S\u00e9rsic with n=0.5",
+        "weighting": "SourceXtractor++ constant variance estimated from the image",
+        "native_window_sizes": [
+          [
+            26.0,
+            26.0
+          ]
+        ],
+        "native_seconds": 3.318573165917769,
+        "end_to_end_seconds": 3.332365582929924,
+        "requested_rows": 81,
+        "fit_rows": 81,
+        "failed_rows": 0,
+        "missing_rows": 0,
+        "measurement_config": "/private/tmp/torchsky-galaxy.0eF1em/fresh/481109/native/measure.py",
+        "log": "/private/tmp/torchsky-galaxy.0eF1em/fresh/481109/native/sourcextractor.log",
+        "catalog": "/private/tmp/torchsky-galaxy.0eF1em/fresh/481109/native/catalog.fits"
+      }
+    },
+    {
+      "seed": 481110,
+      "psfex": {
+        "executable": "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/psfex",
+        "version": "PSFEx version 3.24.2 (2026-05-16)",
+        "spatial_degree": 2,
+        "training_rows": 100,
+        "loaded_rows": 86,
+        "accepted_rows": 86,
+        "sample_scale_px": 1.0,
+        "recenter": true,
+        "fit_seconds": 4.191544665955007,
+        "extraction_command": [
+          "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/source-extractor",
+          "stars.fits",
+          "-CATALOG_NAME",
+          "stars.ldac",
+          "-CATALOG_TYPE",
+          "FITS_LDAC",
+          "-PARAMETERS_NAME",
+          "sex.param",
+          "-FILTER",
+          "N",
+          "-DETECT_THRESH",
+          "5",
+          "-ANALYSIS_THRESH",
+          "5",
+          "-MASK_TYPE",
+          "NONE",
+          "-BACK_TYPE",
+          "MANUAL",
+          "-BACK_VALUE",
+          "100.0",
+          "-PHOT_APERTURES",
+          "24",
+          "-SATUR_LEVEL",
+          "65535",
+          "-VERBOSE_TYPE",
+          "QUIET"
+        ],
+        "extractor_version": "SExtractor version 2.28.2 (2026-05-04)"
+      },
+      "models": {
+        "oracle": {
+          "relative_pixel_rms": 0.0,
+          "wing_flux_rms": 0.0,
+          "first_moment_rms_mas": 0.0017284524768138353,
+          "total_photocentre_rms_mas": 0.6083596536042563,
+          "psf_fit_and_render_seconds": 1.6249250620603561e-06,
+          "galaxy_fit_seconds": 1.276880000019446
+        },
+        "psfex": {
+          "relative_pixel_rms": 0.05580168843717818,
+          "wing_flux_rms": 0.001067285781869334,
+          "first_moment_rms_mas": 20.415944824311516,
+          "total_photocentre_rms_mas": 0.8878692561882259,
+          "psf_fit_and_render_seconds": 4.246526831993833,
+          "galaxy_fit_seconds": 1.2854326250962913
+        },
+        "piff": {
+          "relative_pixel_rms": 0.056906966402031786,
+          "wing_flux_rms": 0.0003423119806819777,
+          "first_moment_rms_mas": 21.257382925029493,
+          "total_photocentre_rms_mas": 0.8353886029789998,
+          "psf_fit_and_render_seconds": 7.409034333191812,
+          "galaxy_fit_seconds": 2.2025173341389745
+        },
+        "torchsky": {
+          "evaluations": 187,
+          "initial_loss": 392.0901668342188,
+          "final_loss": 0.9937372789752477,
+          "calibration_shift_rms_px": 0.013951901568311657,
+          "relative_pixel_rms": 0.0023778643504997967,
+          "wing_flux_rms": 0.0009616558180150484,
+          "first_moment_rms_mas": 0.034279763518564425,
+          "total_photocentre_rms_mas": 0.709966475445417,
+          "psf_fit_and_render_seconds": 30.30279237497598,
+          "galaxy_fit_seconds": 1.8994129581842571
+        }
+      },
+      "input_sha256": {
+        "stars.fits": "02223925cf9d28fc479997186108669b5e01d5842d7d7319a47a19c4f3f848cd",
+        "galaxies.fits": "eb8acc52c77529dabf691a7055345992779aa9163a48751927902a034d3a09b7",
+        "anchors.txt": "7e767e71873f0f5183d16f32ff600bb92689362e1e830c22c5cec6ea31806bbf",
+        "psfex/training.psf": "b270c2d2c6f700a3aee75cb800606a63a685c276ac384ae243e51b7bb772dfac"
+      },
+      "star_pixels_sha256": "3d1e9072120ca7307387904c811319425632e9ca94025dea57ee881f1c3f7d5f",
+      "star_centres_sha256": "f893f9731336b2612c0559296eae81e7e5a29ffca7bf9093e769b9aa4cc5981f",
+      "sourcextractorpp": {
+        "executable": "/private/tmp/torchsky-galaxy.0eF1em/sx-cache/cached-envs-v0/f6ef5315c2a8916e/bin/sourcextractor++",
+        "version": "SourceXtractorPlusPlus 1.1.0",
+        "command": [
+          "/private/tmp/torchsky-galaxy.0eF1em/sx-cache/cached-envs-v0/f6ef5315c2a8916e/bin/sourcextractor++",
+          "--reference-image=/private/tmp/torchsky-galaxy.0eF1em/fresh/481110/galaxies.fits",
+          "--assoc-catalog=anchors.txt",
+          "--assoc-columns=1,2",
+          "--assoc-copy=5,6,3,4",
+          "--assoc-coord-type=WORLD",
+          "--assoc-default-pixel-size=4",
+          "--segmentation-algorithm=ASSOC",
+          "--grouping-algorithm=NONE",
+          "--partition-multithreshold=false",
+          "--python-config-file=measure.py",
+          "--output-properties=FlexibleModelFitting,AssocMode",
+          "--output-catalog-format=FITS",
+          "--output-catalog-filename=catalog.fits",
+          "--progress-bar=0",
+          "--thread-count=0"
+        ],
+        "model": "PSFEx-convolved elliptical S\u00e9rsic with n=0.5",
+        "weighting": "SourceXtractor++ constant variance estimated from the image",
+        "native_window_sizes": [
+          [
+            26.0,
+            26.0
+          ]
+        ],
+        "native_seconds": 5.692418416030705,
+        "end_to_end_seconds": 5.713257916038856,
+        "requested_rows": 81,
+        "fit_rows": 81,
+        "failed_rows": 0,
+        "missing_rows": 0,
+        "measurement_config": "/private/tmp/torchsky-galaxy.0eF1em/fresh/481110/native/measure.py",
+        "log": "/private/tmp/torchsky-galaxy.0eF1em/fresh/481110/native/sourcextractor.log",
+        "catalog": "/private/tmp/torchsky-galaxy.0eF1em/fresh/481110/native/catalog.fits"
+      }
+    },
+    {
+      "seed": 481111,
+      "psfex": {
+        "executable": "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/psfex",
+        "version": "PSFEx version 3.24.2 (2026-05-16)",
+        "spatial_degree": 2,
+        "training_rows": 100,
+        "loaded_rows": 91,
+        "accepted_rows": 90,
+        "sample_scale_px": 1.0,
+        "recenter": true,
+        "fit_seconds": 4.051483624847606,
+        "extraction_command": [
+          "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/source-extractor",
+          "stars.fits",
+          "-CATALOG_NAME",
+          "stars.ldac",
+          "-CATALOG_TYPE",
+          "FITS_LDAC",
+          "-PARAMETERS_NAME",
+          "sex.param",
+          "-FILTER",
+          "N",
+          "-DETECT_THRESH",
+          "5",
+          "-ANALYSIS_THRESH",
+          "5",
+          "-MASK_TYPE",
+          "NONE",
+          "-BACK_TYPE",
+          "MANUAL",
+          "-BACK_VALUE",
+          "100.0",
+          "-PHOT_APERTURES",
+          "24",
+          "-SATUR_LEVEL",
+          "65535",
+          "-VERBOSE_TYPE",
+          "QUIET"
+        ],
+        "extractor_version": "SExtractor version 2.28.2 (2026-05-04)"
+      },
+      "models": {
+        "oracle": {
+          "relative_pixel_rms": 0.0,
+          "wing_flux_rms": 0.0,
+          "first_moment_rms_mas": 0.0017284524768138353,
+          "total_photocentre_rms_mas": 0.6021045685700661,
+          "psf_fit_and_render_seconds": 1.6249250620603561e-06,
+          "galaxy_fit_seconds": 1.1170458339620382
+        },
+        "psfex": {
+          "relative_pixel_rms": 0.05781786551363542,
+          "wing_flux_rms": 0.0010666105420364632,
+          "first_moment_rms_mas": 21.785666374649775,
+          "total_photocentre_rms_mas": 0.7087638718095489,
+          "psf_fit_and_render_seconds": 4.092374125029892,
+          "galaxy_fit_seconds": 1.0512144169770181
+        },
+        "piff": {
+          "relative_pixel_rms": 0.057234720554796004,
+          "wing_flux_rms": 0.00043957239988226326,
+          "first_moment_rms_mas": 21.827971704396255,
+          "total_photocentre_rms_mas": 0.6923956656911782,
+          "psf_fit_and_render_seconds": 5.110775916138664,
+          "galaxy_fit_seconds": 1.2340046670287848
+        },
+        "torchsky": {
+          "evaluations": 189,
+          "initial_loss": 349.8655415432882,
+          "final_loss": 0.9979878695205957,
+          "calibration_shift_rms_px": 0.01309225907481297,
+          "relative_pixel_rms": 0.0025866726902093137,
+          "wing_flux_rms": 0.001006412095337975,
+          "first_moment_rms_mas": 0.11848103736070992,
+          "total_photocentre_rms_mas": 0.7282517921329522,
+          "psf_fit_and_render_seconds": 24.084081124980003,
+          "galaxy_fit_seconds": 0.7262815411668271
+        }
+      },
+      "input_sha256": {
+        "stars.fits": "9ca98ca724f4e5b56583557fec2329b4403abe10c468a1412f55f1ef40e254de",
+        "galaxies.fits": "7a064c7cb00488a22e79464c30b03bd9e909dfd48ef0a9f6f548ed0def0b9f48",
+        "anchors.txt": "7e767e71873f0f5183d16f32ff600bb92689362e1e830c22c5cec6ea31806bbf",
+        "psfex/training.psf": "6d5475d16c2bcbacff87cf704802b229fb6200a25d268d27da5a1365520d2a98"
+      },
+      "star_pixels_sha256": "81c082f84ed43dffaf1726305f7c9fcceb5ebc8a8d576aac57d952c4abe0080b",
+      "star_centres_sha256": "3190312e93e04902009b457a18270ab60ae4e3de1f36de575d7576bceb361d46",
+      "sourcextractorpp": {
+        "executable": "/private/tmp/torchsky-galaxy.0eF1em/sx-cache/cached-envs-v0/f6ef5315c2a8916e/bin/sourcextractor++",
+        "version": "SourceXtractorPlusPlus 1.1.0",
+        "command": [
+          "/private/tmp/torchsky-galaxy.0eF1em/sx-cache/cached-envs-v0/f6ef5315c2a8916e/bin/sourcextractor++",
+          "--reference-image=/private/tmp/torchsky-galaxy.0eF1em/fresh/481111/galaxies.fits",
+          "--assoc-catalog=anchors.txt",
+          "--assoc-columns=1,2",
+          "--assoc-copy=5,6,3,4",
+          "--assoc-coord-type=WORLD",
+          "--assoc-default-pixel-size=4",
+          "--segmentation-algorithm=ASSOC",
+          "--grouping-algorithm=NONE",
+          "--partition-multithreshold=false",
+          "--python-config-file=measure.py",
+          "--output-properties=FlexibleModelFitting,AssocMode",
+          "--output-catalog-format=FITS",
+          "--output-catalog-filename=catalog.fits",
+          "--progress-bar=0",
+          "--thread-count=0"
+        ],
+        "model": "PSFEx-convolved elliptical S\u00e9rsic with n=0.5",
+        "weighting": "SourceXtractor++ constant variance estimated from the image",
+        "native_window_sizes": [
+          [
+            26.0,
+            26.0
+          ]
+        ],
+        "native_seconds": 4.369666999904439,
+        "end_to_end_seconds": 4.394841333152726,
+        "requested_rows": 81,
+        "fit_rows": 81,
+        "failed_rows": 0,
+        "missing_rows": 0,
+        "measurement_config": "/private/tmp/torchsky-galaxy.0eF1em/fresh/481111/native/measure.py",
+        "log": "/private/tmp/torchsky-galaxy.0eF1em/fresh/481111/native/sourcextractor.log",
+        "catalog": "/private/tmp/torchsky-galaxy.0eF1em/fresh/481111/native/catalog.fits"
+      }
+    }
+  ],
+  "sourcextractor_adapter_sha256": "9c079eab21b18b09e6d9d4c925426c921c8ff4831f9e4a82c245c86a07e2acca"
+}

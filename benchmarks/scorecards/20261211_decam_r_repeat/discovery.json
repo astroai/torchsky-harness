@@ -1,0 +1,123 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "13cbfb6ad40ec2643fb2499be7e47a8be3ccbeb15448774a3a5310b2aff66cdf",
+      "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/r-repeat/shape/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/r-repeat/shape/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "ee2ae29db8361fbdee6fba9ab787e85409e85f707286b012e9965894cbfe53f4",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-0fjtweb9/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "13cbfb6ad40ec2643fb2499be7e47a8be3ccbeb15448774a3a5310b2aff66cdf"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "script_sha256": "6ced1ee7cd66f6610fb3f7a65cc6fdd8189a5aea14c277e22d9284ef2698efff",
+  "crowded_sha256": "f47e8c80c8f06c9c0ca95ac583cc6d93921f716b4c2174daa017d0a0eefeb8a2",
+  "epsf_sha256": "5a487d5397e4f62591bb1f8ed5bbb542fc30a3be3a9f6db226a84d571d4530b7",
+  "seed": 9601,
+  "scenes_per_case": 32,
+  "sky_electrons": 400,
+  "read_sigma_electrons": 5,
+  "companion_fraction": 0.2,
+  "separation_pixels": 5,
+  "design": "21 by 21 native pixels, exact calibrated Gaussian widths. Search the central 17 by 17 integer grid and refine continuously. Free constant sky. Primary is the brightest detection. No input positions or true noise map. Contrasts are source limits one and three.",
+  "threshold_delta_chi2": 25,
+  "estimates": {
+    "5000_single": {
+      "1": {
+        "scenes": 32,
+        "missing_primary": 0,
+        "excess_count_scenes": 0,
+        "companion_within_one_pixel": null,
+        "primary_rms_fraction": 0.034243945882881995,
+        "primary_bias_fraction": 0.003385502926979648,
+        "primary_position_rms_pixel": 0.10148358324232268
+      },
+      "3": {
+        "scenes": 32,
+        "missing_primary": 0,
+        "excess_count_scenes": 0,
+        "companion_within_one_pixel": null,
+        "primary_rms_fraction": 0.034243945882881995,
+        "primary_bias_fraction": 0.003385502926979648,
+        "primary_position_rms_pixel": 0.10148358324232268
+      }
+    },
+    "5000_pair": {
+      "1": {
+        "scenes": 32,
+        "missing_primary": 0,
+        "excess_count_scenes": 0,
+        "companion_within_one_pixel": 0,
+        "primary_rms_fraction": 0.0334583760535484,
+        "primary_bias_fraction": 0.014364517341169798,
+        "primary_position_rms_pixel": 0.18085243554539557
+      },
+      "3": {
+        "scenes": 32,
+        "missing_primary": 0,
+        "excess_count_scenes": 0,
+        "companion_within_one_pixel": 24,
+        "primary_rms_fraction": 0.030805990405314062,
+        "primary_bias_fraction": 0.005557651805336326,
+        "primary_position_rms_pixel": 0.14482185030834122
+      }
+    },
+    "500000_single": {
+      "1": {
+        "scenes": 32,
+        "missing_primary": 0,
+        "excess_count_scenes": 0,
+        "companion_within_one_pixel": null,
+        "primary_rms_fraction": 0.0014618085431784861,
+        "primary_bias_fraction": 0.0002415868151147936,
+        "primary_position_rms_pixel": 0.0038043844721587093
+      },
+      "3": {
+        "scenes": 32,
+        "missing_primary": 0,
+        "excess_count_scenes": 0,
+        "companion_within_one_pixel": null,
+        "primary_rms_fraction": 0.0014618085431784861,
+        "primary_bias_fraction": 0.0002415868151147936,
+        "primary_position_rms_pixel": 0.0038043844721587093
+      }
+    },
+    "500000_pair": {
+      "1": {
+        "scenes": 32,
+        "missing_primary": 0,
+        "excess_count_scenes": 0,
+        "companion_within_one_pixel": 0,
+        "primary_rms_fraction": 0.054090515196855385,
+        "primary_bias_fraction": 0.052666025422961574,
+        "primary_position_rms_pixel": 0.24301299031706258
+      },
+      "3": {
+        "scenes": 32,
+        "missing_primary": 0,
+        "excess_count_scenes": 0,
+        "companion_within_one_pixel": 32,
+        "primary_rms_fraction": 0.001650705680854738,
+        "primary_bias_fraction": 0.00033595210208069853,
+        "primary_position_rms_pixel": 0.0048034347178356595
+      }
+    }
+  }
+}
