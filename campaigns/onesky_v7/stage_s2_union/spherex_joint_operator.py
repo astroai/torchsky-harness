@@ -114,6 +114,43 @@ def make_shared_ln_lambda_grid(
     return ln_lam, d_ln
 
 
+# Measured system throughputs (photon-to-electron, filter x optics x QE) shipped with the lab scripts: in
+# `filter_curves/` of the checkout, or next to the scripts once staged flat for a CANFAR job
+FILTER_CURVE_DIR = (
+    _HERE / "filter_curves" if (_HERE / "filter_curves").is_dir() else _HERE
+)
+
+
+def find_filter_curve(name: str, curve_dir: str | Path) -> Path:
+    """The throughput file of filter `name` in `curve_dir` (`jwst_f200w.par`, `F200W.txt`, ...); fails
+    closed when there is none, so a fit never mixes measured curves with top-hat stand-ins silently."""
+    d = Path(curve_dir)
+    for cand in (
+        f"jwst_{name.lower()}.par",
+        f"{name.upper()}.txt",
+        f"{name.lower()}.txt",
+        f"{name.upper()}.dat",
+    ):
+        if (d / cand).is_file():
+            return d / cand
+    raise FileNotFoundError(f"no throughput curve for filter {name!r} in {d}")
+
+
+def tabulated_bandpass_on_grid(
+    wavelength_um: torch.Tensor, throughput: torch.Tensor, ln_lam: torch.Tensor
+) -> torch.Tensor:
+    """Photon-counting throughput T(lambda) sampled on the ln(lambda) grid (linear in lambda, zero outside the
+    tabulated range). Normalised later in d ln(lambda): for a source given as f_nu (I_nu), a photon-counting
+    detector measures sum f_nu T d ln(lambda) / sum T d ln(lambda), the convention of the top-hat rows."""
+    wl = torch.as_tensor(wavelength_um, dtype=torch.float64).reshape(-1)
+    tr = torch.as_tensor(throughput, dtype=torch.float64).reshape(-1).clamp(min=0.0)
+    lam = torch.exp(ln_lam.detach().to("cpu", torch.float64))
+    out = torch.from_numpy(
+        np.interp(lam.numpy(), wl.numpy(), tr.numpy(), left=0.0, right=0.0)
+    )
+    return out.to(device=ln_lam.device, dtype=ln_lam.dtype)
+
+
 def build_broadband_bandpass_set(
     filter_names: list[str],
     *,
@@ -122,8 +159,13 @@ def build_broadband_bandpass_set(
     n_grid: int = 1024,
     dtype: torch.dtype = torch.float64,
     device: str = "cpu",
+    curve_dir: str | Path | None = None,
 ) -> BandpassSet:
-    """Build unit-normalized smooth broadband transmission curves on a shared ln(lambda) grid."""
+    """Unit-normalised broadband transmissions on a shared ln(lambda) grid.
+
+    `curve_dir`: measured throughput curves, read with `torchsky.filter_profiles` (every filter must have one).
+    None keeps the smooth top-hats between the half-power edges of `SPACE_FILTER_EDGES_UM`, whose wrong edge
+    shapes a learned rest-frame spectrum can absorb as spurious features."""
     if ln_lam is None or d_ln_lam is None:
         ln_lam, d_ln_lam = make_shared_ln_lambda_grid(
             n_grid=n_grid, dtype=dtype, device=device
@@ -131,14 +173,34 @@ def build_broadband_bandpass_set(
     rows = []
     for name in filter_names:
         key = name.upper()
-        if key not in SPACE_FILTER_EDGES_UM:
-            raise ValueError(
-                f"Unknown filter {name!r}; supported filters: {sorted(SPACE_FILTER_EDGES_UM)}"
+        if curve_dir is not None:
+            from torchsky.filter_profiles import bandpass_from_transmission_file
+
+            spec = bandpass_from_transmission_file(
+                find_filter_curve(key, curve_dir),
+                band_name=key,
+                wavelength_unit="angstrom",
             )
-        a_um, b_um = SPACE_FILTER_EDGES_UM[key]
-        la, lb = math.log(a_um), math.log(b_um)
-        edge = 0.015 * max(lb - la, 1e-3)
-        t = torch.sigmoid((ln_lam - la) / edge) * torch.sigmoid((lb - ln_lam) / edge)
+            t = tabulated_bandpass_on_grid(
+                spec["transmission_wavelength"].to(torch.float64) * 1e-4,
+                spec["transmission_throughput"],
+                ln_lam,
+            )
+            if float((t * d_ln_lam).sum()) <= 0.0:
+                raise ValueError(
+                    f"filter {key} has no throughput on the ln(lambda) grid"
+                )
+        else:
+            if key not in SPACE_FILTER_EDGES_UM:
+                raise ValueError(
+                    f"Unknown filter {name!r}; supported filters: {sorted(SPACE_FILTER_EDGES_UM)}"
+                )
+            a_um, b_um = SPACE_FILTER_EDGES_UM[key]
+            la, lb = math.log(a_um), math.log(b_um)
+            edge = 0.015 * max(lb - la, 1e-3)
+            t = torch.sigmoid((ln_lam - la) / edge) * torch.sigmoid(
+                (lb - ln_lam) / edge
+            )
         t = t / (t * d_ln_lam).sum().clamp(min=1e-30)
         rows.append(t)
     return BandpassSet(
@@ -225,6 +287,14 @@ class ExposureNormalEq:
     # Low-rank whitened factor L_e (r_e, N) and target y_e (r_e,) such that ||L_e f - y_e||^2 == f^T G f - 2 b^T f + const
     L_factor: np.ndarray
     y_target: np.ndarray
+    # free-flux fit of this exposure alone (every atom its own flux): residual chi2 and degrees of freedom,
+    # and the group whose variance scale it shares (`learned_rest_frame.discrepancy_scales`)
+    chi2_free: float = float("nan")
+    dof_free: int = 0
+    group: str = ""
+    # raw normal-equation blocks when each atom has shape-mode nuisance columns
+    # (`learned_rest_frame.NuisanceBlock`; merged per filter by `learned_rest_frame.profile_nuisance`)
+    nuisance: Any = None
 
 
 def build_exposure_normal_eq(
@@ -622,8 +692,10 @@ def predict_exposure_from_spectral_fit(
     profile_background: bool = True,
     t0_yr: float = 0.0,
     device: str = "cpu",
+    curve_dir: str | Path | None = None,
 ) -> tuple[np.ndarray, float]:
-    """Predict a held-out broadband OR SPHEREx LVF exposure directly from fitted `(z, tau, w)`."""
+    """Predict a held-out broadband OR SPHEREx LVF exposure directly from fitted `(z, tau, w)`
+    (`curve_dir`: measured broadband throughputs, see `build_broadband_bandpass_set`)."""
     if ln_lam is None or d_ln_lam is None:
         ln_lam, d_ln_lam = make_shared_ln_lambda_grid(
             dtype=model.comb_centers.dtype, device=str(model.comb_centers.device)
@@ -647,7 +719,7 @@ def predict_exposure_from_spectral_fit(
                 "filter_name is required when predicting a broadband ExposureSpec."
             )
         bb_bp = build_broadband_bandpass_set(
-            [filter_name], ln_lam=ln_lam, d_ln_lam=d_ln_lam
+            [filter_name], ln_lam=ln_lam, d_ln_lam=d_ln_lam, curve_dir=curve_dir
         )
         trans_nl = bb_bp.trans[0:1].expand(N, -1).contiguous()
 
