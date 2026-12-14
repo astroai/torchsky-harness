@@ -407,3 +407,34 @@ with misspecified templates a better training optimum need not predict better (o
 v5 (`run_stage_s2_spherex_learned_v5.sh`, scripts `onesky/scripts/v7/s2_learned_v5`): shape modes, 3
 Gauss-Newton shape iterations, no floor, deblended start; frozen / learned / anchored on the v4 atoms setup.
 Submitted 9 Dec 20:2xZ on seb's "launch v5" (3bc9322e): session b4j9x4xm, torchsky-s2-learned-v5, queued.
+
+### 5.9 v5 on real SMACS (job w72zmn26, 13 Dec 2026): stopped by the support check; ghost sources since v1
+
+b4j9x4xm (9 Dec) vanished from the queue unrun; astroai/base:26.11 was then removed, so v5 was resubmitted on
+astroai/base:latest (digest ec8ff5f29799) on seb's word (12 Dec). It started 14:26Z on an H100 MIG 3g.47gb
+slice and stopped at 14:50Z, rc=1 (torch 2.14.0, torchfits 1.4.0, torchsky 0.6.0, xmatcher 0.7.3). Stage One:
+12 rounds at the 64-birth cap, not converged, 467 atoms, median broadband reduced chi2 381. Then the first
+shape-mode normal equations failed closed: `jw02736001001_02101_00002_nrcb1_cal.fits[0:943,0:1170]: atom 27
+has 7.45e-01 of its render energy outside its support`.
+
+Cause: `FreeFormFFTF6` places atoms on a periodic grid padded by pad_nat native pixels (default 24). The
+scored box plus its 8" margin is wider than one NIRCam detector's cutout, so many atoms lie outside a given
+exposure (other exposures see them). An atom more than about two paddings outside a cutout wrapped back into
+it as a ghost on the opposite side, at full flux (a 60x80 test: an atom 60 px left of the image appears whole
+at x ~ 68). Every renderer call did this: Stage One's fits and births, `normal_eq_torch` and the shape-mode
+builder, in every real run v1-v4. Simulations never showed it because every simulated exposure covers the
+whole field. It is a candidate for part of the real JWST misfit (rchi2 ~350) and Stage One never converging.
+
+Fix (renderer, `test1_f6/candidate_b_freeform.py`): placement points off the padded grid are dropped instead
+of wrapped (`_on_grid`; exact, since a point off the grid is more than pad_nat from the image and the compact
+PSF kernel reaches at most compact_half_nat <= pad_nat, now checked at construction); an atom whose stencil
+straddles the grid edge stays on the finest pyramid level, where that cut is exact (a coarse level's spectral
+embedding rings, 6e-4 of flux); the stencil radius is no longer capped at half the grid (the cap truncated an
+atom larger than the cutout, by 10 % in a test), with a fail-closed bound of 64M stencil points.
+Tests: `test1_f6/test_f6_edges.py` (off-cutout atoms render nothing; edge atoms match a 200-px padding to
+1e-4 of the peak; adjoint and coordinate gradients; padding check) and
+`stage_s2_union/test_shape_mode_normal_eqs.py::test_atoms_outside_the_cutout_get_no_column`, which reproduces
+the v5 error on the old renderer.
+
+v5.1 (`run_stage_s2_spherex_learned_v5_1.sh`, scripts `onesky/scripts/v7/s2_learned_v5_1`): v5's settings on
+the fixed renderer.

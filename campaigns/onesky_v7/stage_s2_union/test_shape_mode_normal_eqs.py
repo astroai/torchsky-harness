@@ -219,3 +219,42 @@ def test_gauss_newton_recentres_shapes():
     ext = ~truth.is_point
     np.testing.assert_allclose(tr_fit[ext], tr_true[ext], rtol=0.02)
     assert np.all(atoms.cov_sky[truth.is_point] == 0.0)
+
+
+def test_atoms_outside_the_cutout_get_no_column():
+    """An atom that another exposure sees and this cutout does not. In the real v5 run (13 Dec) the renderer
+    wrapped 75 % of one such atom's light back into a NIRCam cutout and the support check stopped the run;
+    now it has an empty column and no modes, and an atom across the edge keeps its in-image part."""
+    rng = np.random.default_rng(5)
+    pos = np.vstack(
+        [POS, [[30.0, 2.0], [-8.0, 0.5], [2.0, -45.0]]]
+    )  # 100 px off, across the edge, 150 px off
+    sig = np.concatenate([SIG, [0.4, 0.8, 0.0]])
+    n = len(pos)
+    cov = np.zeros((n, 2, 2))
+    for i, s in enumerate(sig):
+        cov[i] = np.diag([s * s, (0.7 * s) ** 2])
+    atoms = SkyAtoms(
+        pos_sky=pos,
+        vel_sky=np.zeros((n, 2)),
+        cov_sky=cov,
+        is_point=sig == 0,
+        weights=np.ones((n, 1)),
+        birth_order=np.zeros(n, np.int64),
+    )
+    e = _exposure(rng.normal(0.5, 0.3, (48, 48)))
+    t = torch.ones((n, 8), dtype=torch.float64)
+    ref = normal_eq_torch(atoms, e, t, kind="broadband", device="cpu")
+    new = normal_eq_shape_modes(
+        atoms, e, t, kind="broadband", device="cpu", modes=(), tile=17
+    )
+    assert np.allclose(new.G, ref.G, rtol=1e-10, atol=1e-10 * np.abs(ref.G).max())
+    for off in (5, 7):
+        assert np.abs(ref.G[off]).max() == 0.0 and ref.b[off] == 0.0
+    assert ref.G[6, 6] > 0.0
+    m = normal_eq_shape_modes(atoms, e, t, kind="broadband", device="cpu", tile=17)
+    assert m.support_leak_max < 1e-9
+    nb = m.nuisance
+    for off in (5, 7):
+        assert np.abs(nb.G_ff[off]).max() == 0.0 and np.abs(nb.G_fd[off]).max() == 0.0
+    assert np.isfinite(m.chi2_free) and np.all(np.isfinite(m.G))

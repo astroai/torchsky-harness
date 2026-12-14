@@ -231,6 +231,12 @@ class FreeFormFFTF6:
             min(self.H_nat, self.W_nat) // 2 - 2,
             int(math.ceil((basis.modes.shape[1] - 1) / (2.0 * basis.oversample))) + 5,
         )
+        if self.compact_half_nat > self.pad_nat:
+            # the off-grid stencil points are dropped as unable to reach the image (`_on_grid`): a point
+            # off the grid reaches less than compact_half_nat native pixels in, and the image starts pad_nat in
+            raise ValueError(
+                f"pad_native {self.pad_nat} is below the compact PSF half-width {self.compact_half_nat}"
+            )
         self.M_k = 2 * self.compact_half_nat * self.O + 1
         self.c_k = self.M_k // 2
         H_tilde_np, h_k_np = _build_deconvolved_transfer_functions(
@@ -249,8 +255,15 @@ class FreeFormFFTF6:
         )
         self.h_k = torch.as_tensor(h_k_np, device=self.device, dtype=self.dtype)
 
-    def _assign_pyramid_levels(self, cov_2x2: torch.Tensor) -> torch.Tensor:
-        """Assign each atom to the coarsest stride s where lambda_min(C_n + sigma_p^2 I) >= (s * sigma_p)^2."""
+    def _assign_pyramid_levels(
+        self, cov_2x2: torch.Tensor, pos_xy: torch.Tensor | None = None
+    ) -> torch.Tensor:
+        """Assign each atom to the coarsest stride s where lambda_min(C_n + sigma_p^2 I) >= (s * sigma_p)^2.
+
+        With `pos_xy`, an atom whose placement stencil crosses the edge of the padded grid stays on the
+        finest grid: its off-grid points are dropped (`_on_grid`), and only on the finest grid is that cut
+        exact (the compact PSF kernel spreads each point over compact_half_nat < pad_nat pixels; a coarse
+        grid's spectral embedding would ring across the image)."""
         C00 = cov_2x2[:, 0, 0]
         C11 = cov_2x2[:, 1, 1]
         C01 = cov_2x2[:, 0, 1]
@@ -265,6 +278,26 @@ class FreeFormFFTF6:
             levels = torch.where(
                 eff_min_var >= thresh, torch.full_like(levels, idx), levels
             )
+        if pos_xy is not None and levels.numel() > 0:
+            # stencil half-extent in native pixels: 5.2 sigma along the major axis (as `_radius_for_batch`)
+            # plus the rounding of radius and centre on the coarsest grid (up to 1.5 of its cells), so an
+            # atom called off-grid has no coarse stencil point on the grid: crossing [0, W_nat) x [0, H_nat)
+            lmax = 0.5 * (
+                tr + torch.sqrt((diff * diff + 4.0 * C01 * C01).clamp(min=0.0))
+            )
+            ext = (
+                5.2 * torch.sqrt(lmax + self.sigma_p * self.sigma_p)
+                + 2.0 * float(self.strides[-1]) / float(self.O)
+                + 1.0
+            )
+            cx = pos_xy[:, 0] + float(self.pad_nat)
+            cy = pos_xy[:, 1] + float(self.pad_nat)
+            off_x = (cx + ext < 0) | (cx - ext >= self.W_nat)
+            off_y = (cy + ext < 0) | (cy - ext >= self.H_nat)
+            cross_x = (cx - ext < 0) | (cx + ext >= self.W_nat)
+            cross_y = (cy - ext < 0) | (cy + ext >= self.H_nat)
+            straddle = (cross_x | cross_y) & ~(off_x | off_y)
+            levels = torch.where(straddle, torch.zeros_like(levels), levels)
         return levels
 
     def _stencil_for_stride(
@@ -309,11 +342,26 @@ class FreeFormFFTF6:
         w = torch.exp(-0.5 * quad).reshape(pos_xy.shape[0], D * D)
         w = w / w.sum(dim=1, keepdim=True).clamp(min=1e-30)
 
-        # Periodic wrap on padded grid (padding guarantees atoms stay away from wrap seam)
+        w = w * self._on_grid(xs, ys, Hc, Wc)
         wx = torch.remainder(xs, Wc)
         wy = torch.remainder(ys, Hc)
         flat = (wy[:, :, None] * Wc + wx[:, None, :]).reshape(pos_xy.shape[0], D * D)
         return w, flat
+
+    def _on_grid(
+        self, xs: torch.Tensor, ys: torch.Tensor, Hc: int, Wc: int
+    ) -> torch.Tensor:
+        """(B, D*D) mask of the stencil points on the padded grid. A point off it lies more than pad_nat
+        native pixels outside the image, so none of its PSF-convolved light (compact_half_nat <= pad_nat)
+        reaches the image: dropping it is exact. Wrapping it periodically would put that light back into the
+        image as a ghost on the opposite side (an atom outside one exposure's cutout, seen in another)."""
+        ok_x = (xs >= 0) & (xs < Wc)
+        ok_y = (ys >= 0) & (ys < Hc)
+        return (
+            (ok_y[:, :, None] & ok_x[:, None, :])
+            .reshape(xs.shape[0], -1)
+            .to(self.dtype)
+        )
 
     def _radius_for_batch(self, cov_2x2: torch.Tensor, stride: int) -> int:
         scale = float(self.O) / float(stride)
@@ -324,12 +372,21 @@ class FreeFormFFTF6:
         diff = C00 - C11
         lmax = 0.5 * (tr + torch.sqrt((diff * diff + 4.0 * C01 * C01).clamp(min=0.0)))
         max_sig = float(torch.sqrt(lmax.max().clamp(min=0.0)).item())
-        Hc = self.H_f // stride
-        Wc = self.W_f // stride
-        return max(
-            self.base_radius,
-            min(min(Hc, Wc) // 2 - 1, int(math.ceil(5.2 * max_sig))),
+        # no cap at half the grid: off-grid stencil points are dropped (`_on_grid`), never wrapped, so a
+        # stencil wider than the grid is exact (an atom larger than the cutout); a cap would truncate it
+        return self._checked_radius(
+            max(self.base_radius, int(math.ceil(5.2 * max_sig)))
         )
+
+    _MAX_STENCIL_POINTS = 64_000_000
+
+    def _checked_radius(self, rad: int) -> int:
+        if (2 * rad + 1) ** 2 > self._MAX_STENCIL_POINTS:
+            raise ValueError(
+                f"placement stencil radius {rad} cells exceeds {self._MAX_STENCIL_POINTS} points: an atom "
+                "this extended cannot be rendered exactly on this grid"
+            )
+        return rad
 
     def _radius_buckets_for_level(
         self, cov_2x2: torch.Tensor, stride: int
@@ -352,11 +409,9 @@ class FreeFormFFTF6:
         diff = C00 - C11
         lmax = 0.5 * (tr + torch.sqrt((diff * diff + 4.0 * C01 * C01).clamp(min=0.0)))
         sig_max = torch.sqrt(lmax.clamp(min=0.0))
-        Hc = self.H_f // stride
-        Wc = self.W_f // stride
-        max_cap = max(self.base_radius, min(Hc, Wc) // 2 - 1)
-        rads = torch.ceil(5.2 * sig_max).long().clamp(min=self.base_radius, max=max_cap)
-        r_max_all = int(rads.max().item())
+        rads = torch.ceil(5.2 * sig_max).long().clamp(min=self.base_radius)
+        r_max_all = self._checked_radius(int(rads.max().item()))
+        max_cap = r_max_all  # uncapped, as `_radius_for_batch`
         if r_max_all <= self.base_radius:
             return [
                 (
@@ -427,7 +482,7 @@ class FreeFormFFTF6:
         Computes each atom's placement stencil ONCE across all Q+1 modes, then streams
         2D rfft2 mode-by-mode into a single F_sum buffer to minimize cuFFT peak memory.
         """
-        levels = self._assign_pyramid_levels(cov_2x2)
+        levels = self._assign_pyramid_levels(cov_2x2, pos_xy)
         F_sum = torch.zeros(
             (self.H_f, self.W_f // 2 + 1),
             device=self.device,
@@ -509,7 +564,7 @@ class FreeFormFFTF6:
         F_R = torch.fft.rfft2(R_fine)
         del R_fine
 
-        levels = self._assign_pyramid_levels(cov_2x2)
+        levels = self._assign_pyramid_levels(cov_2x2, pos_xy)
         grad_S = torch.zeros(
             (pos_xy.shape[0], self.Q1), device=self.device, dtype=self.dtype
         )
@@ -590,6 +645,7 @@ class FreeFormFFTF6:
         quad = inv00 * dx * dx + 2.0 * inv01 * dx * dy + inv11 * dy * dy
         w = torch.exp(-0.5 * quad).reshape(B, D * D)
         w = w / w.sum(dim=1, keepdim=True).clamp(min=1e-30)
+        w = w * self._on_grid(xs, ys, Hc, Wc)
 
         wx = torch.remainder(xs, Wc)
         wy = torch.remainder(ys, Hc)
@@ -624,7 +680,7 @@ class FreeFormFFTF6:
         del R_fine
 
         N = pos_xy.shape[0]
-        levels = self._assign_pyramid_levels(cov_2x2)
+        levels = self._assign_pyramid_levels(cov_2x2, pos_xy)
         grad_S = torch.zeros((N, self.Q1), device=self.device, dtype=self.dtype)
         grad_pos = torch.zeros((N, 2), device=self.device, dtype=self.dtype)
         grad_cov = torch.zeros((N, 2, 2), device=self.device, dtype=self.dtype)
@@ -706,7 +762,7 @@ class FreeFormFFTF6:
         Enables Arm 2b (free kernel learning starting from official psflib/v1) in ONE FFT pair!
         """
         # Build F_0 = rfft2(placed atoms for q=0)
-        levels = self._assign_pyramid_levels(cov_2x2)
+        levels = self._assign_pyramid_levels(cov_2x2, pos_xy)
         F_0 = torch.zeros(
             (self.H_f, self.W_f // 2 + 1), device=self.device, dtype=self.cdtype
         )
