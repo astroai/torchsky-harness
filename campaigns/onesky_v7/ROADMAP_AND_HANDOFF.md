@@ -481,3 +481,40 @@ against a wide padding.
 v5.2 (`run_stage_s2_spherex_learned_v5_2.sh`, scripts `onesky/scripts/v7/s2_learned_v5_2`): v5's settings on
 the corrected renderer. Open: Stage One's slide still has no bound on atom size and one step length for all
 atoms; if v5.2 again grows cutout-sized atoms, a per-atom line search is the next fix, not a size cap.
+
+### 5.11 v5.2 on real SMACS (job j5eecb4c, 15 Dec 2026): Stage One done; stopped by a mis-scaled support check
+
+j5eecb4c was scheduled at once and ran 22:20-22:53Z (same versions as v5.1). Stage One got past v5.1's round 5
+and ran all 12 rounds (about 30 min, 47-281 s per round), every round at the 64-birth cap, not converged:
+
+| round | atoms | births/removals | excess | 2nll |
+| --- | --- | --- | --- | --- |
+| 1-3 | 62 / 124 / 188 | as v5.1 | as v5.1 | as v5.1 |
+| 4 | 247 | +64/-21 | +202 | 2.516e9 |
+| 5 | 304 | +67/-40 | +128 | 2.443e9 |
+| 6 | 356 | +71/-49 | +179 | 2.069e9 |
+| 7 | 414 | +74/-45 | +515 | 1.917e9 |
+| 8 | 454 | +70/-65 | +55 | 1.842e9 |
+| 9 | 496 | +66/-88 | +574 | 1.722e9 |
+| 10 | 542 | +69/-82 | +701 | 1.645e9 |
+| 11 | 598 | +76/-42 | +8690 | 1.641e9 |
+| 12 | 653 | +69/-28 | +95 | 1.633e9 |
+
+Median broadband reduced chi2 after Stage One 337.5 (v5, with ghosts: 380.9 with 467 atoms and 2nll 1.30e9 at
+round 12). Then the first training shape-mode normal equations failed closed on the same F090W exposure as v5:
+`atom 256 has 5.20e-02 of its render energy outside its support`.
+
+Cause: the check divides the energy left on the cutout outside an atom's support box by the atom's own energy
+on the cutout. An atom just outside the cutout, in the renderer's padding (and not off the grid), keeps only
+round-off tails on it, and the support box clipped to the cutout may be empty, so that ratio of two round-off
+numbers can be anything: up to ~5 in a 48x48 test for atoms 10-22 px outside, rendered on the finest or a
+coarse level. Fix (`stage_s2_union/shape_mode_normal_eqs.py`): the scale is the larger of that energy and
+the atom's energy rendered at the cutout centre (`_centred_energy`, one more render per atom and exposure;
+a centred Gaussian keeps the most energy of any position). The same atoms then leak < 5e-15, and atoms of
+sigma 8-300 px anywhere from inside to 400 px outside leak 0 (their boxes cover the cutout). Test:
+`test_shape_mode_normal_eqs.py::test_atoms_just_outside_the_cutout_pass_the_support_check` (fails on the old
+check with the v5.2 error).
+
+v5.3 (`run_stage_s2_spherex_learned_v5_3.sh`, scripts `onesky/scripts/v7/s2_learned_v5_3`): v5's settings.
+The shape-mode builder renders each atom 14 times per broadband exposure (653 atoms x 18 exposures), so the
+normal equations may take an hour or more before the spectral fits start.

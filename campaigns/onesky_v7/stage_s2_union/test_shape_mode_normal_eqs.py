@@ -258,3 +258,34 @@ def test_atoms_outside_the_cutout_get_no_column():
     for off in (5, 7):
         assert np.abs(nb.G_ff[off]).max() == 0.0 and np.abs(nb.G_fd[off]).max() == 0.0
     assert np.isfinite(m.chi2_free) and np.all(np.isfinite(m.G))
+
+
+def test_atoms_just_outside_the_cutout_pass_the_support_check():
+    """Atoms in the renderer's padding, just outside this cutout, keep only round-off tails on it. Real v5.2
+    (15 Dec) stopped when those tails were measured against the atom's own in-cutout energy, itself round-off
+    (5e-2 "leak"; up to ~5 here); the check now measures against the atom's energy inside a cutout."""
+    rng = np.random.default_rng(7)
+    # (x in pixels from the cutout's left edge, sigma in pixels): 0.3"/px, cutout centre at the origin
+    pad = [(-10.0, 1.0), (-14.0, 0.0), (-14.0, 0.5), (-18.0, 1.0), (-22.0, 2.0)]
+    pos = np.vstack([POS, [[(x - 24.0) * 0.3, 0.6] for x, _ in pad]])
+    sig = np.concatenate([SIG, [s * 0.3 for _, s in pad]])
+    n = len(pos)
+    cov = np.zeros((n, 2, 2))
+    for i, s in enumerate(sig):
+        cov[i] = np.diag([s * s, (0.7 * s) ** 2])
+    atoms = SkyAtoms(
+        pos_sky=pos,
+        vel_sky=np.zeros((n, 2)),
+        cov_sky=cov,
+        is_point=sig == 0,
+        weights=np.ones((n, 1)),
+        birth_order=np.zeros(n, np.int64),
+    )
+    e = _exposure(rng.normal(0.5, 0.3, (48, 48)))
+    t = torch.ones((n, 8), dtype=torch.float64)
+    m = normal_eq_shape_modes(atoms, e, t, kind="broadband", device="cpu", tile=17)
+    assert m.support_leak_max < 1e-9
+    G = m.nuisance.G_ff
+    inside = np.abs(np.diag(G)[: len(POS)]).min()
+    assert np.abs(G[len(POS) :]).max() < 1e-12 * inside
+    assert np.isfinite(m.chi2_free) and np.all(np.isfinite(m.G))
