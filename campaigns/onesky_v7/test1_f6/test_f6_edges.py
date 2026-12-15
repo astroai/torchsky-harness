@@ -6,6 +6,12 @@ periodically, their light came back into the image as ghosts on the opposite sid
 2026: 75 % of an off-cutout atom's flux inside a NIRCam cutout). Off-grid stencil points are now dropped,
 which is exact because the compact PSF kernel is no longer than the padding, and an atom that straddles the
 grid edge stays on the finest pyramid level, where that cut does not ring.
+
+Real SMACS v5.1 (15 Dec 2026) found two more faults of that fix. The normalisation term of the coordinate
+gradients summed only the points left on the grid, so an edge atom's position and size gradients were wrong
+(the size one even changed sign); and a Stage One slide trial made an atom large enough that its finest-grid
+stencil (radius 4660 cells) hit the renderer's fail-closed size bound and stopped the run. A stencil wider than
+the grid is now evaluated on the grid's cells only, normalised over the whole lattice in closed form.
 """
 
 from __future__ import annotations
@@ -78,6 +84,11 @@ EDGE = [
     ((-30.0, -30.0), 225.0),
     ((-45.0, 30.0), 400.0),
     ((40.0, 30.0), 400.0),  # larger than the cutout and its padding
+    (
+        (10.0, 20.0),
+        400.0,
+    ),  # off-centre: its square reaches past the grid on one side only
+    ((40.0, 30.0), 2500.0),
 ]
 
 
@@ -122,6 +133,71 @@ def test_adjoint_and_coordinate_gradients_with_off_grid_atoms():
     # an atom off the grid has no gradient; the ghost used to give it one
     assert float(gS[1].abs().max()) == 0.0 and float(gS[4].abs().max()) == 0.0
     assert float(gpos[1].abs().max()) == 0.0 and float(gpos[4].abs().max()) == 0.0
+
+
+# position and covariance gradients of `transpose_with_coords` against central differences of `forward`:
+# inside the grid (coarse level), across its edge (finest level, points dropped off the grid), and larger than
+# the grid (stencil clipped to it, closed-form normalisation)
+GRAD = [
+    ((40.0, 30.0), 25.0),
+    ((-12.0, 30.0), 25.0),
+    ((-30.0, 30.0), 100.0),
+    ((-45.0, 30.0), 400.0),
+    ((40.0, 30.0), 400.0),
+    ((10.0, 50.0), 1e4),
+    ((-150.0, 20.0), 4e4),
+    ((-1.3, 30.2), 0.0),
+]
+
+
+@pytest.mark.parametrize("xy,var", GRAD)
+def test_coordinate_gradients_match_finite_differences(xy, var):
+    op = _op()
+    rng = np.random.default_rng(1)
+    R = torch.as_tensor(rng.normal(size=(H, W))) + 0.3
+    p = torch.tensor([xy], dtype=torch.float64)
+    C = torch.as_tensor(_cov(var, 0.2))[None]
+    S = torch.zeros((1, op.Q1), dtype=torch.float64)
+    S[0, 0] = 1.0
+
+    def phi(pp, CC):
+        return float((op.forward(pp, CC, S) * R).sum())
+
+    _, gp, gc = op.transpose_with_coords(p, C, S, R)
+    an, fd = [], []
+    for k in range(2):
+        dp = torch.zeros_like(p)
+        dp[0, k] = 1e-4
+        an.append(float(gp[0, k]))
+        fd.append((phi(p + dp, C) - phi(p - dp, C)) / 2e-4)
+    hc = 1e-4 * max(var, 1.0)
+    for i, j in ((0, 0), (1, 1), (0, 1)):
+        dC = torch.zeros_like(C)
+        dC[0, i, j] = hc
+        dC[0, j, i] = hc
+        d = (phi(p, C + dC) - phi(p, C - dC)) / (2.0 * hc)
+        an.append(float(gc[0, i, j]))
+        fd.append(d if i == j else 0.5 * d)
+    # v5.1's edge gradients were off by up to 12 % of the largest component (cov11 of (-45, 30) had the wrong sign)
+    tol = 1e-6 * max(abs(x) for x in fd)
+    assert max(abs(a - f) for a, f in zip(an, fd)) <= tol
+
+
+@pytest.mark.parametrize("xy,e", [((40.0, 30.0), 0.0), ((-500.0, 30.0), 0.3)])
+def test_an_atom_far_larger_than_the_grid_renders_at_bounded_cost(xy, e):
+    # sigma 1000 px: a finest-grid square of radius 15600 cells (9.7e8 points), which the v5.1 renderer refused
+    # (the real run stopped on radius 4660); clipped to the grid it costs one grid of points and renders the
+    # Gaussian (the PSF, sigma 1 px, and the pixel are negligible against its size)
+    op = _op()
+    var = 1e6
+    assert op._stencil_points(15600, 1) == op.H_f * op.W_f
+    img = _render(op, xy, _cov(var, e)).numpy()
+    Ct = _cov(var, e) + np.eye(2)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float64)
+    d = np.stack([xx - xy[0], yy - xy[1]], axis=-1)
+    q = np.einsum("...i,ij,...j->...", d, np.linalg.inv(Ct), d)
+    ref = np.exp(-0.5 * q) / (2.0 * np.pi * np.sqrt(np.linalg.det(Ct)))
+    assert float(np.abs(img - ref).max()) <= 1e-6 * float(ref.max())
 
 
 def test_padding_must_exceed_the_compact_kernel():

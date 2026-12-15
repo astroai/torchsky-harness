@@ -438,3 +438,46 @@ the v5 error on the old renderer.
 
 v5.1 (`run_stage_s2_spherex_learned_v5_1.sh`, scripts `onesky/scripts/v7/s2_learned_v5_1`): v5's settings on
 the fixed renderer.
+
+### 5.10 v5.1 on real SMACS (job zr7qwza9, 15 Dec 2026): stopped in Stage One; two faults of the 5.9 fix
+
+zr7qwza9 waited about 17 h for a GPU (the account's slices were held by other runs), started 14:31Z on an
+H100 MIG 3g.47gb slice and stopped at 14:39Z, rc=1 (torch 2.14.0, torchfits 1.4.1, torchsky 0.6.0, xmatcher
+0.7.3; 15 broadband training exposures, 3 unseen F200W, 96 SPHEREx training and 24 tune). Stage One, v5.1
+against v5 per round (atoms; births/removals; broadband excess; 2nll):
+
+| round | v5.1 | v5 |
+| --- | --- | --- |
+| 1 | 62; +64/-11; +11250; 2.959e9 | 62; +64/-12; +11250; 3.309e9 |
+| 2 | 124; +64/-14; +1166; 2.489e9 | 123; +68/-19; +3027; 2.075e9 |
+| 3 | 188; +64/-13; +426; 2.518e9 | 180; +71/-27; +1409; 1.581e9 |
+| 4 | 247; +64/-23; +199; 2.516e9 | 235; +83/-50; +1371; 1.560e9 |
+
+Without ghosts the broadband excess falls much faster, but 2nll stalls near 2.5e9. Round 5's slide then
+failed in `_render_exposure`: `placement stencil radius 4660 cells exceeds 64000000 points`, an atom with
+sigma ~300 native pixels on the finest grid (O = 3).
+
+Two faults, both from 5.9:
+1. Wrong slide gradients for every atom across a cutout edge. Z normalises the whole stencil, but the
+   normalisation term of the position and covariance gradients (`transpose_with_coords`) took its moments
+   over the points left on the grid only. Against central differences of `forward`, an edge atom's position
+   gradient was off by up to 12 % and a size gradient changed sign. The slide moves every atom with one step
+   length, so such moves ride along whenever the total 2nll falls; a likely cause of the stall and of the
+   atom that grew to sigma ~300 px.
+2. The fail-closed stencil bound stopped the run on a legitimate (if implausible) input. Since 5.9 a straddling
+   atom stays on the finest grid, where a large atom's square stencil can far exceed the grid.
+
+Fix (`test1_f6/candidate_b_freeform.py`, `_placement`): the gradients' normalisation term adds the moments of
+the dropped points (zero for an atom inside the grid, so those are unchanged to the bit). A stencil wider than
+the grid on an axis is evaluated on that axis's grid cells only, kept to the atom's own 5.2-sigma square, and
+normalised by the Gaussian's sum over the whole lattice in closed form (Poisson summation with harmonics
+|k| <= 2, `_lattice_norm`; it differs from the square's sum by the square's tail, < 1e-6). Its cost is one grid
+of points however large the atom; the 64M-point bound is gone. Tests (`test1_f6/test_f6_edges.py`): position
+and covariance gradients match central differences to 1e-6 (measured ~1e-10) inside, across and larger than
+the grid (6 of the 8 cases fail on the 5.9 renderer, as do both large-atom cases); an atom of sigma 1000 px, centred inside or 500 px
+outside the cutout, renders the analytic Gaussian to 1e-6 of its peak (measured 9e-8); two more edge cases
+against a wide padding.
+
+v5.2 (`run_stage_s2_spherex_learned_v5_2.sh`, scripts `onesky/scripts/v7/s2_learned_v5_2`): v5's settings on
+the corrected renderer. Open: Stage One's slide still has no bound on atom size and one step length for all
+atoms; if v5.2 again grows cutout-sized atoms, a per-atom line search is the next fix, not a size cap.
