@@ -30,6 +30,7 @@ from spherex_joint_operator import (  # noqa: E402
 )
 from spherex_sources import (  # noqa: E402
     mean_ln_lambda,
+    moderated_variance_scales,
     pixel_chi2,
     predicted_spherex_fluxes,
     reduce_to_atoms,
@@ -308,9 +309,72 @@ def test_pixel_chi2_from_normal_equations_matches_the_pixels():
     assert out["spherex_median_chi2"] == pytest.approx(want, rel=1e-9)
 
 
-def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch):
+def test_moderated_variance_scales_recover_the_prior_and_down_weigh_a_corrupt_exposure():
+    rng = np.random.default_rng(7)
+    n, d0, s0 = 4000, 6.0, 2.0
+    dof = rng.integers(2, 10, n).astype(float)
+    sigma2 = s0 * d0 / rng.chisquare(d0, n)  # scaled inverse chi2 prior
+    chi2 = sigma2 * rng.chisquare(dof)
+    sc, (d0_hat, s0_hat) = moderated_variance_scales(chi2, dof, floor=0.0)
+    assert d0_hat == pytest.approx(d0, rel=0.25)
+    assert s0_hat == pytest.approx(s0, rel=0.07)
+    assert np.allclose(sc, (d0_hat * s0_hat + chi2) / (d0_hat + dof))
+    # shrinkage brings each scale closer to its exposure's true factor than its own reduced chi2
+    assert np.mean(np.log(sc / sigma2) ** 2) < 0.6 * np.mean(
+        np.log(chi2 / dof / sigma2) ** 2
+    )
+    # one corrupt exposure (A2: reduced chi2 184,000 with 7 dof) and one without residual dof
+    chi2_c = np.concatenate([chi2[:400], [1.288e6, 0.0]])
+    dof_c = np.concatenate([dof[:400], [7.0, 0.0]])
+    sc_c, (d0_c, s0_c) = moderated_variance_scales(chi2_c, dof_c)
+    assert sc_c[-2] > 1e5 and sc_c[-2] > 1e4 * np.median(sc_c)
+    assert sc_c[-1] == pytest.approx(max(1.0, s0_c))
+    assert np.all(sc_c >= 1.0)
+    # held-out exposures take the training prior
+    sc_h, pr = moderated_variance_scales([30.0, 3.0], [6.0, 0.0], prior=(d0_c, s0_c))
+    assert pr == (d0_c, s0_c)
+    assert sc_h[0] == pytest.approx(max(1.0, (d0_c * s0_c + 30.0) / (d0_c + 6.0)))
+    assert sc_h[1] == pytest.approx(max(1.0, s0_c))
+    # no excess scatter over chi2 sampling noise: every exposure takes the common scale
+    dof_e = np.full(3000, 8.0)
+    sc_e, (d0_e, s0_e) = moderated_variance_scales(
+        3.0 * rng.chisquare(dof_e), dof_e, floor=0.0
+    )
+    assert d0_e > 50 and s0_e == pytest.approx(3.0, rel=0.05)
+
+
+def test_whitened_system_takes_explicit_exposure_scales():
+    rng = np.random.default_rng(9)
+    P, N = 30, 3
+    eqs = []
+    for i in range(3):
+        M = rng.normal(size=(P, N))
+        eqs.append(
+            _eq_from_columns(
+                M, M @ np.ones(N) + rng.normal(0, 1 + i, P), np.ones(P), name=f"s{i}"
+            )
+        )
+    eqs[0].group, eqs[1].group, eqs[2].group = "a", "b", "c"
+    d_ln = torch.ones(3, dtype=torch.float64)
+    from learned_rest_frame import discrepancy_scales
+
+    want = discrepancy_scales(eqs)
+    a = WhitenedSystem.from_normal_eqs(eqs, d_ln, var_scale=want)
+    b = WhitenedSystem.from_normal_eqs(eqs, d_ln, discrepancy=True)
+    assert torch.allclose(a.L, b.L) and torch.allclose(a.y, b.y)
+    assert torch.allclose(a.var_scale, b.var_scale)
+    with pytest.raises(ValueError):
+        WhitenedSystem.from_normal_eqs(eqs, d_ln, var_scale=want[:2])
+    with pytest.raises(ValueError):
+        WhitenedSystem.from_normal_eqs(eqs, d_ln, var_scale=want, discrepancy=True)
+
+
+@pytest.mark.parametrize("a2b", [False, True], ids=["a2", "a2b"])
+def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch, a2b):
     """The A2 runner's main() on synthetic inputs (loaders stubbed, Stage One from a cache): the faint atoms
-    are not fitted, every arm is scored, and the scoreboard carries the interval scores."""
+    are not fitted, every arm is scored, and the scoreboard carries the interval scores. A2b's options on a
+    training set with one corrupt exposure (a hot pixel, as in A2): its moderated scale puts it out of the
+    fit, tau stays on the grid, and the fitted redshifts lie inside their own intervals."""
     import json
 
     import run_stage_s2_spherex_sources as runner
@@ -322,6 +386,8 @@ def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch):
     f200 = [bb("F200W", 1)]
     spx_train = [spx(i) for i in range(18)]
     spx_tune = [spx(i) for i in (3, 9, 15)]
+    if a2b:
+        spx_train[5].exposure.y[2, 3] += 300.0  # a 3,000 sigma hot pixel near the atoms
 
     monkeypatch.setattr(
         runner,
@@ -382,7 +448,12 @@ def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch):
             "10",
             "--out",
             str(out),
-        ],
+        ]
+        + (
+            ["--exposure-weights", "moderated", "--bound-tau", "--profile-dz", "0.005"]
+            if a2b
+            else []
+        ),
     )
     runner.main()
     res = json.loads(out.read_text())
@@ -406,3 +477,24 @@ def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch):
     assert all(n.startswith("spx_") for n in res["train_exposures"])
     lines = runner.scoreboard_lines(res["scoreboard"])
     assert lines[0].startswith("frozen: SPHEREx held-out chi2")
+    assert "summed dchi2 vs null" in lines[0]
+    for row in res["scoreboard"].values():
+        assert row["spherex_heldout_dchi2"] < 0 and row["n_zero_flux"] >= 0
+    if not a2b:
+        assert res["exposure_weights"] == {"mode": "none"} and res["tau_max"] is None
+        return
+    sc = {r["name"]: r["var_scale"] for r in res["free_flux_fit"]}
+    others = [v for k, v in sc.items() if k != "spx_5"]
+    assert sc["spx_5"] > 100 * max(others)
+    assert res["tau_max"] == pytest.approx(1.2)
+    assert res["profile_z_grid"][2] == 505
+    for arm, rec in res["arms"].items():
+        for at in rec["atoms"]:
+            assert 0.0 <= at["tau_hat"] <= 1.2 + 1e-12
+            if (
+                arm != "learned_anchored"
+            ):  # anchored intervals come from the other fold's fit
+                assert at["z_q"][0] - 0.005 <= at["z_hat"] <= at["z_q"][4] + 0.005, (
+                    arm,
+                    at,
+                )

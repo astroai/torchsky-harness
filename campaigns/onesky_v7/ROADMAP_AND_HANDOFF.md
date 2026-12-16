@@ -584,3 +584,51 @@ Held-out SPHEREx pixel chi2 now comes from the normal equations (`spherex_source
 exposure: chi2_free + |L f - y|^2 over the unmasked pixels, `ExposureNormalEq.n_pix`), its null is background +
 faint light. `test_spherex_sources.py` checks the profiling against brute-force least squares, the interpolation,
 the selection on a blend, the profiles on a synthetic scene, and the runner's whole `main()`.
+
+### 5.15 Track A: A2 on real SMACS (job fgjav1qh, 16 Dec 2026) and run A2b
+
+A2 ran end to end (03:32-03:51 UTC, rc 0): 359 SPHEREx training and 120 held-out exposures (the loader kept
+these of 416 / 139); 43 atoms with isolated predicted S/N >= 5, 14 kept (S/N 5.1 to 130, median 15.6); 5025
+whitened rows for 84 unknowns; 8 of the 14 have a spec-z (5 cluster members, stars, no field galaxy).
+
+| arm | held-out SPHEREx chi2/px (null 4.23) | train (null 5.42) | cluster n=5 bias / NMAD / outl. | JWST F150W / F200W ln(model/free) |
+|---|---|---|---|---|
+| frozen | 7.11 | 6.79 | +0.933 / 0.681 / 0.80 | -4.24 / -1.23 |
+| learned | 2.15 | 2.11 | +0.916 / 0.060 / 0.80 | ~0 (NMAD 0.54 / 0.61) |
+| learned_anchored | 2.24 | 2.34 | +0.009 / 0.051 / 0.40 | |
+
+Learned beats frozen on the median held-out exposure and on unseen JWST, and the cross-fitted anchors fix the
+cluster bias (3 of 5 members within 0.05). Not yet trustworthy, for four reasons found on the saved outputs:
+
+- one corrupt training exposure, `level2_2026W07_2A_0498_1D6` (D6, 4.99 um, metadata flags clean), has
+  free-flux reduced chi2 184,011 with 7 dof (every kept atom free in it; the next worst exposure 65.8, the
+  99th percentile 28.5, the median 1.91). It held 98.6 % of the training null chi2, so every arm drove its
+  5 um flux up and over-predicted the held-out D6 4.9-5.0 um exposures by 50-4700x per pixel (six of them
+  carry ~90 % of learned's held-out chi2 total). Summed held-out chi2 was worse than the null for every arm
+  (frozen 9.5e4, learned 7.3e4, null 2.0e4) although the medians were better.
+- attenuation tau was bounded below only; the polish took it to 3-16, as a spare spectral-shape mode, while
+  the redshift profiles search tau <= 1.2: 9 of 14 frozen redshifts fell outside their own 95 % interval.
+- intervals were too narrow (median sigma ~0.01, coverage 0.2-0.4): pixel noise alone, with the free fit at
+  reduced chi2 1.9 in the median exposure (sky variance only, no source photon noise).
+- stars: anchors are all z = 0.39 cluster members, so the anchored arm drags stars (atoms 2 and 86) to z ~0.40;
+  two kept atoms (225, 580) were fitted at zero flux. Stars need their own class for a full-sky product.
+
+Run A2b (`run_stage_s2_spherex_sources_a2b.sh`; same Stage One cache, sources and splits) adds three options to
+the A2 runner, all off by default so A2 reproduces:
+
+- `--exposure-weights moderated`: each SPHEREx exposure's variances are scaled by its free-flux reduced chi2,
+  shrunk to the population by empirical Bayes (`spherex_sources.moderated_variance_scales`, Smyth 2004:
+  scaled-inverse-chi2 prior fitted by moments of log s2; posterior (d0 s0^2 + chi2_e) / (d0 + dof_e), floored at
+  1). The corrupt exposure gets ~1e5 and leaves the fit, without a threshold; the rest move towards s0^2 ~2,
+  which also tempers the redshift intervals. Held-out exposures take the training prior. The free-flux fit is
+  model-independent, so every arm sees the same weights. `WhitenedSystem.from_normal_eqs(var_scale=...)`.
+- `--bound-tau`: `PopulationFitConfig.tau_max = max(tau_grid)` (1.2) in the polish.
+- `--profile-dz 0.002`: profiles on a 10x finer z grid, each atom's fitted tau a candidate
+  (`redshift_profiles(include_fit_tau=True)`), so the fitted redshift lies inside its interval.
+
+The scoreboard adds the summed held-out chi2 change against the null, each exposure divided by its scale
+(negative: the fit explains light the null leaves), and the number of kept atoms fitted at zero flux.
+`test_spherex_sources.py` checks that the moderated scales recover a simulated prior and put a corrupt
+exposure out, the explicit scales against the group discrepancy path, and the runner end to end with a
+3,000-sigma hot pixel in one training exposure (its scale > 100x every other; tau <= 1.2; every fitted
+redshift inside its interval).

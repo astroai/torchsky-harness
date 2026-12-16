@@ -18,6 +18,14 @@ training exposures alone. Scored on the held-out SPHEREx tune exposures (pixel c
 background + faint-light null), every JWST filter (ln(model / free flux) of the kept atoms; JWST resolves the
 other atoms, which keep their own free fluxes there) and spec-z (point and interval scores).
 
+Run A2b (handoff 5.15) adds three options, all off by default so A2 reproduces:
+
+  --exposure-weights moderated  each SPHEREx exposure's variances scaled by its own free-flux reduced chi2,
+             shrunk to the population (`spherex_sources.moderated_variance_scales`); the held-out exposures
+             take the training prior. Training, redshift intervals and the weighted held-out score use them.
+  --bound-tau  every atom's attenuation tau stays within the grid (`PopulationFitConfig.tau_max`)
+  --profile-dz  z spacing of the redshift profiles (default: the fit grid's 0.02)
+
 Writes `<out>` (JSON with `scoreboard`, `selection`, per-arm scores and per-atom redshift intervals) and
 `<out>.templates.npz`; the `[scoreboard]` log lines hold the headline numbers.
 """
@@ -73,6 +81,7 @@ from specz_xmatch import (  # noqa: E402
 from spherex_joint_operator import FILTER_CURVE_DIR, make_shared_ln_lambda_grid  # noqa: E402
 from spherex_sources import (  # noqa: E402
     broadband_free_fluxes,
+    moderated_variance_scales,
     pixel_chi2,
     predicted_spherex_fluxes,
     reduce_to_atoms,
@@ -109,6 +118,9 @@ def scoreboard_row(rec: dict[str, Any]) -> dict[str, Any]:
         "spherex_heldout_chi2": hp["spherex_median_chi2"],
         "spherex_heldout_null": hp["spherex_median_null"],
         "spherex_train_chi2": tp["spherex_median_chi2"],
+        "spherex_heldout_dchi2": hp.get("spherex_dchi2_weighted"),
+        "spherex_heldout_npix": hp.get("spherex_n_pix"),
+        "n_zero_flux": rec.get("n_zero_flux"),
         "jwst_ln_ratio": rec["jwst_flux_ratio"],
         "specz": {k: rec["specz"][k] for k in ("galaxies", "cluster")},
         "specz_interval": {
@@ -126,7 +138,10 @@ def scoreboard_lines(board: dict[str, dict[str, Any]]) -> list[str]:
     for arm, r in board.items():
         parts = [
             f"{arm}: SPHEREx held-out chi2 {_fmt(r['spherex_heldout_chi2'])} (null "
-            f"{_fmt(r['spherex_heldout_null'])}; train {_fmt(r['spherex_train_chi2'])})"
+            f"{_fmt(r['spherex_heldout_null'])}; train {_fmt(r['spherex_train_chi2'])}), "
+            f"summed dchi2 vs null {_fmt(r.get('spherex_heldout_dchi2'), '+.4g')} over "
+            f"{_fmt(r.get('spherex_heldout_npix'), '.0f')} px; atoms at zero flux "
+            f"{_fmt(r.get('n_zero_flux'), '.0f')}"
         ]
         for k in ("galaxies", "cluster"):
             s, iv = r["specz"].get(k, {}), r["specz_interval"].get(k, {})
@@ -190,6 +205,23 @@ def main() -> None:
     ap.add_argument("--roughness", type=float, default=1.0)
     ap.add_argument("--gauge", type=float, default=10.0)
     ap.add_argument("--folds", type=int, default=2)
+    ap.add_argument(
+        "--exposure-weights",
+        choices=["none", "moderated"],
+        default="none",
+        help="moderated: scale each SPHEREx exposure's variances by its shrunk free-flux reduced chi2 (A2b)",
+    )
+    ap.add_argument(
+        "--bound-tau",
+        action="store_true",
+        help="keep every atom's attenuation tau within the grid in the polish (A2b)",
+    )
+    ap.add_argument(
+        "--profile-dz",
+        type=float,
+        default=0.0,
+        help="z spacing of the redshift profiles (0: the fit grid)",
+    )
     ap.add_argument("--match-radius", type=float, default=0.8)
     ap.add_argument("--filter-curves", default="measured")
     ap.add_argument("--device", default="cuda")
@@ -274,9 +306,44 @@ def main() -> None:
         reduce_to_atoms(eq, keep, pred_ho[:, e]) for e, eq in enumerate(spx_ho_eqs)
     ]
     ho_bb = [reduce_to_atoms(eq, keep) for eq in merge_broadband_groups(bb_eqs)]
-    tr_sys = WhitenedSystem.from_normal_eqs(tr_eqs, d_ln, device=dev)
+    # pixel scores need the unscaled systems; the fit sees each exposure at its own variance scale
+    tr_raw = WhitenedSystem.from_normal_eqs(tr_eqs, d_ln, device=dev)
     ho_spx_sys = WhitenedSystem.from_normal_eqs(ho_spx, d_ln, device=dev)
     ho_bb_sys = WhitenedSystem.from_normal_eqs(ho_bb, d_ln, device=dev)
+    weights: dict[str, Any] = {"mode": a.exposure_weights}
+    sc_tr = {eq.name: 1.0 for eq in tr_eqs}
+    sc_ho = {eq.name: 1.0 for eq in ho_spx}
+    tr_sys = tr_raw
+    if a.exposure_weights == "moderated":
+        v_tr, prior = moderated_variance_scales(
+            [eq.chi2_free for eq in tr_eqs], [eq.dof_free for eq in tr_eqs]
+        )
+        v_ho, _ = moderated_variance_scales(
+            [eq.chi2_free for eq in ho_spx], [eq.dof_free for eq in ho_spx], prior=prior
+        )
+        sc_tr = {eq.name: float(v) for eq, v in zip(tr_eqs, v_tr)}
+        sc_ho = {eq.name: float(v) for eq, v in zip(ho_spx, v_ho)}
+        tr_sys = WhitenedSystem.from_normal_eqs(
+            tr_eqs, d_ln, device=dev, var_scale=v_tr
+        )
+        top = sorted(sc_tr.items(), key=lambda kv: -kv[1])[:3]
+        weights.update(
+            prior_d0=prior[0],
+            prior_s0sq=prior[1],
+            train_scale_quantiles=np.percentile(
+                v_tr, [0, 25, 50, 75, 95, 100]
+            ).tolist(),
+            heldout_scale_quantiles=np.percentile(
+                v_ho, [0, 25, 50, 75, 95, 100]
+            ).tolist(),
+        )
+        print(
+            f"[sources] moderated exposure scales: prior d0 {prior[0]:.3g}, s0^2 {prior[1]:.3g}; train median "
+            f"{np.median(v_tr):.3g}, largest "
+            + ", ".join(f"{n.split('_spx')[0]} {v:.3g}" for n, v in top)
+            + f"; held-out median {np.median(v_ho):.3g}, max {np.max(v_ho):.3g}",
+            flush=True,
+        )
     K = make_smacs_four_latent_spectral_model(dtype=torch.float64, device=dev).K
     n_rows = int(tr_sys.L.shape[0])
     n_unknown = int(keep.size) * (K + 2)
@@ -308,17 +375,29 @@ def main() -> None:
             hand(), parameterization=a.parameterization
         )
 
-    common = dict(
-        rounds=a.rounds, polish_steps=a.steps, roughness=a.roughness, start=a.start
-    )
     cfg_grid = PopulationFitConfig()
-    prof_kw = dict(z_grid=cfg_grid.z_grid, tau_grid=cfg_grid.tau_grid, **kw)
+    common = dict(
+        rounds=a.rounds,
+        polish_steps=a.steps,
+        roughness=a.roughness,
+        start=a.start,
+        tau_max=float(np.max(cfg_grid.tau_grid)) if a.bound_tau else None,
+    )
+    z_prof = cfg_grid.z_grid
+    if a.profile_dz > 0:
+        lo, hi = float(cfg_grid.z_grid[0]), float(cfg_grid.z_grid[-1])
+        z_prof = np.linspace(lo, hi, int(round((hi - lo) / a.profile_dz)) + 1)
+    prof_kw = dict(z_grid=z_prof, tau_grid=cfg_grid.tau_grid, **kw)
 
     def score(model, fit) -> dict[str, Any]:
         return {
             "train_chi2_whitened": fit["chi2_train_total"],
-            "heldout_spherex": pixel_chi2(model, ho_spx_sys, ho_spx, fit, **kw),
-            "train_spherex": pixel_chi2(model, tr_sys, tr_eqs, fit, **kw),
+            "heldout_spherex": pixel_chi2(
+                model, ho_spx_sys, ho_spx, fit, var_scale=sc_ho, **kw
+            ),
+            "train_spherex": pixel_chi2(
+                model, tr_raw, tr_eqs, fit, var_scale=sc_tr, **kw
+            ),
             "jwst_flux_ratio": heldout_flux_ratios(model, ho_bb_sys, ho_bb, fit, **kw),
         }
 
@@ -330,7 +409,12 @@ def main() -> None:
         )
         for key in ("heldout_spherex", "train_spherex"):
             out_m[key] = dict(rows[0][key])
-            for k in ("spherex_median_chi2", "spherex_median_null"):
+            for k in (
+                "spherex_median_chi2",
+                "spherex_median_null",
+                "spherex_dchi2_raw",
+                "spherex_dchi2_weighted",
+            ):
                 out_m[key][k] = float(np.mean([r[key][k] for r in rows]))
         out_m["jwst_flux_ratio"] = {
             g: {
@@ -370,9 +454,23 @@ def main() -> None:
                 "chi2_free": eq.chi2_free,
                 "dof_free": eq.dof_free,
                 "n_pix": eq.n_pix,
+                "var_scale": sc_tr[eq.name],
             }
             for eq in tr_eqs
         ],
+        "heldout_free_flux_fit": [
+            {
+                "name": eq.name,
+                "chi2_free": eq.chi2_free,
+                "dof_free": eq.dof_free,
+                "n_pix": eq.n_pix,
+                "var_scale": sc_ho[eq.name],
+            }
+            for eq in ho_spx
+        ],
+        "exposure_weights": weights,
+        "profile_z_grid": [float(z_prof[0]), float(z_prof[-1]), int(z_prof.size)],
+        "tau_max": common["tau_max"],
         "arms": {},
     }
     for arm in a.arms:
@@ -434,7 +532,11 @@ def main() -> None:
                 | {
                     k: {
                         kk: s[k][kk]
-                        for kk in ("spherex_median_chi2", "spherex_median_null")
+                        for kk in (
+                            "spherex_median_chi2",
+                            "spherex_median_null",
+                            "spherex_dchi2_weighted",
+                        )
                     }
                     for k in ("heldout_spherex", "train_spherex")
                 }
@@ -461,6 +563,7 @@ def main() -> None:
                 else LearnedRestFrameSpectra.from_templates(model)
             )
             densities[arm] = m.rest_density(u_grid).cpu().numpy()
+        rec["n_zero_flux"] = int((fit["w"].sum(1) <= 0).sum())
         rec["specz"] = redshift_scores(
             {i: float(z_scored[i]) for i in range(keep.size)}, matches
         )

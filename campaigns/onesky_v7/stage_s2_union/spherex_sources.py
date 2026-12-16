@@ -19,12 +19,16 @@ the light of every other atom is one nuisance image per exposure.
   as one faint-light image with fixed relative fluxes and a free amplitude (SPHEREx), or each with its own
   free flux (broadband, which resolves them).
 - `pixel_chi2`: each exposure's pixel chi2 per pixel of a fit and of the null (background and nuisances
-  only) from its normal equations alone.
+  only) from its normal equations alone, and the summed chi2 change against the null.
+- `moderated_variance_scales` (run A2b, handoff 5.15): each SPHEREx exposure's variance scale from its own
+  free-flux fit, shrunk towards the population (Smyth 2004). One corrupt A2 training exposure (free-flux
+  reduced chi2 184,000; the next worst 66) held 98.6 % of the training chi2 and bent every spectrum at 5 um.
 """
 
 from __future__ import annotations
 
 import dataclasses
+import math
 from typing import Any
 
 import numpy as np
@@ -224,6 +228,75 @@ def reduce_to_atoms(
     )
 
 
+def _trigamma_inverse(x: float) -> float:
+    """y with trigamma(y) = x (Newton on 1 / trigamma, as limma's `trigammaInverse`)."""
+    from scipy.special import polygamma
+
+    if x > 1e7:
+        return 1.0 / math.sqrt(x)
+    if x < 1e-6:
+        return 1.0 / x
+    y = 0.5 + 1.0 / x
+    for _ in range(50):
+        tri = float(polygamma(1, y))
+        dif = tri * (1.0 - tri / x) / float(polygamma(2, y))
+        y += dif
+        if -dif / y < 1e-8:
+            break
+    return y
+
+
+def moderated_variance_scales(
+    chi2: np.ndarray,
+    dof: np.ndarray,
+    *,
+    prior: tuple[float, float] | None = None,
+    floor: float = 1.0,
+) -> tuple[np.ndarray, tuple[float, float]]:
+    """Per-exposure variance scales from free-flux fits, shrunk to the population (empirical Bayes).
+
+    Exposure e's free-flux reduced chi2 s2_e = chi2_e / dof_e is a scaled chi2: s2_e ~ sigma2_e chi2_{dof_e} /
+    dof_e, with sigma2_e the factor its pixel variances are off by (unflagged bad pixels, unmodelled light,
+    PSF error, missing source photon noise). With the conjugate prior sigma2_e ~ s0^2 d0 / chi2_{d0}, fitted to
+    all exposures by moments of log s2_e (Smyth 2004, Stat. Appl. Genet. Mol. Biol. 3:3, `fitFDist`), the
+    posterior scale is (d0 s0^2 + chi2_e) / (d0 + dof_e): an exposure with few residual degrees of freedom
+    keeps close to s0^2, and one whose free fit misses by orders of magnitude is down-weighted by as much,
+    without a threshold. An exposure without residual degrees of freedom takes s0^2. Every scale is floored
+    at `floor` (pixel noise is a lower bound: an exposure is never weighed above it).
+
+    `prior` (d0, s0^2): use a prior fitted elsewhere (the training exposures' prior for held-out ones)
+    instead of fitting one here. Returns (scales, (d0, s0^2)); d0 is inf when the scatter of log s2_e is
+    no larger than chi2 sampling noise alone (then every exposure takes s0^2)."""
+    from scipy.special import digamma, polygamma
+
+    chi2 = np.asarray(chi2, np.float64)
+    dof = np.asarray(dof, np.float64)
+    if chi2.shape != dof.shape:
+        raise ValueError("chi2 and dof differ in shape")
+    ok = (dof > 0) & np.isfinite(chi2) & (chi2 > 0)
+    if prior is None:
+        if ok.sum() < 2:
+            raise ValueError("need two exposures with residual degrees of freedom")
+        d, z = dof[ok], np.log(chi2[ok] / dof[ok])
+        e = z - digamma(d / 2) + np.log(d / 2)
+        emean = float(e.mean())
+        evar = float(e.var(ddof=1) - polygamma(1, d / 2).mean())
+        if evar > 0:
+            d0 = 2.0 * _trigamma_inverse(evar)
+            s0 = math.exp(emean + digamma(d0 / 2) - math.log(d0 / 2))
+        else:
+            d0, s0 = math.inf, math.exp(emean)
+    else:
+        d0, s0 = float(prior[0]), float(prior[1])
+        if not (d0 > 0 and s0 > 0):
+            raise ValueError(f"invalid prior {prior}")
+    out = np.full(chi2.shape, s0)
+    if math.isfinite(d0):
+        has = (dof > 0) & np.isfinite(chi2)
+        out[has] = (d0 * s0 + np.maximum(chi2[has], 0.0)) / (d0 + dof[has])
+    return np.maximum(out, floor), (d0, s0)
+
+
 def pixel_chi2(
     model: Any,
     system: WhitenedSystem,
@@ -233,10 +306,15 @@ def pixel_chi2(
     ln_lam: torch.Tensor,
     d_ln_lam: torch.Tensor,
     ref_rest: torch.Tensor | None,
+    var_scale: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """Per exposure of `system` (built from `eqs` without variance scaling): pixel chi2 per pixel of the fit,
     chi2_free + |L f - y|^2, and of the null (no kept atom: background and nuisances only), chi2_free + |y|^2;
-    and the medians over SPHEREx and over each broadband group. Exact for single-exposure equations."""
+    and the medians over SPHEREx and over each broadband group. Exact for single-exposure equations.
+
+    Also the summed SPHEREx chi2 change against the null, sum_e (|L f - y|^2 - |y|^2) (negative: the fit
+    explains light the null leaves), raw and, with `var_scale` (exposure name -> variance scale, e.g.
+    `moderated_variance_scales`; 1 for a name it lacks), with each exposure divided by its scale."""
     if system.var_scale is not None and not torch.all(system.var_scale == 1):
         raise ValueError("pixel_chi2 needs a system without variance scaling")
     by_name = {eq.name: eq for eq in eqs}
@@ -254,11 +332,13 @@ def pixel_chi2(
         .cpu()
         .numpy()
     )
+    var_scale = var_scale or {}
     rows = []
     for e, name in enumerate(system.names):
         eq = by_name[name]
         if eq.n_pix <= 0:
             raise ValueError(f"{name}: normal equations without a pixel count")
+        yy = float(eq.y_target @ eq.y_target)
         rows.append(
             {
                 "name": name,
@@ -266,8 +346,9 @@ def pixel_chi2(
                 "group": eq.group,
                 "n_pix": int(eq.n_pix),
                 "chi2_model": (float(eq.chi2_free) + float(loss[e])) / eq.n_pix,
-                "chi2_null": (float(eq.chi2_free) + float(eq.y_target @ eq.y_target))
-                / eq.n_pix,
+                "chi2_null": (float(eq.chi2_free) + yy) / eq.n_pix,
+                "dchi2": float(loss[e]) - yy,
+                "var_scale": float(var_scale.get(name, 1.0)),
             }
         )
 
@@ -279,6 +360,11 @@ def pixel_chi2(
     return {
         "spherex_median_chi2": med(spx, "chi2_model"),
         "spherex_median_null": med(spx, "chi2_null"),
+        "spherex_dchi2_raw": float(sum(r["dchi2"] for r in spx)) if spx else None,
+        "spherex_dchi2_weighted": (
+            float(sum(r["dchi2"] / r["var_scale"] for r in spx)) if spx else None
+        ),
+        "spherex_n_pix": int(sum(r["n_pix"] for r in spx)),
         "broadband_by_filter": {
             g: {
                 "median_chi2": med([r for r in rows if r["group"] == g], "chi2_model"),

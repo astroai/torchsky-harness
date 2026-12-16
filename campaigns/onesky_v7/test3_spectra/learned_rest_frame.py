@@ -399,6 +399,7 @@ class WhitenedSystem:
         discrepancy: bool = False,
         flux_floor: float | dict[str, float] = 0.0,
         flux_sd: dict[str, np.ndarray] | None = None,
+        var_scale: np.ndarray | None = None,
     ) -> WhitenedSystem:
         """Build from `ExposureNormalEq`s (spherex_joint_operator), keeping exposures with positive curvature.
 
@@ -419,9 +420,27 @@ class WhitenedSystem:
         weigh nothing against it.
 
         `flux_sd` (filter -> (N,) absolute standard deviations, e.g. `RobustFluxErrors.sd()`): the same
-        marginalisation with a per-atom error, so atoms the scene model misses lose their constraint alone."""
+        marginalisation with a per-atom error, so atoms the scene model misses lose their constraint alone.
+
+        `var_scale` (one per entry of `eqs`, >= 1): explicit per-exposure variance scales, e.g. the moderated
+        free-flux scales of `spherex_sources.moderated_variance_scales`; not with `discrepancy` or a floor."""
         dev = torch.device(device)
         dt = d_ln_lam.dtype
+        if var_scale is not None:
+            var_scale = np.asarray(var_scale, np.float64)
+            if var_scale.shape != (len(eqs),):
+                raise ValueError(
+                    f"var_scale has shape {var_scale.shape}, not ({len(eqs)},)"
+                )
+            if not np.all(np.isfinite(var_scale)) or np.any(var_scale <= 0):
+                raise ValueError("var_scale must be finite and positive")
+            if discrepancy or flux_floor or flux_sd:
+                raise ValueError(
+                    "give var_scale alone, without discrepancy, flux_floor or flux_sd"
+                )
+            var_scale = var_scale[
+                [i for i, eq in enumerate(eqs) if eq.L_factor.shape[0] > 0]
+            ]
         keep = [eq for eq in eqs if eq.L_factor.shape[0] > 0]
         if not keep:
             raise ValueError("no exposure with positive Fisher curvature")
@@ -434,7 +453,7 @@ class WhitenedSystem:
             keep = marginalise_flux_floor(keep, flux_floor)
         elif flux_sd:
             keep = marginalise_flux_errors(keep, flux_sd)
-        scale = np.ones(len(keep))
+        scale = np.ones(len(keep)) if var_scale is None else var_scale
         if discrepancy:
             scale = discrepancy_scales(keep)
         L = torch.as_tensor(
@@ -1232,9 +1251,14 @@ def redshift_profiles(
     z_grid: np.ndarray,
     tau_grid: np.ndarray,
     levels: tuple[float, ...] = (0.025, 0.16, 0.5, 0.84, 0.975),
+    include_fit_tau: bool = True,
 ) -> dict[str, np.ndarray]:
     """Each atom's redshift likelihood given the fit: chi2 over `z_grid` with the atom's own (tau, w >= 0)
     profiled exactly (the grid x NNLS of `grid_sweep`) and every other atom held at `fit`.
+
+    `include_fit_tau`: the atom's fitted tau joins `tau_grid` as a candidate, so the profile reaches the fit's
+    own chi2 near its redshift (with tau bounded to the grid, `PopulationFitConfig.tau_max`) and the fitted
+    redshift lies inside its interval up to the z spacing (A2: 9 of 14 frozen fits fell outside).
 
     With a flat prior on the grid, p(z) = exp(-dchi2 / 2) / sum. Returns `z_grid`, `dchi2` (N, Z: each row
     minus its minimum) and `quantiles` (N, len(levels)): the points where the posterior CDF (midpoint rule on
@@ -1264,11 +1288,23 @@ def redshift_profiles(
             h = torch.zeros(system.n_exp, dtype=dt, device=dev).index_add(
                 0, system.row_e, Ln * r_minus
             )
-            Sg = torch.einsum("gkl,el->gke", s_gkl, system.wtrans[:, n])
+            Sg = torch.einsum("gkl,el->gke", s_gkl, system.wtrans[:, n]).reshape(
+                Z, T, model.K, -1
+            )
+            if include_fit_tau:
+                s_own, _ = model.normalized_observed_spectra(
+                    _grid_bandpass(ln_lam, d_ln_lam),
+                    zg[::T],
+                    tau_atom=fit["tau"][n].to(dt).expand(Z),
+                    ref_rest_ln_grid=ref_rest,
+                )
+                s_own = torch.einsum("gkl,el->gke", s_own, system.wtrans[:, n])
+                Sg = torch.cat([Sg, s_own[:, None]], 1)
+            Sg = Sg.reshape(-1, model.K, Sg.shape[-1])
             Q = torch.einsum("gke,e,gje->gkj", Sg, system.gdiag[:, n], Sg)
             b = -torch.einsum("gke,e->gk", Sg, h)
             _, qg = batched_nnls_quadratic(Q, b)
-            q = qg.reshape(Z, T).amin(1).cpu().numpy()
+            q = qg.reshape(Z, -1).amin(1).cpu().numpy()
             dchi2[n] = q - q.min()
     p = np.exp(-0.5 * dchi2)
     cdf = (np.cumsum(p, 1) - 0.5 * p) / p.sum(1, keepdims=True)
@@ -1299,6 +1335,10 @@ class PopulationFitConfig:
     z_grid: np.ndarray = field(default_factory=lambda: np.linspace(-0.02, 2.5, 127))
     tau_grid: np.ndarray = field(default_factory=lambda: np.array([0.0, 0.3, 0.7, 1.2]))
     z_bounds: tuple[float, float] = (-0.05, 6.0)
+    # upper bound of every atom's attenuation tau in the continuous polish (None: tau >= 0 only). Set it to
+    # tau_grid.max() so the polish stays where the grid sweeps and the redshift profiles look: unbounded,
+    # tau runs to 3-16 on SPHEREx alone and works as a spare spectral-shape mode (A2, handoff 5.15)
+    tau_max: float | None = None
     final_sweep: bool = True
     anchor_warmup: int = (
         2  # with anchors, rounds in which the templates learn from anchored atoms only
@@ -1337,8 +1377,8 @@ def polish(
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, dict[str, float]]:
     """Joint continuous descent on (templates, z, tau, w) of the exact whitened chi2 plus priors.
 
-    Projected Adam: after every step z is put back in `cfg.z_bounds`, tau >= 0 and w >= 0, so an atom on a
-    bound keeps a useful gradient and an atom at zero weight can come back. Weights move in units of
+    Projected Adam: after every step z is put back in `cfg.z_bounds`, tau in [0, `cfg.tau_max`] and w >= 0,
+    so an atom on a bound keeps a useful gradient and an atom at zero weight can come back. Weights move in units of
     max(current total weight, Fisher 1-sigma flux) per atom (`flux_scale`), so steps are relative for bright
     atoms and a fraction of a sigma for faint or empty ones.
 
@@ -1364,7 +1404,7 @@ def polish(
         S0 = atom_responses(model, system, z0, tau, ln_lam, d_ln_lam, ref_rest)
         scale = torch.maximum(w.sum(1), flux_scale(system, S0))[:, None]
     zp = torch.nn.Parameter(z0.clamp(lo, hi))
-    tp = torch.nn.Parameter(tau.clone().clamp(min=0.0))
+    tp = torch.nn.Parameter(tau.clone().clamp(min=0.0, max=cfg.tau_max))
     wp = torch.nn.Parameter((w / scale).clamp(min=0.0))
     groups: list[dict[str, Any]] = [{"params": [zp, tp, wp], "lr": cfg.lr_atoms}]
     learn = learn_templates and isinstance(model, LearnedRestFrameSpectra)
@@ -1435,7 +1475,7 @@ def polish(
         with torch.no_grad():  # projection onto the feasible set
             zp.clamp_(lo, hi)
             zp[fixed] = z0[fixed]
-            tp.clamp_(min=0.0)
+            tp.clamp_(min=0.0, max=cfg.tau_max)
             wp.clamp_(min=0.0)
         if step == 0:
             rec["chi2_start"] = float(chi2.detach())
