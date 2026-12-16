@@ -574,3 +574,16 @@ deblended start: the scene fix validated in the 9 Dec simulation, here first run
 Reuses track A's `stage1.npz` when present. Known risks: ACS PSFs are Gaussian diffraction stand-ins (no
 psflib entry; the shape modes absorb part of the width error) and single ACS `_flc` exposures may keep cosmic
 rays the DQ does not flag; both show in the per-filter free-flux reduced chi2 the runner prints.
+
+b1 (job w9dems43, 16 Dec 00:33-01:04Z, base:latest, same versions as v5.2): every band loaded 3 cutouts, none
+skipped (ACS F435W F606W F814W exist on arc). Stage One 12 rounds, ~27 min: 607 atoms, median broadband reduced
+chi2 336.6 (v5.2: 653, 337.5; both not converged at the 64-birth cap). Two ACS SCI,1 chips failed registration
+and were dropped (jczgz1ngq, jczgz1nhq); 28 training and 9 held-out exposures. Then the first shape-mode normal
+equations failed closed on the SCI,2 chip of jczgz1ngq: "atom 0 has 1.77e-09 of its render energy outside its
+support". Not a ghost: under the sharp ACS stand-in PSF (FWHM 0.065", 0.05"/px), atoms of 0.1-0.25" rendered on
+a coarse pyramid level ring at ~1e-4 of their amplitude outside the support box (energy up to 4.4e-8 in a scan
+of sizes and positions, inside the cutout too), the renderer's documented coarse-level accuracy. The check's
+energy tolerance was 1e-9; it is now 1e-6, four decades below the ghost and wrap leaks it exists for (5e-2 to
+0.75). Test: `test_shape_mode_normal_eqs.py::test_coarse_level_ringing_of_a_sharp_hst_psf_passes_the_support_check`.
+b1.1 (`run_stage_s2_imaging_learned_b1_1.sh`, scripts `onesky/scripts/v7/s2_imaging_b1_1`): b1's settings,
+Stage One reused from b1's `stage1.npz`.
