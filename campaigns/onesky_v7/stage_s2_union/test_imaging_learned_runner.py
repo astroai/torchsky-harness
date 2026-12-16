@@ -130,7 +130,27 @@ def test_band_names():
         runner.parse_band("F606W")
 
 
-def test_main_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch):
+def test_robust_variance_bounds_unmodelled_pixels():
+    """A star with no atom and a cosmic ray: under the sky variance they dominate the free-flux chi2; the
+    variance law plus frozen Huber weights bound them, leave the rest at ~1, and down-weight few pixels."""
+    atoms, bb = _builder()
+    e = bb("F150W", 0)
+    e.gain_inv = 0.0
+    yy, xx = np.mgrid[:40, :40]
+    e.y = e.y + 400.0 * np.exp(
+        -((xx - 33) ** 2 + (yy - 6) ** 2) / 2.0
+    )  # unmodelled star
+    e.y[20, 5] += 50.0  # cosmic ray
+    r = runner.robust_variance(atoms, e, "cpu", 1.345)
+    assert r["rchi2_sky_var"] > 100.0
+    assert r["rchi2_robust"] < 0.05 * r["rchi2_sky_var"]
+    assert r["frac_downweighted"] < 0.2
+    v = np.asarray(e.var0)
+    assert v[20, 5] > 100 * 0.04 and np.median(v) == pytest.approx(0.04, rel=0.05)
+
+
+@pytest.mark.parametrize("huber_k", [0.0, 1.345])
+def test_main_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch, huber_k):
     atoms, bb = _builder()
     bb_train = [(bb(f, 0), f) for f in ("F090W", "F150W", "F277W", "F444W")]
     stage1_exps = [e for e, _ in bb_train]
@@ -192,6 +212,7 @@ def test_main_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch):
             "--device", "cpu", "--rounds", "1", "--steps", "10", "--stage1-cache", str(cache),
             "--train-bands", "WFC3_IR:F105W", "WFC3_IR:F160W", "ACS_WFC:F814W", "ACS_WFC:F435W",
             "--heldout-bands", "ACS_WFC:F606W", "WFC3_IR:F125W", "--out", str(out),
+            "--huber-k", str(huber_k),
         ]  # fmt: skip
         monkeypatch.setattr(sys, "argv", argv)
         runner.main()
@@ -208,6 +229,7 @@ def test_main_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch):
         names = res["train_exposures"]
         assert not any("F606W" in n or "F125W" in n or "F200W" in n for n in names)
         assert res["heldout_exposures"]
+        assert bool(res["robust_variance"]) == (huber_k > 0)
     assert calls["stage1"] == 1 and cache.exists()
 
 

@@ -165,6 +165,115 @@ def load_band(
     return out, skipped
 
 
+def render_columns(atoms, exp, device: str) -> torch.Tensor:
+    """Unit-flux columns of every atom on the cutout, (N, H*W) in float32, on `device` when they take less
+    than half its free memory, else in host memory."""
+    from candidate_b_freeform import FreeFormFFTF6
+    from stage1_solver import _atoms_to_detector
+
+    H, W = exp.y.shape
+    op = exp.f6_op or FreeFormFFTF6(exp.basis, H, W, device=device)
+    p_xy, C_det, _, f_fac = _atoms_to_detector(atoms, exp, 0.0)
+    store = op.device
+    if store.type == "cuda":
+        free, _ = torch.cuda.mem_get_info(store)
+        if atoms.n_atoms * H * W * 4 > 0.5 * free:
+            store = torch.device("cpu")
+    M = torch.empty((atoms.n_atoms, H * W), dtype=torch.float32, device=store)
+    S1 = torch.zeros((1, op.Q1), device=op.device, dtype=op.dtype)
+    S1[0, 0] = 1.0
+    with torch.no_grad():
+        for n in range(atoms.n_atoms):
+            img = op.forward(
+                torch.as_tensor(p_xy[n : n + 1], device=op.device, dtype=op.dtype),
+                torch.as_tensor(C_det[n : n + 1], device=op.device, dtype=op.dtype),
+                S1,
+            )
+            M[n] = (img.reshape(-1) * float(f_fac[n])).to(store, torch.float32)
+    exp.f6_op = None
+    return M
+
+
+def robust_variance(
+    atoms,
+    exp,
+    device: str,
+    huber_k: float,
+    max_iter: int = 20,
+    tol: float = 1e-3,
+    chunk: int = 1 << 18,
+) -> dict[str, float]:
+    """Replace the exposure's constant sky variance by its full variance law at its free-flux model
+    (`stage1_solver.model_variance`: source photon noise and the loader's fractional model error, as Stage
+    One uses) divided by Huber weights min(1, k / |pull|), from an iteratively reweighted free-flux fit (atom
+    fluxes and a constant background; shapes fixed) run until the weights move by less than `tol`; then
+    frozen for every later fit.
+
+    The spectral normal equations otherwise weigh every pixel by the sky variance alone, so bright cores
+    count at S/N far above their photon noise, and pixels no atom explains (a star saturated in JWST, hence
+    without an atom, but recovered in HST; unflagged cosmic rays in single ACS exposures) pull the fluxes and
+    the background quadratically. Huber's k = 1.345 keeps 95 % efficiency for Gaussian pulls. The fit is
+    iterated because a single least-squares pass lets such pixels bias the background, and with it every
+    pull. Returns the free-flux reduced chi2 under the sky variance (first pass), the variance law and the
+    robust variance, the down-weighted pixel fraction and the iterations used."""
+    from stage1_solver import model_variance
+
+    ok = np.asarray(exp.mask, bool)
+    okf = ok.ravel()
+    y = np.asarray(exp.y, np.float64)
+    yf = torch.as_tensor(y.ravel()[okf])
+    v_sky = np.asarray(exp.var0, np.float64)
+    M = render_columns(atoms, exp, device)
+    dev = M.device
+    idx = torch.as_tensor(np.flatnonzero(okf), device=dev)
+    A = torch.cat([M[:, idx], torch.ones((1, idx.numel()), dtype=M.dtype, device=dev)])
+    del M
+    yd = yf.to(dev)
+    V = v_sky.ravel()[okf].copy()
+    wt = np.ones_like(V)
+    out: dict[str, float] = {}
+    for it in range(max_iter + 1):
+        w = torch.as_tensor(wt / V, device=dev)
+        G = torch.zeros((A.shape[0], A.shape[0]), dtype=torch.float64, device=dev)
+        b = torch.zeros((A.shape[0],), dtype=torch.float64, device=dev)
+        for c0 in range(0, A.shape[1], chunk):
+            Ac = A[:, c0 : c0 + chunk].to(torch.float64)
+            Aw = Ac * w[None, c0 : c0 + chunk]
+            G += Aw @ Ac.T
+            b += Aw @ yd[c0 : c0 + chunk]
+        f = torch.linalg.lstsq(G.cpu(), b.cpu()).solution.to(dev)
+        mu_ok = (
+            torch.cat(
+                [
+                    f @ A[:, c0 : c0 + chunk].to(torch.float64)
+                    for c0 in range(0, A.shape[1], chunk)
+                ]
+            )
+            .cpu()
+            .numpy()
+        )
+        r = y.ravel()[okf] - mu_ok
+        if it == 0:
+            out["rchi2_sky_var"] = float(np.mean(r * r / v_sky.ravel()[okf]))
+        mu = np.zeros(y.size)
+        mu[okf] = mu_ok
+        V = model_variance(exp, mu.reshape(y.shape), v_sky).ravel()[okf]
+        pull = np.abs(r) / np.sqrt(np.maximum(V, 1e-30))
+        new_wt = np.minimum(1.0, huber_k / np.maximum(pull, 1e-30))
+        moved = float(np.max(np.abs(new_wt - wt)))
+        wt = new_wt
+        if moved < tol:
+            break
+    out["rchi2_model_var"] = float(np.mean(pull**2))
+    out["rchi2_robust"] = float(np.mean(wt * pull**2))
+    out["frac_downweighted"] = float(np.mean(wt < 1.0))
+    out["iterations"] = it
+    v_new = v_sky.copy().ravel()
+    v_new[okf] = V / wt
+    exp.var0 = v_new.reshape(y.shape).astype(np.asarray(exp.var0).dtype)
+    return out
+
+
 def register_to_reference(
     ref: ExposureSpec, exps: list[ExposureSpec], device: str
 ) -> tuple[list[ExposureSpec], list[dict[str, Any]]]:
@@ -309,6 +418,13 @@ def main() -> None:
         "--shape-modes", nargs="*", default=[], choices=["shift", "cov", "size2"]
     )
     ap.add_argument("--shape-iters", type=int, default=0)
+    ap.add_argument(
+        "--huber-k",
+        type=float,
+        default=0.0,
+        help="> 0: every broadband exposure's variance becomes its variance law at its free-flux model over "
+        "Huber weights with this k (frozen; `robust_variance`); 0 keeps the sky variance",
+    )
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -419,6 +535,21 @@ def main() -> None:
         f"{sorted({g for _, g in train_bb})}; held out {len(held_bb)} in {sorted({g for _, g in held_bb})}",
         flush=True,
     )
+    robust: dict[str, Any] = {}
+    if a.huber_k > 0:
+        t0 = time.perf_counter()
+        for e, g in train_bb + held_bb:
+            robust[e.name] = {"group": g, **robust_variance(atoms, e, dev, a.huber_k)}
+        for g in sorted({r["group"] for r in robust.values()}):
+            rows = [r for r in robust.values() if r["group"] == g]
+            print(
+                f"[robust] {g}: free-flux rchi2 sky variance {np.median([r['rchi2_sky_var'] for r in rows]):.4g}"
+                f" -> variance law {np.median([r['rchi2_model_var'] for r in rows]):.4g} -> Huber "
+                f"{np.median([r['rchi2_robust'] for r in rows]):.4g}; down-weighted "
+                f"{np.median([r['frac_downweighted'] for r in rows]):.3%}",
+                flush=True,
+            )
+        print(f"[robust] k {a.huber_k}: {time.perf_counter() - t0:.0f} s", flush=True)
 
     lam_max = 11.5
     ln_lam, d_ln = make_shared_ln_lambda_grid(
@@ -587,6 +718,7 @@ def main() -> None:
         "shape_modes": list(shape_modes),
         "shape_iters": a.shape_iters,
         "shape_mode_support_leak_max": support_leak,
+        "robust_variance": robust,
         "arms": {},
     }
 

@@ -651,3 +651,22 @@ against 2.4 in F435W: single `_flc` exposures likely keep unflagged cosmic rays.
 chi2 13 % by bending to these and predict every held-out filter worse. Diagnostic `diag_imaging_bands.py` (CPU):
 per cutout the variance against the empirical sky variance, null chi2, the chi2 share and DQ bits of the worst
 0.1 % of pixels, PSF basis, registration, and the free-flux chi2 with its PSF and a Gaussian.
+
+Diagnostic diag1 (CPU job hmrot4oz, 16 Dec 03:31-03:37Z; `onesky/v7/diag/imaging_bands_diag1.txt`), one cutout
+per band against b1's Stage One: in WFC3/IR F105W/F125W/F160W the sky variance is right (empirical / var0
+0.9-1.8), registration is fine (peak 0.87), and 0.1 % of the pixels (136), DQ-clean, at S/N 250 to 4.3e5, hold
+100 % of the background-only chi2; free fluxes leave it unchanged (null / free 1.00, with the psflib PSF or a
+Gaussian), so no atom explains them: most likely the bright star saturated (masked, so without an atom) in JWST
+and recovered in HST. ACS F606W shows the same (310 px hold 99 %, null / free 1.01); F814W behaves (null 194,
+free 26). The registration failure of jczgz1ngq SCI,1 is real (peak 0.11). Separately, the spectral normal
+equations weigh every pixel by the constant sky variance, without the source photon noise and model error of the
+variance law Stage One uses (`stage1_solver.model_variance`).
+
+Fix (`robust_variance`, `--huber-k`): before the normal equations, every broadband exposure's variance becomes
+its variance law at an iteratively reweighted free-flux fit (atom fluxes and a constant background, shapes fixed;
+until the weights move by < 1e-3) over Huber weights min(1, k / |pull|), k = 1.345 (95 % Gaussian efficiency),
+then frozen for every fit and score. Iterated because one least-squares pass lets an unmodelled star bias the
+background and every pull (a synthetic test: one pass down-weighted 99 % of the pixels). Test:
+`test_imaging_learned_runner.py::test_robust_variance_bounds_unmodelled_pixels`.
+b2 (`run_stage_s2_imaging_learned_b2.sh`, scripts `onesky/scripts/v7/s2_imaging_b2`): b1.1 plus `--huber-k 1.345`,
+Stage One from b1.
