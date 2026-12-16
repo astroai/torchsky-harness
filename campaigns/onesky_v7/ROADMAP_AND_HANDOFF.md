@@ -632,3 +632,31 @@ The scoreboard adds the summed held-out chi2 change against the null, each expos
 exposure out, the explicit scales against the group discrepancy path, and the runner end to end with a
 3,000-sigma hot pixel in one training exposure (its scale > 100x every other; tau <= 1.2; every fitted
 redshift inside its interval).
+
+A2b ran end to end (job sg2k5c0g, 07:12-07:29 UTC, rc 0). The moderated prior came out d0 3.32, s0^2 1.82
+(train scales: median 1.87, 95th percentile 7.8; the corrupt exposure 1.25e5, the next 43; held-out at most
+21). With that one exposure out, learned and frozen tie:
+
+| arm | held-out SPHEREx chi2/px (null 4.23) | summed weighted dchi2 vs null (2600 px) | train chi2 (weighted) | JWST F150W / F444W / F1000W ln(model/free) | cluster n=5 bias / NMAD / outl. |
+|---|---|---|---|---|---|
+| frozen | 1.79 | -5559 | 6640 | +0.16 / -0.38 / -0.12 | -0.249 / 0.091 / 0.60 |
+| learned | 1.78 | -5556 | 6235 | +0.14 / -0.63 / -1.35 | -0.248 / 0.062 / 0.60 |
+| learned_anchored | 1.84 | -5551 | 6205 | +0.12 / -0.07 / -0.49 | +0.018 / 0.258 / 0.60 |
+
+A2's learned lead (held-out and JWST) was the corrupt exposure. Every arm fits held-out SPHEREx at about the
+free-flux floor (median chi2/px 1.8 against free-fit scales ~1.87), so held-out pixels of 14 sources cannot
+separate the spectral models; learned spectra fit training better (6235 vs 6640) and gain nothing held out.
+Redshifts fail in every arm, hand templates included: frozen and learned put cluster members 3, 6 and 169
+(z_spec 0.390, 0.387, 0.377) at z = -0.05 to 0.045 and 48 at 0.52, with 95 % intervals ~0.02 wide that
+exclude 0.39 (coverage 0 at 68 %); tau sits at its 1.2 bound for many atoms; the star 103 has a flat profile.
+Three kept atoms (225, 444, 580) were fitted at zero flux. The SMACS box is too small to answer the question:
+the test needs many spec-z galaxies over a range of redshifts (the coming full-sky zensus release).
+
+Run A2c (`run_stage_s2_spherex_sources_a2c.sh`, awaits seb's typed go): A2b plus `--diag`
+(`spherex_diag.source_diagnostics`): per kept source its SPHEREx free-flux spectrum (every kept atom free in
+each exposure, binned in ln lambda with weights 1 / (sigma^2 s_e)) against JWST's interpolated prediction, the
+fit and the best fit at its spec-z (`learned_rest_frame.conditional_atom_fit`, factored out of
+`redshift_profiles`), the chi2 between those two fits, and its JWST free fluxes; plots per arm. It separates
+data faults (SPHEREx far from JWST: blending at 6", calibration, wavelength maps) from model faults
+(agreement, but a large chi2 for the wrong z) from weak signal (small chi2). Profiles now start at the polish's
+lower z bound (-0.05).

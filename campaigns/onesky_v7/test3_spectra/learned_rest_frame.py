@@ -1240,6 +1240,93 @@ def deblended_start(
     return z, tau, w
 
 
+def _fit_state(
+    model: RestFrameSpectralModel,
+    system: WhitenedSystem,
+    fit: dict[str, Any],
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """(f (N, E), r (R,)): every atom's flux in every exposure at `fit`, and the whitened residual."""
+    S = atom_responses(model, system, fit["z"], fit["tau"], ln_lam, d_ln_lam, ref_rest)
+    f = system.fluxes(S, fit["w"])
+    return f, system.residual(f)
+
+
+def conditional_atom_fit(
+    model: RestFrameSpectralModel,
+    system: WhitenedSystem,
+    fit: dict[str, Any],
+    n: int,
+    z_values: np.ndarray,
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+    tau_grid: np.ndarray,
+    include_fit_tau: bool = True,
+    spectra: torch.Tensor | None = None,
+    state: tuple[torch.Tensor, torch.Tensor] | None = None,
+) -> dict[str, np.ndarray]:
+    """Atom n's best (tau, w >= 0) at each redshift of `z_values`, every other atom held at `fit`: the
+    change of whitened chi2 against atom n removed, q (Z,), and the (tau (Z,), w (Z, K)) reaching it.
+
+    tau runs over `tau_grid`, plus the atom's fitted tau when `include_fit_tau` (so at the fitted redshift q
+    is at most the fit's own). `spectra` ((Z, T, K, L) normalised spectra on `z_values` x `tau_grid`) and
+    `state` (`_fit_state`) can be passed when many atoms share them."""
+    dev, dt = system.L.device, system.L.dtype
+    z_values = np.asarray(z_values, np.float64)
+    tau_grid = np.asarray(tau_grid, np.float64)
+    Z, T = z_values.size, tau_grid.size
+    bp = _grid_bandpass(ln_lam, d_ln_lam)
+    zt = torch.as_tensor(z_values, dtype=dt, device=dev)
+    with torch.no_grad():
+        if spectra is None:
+            zz, tt = np.meshgrid(z_values, tau_grid, indexing="ij")
+            spectra, _ = model.normalized_observed_spectra(
+                bp,
+                torch.as_tensor(zz.ravel(), dtype=dt, device=dev),
+                tau_atom=torch.as_tensor(tt.ravel(), dtype=dt, device=dev),
+                ref_rest_ln_grid=ref_rest,
+            )
+            spectra = spectra.reshape(Z, T, model.K, -1)
+        f, r = (
+            state
+            if state is not None
+            else _fit_state(model, system, fit, ln_lam, d_ln_lam, ref_rest)
+        )
+        Ln = system.L[:, n]
+        r_minus = r - Ln * f[n, system.row_e]
+        h = torch.zeros(system.n_exp, dtype=dt, device=dev).index_add(
+            0, system.row_e, Ln * r_minus
+        )
+        Sg = torch.einsum("ztkl,el->ztke", spectra, system.wtrans[:, n])
+        taus = np.broadcast_to(tau_grid, (Z, T))
+        if include_fit_tau:
+            t_own = float(fit["tau"][n])
+            s_own, _ = model.normalized_observed_spectra(
+                bp, zt, tau_atom=torch.full_like(zt, t_own), ref_rest_ln_grid=ref_rest
+            )
+            s_own = torch.einsum("zkl,el->zke", s_own, system.wtrans[:, n])
+            Sg = torch.cat([Sg, s_own[:, None]], 1)
+            taus = np.concatenate([taus, np.full((Z, 1), t_own)], 1)
+        Tc = Sg.shape[1]
+        Sg = Sg.reshape(Z * Tc, model.K, -1)
+        Q = torch.einsum("gke,e,gje->gkj", Sg, system.gdiag[:, n], Sg)
+        b = -torch.einsum("gke,e->gk", Sg, h)
+        w, qg = batched_nnls_quadratic(Q, b)
+        qg = qg.reshape(Z, Tc)
+        j = qg.argmin(1)
+        ar = torch.arange(Z, device=dev)
+        jn = j.cpu().numpy()
+        return {
+            "q": qg[ar, j].cpu().numpy(),
+            "tau": taus[np.arange(Z), jn].copy(),
+            "w": w.reshape(Z, Tc, model.K)[ar, j].cpu().numpy(),
+        }
+
+
 def redshift_profiles(
     model: RestFrameSpectralModel,
     system: WhitenedSystem,
@@ -1254,7 +1341,8 @@ def redshift_profiles(
     include_fit_tau: bool = True,
 ) -> dict[str, np.ndarray]:
     """Each atom's redshift likelihood given the fit: chi2 over `z_grid` with the atom's own (tau, w >= 0)
-    profiled exactly (the grid x NNLS of `grid_sweep`) and every other atom held at `fit`.
+    profiled exactly (the grid x NNLS of `grid_sweep`, `conditional_atom_fit`) and every other atom held at
+    `fit`.
 
     `include_fit_tau`: the atom's fitted tau joins `tau_grid` as a candidate, so the profile reaches the fit's
     own chi2 near its redshift (with tau bounded to the grid, `PopulationFitConfig.tau_max`) and the fitted
@@ -1269,42 +1357,32 @@ def redshift_profiles(
     tau_grid = np.asarray(tau_grid, np.float64)
     Z, T = z_grid.size, tau_grid.size
     zz, tt = np.meshgrid(z_grid, tau_grid, indexing="ij")
-    zg = torch.as_tensor(zz.ravel(), dtype=dt, device=dev)
-    tg = torch.as_tensor(tt.ravel(), dtype=dt, device=dev)
     N = system.n_atoms
     dchi2 = np.zeros((N, Z))
     with torch.no_grad():
-        s_gkl, _ = model.normalized_observed_spectra(
-            _grid_bandpass(ln_lam, d_ln_lam), zg, tau_atom=tg, ref_rest_ln_grid=ref_rest
+        spectra, _ = model.normalized_observed_spectra(
+            _grid_bandpass(ln_lam, d_ln_lam),
+            torch.as_tensor(zz.ravel(), dtype=dt, device=dev),
+            tau_atom=torch.as_tensor(tt.ravel(), dtype=dt, device=dev),
+            ref_rest_ln_grid=ref_rest,
         )
-        S = atom_responses(
-            model, system, fit["z"], fit["tau"], ln_lam, d_ln_lam, ref_rest
-        )
-        f = system.fluxes(S, fit["w"])
-        r = system.residual(f)
+        spectra = spectra.reshape(Z, T, model.K, -1)
+        state = _fit_state(model, system, fit, ln_lam, d_ln_lam, ref_rest)
         for n in range(N):
-            Ln = system.L[:, n]
-            r_minus = r - Ln * f[n, system.row_e]
-            h = torch.zeros(system.n_exp, dtype=dt, device=dev).index_add(
-                0, system.row_e, Ln * r_minus
-            )
-            Sg = torch.einsum("gkl,el->gke", s_gkl, system.wtrans[:, n]).reshape(
-                Z, T, model.K, -1
-            )
-            if include_fit_tau:
-                s_own, _ = model.normalized_observed_spectra(
-                    _grid_bandpass(ln_lam, d_ln_lam),
-                    zg[::T],
-                    tau_atom=fit["tau"][n].to(dt).expand(Z),
-                    ref_rest_ln_grid=ref_rest,
-                )
-                s_own = torch.einsum("gkl,el->gke", s_own, system.wtrans[:, n])
-                Sg = torch.cat([Sg, s_own[:, None]], 1)
-            Sg = Sg.reshape(-1, model.K, Sg.shape[-1])
-            Q = torch.einsum("gke,e,gje->gkj", Sg, system.gdiag[:, n], Sg)
-            b = -torch.einsum("gke,e->gk", Sg, h)
-            _, qg = batched_nnls_quadratic(Q, b)
-            q = qg.reshape(Z, -1).amin(1).cpu().numpy()
+            q = conditional_atom_fit(
+                model,
+                system,
+                fit,
+                n,
+                z_grid,
+                ln_lam=ln_lam,
+                d_ln_lam=d_ln_lam,
+                ref_rest=ref_rest,
+                tau_grid=tau_grid,
+                include_fit_tau=include_fit_tau,
+                spectra=spectra,
+                state=state,
+            )["q"]
             dchi2[n] = q - q.min()
     p = np.exp(-0.5 * dchi2)
     cdf = (np.cumsum(p, 1) - 0.5 * p) / p.sum(1, keepdims=True)

@@ -343,6 +343,54 @@ def test_moderated_variance_scales_recover_the_prior_and_down_weigh_a_corrupt_ex
     assert d0_e > 50 and s0_e == pytest.approx(3.0, rel=0.05)
 
 
+def test_exposure_free_fluxes_and_binned_spectra():
+    from spherex_diag import binned_spectrum, exposure_free_fluxes
+
+    rng = np.random.default_rng(4)
+    P, N = 40, 3
+    ln_lam, d_ln = make_shared_ln_lambda_grid(
+        lam_min_um=0.5, lam_max_um=8.0, n_grid=401, dtype=torch.float64
+    )
+    eqs = []
+    for i in range(4):
+        M = rng.normal(size=(P, N))
+        c = torch.as_tensor(np.log([1.0 + i, 2.0 + i, 3.0 + i]), dtype=torch.float64)
+        tr = torch.exp(-0.5 * ((ln_lam[None, :] - c[:, None]) / 0.01) ** 2)
+        eqs.append(
+            _eq_from_columns(
+                M,
+                M @ np.array([1.0, 2.0, 3.0]) + 0.5 + rng.normal(0, 0.1, P),
+                np.full(P, 100.0),
+                name=f"s{i}",
+                trans=tr,
+            )
+        )
+    ff = exposure_free_fluxes(eqs, ln_lam, d_ln)
+    for e, eq in enumerate(eqs):
+        want = np.linalg.solve(eq.G, eq.b)
+        assert np.allclose(ff["flux"][e], want, rtol=1e-8)
+        assert np.allclose(ff["sigma"][e], np.sqrt(np.diag(np.linalg.inv(eq.G))))
+    assert np.allclose(ff["ln_lam"][:, 0], np.log([1, 2, 3, 4]), atol=1e-6)
+    # binning: inverse-variance means, the scale down-weights, empty bins are NaN
+    x = np.log(np.array([1.0, 1.1, 2.0, 2.2]))
+    f = np.array([1.0, 3.0, 5.0, 100.0])
+    s_ = np.array([1.0, 1.0, 1.0, 1.0])
+    sp = binned_spectrum(
+        x,
+        f,
+        s_,
+        np.log([0.9, 1.5, 3.0, 5.0]),
+        scale=np.array([1, 1, 1, 1e6]),
+        models={"m": 2 * f},
+    )
+    assert sp["flux"][0] == pytest.approx(2.0) and sp["sigma"][0] == pytest.approx(
+        1 / math.sqrt(2)
+    )
+    assert sp["flux"][1] == pytest.approx((5.0 + 100.0 * 1e-6) / (1 + 1e-6))
+    assert sp["m"][0] == pytest.approx(4.0)
+    assert np.isnan(sp["flux"][2]) and sp["n"].tolist() == [2, 2, 0]
+
+
 def test_whitened_system_takes_explicit_exposure_scales():
     rng = np.random.default_rng(9)
     P, N = 30, 3
@@ -450,7 +498,14 @@ def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch, a2b):
             str(out),
         ]
         + (
-            ["--exposure-weights", "moderated", "--bound-tau", "--profile-dz", "0.005"]
+            [
+                "--exposure-weights",
+                "moderated",
+                "--bound-tau",
+                "--profile-dz",
+                "0.005",
+                "--diag",
+            ]
             if a2b
             else []
         ),
@@ -487,7 +542,21 @@ def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch, a2b):
     others = [v for k, v in sc.items() if k != "spx_5"]
     assert sc["spx_5"] > 100 * max(others)
     assert res["tau_max"] == pytest.approx(1.2)
-    assert res["profile_z_grid"][2] == 505
+    assert res["profile_z_grid"][:2] == [-0.05, 2.5] and res["profile_z_grid"][2] == 511
+    # A2c diagnostics: every kept atom, every arm; SPHEREx free fluxes agree with JWST's prediction (one
+    # truth made both) and the fit at z_hat is as good as the best fit at the true redshift
+    diag = json.loads((tmp_path / "a2.json.diag.json").read_text())
+    assert set(diag) == set(res["arms"])
+    for arm, dg in diag.items():
+        assert (tmp_path / f"a2.json.diag_{arm}.png").exists()
+        assert len(res["arms"][arm]["z_profile_dchi2"]) == 4
+        assert sorted(int(k) for k in dg) == [0, 1, 2, 3]
+        for k in ("0", "1", "2"):  # the galaxies
+            d = dg[k]
+            assert 0.8 < d["spherex_vs_jwst"]["ratio_weighted"] < 1.25, (arm, k, d)
+            assert d["spherex_vs_jwst"]["snr_total"] > 20
+            assert abs(d["dchi2_specz"]) < 25, (arm, k, d["dchi2_specz"])
+            assert set(d["jwst"]) == {"F090W", "F150W", "F200W", "F277W", "F444W"}
     for arm, rec in res["arms"].items():
         for at in rec["atoms"]:
             assert 0.0 <= at["tau_hat"] <= 1.2 + 1e-12

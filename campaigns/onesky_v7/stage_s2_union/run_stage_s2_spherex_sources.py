@@ -24,7 +24,11 @@ Run A2b (handoff 5.15) adds three options, all off by default so A2 reproduces:
              shrunk to the population (`spherex_sources.moderated_variance_scales`); the held-out exposures
              take the training prior. Training, redshift intervals and the weighted held-out score use them.
   --bound-tau  every atom's attenuation tau stays within the grid (`PopulationFitConfig.tau_max`)
-  --profile-dz  z spacing of the redshift profiles (default: the fit grid's 0.02)
+  --profile-dz  z spacing of the redshift profiles (default: the fit grid's 0.02), from the lower z bound
+
+Run A2c adds `--diag` (`spherex_diag.source_diagnostics`): per kept atom and arm, its SPHEREx free-flux
+spectrum against JWST's prediction, the fit and the best fit at its spec-z, with the chi2 between them
+(`[diag]` lines, `<out>.diag.json`, `<out>.diag_<arm>.png`), and every atom's redshift profile.
 
 Writes `<out>` (JSON with `scoreboard`, `selection`, per-arm scores and per-atom redshift intervals) and
 `<out>.templates.npz`; the `[scoreboard]` log lines hold the headline numbers.
@@ -78,6 +82,7 @@ from specz_xmatch import (  # noqa: E402
     redshift_interval_scores,
     redshift_scores,
 )
+from spherex_diag import plot_diagnostics, source_diagnostics  # noqa: E402
 from spherex_joint_operator import FILTER_CURVE_DIR, make_shared_ln_lambda_grid  # noqa: E402
 from spherex_sources import (  # noqa: E402
     broadband_free_fluxes,
@@ -221,6 +226,11 @@ def main() -> None:
         type=float,
         default=0.0,
         help="z spacing of the redshift profiles (0: the fit grid)",
+    )
+    ap.add_argument(
+        "--diag",
+        action="store_true",
+        help="per-source spectra against JWST and the fits at z_hat and z_spec (A2c)",
     )
     ap.add_argument("--match-radius", type=float, default=0.8)
     ap.add_argument("--filter-curves", default="measured")
@@ -385,7 +395,9 @@ def main() -> None:
     )
     z_prof = cfg_grid.z_grid
     if a.profile_dz > 0:
-        lo, hi = float(cfg_grid.z_grid[0]), float(cfg_grid.z_grid[-1])
+        # from the polish's lower z bound, so a fit below the sweep grid (z ~ -0.05) lies inside the profile
+        lo = min(float(cfg_grid.z_grid[0]), float(cfg_grid.z_bounds[0]))
+        hi = float(cfg_grid.z_grid[-1])
         z_prof = np.linspace(lo, hi, int(round((hi - lo) / a.profile_dz)) + 1)
     prof_kw = dict(z_grid=z_prof, tau_grid=cfg_grid.tau_grid, **kw)
 
@@ -473,6 +485,7 @@ def main() -> None:
         "tau_max": common["tau_max"],
         "arms": {},
     }
+    diag_out: dict[str, Any] = {}
     for arm in a.arms:
         t_arm = time.perf_counter()
         print(f"[sources] === arm {arm} ===", flush=True)
@@ -488,8 +501,11 @@ def main() -> None:
                 **kw,
             )
             z_scored = fit["z"].detach().cpu().numpy()
-            quant = redshift_profiles(model, tr_sys, fit, **prof_kw)["quantiles"]
+            prof = redshift_profiles(model, tr_sys, fit, **prof_kw)
+            quant = prof["quantiles"]
             rec.update(score(model, fit))
+            if a.diag:
+                rec["z_profile_dchi2"] = prof["dchi2"].round(3).tolist()
         elif arm == "learned_anchored":
             known = {i: m["z_spec"] for i, m in matches.items()}
             if len(known) < 2 * a.folds:
@@ -508,13 +524,17 @@ def main() -> None:
             )
             z_scored = cf["z"].detach().cpu().numpy()
             # each atom's interval from the fold fit that did not anchor it (fold 0 for unmatched atoms)
-            profs = [
-                redshift_profiles(f["model"], tr_sys, f, **prof_kw)["quantiles"]
-                for f in cf["fits"]
+            profs_full = [
+                redshift_profiles(f["model"], tr_sys, f, **prof_kw) for f in cf["fits"]
             ]
+            profs = [p["quantiles"] for p in profs_full]
             quant = profs[0].copy()
+            dch = profs_full[0]["dchi2"].copy()
             for i, fo in cf["fold_of"].items():
                 quant[i] = profs[fo][i]
+                dch[i] = profs_full[fo]["dchi2"][i]
+            if a.diag:
+                rec["z_profile_dchi2"] = dch.round(3).tolist()
             # held-out and pixel scores from refits without any anchor on each fold's templates
             refits = [
                 fit_population(
@@ -564,6 +584,39 @@ def main() -> None:
             )
             densities[arm] = m.rest_density(u_grid).cpu().numpy()
         rec["n_zero_flux"] = int((fit["w"].sum(1) <= 0).sum())
+        if a.diag:
+            # anchored arm: the fold-0 templates and their refit without anchors (as its scores)
+            dg = source_diagnostics(
+                model,
+                fit,
+                train_sys=tr_sys,
+                spx_systems=[tr_raw, ho_spx_sys],
+                spx_eqs=[tr_eqs, ho_spx],
+                spx_scales=[sc_tr, sc_ho],
+                spx_pred=[pred_tr[keep], pred_ho[keep]],
+                bb_sys=ho_bb_sys,
+                bb_free=free,
+                atoms_global=keep,
+                z_spec={i: m["z_spec"] for i, m in matches.items()},
+                tau_grid=cfg_grid.tau_grid,
+                **kw,
+            )
+            diag_out[arm] = {str(int(keep[i])): d for i, d in dg.items()}
+            plot_diagnostics(dg, f"{a.out}.diag_{arm}.png", title=f"A2 sources, {arm}")
+            for i, d in sorted(dg.items(), key=lambda kv: -sel["snr"][kv[0]]):
+                sj = d["spherex_vs_jwst"]
+                print(
+                    f"[diag] {arm} atom {d['atom']}: z_hat {d['z_hat']:.3f} tau {d['tau_hat']:.2f}"
+                    + (
+                        f"; z_spec {d['z_spec']:.3f} tau {d['tau_specz']:.2f} dchi2 {d['dchi2_specz']:+.1f}"
+                        if "z_spec" in d
+                        else ""
+                    )
+                    + f"; SPHEREx/JWST flux {_fmt(sj['ratio_weighted'])} chi2/bin "
+                    f"{_fmt(sj['chi2_per_bin'])} S/N {_fmt(sj['snr_total'])}",
+                    flush=True,
+                )
+            Path(a.out + ".diag.json").write_text(json.dumps(diag_out, default=float))
         rec["specz"] = redshift_scores(
             {i: float(z_scored[i]) for i in range(keep.size)}, matches
         )
