@@ -1,0 +1,408 @@
+"""Tests of `spherex_sources` (which atoms SPHEREx measures, and their normal equations alone), of
+`learned_rest_frame.redshift_profiles`, and of the track A run A2 runner end to end on synthetic inputs."""
+
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+import torch
+
+_HERE = Path(__file__).resolve().parent
+for _d in ("", "../protocol_v2", "../test1_f6", "../test2_solver", "../test3_spectra"):
+    _p = str((_HERE / _d).resolve())
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from learned_rest_frame import WhitenedSystem, redshift_profiles  # noqa: E402
+from psf_models import make_gaussian_optical_psf  # noqa: E402
+from run_stage_s2_spherex_learned import build_normal_eqs, save_stage1  # noqa: E402
+from smacs_templates import make_smacs_four_latent_spectral_model  # noqa: E402
+from space_loaders import SpherexExposureBundle  # noqa: E402
+from specz_xmatch import redshift_interval_scores  # noqa: E402
+from spherex_joint_operator import (  # noqa: E402
+    ExposureNormalEq,
+    make_shared_ln_lambda_grid,
+    predict_exposure_from_spectral_fit,
+)
+from spherex_sources import (  # noqa: E402
+    mean_ln_lambda,
+    pixel_chi2,
+    predicted_spherex_fluxes,
+    reduce_to_atoms,
+    select_measurable,
+)
+from stage1_solver import ExposureSpec, LinearTangentWCS, SkyAtoms  # noqa: E402
+
+
+def _eq_from_columns(M, y, w, name="e", trans=None):
+    """Background-profiled normal equations of pixel columns M (P, N), data y and weights w, built as
+    `normal_eq_torch` builds them."""
+    P, N = M.shape
+    ws = w.sum()
+    mw = M.T @ w
+    G = M.T @ (w[:, None] * M) - np.outer(mw, mw) / ws
+    G = 0.5 * (G + G.T)
+    b = M.T @ (w * y) - mw * (w @ y) / ws
+    yWy = float((w * y * y).sum() - (w @ y) ** 2 / ws)
+    ev, U = np.linalg.eigh(G)
+    ok = ev > 1e-12 * ev.max()
+    sq = np.sqrt(ev[ok])
+    L = sq[:, None] * U[:, ok].T
+    yt = (U[:, ok].T @ b) / sq
+    return ExposureNormalEq(
+        name=name,
+        kind="spherex_lvf",
+        G=G,
+        b=b,
+        trans_nl=torch.zeros(N, 3, dtype=torch.float64) if trans is None else trans,
+        L_factor=L,
+        y_target=yt,
+        chi2_free=yWy - float(yt @ yt),
+        dof_free=P - 1 - L.shape[0],
+        group="spherex_lvf",
+        n_pix=P,
+    )
+
+
+def _min_chi2(y, w, design):
+    """min over the columns' amplitudes of sum w (y - design a)^2 (design includes the constant)."""
+    sw = np.sqrt(w)
+    a = np.linalg.lstsq(design * sw[:, None], y * sw, rcond=None)[0]
+    r = y - design @ a
+    return float((w * r * r).sum())
+
+
+@pytest.mark.parametrize("faint", [False, True])
+def test_reduce_to_atoms_profiles_the_other_atoms_exactly(faint):
+    rng = np.random.default_rng(3)
+    P, N = 50, 6
+    M = rng.normal(size=(P, N))
+    w = rng.uniform(0.5, 2.0, P)
+    y = M @ rng.uniform(1, 3, N) + 3.0 + rng.normal(0, 0.3, P)
+    eq = _eq_from_columns(M, y, w)
+    keep = np.array([0, 2, 5])
+    drop = np.array([1, 3, 4])
+    p = np.array([0.0, 1.0, 0.0, 0.7, 2.0, 0.0])
+    red = reduce_to_atoms(eq, keep, p if faint else None)
+    one = np.ones((P, 1))
+    nuis = (M[:, drop] @ p[drop])[:, None] if faint else M[:, drop]
+    for _ in range(3):
+        fk = rng.normal(size=keep.size)
+        got = red.chi2_free + float(np.sum((red.L_factor @ fk - red.y_target) ** 2))
+        want = _min_chi2(y - M[:, keep] @ fk, w, np.hstack([nuis, one]))
+        assert got == pytest.approx(want, rel=1e-9)
+    # the free-flux fit of the kept atoms with the nuisances profiled, and its degrees of freedom
+    assert red.chi2_free == pytest.approx(
+        _min_chi2(y, w, np.hstack([M[:, keep], nuis, one])), rel=1e-9
+    )
+    assert red.dof_free == P - 1 - keep.size - nuis.shape[1]
+    assert red.n_pix == P and red.trans_nl.shape[0] == keep.size
+
+
+def test_predicted_fluxes_interpolate_in_ln_lambda_and_stay_flat_beyond_the_filters():
+    ln_lam, d_ln = make_shared_ln_lambda_grid(
+        lam_min_um=0.5, lam_max_um=8.0, n_grid=801, dtype=torch.float64
+    )
+
+    def narrow(centres):
+        c = torch.as_tensor(np.log(centres), dtype=torch.float64)[:, None]
+        return torch.exp(-0.5 * ((ln_lam[None, :] - c) / 0.01) ** 2)
+
+    lam_f = np.array([1.0, 2.0, 4.0])
+    free = {
+        f"F{i}": {"flux": np.array([1.0 + i, 5.0, -1.0]), "ln_lam": float(np.log(lam))}
+        for i, lam in enumerate(lam_f)
+    }
+    cen = np.array(
+        [np.sqrt(2.0), 0.7, 6.0]
+    )  # halfway in ln(lambda); below; above the filters
+    lnl = mean_ln_lambda(narrow(cen), ln_lam, d_ln)
+    assert np.allclose(lnl, np.log(cen), atol=1e-6)
+    eq = _eq_from_columns(np.eye(3), np.zeros(3), np.ones(3), trans=narrow(cen))
+    pred = predicted_spherex_fluxes([eq], free, ln_lam, d_ln)[:, 0]
+    assert pred[0] == pytest.approx(
+        1.5, abs=1e-5
+    )  # atom 0 at sqrt(2): halfway between 1 and 2
+    assert pred[1] == pytest.approx(5.0)  # flat below the bluest filter
+    assert pred[2] == pytest.approx(0.0)  # negative free fluxes predict nothing
+
+
+def test_selection_keeps_what_the_exposures_can_measure():
+    """A pair at one position cannot be split: the brighter is kept. A faint atom is not a candidate. A
+    moderately bright, separate atom is kept."""
+    P, E = 40, 5
+    x = np.arange(P, dtype=np.float64)
+
+    def col(x0):
+        g = np.exp(-0.5 * (x - x0) ** 2)
+        return g / g.sum()
+
+    pos = [10.0, 10.0, 25.0, 17.0]
+    M = np.stack([col(c) for c in pos], 1)
+    eqs = [_eq_from_columns(M, np.zeros(P), np.ones(P)) for _ in range(E)]
+    pred = np.tile(np.array([[10.0], [6.0], [8.0], [2.0]]), (1, E))
+    sel = select_measurable([eq.G for eq in eqs], pred, min_snr=5.0)
+    assert sel["n_candidates"] == 3  # the faint atom (index 3) never qualifies
+    assert sel["keep"].tolist() == [0, 2]
+    assert np.all(sel["snr"] >= 5.0) and sel["iso_snr"][1] >= 5.0
+
+
+def _scene(faint: bool):
+    """Synthetic SMACS-like scene: four atoms with known spectra (two cluster members, a z = 1.2 galaxy and
+    a star), plus two faint atoms beside them when `faint`; builders of broadband and SPHEREx exposures."""
+    rng = np.random.default_rng(11)
+    pos = [[-3.0, 1.0], [2.5, -1.5], [0.5, 4.0], [4.0, 3.0]]
+    z_t = [0.39, 0.39, 1.2, 0.0]
+    w_t = [[30.0, 1, 1, 1], [20, 2, 1, 1], [3, 15, 5, 1], [0, 0, 0, 40]]
+    if faint:
+        pos += [[-1.0, -3.0], [3.0, 0.5]]
+        z_t += [0.8, 1.5]
+        w_t += [[0.02, 0.02, 0, 0], [0, 0.02, 0.02, 0]]
+    n = len(pos)
+    atoms = SkyAtoms(
+        pos_sky=np.array(pos),
+        vel_sky=np.zeros((n, 2)),
+        cov_sky=np.zeros((n, 2, 2)),
+        is_point=np.ones(n, bool),
+        weights=np.ones((n, 1)),
+        birth_order=np.zeros(n, np.int64),
+    )
+    z_t, w_t, tau_t = np.array(z_t), np.array(w_t), np.zeros(n)
+    ln_lam, d_ln = make_shared_ln_lambda_grid(
+        lam_min_um=0.72, lam_max_um=11.5, n_grid=512
+    )
+    ref_rest = torch.linspace(
+        math.log(0.72) - math.log(3.6), math.log(11.5), 64, dtype=torch.float64
+    )
+    truth = make_smacs_four_latent_spectral_model()
+    pk = dict(
+        ln_lam=ln_lam,
+        d_ln_lam=d_ln,
+        ref_rest_ln_grid=ref_rest,
+        profile_background=False,
+    )
+
+    def bb(fname: str, i: int) -> ExposureSpec:
+        e = ExposureSpec(
+            name=f"{fname}_{i}",
+            y=np.zeros((40, 40)),
+            mask=np.ones((40, 40), bool),
+            var0=np.full((40, 40), 2.5e-5),  # JWST far deeper than SPHEREx, as on SMACS
+            basis=make_gaussian_optical_psf(sigma_pix=1.0, oversample=4, half_native=5),
+            wcs=LinearTangentWCS(H=40, W=40, pix_scale_arcsec=0.3),
+            surface_brightness=False,
+        )
+        mu, _ = predict_exposure_from_spectral_fit(
+            truth, atoms, z_t, tau_t, w_t, e, filter_name=fname, **pk
+        )
+        e.y = mu + 0.7 + rng.normal(0, 0.005, mu.shape)
+        return e
+
+    def spx(i: int) -> SpherexExposureBundle:
+        e = ExposureSpec(
+            name=f"spx_{i}",
+            y=np.zeros((6, 6)),
+            mask=np.ones((6, 6), bool),
+            var0=np.full((6, 6), 0.01),
+            basis=make_gaussian_optical_psf(sigma_pix=0.5, oversample=4, half_native=3),
+            wcs=LinearTangentWCS(H=6, W=6, pix_scale_arcsec=6.2),
+            surface_brightness=False,
+        )
+        lam = (
+            np.full((6, 6), 0.8 + 0.2 * (i % 18)) * (1 + 0.004 * np.arange(6))[None, :]
+        )
+        b = SpherexExposureBundle(
+            exposure=e,
+            detector=f"D{1 + i % 6}",
+            lam_map_um=lam,
+            bw_map_um=lam / 41.0,
+            zodi_map_mjysr=np.zeros_like(lam),
+            psf_format="gaussian",
+            fatal_bitmask=0,
+        )
+        mu, _ = predict_exposure_from_spectral_fit(
+            truth, atoms, z_t, tau_t, w_t, b, **pk
+        )
+        e.y = mu + 0.2 + rng.normal(0, 0.1, mu.shape)
+        return b
+
+    return atoms, (z_t, tau_t, w_t), ln_lam, d_ln, ref_rest, bb, spx
+
+
+def test_redshift_profiles_hold_the_true_redshift_of_bright_atoms():
+    atoms, (z_t, tau_t, w_t), ln_lam, d_ln, ref_rest, _, spx = _scene(faint=False)
+    sys_ = WhitenedSystem.from_normal_eqs(
+        build_normal_eqs(atoms, [], [spx(i) for i in range(18)], ln_lam, d_ln, "cpu"),
+        d_ln,
+    )
+    model = make_smacs_four_latent_spectral_model()
+    fit = {
+        "z": torch.as_tensor(z_t),
+        "tau": torch.as_tensor(tau_t),
+        "w": torch.as_tensor(w_t),
+    }
+    zg = np.linspace(0.0, 2.0, 101)
+    prof = redshift_profiles(
+        model,
+        sys_,
+        fit,
+        ln_lam=ln_lam,
+        d_ln_lam=d_ln,
+        ref_rest=ref_rest,
+        z_grid=zg,
+        tau_grid=np.array([0.0, 0.3]),
+    )
+    q = prof["quantiles"]
+    assert q.shape == (4, 5) and np.all(np.diff(q, axis=1) >= 0)
+    assert np.all(prof["dchi2"].min(1) == 0)
+    for n in range(
+        3
+    ):  # the galaxies; the star's templates do not move with z the same way
+        assert q[n, 0] - 0.02 <= z_t[n] <= q[n, 4] + 0.02
+        assert abs(zg[np.argmin(prof["dchi2"][n])] - z_t[n]) <= 0.04
+    sc = redshift_interval_scores(
+        {n: tuple(q[n]) for n in range(4)}, {n: {"z_spec": z_t[n]} for n in range(3)}
+    )
+    assert sc["galaxies"]["n"] == 3 and sc["cluster"]["n"] == 2
+    assert sc["galaxies"]["coverage_95"] == 1.0
+
+
+def test_pixel_chi2_from_normal_equations_matches_the_pixels():
+    """With every atom kept and no nuisance, the per-pixel chi2 from the normal equations is the pixel chi2
+    of the background-profiled model."""
+    rng = np.random.default_rng(5)
+    P, N = 30, 3
+    M = rng.normal(size=(P, N))
+    w = np.full(P, 4.0)
+    f = np.array([1.0, 2.0, 0.5])
+    y = M @ f + 1.0 + rng.normal(0, 0.5, P)
+    eq = _eq_from_columns(M, y, w, name="s0")
+    d_ln = torch.ones(3, dtype=torch.float64)
+
+    class _Flat:  # one template whose band flux is 1 in every exposure: f_ne = w_n
+        K = 1
+
+        def normalized_observed_spectra(
+            self, bp, z, tau_atom=None, ref_rest_ln_grid=None
+        ):
+            return torch.ones(z.shape[0], 1, 3, dtype=torch.float64) / 3.0, None
+
+    eq.trans_nl = torch.ones(N, 3, dtype=torch.float64)
+    sys_ = WhitenedSystem.from_normal_eqs([eq], d_ln)
+    fit = {"z": torch.zeros(N), "tau": torch.zeros(N), "w": torch.as_tensor(f)[:, None]}
+    out = pixel_chi2(
+        _Flat(), sys_, [eq], fit, ln_lam=torch.zeros(3), d_ln_lam=d_ln, ref_rest=None
+    )
+    r = y - M @ f
+    c = float((w * r).sum() / w.sum())
+    want = float((w * (r - c) ** 2).sum()) / P
+    yc = y - float((w * y).sum() / w.sum())
+    assert out["exposures"][0]["chi2_model"] == pytest.approx(want, rel=1e-9)
+    assert out["exposures"][0]["chi2_null"] == pytest.approx(
+        float((w * yc * yc).sum()) / P, rel=1e-9
+    )
+    assert out["spherex_median_chi2"] == pytest.approx(want, rel=1e-9)
+
+
+def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch):
+    """The A2 runner's main() on synthetic inputs (loaders stubbed, Stage One from a cache): the faint atoms
+    are not fitted, every arm is scored, and the scoreboard carries the interval scores."""
+    import json
+
+    import run_stage_s2_spherex_sources as runner
+    from audit_headers_s2 import SMACS_DEC0_DEG, SMACS_RA0_DEG
+
+    atoms, _, ln_lam, d_ln, ref_rest, bb, spx = _scene(faint=True)
+    bb_train = [(bb(f, 0), f) for f in ("F090W", "F150W", "F277W", "F444W")]
+    stage1_exps = [e for e, _ in bb_train]
+    f200 = [bb("F200W", 1)]
+    spx_train = [spx(i) for i in range(18)]
+    spx_tune = [spx(i) for i in (3, 9, 15)]
+
+    monkeypatch.setattr(
+        runner,
+        "load_s2_spherex_inputs",
+        lambda *_a, **_k: (bb_train, stage1_exps, f200, spx_train, spx_tune),
+    )
+    monkeypatch.setattr(
+        runner,
+        "match_atoms_to_specz",
+        lambda *_a, **_k: {
+            i: {"z_spec": z} for i, z in enumerate((0.39, 0.39, 1.2, 0.0))
+        },
+    )
+    splits = tmp_path / "splits.json"
+    splits.write_text("{}")
+    truth = tmp_path / "truth.json"
+    truth.write_text("[]")
+    cache = tmp_path / "s1.npz"
+    key = {
+        "splits": str(splits),
+        "ra0": SMACS_RA0_DEG,
+        "dec0": SMACS_DEC0_DEG,
+        "half_arcsec": 16.0,
+        "max_bb_per_filter": 3,
+        "bb_margin_arcsec": 8.0,
+        "max_atoms": 0,
+        "s1_rounds": 12,
+        "s1_births": 64,
+    }
+    save_stage1(
+        str(cache),
+        atoms,
+        stage1_exps + f200,
+        [],
+        {"converged": False, "rounds": 12},
+        6,
+        key,
+    )
+    out = tmp_path / "a2.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "runner",
+            "--splits",
+            str(splits),
+            "--truth",
+            str(truth),
+            "--psflib-dir",
+            str(tmp_path / "none"),
+            "--stage1-cache",
+            str(cache),
+            "--device",
+            "cpu",
+            "--rounds",
+            "1",
+            "--steps",
+            "10",
+            "--out",
+            str(out),
+        ],
+    )
+    runner.main()
+    res = json.loads(out.read_text())
+    assert res["selection"]["keep"] == [
+        0,
+        1,
+        2,
+        3,
+    ]  # the two faint atoms are light, not sources
+    assert set(res["scoreboard"]) == {"frozen", "learned", "learned_anchored"}
+    for arm, row in res["scoreboard"].items():
+        assert set(row["jwst_ln_ratio"]) == {
+            "F090W",
+            "F150W",
+            "F200W",
+            "F277W",
+            "F444W",
+        }
+        assert row["specz_interval"]["galaxies"]["n"] == 3
+        assert row["spherex_heldout_chi2"] < row["spherex_heldout_null"]
+    assert all(n.startswith("spx_") for n in res["train_exposures"])
+    lines = runner.scoreboard_lines(res["scoreboard"])
+    assert lines[0].startswith("frozen: SPHEREx held-out chi2")

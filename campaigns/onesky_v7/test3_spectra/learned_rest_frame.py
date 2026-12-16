@@ -1221,6 +1221,69 @@ def deblended_start(
     return z, tau, w
 
 
+def redshift_profiles(
+    model: RestFrameSpectralModel,
+    system: WhitenedSystem,
+    fit: dict[str, Any],
+    *,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+    z_grid: np.ndarray,
+    tau_grid: np.ndarray,
+    levels: tuple[float, ...] = (0.025, 0.16, 0.5, 0.84, 0.975),
+) -> dict[str, np.ndarray]:
+    """Each atom's redshift likelihood given the fit: chi2 over `z_grid` with the atom's own (tau, w >= 0)
+    profiled exactly (the grid x NNLS of `grid_sweep`) and every other atom held at `fit`.
+
+    With a flat prior on the grid, p(z) = exp(-dchi2 / 2) / sum. Returns `z_grid`, `dchi2` (N, Z: each row
+    minus its minimum) and `quantiles` (N, len(levels)): the points where the posterior CDF (midpoint rule on
+    the grid) reaches `levels`. The likelihood is conditional on the neighbours' fluxes, so a blended atom's
+    interval is too narrow; the coverage of known redshifts measures how far."""
+    dev, dt = system.L.device, system.L.dtype
+    z_grid = np.asarray(z_grid, np.float64)
+    tau_grid = np.asarray(tau_grid, np.float64)
+    Z, T = z_grid.size, tau_grid.size
+    zz, tt = np.meshgrid(z_grid, tau_grid, indexing="ij")
+    zg = torch.as_tensor(zz.ravel(), dtype=dt, device=dev)
+    tg = torch.as_tensor(tt.ravel(), dtype=dt, device=dev)
+    N = system.n_atoms
+    dchi2 = np.zeros((N, Z))
+    with torch.no_grad():
+        s_gkl, _ = model.normalized_observed_spectra(
+            _grid_bandpass(ln_lam, d_ln_lam), zg, tau_atom=tg, ref_rest_ln_grid=ref_rest
+        )
+        S = atom_responses(
+            model, system, fit["z"], fit["tau"], ln_lam, d_ln_lam, ref_rest
+        )
+        f = system.fluxes(S, fit["w"])
+        r = system.residual(f)
+        for n in range(N):
+            Ln = system.L[:, n]
+            r_minus = r - Ln * f[n, system.row_e]
+            h = torch.zeros(system.n_exp, dtype=dt, device=dev).index_add(
+                0, system.row_e, Ln * r_minus
+            )
+            Sg = torch.einsum("gkl,el->gke", s_gkl, system.wtrans[:, n])
+            Q = torch.einsum("gke,e,gje->gkj", Sg, system.gdiag[:, n], Sg)
+            b = -torch.einsum("gke,e->gk", Sg, h)
+            _, qg = batched_nnls_quadratic(Q, b)
+            q = qg.reshape(Z, T).amin(1).cpu().numpy()
+            dchi2[n] = q - q.min()
+    p = np.exp(-0.5 * dchi2)
+    cdf = (np.cumsum(p, 1) - 0.5 * p) / p.sum(1, keepdims=True)
+    quant = np.stack(
+        [np.array([np.interp(lv, cdf[n], z_grid) for n in range(N)]) for lv in levels],
+        1,
+    )
+    return {
+        "z_grid": z_grid,
+        "dchi2": dchi2,
+        "quantiles": quant,
+        "levels": np.array(levels),
+    }
+
+
 # ============================================================================== population fit
 @dataclass
 class PopulationFitConfig:

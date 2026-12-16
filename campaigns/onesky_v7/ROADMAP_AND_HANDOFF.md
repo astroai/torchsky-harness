@@ -587,3 +587,46 @@ energy tolerance was 1e-9; it is now 1e-6, four decades below the ghost and wrap
 0.75). Test: `test_shape_mode_normal_eqs.py::test_coarse_level_ringing_of_a_sharp_hst_psf_passes_the_support_check`.
 b1.1 (`run_stage_s2_imaging_learned_b1_1.sh`, scripts `onesky/scripts/v7/s2_imaging_b1_1`): b1's settings,
 Stage One reused from b1's `stage1.npz`.
+
+### 5.14 Track A: A1 on real SMACS (job nsam2ora, 16 Dec 2026) and run A2
+
+(5.13 is track B's.) A1 ran end to end (00:33-01:17 UTC, rc 0). Stage One: 12 rounds at the 64-birth cap, not
+converged, 616 atoms, median broadband reduced chi2 338.2 (v5.2: 653 and 337.5; Stage One on the GPU is not
+bit-reproducible: rounds agree at first and drift, track B's B1 got 607), cached in
+`onesky/v7/stage_s2_spherex_only_a1/stage1.npz`. SPHEREx alone, 96 training and 24 held-out exposures:
+
+| arm | held-out SPHEREx chi2 (null 9.39) | train | galaxies n / bias / NMAD / outl. | cluster |
+|---|---|---|---|---|
+| frozen | 2.68 | 1.19 | 37 / +0.242 / 0.522 / 0.76 | 19 / +0.311 / 0.685 / 0.68 |
+| learned | 4.21 | 0.71 | 37 / +0.201 / 0.636 / 0.78 | 19 / +0.245 / 0.532 / 0.74 |
+| learned_anchored | 4.19 | 0.76 | 37 / +0.177 / 0.459 / 0.68 | 19 / +0.389 / 0.772 / 0.68 |
+
+JWST predicted from the SPHEREx fits (median ln(model / free), F090W-F1000W): frozen +0.25 to +1.44 (NMAD ~2),
+learned -1.7 to -5.3 (NMAD ~5). Learned spectra overfit (train better, held-out worse) and no arm gets
+redshifts. The test was ill-posed: the 96 exposures give 2010 whitened rows (~21 per exposure: the box is ~5 x 5
+SPHEREx pixels) for 616 atoms with a redshift, extinction and four template weights each. 19 of the 43 spec-z
+atoms got zero SPHEREx flux, so their redshifts were noise and dominated the outlier fractions; among the
+brighter matched atoms frozen got 3 cluster members (0.335, 0.39, 0.226) and the star right and missed four.
+Lesson: count whitened rows against per-source unknowns before any launch.
+
+Run A2 (`run_stage_s2_spherex_sources.py`, launcher `run_stage_s2_spherex_sources_a2.sh`, module
+`spherex_sources.py`) keeps A1's Stage One (reads its cache; fails closed without it) and changes three things:
+
+- sources: only atoms SPHEREx measures. Their SPHEREx fluxes are predicted from their JWST free fluxes
+  (all JWST filters merged per filter, interpolated linearly in ln(lambda) at each atom's LVF wavelength, flat
+  beyond F090W / F1000W); greedy forward selection in decreasing isolated S/N keeps an atom when every kept
+  atom has predicted S/N >= 5 over the training exposures with all kept neighbours free (a blend SPHEREx
+  cannot split keeps its brighter atom). The selection reads the noise model and JWST, never SPHEREx pixels.
+  Every other atom's light is one faint-light image per SPHEREx exposure (their predicted fluxes as relative
+  weights) with a free amplitude, profiled exactly with the background (`reduce_to_atoms`); in JWST, which
+  resolves them, they keep their own free fluxes.
+- data: every SPHEREx exposure in the splits (416 train, 139 tune; A1 used 96 and 24).
+- redshifts: each kept atom's likelihood over the z grid with its (tau, w) profiled and the neighbours held
+  (`learned_rest_frame.redshift_profiles`); the scoreboard adds the share of spec-z inside the 68% and 95%
+  intervals and the median interval half-width (`specz_xmatch.redshift_interval_scores`). The intervals are
+  conditional on the neighbours, so blends get intervals too narrow; the coverage shows by how much.
+
+Held-out SPHEREx pixel chi2 now comes from the normal equations (`spherex_sources.pixel_chi2`; exact for a single
+exposure: chi2_free + |L f - y|^2 over the unmasked pixels, `ExposureNormalEq.n_pix`), its null is background +
+faint light. `test_spherex_sources.py` checks the profiling against brute-force least squares, the interpolation,
+the selection on a blend, the profiles on a synthetic scene, and the runner's whole `main()`.

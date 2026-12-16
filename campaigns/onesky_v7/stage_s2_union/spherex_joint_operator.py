@@ -297,6 +297,8 @@ class ExposureNormalEq:
     # raw normal-equation blocks when each atom has shape-mode nuisance columns
     # (`learned_rest_frame.NuisanceBlock`; merged per filter by `learned_rest_frame.profile_nuisance`)
     nuisance: Any = None
+    # unmasked pixels of the exposure (0: not recorded), for chi2 per pixel from the normal equations
+    n_pix: int = 0
 
 
 def build_exposure_normal_eq(
