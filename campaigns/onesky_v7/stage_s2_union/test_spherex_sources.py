@@ -30,6 +30,7 @@ from spherex_joint_operator import (  # noqa: E402
 )
 from spherex_sources import (  # noqa: E402
     mean_ln_lambda,
+    measured_snr,
     moderated_variance_scales,
     pixel_chi2,
     predicted_spherex_fluxes,
@@ -203,14 +204,20 @@ def _scene(faint: bool):
         e.y = mu + 0.7 + rng.normal(0, 0.005, mu.shape)
         return e
 
-    def spx(i: int) -> SpherexExposureBundle:
+    def spx(i: int, shift=(0.0, 0.0), sigma: float = 0.5) -> SpherexExposureBundle:
+        """A SPHEREx exposure whose pixels are made with the scene shifted by `shift` [pixels] and a PSF of
+        `sigma` [pixels]; it carries the nominal WCS and PSF (no shift, sigma 0.5)."""
         e = ExposureSpec(
             name=f"spx_{i}",
             y=np.zeros((6, 6)),
             mask=np.ones((6, 6), bool),
             var0=np.full((6, 6), 0.01),
-            basis=make_gaussian_optical_psf(sigma_pix=0.5, oversample=4, half_native=3),
-            wcs=LinearTangentWCS(H=6, W=6, pix_scale_arcsec=6.2),
+            basis=make_gaussian_optical_psf(
+                sigma_pix=sigma, oversample=4, half_native=3
+            ),
+            wcs=LinearTangentWCS(
+                H=6, W=6, pix_scale_arcsec=6.2, shift_pix=tuple(shift)
+            ),
             surface_brightness=False,
         )
         lam = (
@@ -229,6 +236,9 @@ def _scene(faint: bool):
             truth, atoms, z_t, tau_t, w_t, b, **pk
         )
         e.y = mu + 0.2 + rng.normal(0, 0.1, mu.shape)
+        e.wcs = LinearTangentWCS(H=6, W=6, pix_scale_arcsec=6.2)
+        e.basis = make_gaussian_optical_psf(sigma_pix=0.5, oversample=4, half_native=3)
+        e.f6_op = None
         return b
 
     return atoms, (z_t, tau_t, w_t), ln_lam, d_ln, ref_rest, bb, spx
@@ -391,6 +401,113 @@ def test_exposure_free_fluxes_and_binned_spectra():
     assert np.isnan(sp["flux"][2]) and sp["n"].tolist() == [2, 2, 0]
 
 
+def test_selection_with_faint_light_matches_the_reduced_equations():
+    """With `faint`, the selection's S/N is the S/N of the fit's own equations (`reduce_to_atoms` with the
+    faint light), and it is lower than without it for an atom the faint light overlaps."""
+    rng = np.random.default_rng(12)
+    P, E = 30, 6
+    x = np.arange(P, dtype=np.float64)
+
+    def col(x0, s=1.5):
+        g = np.exp(-0.5 * ((x - x0) / s) ** 2)
+        return g / g.sum()
+
+    pos = [5.0, 15.0, 15.6, 16.4, 24.0, 14.5]
+    M = np.stack([col(c) for c in pos], 1)
+    eqs = [_eq_from_columns(M, rng.normal(size=P), np.full(P, 400.0)) for _ in range(E)]
+    pred = np.tile(np.array([[6.0], [4.0], [1.2], [1.0], [5.0], [0.9]]), (1, E))
+    pred *= rng.uniform(0.8, 1.2, pred.shape)
+    s0 = select_measurable([eq.G for eq in eqs], pred, min_snr=5.0)
+    s1 = select_measurable([eq.G for eq in eqs], pred, min_snr=5.0, faint=True)
+    keep = s1["keep"]
+    red = [reduce_to_atoms(eq, keep, pred[:, e]) for e, eq in enumerate(eqs)]
+    want = np.sqrt(
+        sum(
+            pred[keep, e] ** 2 / np.diag(np.linalg.pinv(r.G)) for e, r in enumerate(red)
+        )
+    )
+    assert np.allclose(s1["snr"], want, rtol=1e-8)
+    j = list(s0["keep"]).index(1)
+    k = list(keep).index(1) if 1 in keep else None
+    assert k is None or s1["snr"][k] < s0["snr"][j]
+    # excluded atoms are never kept
+    s2 = select_measurable(
+        [eq.G for eq in eqs], pred, min_snr=5.0, faint=True, exclude=np.array([0])
+    )
+    assert 0 not in s2["keep"]
+
+
+def test_measured_snr_is_the_predicted_snr_on_noise_free_data_and_zero_without_the_source():
+    rng = np.random.default_rng(13)
+    P, N, E = 40, 3, 8
+    Ms = [rng.normal(size=(P, N)) for _ in range(E)]
+    pred = rng.uniform(0.5, 2.0, (N, E))
+    w = np.full(P, 25.0)
+    eqs = [
+        _eq_from_columns(Ms[e], Ms[e] @ pred[:, e] + 1.0, w, name=f"s{e}")
+        for e in range(E)
+    ]
+    t = measured_snr(eqs, pred)
+    want = np.sqrt(
+        sum(pred[:, e] ** 2 / np.diag(np.linalg.inv(eqs[e].G)) for e in range(E))
+    )
+    assert np.allclose(t, want, rtol=1e-8)
+    eqs0 = [_eq_from_columns(Ms[e], np.full(P, 1.0), w, name=f"s{e}") for e in range(E)]
+    assert np.allclose(measured_snr(eqs0, pred), 0.0, atol=1e-8)
+    # a scale divides the S/N by its square root
+    t2 = measured_snr(eqs, pred, scales={f"s{e}": 4.0 for e in range(E)})
+    assert np.allclose(t2, 0.5 * t)
+
+
+@pytest.mark.parametrize(
+    "shift,sigma", [((0.0, 0.0), 0.5), ((0.3, -0.2), 0.5), ((0.0, 0.0), 0.6)]
+)
+def test_geometry_check_finds_a_shift_and_a_broader_psf(shift, sigma):
+    from spherex_geometry import geometry_check
+
+    atoms, _, ln_lam, d_ln, _, _, spx = _scene(faint=False)
+    bundles = [spx(i, shift=shift, sigma=sigma) for i in range(18)]
+    keep = np.arange(atoms.n_atoms)
+    g = geometry_check(atoms, bundles, keep, np.zeros((atoms.n_atoms, len(bundles))))
+    rows, sm = g["exposures"], g["summary"]["all"]
+    assert len(rows) == 18 and sm["n"] == 18
+    d = np.array([[r["dx_pix"] - shift[0], r["dy_pix"] - shift[1]] for r in rows])
+    cov = np.array(
+        [
+            [[r["sx_pix"] ** 2, r["cxy_pix2"]], [r["cxy_pix2"], r["sy_pix"] ** 2]]
+            for r in rows
+        ]
+    )
+    assert np.all(np.sqrt(cov[:, 0, 0]) < 0.3)
+    if shift == (0.0, 0.0):
+        # no shift to find (also under a PSF mismatch): shifts scatter about zero within their errors
+        pull2 = float(np.einsum("ei,eij,ej->", d, np.linalg.inv(cov), d))
+        assert pull2 < 2 * 18 + 5 * math.sqrt(4 * 18), pull2
+    else:
+        # a shift of 0.6 PSF sigma: recovered to a few hundredths of a pixel (Gauss-Newton about a nonlinear
+        # model; the mean over exposures to 0.03)
+        a = 6.2
+        mean = np.asarray(sm["mean_shift_arcsec"]) / a
+        assert np.all(np.abs(mean - np.asarray(shift)) < 0.03), mean
+        assert np.median(np.hypot(d[:, 0], d[:, 1])) < 0.04
+    eps = np.array([r["eps_pix2"] for r in rows])
+    se = np.array([r["s_eps_pix2"] for r in rows])
+    e_mean = float(np.sum(eps / se**2) / np.sum(1 / se**2))
+    e_sig = float(1 / math.sqrt(np.sum(1 / se**2)))
+    true_eps = sigma**2 - 0.25
+    # the broadening is a one-sided linear estimate: within 4 sigma plus 25 % of the truth
+    assert abs(e_mean - true_eps) < 4 * e_sig + 0.25 * true_eps, (
+        e_mean,
+        e_sig,
+        true_eps,
+    )
+    if shift == (0.0, 0.0) and sigma == 0.5:
+        # nothing to find: chi2 gained ~ chi2 with 3 dof per exposure
+        assert sm["dchi2_scaled_sum"] < 3 * 18 + 5 * math.sqrt(6 * 18)
+    else:
+        assert sm["dchi2_scaled_sum"] > 3 * 18 + 10 * math.sqrt(6 * 18)
+
+
 def test_whitened_system_takes_explicit_exposure_scales():
     rng = np.random.default_rng(9)
     P, N = 30, 3
@@ -505,6 +622,9 @@ def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch, a2b):
                 "--profile-dz",
                 "0.005",
                 "--diag",
+                "--selection",
+                "a2d",
+                "--geometry-check",
             ]
             if a2b
             else []
@@ -538,6 +658,11 @@ def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch, a2b):
     if not a2b:
         assert res["exposure_weights"] == {"mode": "none"} and res["tau_max"] is None
         return
+    # A2d: SPHEREx detects the four bright atoms; the geometry needs no shift
+    assert res["selection"]["mode"] == "a2d" and res["selection"]["excluded"] == []
+    assert min(res["selection"]["measured_snr"]) > 20
+    gs = res["geometry"]["summary"]["all"]
+    assert gs["n"] == 21 and np.hypot(*gs["mean_shift_arcsec"]) < 0.5
     sc = {r["name"]: r["var_scale"] for r in res["free_flux_fit"]}
     others = [v for k, v in sc.items() if k != "spx_5"]
     assert sc["spx_5"] > 100 * max(others)

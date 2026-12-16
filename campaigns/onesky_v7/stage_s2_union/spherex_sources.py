@@ -128,6 +128,8 @@ def select_measurable(
     *,
     min_snr: float = 5.0,
     device: str = "cpu",
+    faint: bool = False,
+    exclude: np.ndarray | None = None,
 ) -> dict[str, Any]:
     """Greedy forward selection of the atoms the exposures measure.
 
@@ -136,7 +138,13 @@ def select_measurable(
     exposure e when every other kept atom's flux is free there. Atoms are visited in decreasing isolated S/N
     (no other atom); one is kept when, with it, every kept atom has S/N >= `min_snr`. Uses the predicted
     fluxes and the noise model only, never the pixel values, so the scored fit sees no selection on its
-    own data. `min_snr` = 5 is the usual detection threshold."""
+    own data. `min_snr` = 5 is the usual detection threshold.
+
+    `faint` (run A2d): the variances also profile the faint-light image of every atom not kept (fluxes
+    `pred`, one free amplitude per exposure), exactly as `reduce_to_atoms(eq, keep, pred[:, e])` does for
+    the fit. Without it (A2) an atom on top of many faint ones is credited with S/N it loses in the fit
+    (A2c: cluster member 169, predicted S/N 7.3, measured 0.15). `exclude`: atoms never kept (they stay in
+    the faint light)."""
     N, E = pred.shape
     if len(G_list) != E:
         raise ValueError(f"{len(G_list)} Fisher matrices for {E} exposures")
@@ -144,6 +152,8 @@ def select_measurable(
     iso = np.sqrt(np.sum(pred * pred * diag, 1))
     cand = np.argsort(-iso, kind="stable")
     cand = cand[iso[cand] >= min_snr]
+    if exclude is not None and len(exclude):
+        cand = cand[~np.isin(cand, np.asarray(exclude))]
     dev = torch.device(device)
     Gc = torch.as_tensor(
         np.stack([G[np.ix_(cand, cand)] for G in G_list]),
@@ -151,12 +161,34 @@ def select_measurable(
         device=dev,
     )
     P2 = torch.as_tensor(pred[cand] ** 2, dtype=torch.float64, device=dev)  # (C, E)
+    if faint:
+        # G_e p_e over every atom and p_e^T G_e p_e: the faint image's Fisher terms for any kept set follow
+        Gp = np.stack([G @ pred[:, e] for e, G in enumerate(G_list)])  # (E, N)
+        pGp = torch.as_tensor(
+            np.einsum("en,ne->e", Gp, pred), dtype=torch.float64, device=dev
+        )
+        Gpc = torch.as_tensor(Gp[:, cand], dtype=torch.float64, device=dev)  # (E, C)
+        Pc = torch.as_tensor(pred[cand].T, dtype=torch.float64, device=dev)  # (E, C)
     kept: list[int] = []
     snr_kept = np.zeros(0)
     for i in range(cand.size):
         trial = kept + [i]
         t = torch.as_tensor(trial, device=dev)
-        var = _marginal_variance(Gc[:, t][:, :, t])  # (E, k)
+        Gt = Gc[:, t][:, :, t]  # (E, k, k)
+        if faint:
+            # faint weights p_O = p with the kept atoms zeroed: g = G[K, O] p_O, c = p_O^T G[O, O] p_O
+            pk = Pc[:, t]  # (E, k)
+            Gkk_pk = torch.einsum("ekj,ej->ek", Gt, pk)
+            g = Gpc[:, t] - Gkk_pk
+            c = pGp - 2.0 * (pk * Gpc[:, t]).sum(1) + (pk * Gkk_pk).sum(1)
+            pos = c > 1e-300 * pGp.abs().clamp(min=1e-300)
+            upd = torch.where(
+                pos[:, None, None],
+                g[:, :, None] * g[:, None, :] / c.clamp(min=1e-300)[:, None, None],
+                torch.zeros_like(Gt),
+            )
+            Gt = Gt - upd
+        var = _marginal_variance(Gt)  # (E, k)
         snr = torch.sqrt((P2[t].T / var).sum(0)).cpu().numpy()
         if np.all(snr >= min_snr):
             kept, snr_kept = trial, snr
@@ -169,6 +201,39 @@ def select_measurable(
         "n_candidates": int(cand.size),
         "min_snr": float(min_snr),
     }
+
+
+def measured_snr(
+    eqs: list[Any],
+    pred: np.ndarray,
+    *,
+    scales: dict[str, float] | None = None,
+) -> np.ndarray:
+    """(k,) each atom's matched-filter detection S/N in exposures `eqs` (normal equations of the kept atoms
+    alone, `reduce_to_atoms`), with its predicted fluxes `pred` (k, E) as the filter:
+
+        t_n = sum_e p_ne f_ne / v_ne / sqrt(sum_e p_ne^2 / v_ne),  v_ne = sigma_ne^2 s_e,
+
+    f_ne and sigma_ne its free flux and marginal sigma in exposure e (every kept atom free, the faint light
+    and background profiled), s_e the exposure's variance scale. N(0, 1) without the source; the expected
+    value is the predicted S/N when the prediction is right. An atom whose predicted spectrum comes from one
+    spurious JWST band (A2c: four of the six kept atoms without spec-z) has t ~ 0."""
+    scales = scales or {}
+    k, E = pred.shape
+    if len(eqs) != E:
+        raise ValueError(f"{len(eqs)} exposures for predictions of {E}")
+    num, den = np.zeros(k), np.zeros(k)
+    for e, eq in enumerate(eqs):
+        if eq.L_factor.shape[0] == 0:
+            continue
+        f = np.linalg.lstsq(eq.L_factor, eq.y_target, rcond=None)[0]
+        var = np.diag(np.linalg.pinv(eq.G)) * float(scales.get(eq.name, 1.0))
+        seen = (np.diag(eq.G) > 0) & (var > 0)
+        v = np.where(seen, var, np.inf)
+        num += np.where(seen, pred[:, e] * f / v, 0.0)
+        den += np.where(seen, pred[:, e] ** 2 / v, 0.0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(den > 0, num / np.sqrt(den), 0.0)
 
 
 def reduce_to_atoms(

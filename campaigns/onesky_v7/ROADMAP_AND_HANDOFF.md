@@ -660,3 +660,39 @@ fit and the best fit at its spec-z (`learned_rest_frame.conditional_atom_fit`, f
 data faults (SPHEREx far from JWST: blending at 6", calibration, wavelength maps) from model faults
 (agreement, but a large chi2 for the wrong z) from weak signal (small chi2). Profiles now start at the polish's
 lower z bound (-0.05).
+
+A2c ran (job hfanggji, 16:31-16:53 UTC, rc 0; scores as A2b). Per source, SPHEREx free-flux spectrum against
+JWST's interpolated prediction (ratio, chi2 per bin) and the chi2 of the best fit at the spec-z over the fit:
+
+| atom | z_spec | SPHEREx / JWST | measured S/N | frozen z_hat, dchi2(z_spec) | learned | reading |
+|---|---|---|---|---|---|---|
+| 48 | 0.391 | 0.96 (chi2/bin 1.9) | 22.9 | 0.519, +87 | 0.523, +271 | clean; templates narrower than its SED (blue end and 2.8-3.5 um) |
+| 3 | 0.390 | 1.62, much bluer below 1.5 um | 7.0 | 0.044, +36 | 0.045, +70 | a neighbour's light in the 6" pixels |
+| 6 | 0.387 | 0.09 | 0.5 | -0.023, +16 | -0.015, +25 | not detected (predicted S/N 11) |
+| 169 | 0.377 | 0.04, sigma 4-12 per bin | 0.15 | -0.050, +30 | -0.017, +43 | not detected (predicted 7.3): the faint-light fit takes it |
+| 163 | 0.384 | 1.06 | 8.8 | 0.241, +4.6 | 0.226, +22 | clean, weak; anchored gets 0.389 |
+| 2 (star) | 0 | 0.69, chi2/bin 16.6 | 36 | 0.091, +70 | 0.113, +338 | dips like H2O bands SPHEREx resolves; no stellar templates |
+
+Four of the six kept atoms without spec-z (121, 225, 444, 580; 193 too) were kept on one spurious JWST band
+(F090W, F150W or F200W with a large error); SPHEREx sees nothing there. 171 gets 1.8x its JWST flux. So the
+SMACS redshift failures are mostly the data: a selection that credits atoms with S/N the fit cannot give
+them, JWST single-band artefacts, and blending at 6". The spectral model is at fault for the one clean bright
+galaxy.
+
+Run A2d (`run_stage_s2_spherex_sources_a2d.sh`, awaits seb's typed go) adds to A2c:
+
+- `--selection a2d`: `select_measurable(faint=True)` profiles the faint-light image (every atom not kept,
+  predicted fluxes, one free amplitude per exposure) in each atom's predicted S/N, exactly as
+  `reduce_to_atoms` does for the fit; then SPHEREx must detect each kept atom: matched-filter S/N
+  (`measured_snr`: the predicted spectrum as the filter, free fluxes and marginal sigma from the fit's own
+  equations, exposure scales) >= 5 on the training exposures. Atoms that fail join the faint light and the
+  selection reruns until it settles. This selection reads the training SPHEREx pixels (both arms see it; the
+  held-out exposures stay out).
+- `--geometry-check` (`spherex_geometry.geometry_check`): per SPHEREx exposure (train and held out),
+  Gauss-Newton on a global shift and a PSF broadening of the whole scene (kept atoms' amplitudes, the faint
+  light and the background free at each step; broadening rendered and kept >= 0, a last linear correction
+  may go negative), with covariance (times the exposure scale) and the chi2 gained over the free fit;
+  `[geometry]` lines give the variance-weighted mean shift and broadening overall and per detector, the chi2
+  of the shifts about zero and about the mean, and the chi2 gained against 3 per exposure. On synthetic
+  exposures it recovers a 0.3 / -0.2 pixel shift to ~0.02 px and a broadening of 0.11 px^2, and finds
+  nothing where there is nothing.

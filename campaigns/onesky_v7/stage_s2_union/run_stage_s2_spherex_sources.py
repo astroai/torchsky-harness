@@ -26,6 +26,12 @@ Run A2b (handoff 5.15) adds three options, all off by default so A2 reproduces:
   --bound-tau  every atom's attenuation tau stays within the grid (`PopulationFitConfig.tau_max`)
   --profile-dz  z spacing of the redshift profiles (default: the fit grid's 0.02), from the lower z bound
 
+Run A2d adds `--selection a2d` (the predicted S/N profiles the faint light as the fit does, and SPHEREx must
+detect each kept atom: matched-filter S/N >= `--spx-min-snr` on the training exposures, `measured_snr`;
+atoms that fail join the faint light and the selection reruns) and `--geometry-check`
+(`spherex_geometry.geometry_check`: per SPHEREx exposure, the shift and PSF broadening that best fit its
+pixels against the JWST positions; `[geometry]` lines).
+
 Run A2c adds `--diag` (`spherex_diag.source_diagnostics`): per kept atom and arm, its SPHEREx free-flux
 spectrum against JWST's prediction, the fit and the best fit at its spec-z, with the chi2 between them
 (`[diag]` lines, `<out>.diag.json`, `<out>.diag_<arm>.png`), and every atom's redshift profile.
@@ -84,8 +90,10 @@ from specz_xmatch import (  # noqa: E402
 )
 from spherex_diag import plot_diagnostics, source_diagnostics  # noqa: E402
 from spherex_joint_operator import FILTER_CURVE_DIR, make_shared_ln_lambda_grid  # noqa: E402
+from spherex_geometry import geometry_check, summarise_geometry  # noqa: E402
 from spherex_sources import (  # noqa: E402
     broadband_free_fluxes,
+    measured_snr,
     moderated_variance_scales,
     pixel_chi2,
     predicted_spherex_fluxes,
@@ -228,6 +236,17 @@ def main() -> None:
         help="z spacing of the redshift profiles (0: the fit grid)",
     )
     ap.add_argument(
+        "--selection",
+        choices=["a2", "a2d"],
+        default="a2",
+        help="a2d: predicted S/N with the faint light profiled, and SPHEREx must detect each kept atom",
+    )
+    ap.add_argument(
+        "--geometry-check",
+        action="store_true",
+        help="fit a shift and PSF broadening per SPHEREx exposure against the JWST positions (A2d)",
+    )
+    ap.add_argument(
         "--diag",
         action="store_true",
         help="per-source spectra against JWST and the fits at z_hat and z_spec (A2c)",
@@ -296,18 +315,53 @@ def main() -> None:
     free = broadband_free_fluxes(bb_eqs, ln_lam, d_ln)
     pred_tr = predicted_spherex_fluxes(spx_tr_eqs, free, ln_lam, d_ln)
     pred_ho = predicted_spherex_fluxes(spx_ho_eqs, free, ln_lam, d_ln)
-    sel = select_measurable(
-        [eq.G for eq in spx_tr_eqs], pred_tr, min_snr=a.spx_min_snr, device=dev
-    )
-    keep = sel["keep"]
-    print(
-        f"[sources] {sel['n_candidates']} atoms with isolated predicted S/N >= {a.spx_min_snr:g}; kept "
-        f"{keep.size} (S/N with kept neighbours free: median {_fmt(float(np.median(sel['snr'])) if keep.size else None)}, "
-        f"min {_fmt(float(sel['snr'].min()) if keep.size else None)})",
-        flush=True,
-    )
-    if keep.size == 0:
-        raise SystemExit("no atom is measurable in the SPHEREx training exposures")
+    G_tr = [eq.G for eq in spx_tr_eqs]
+    excluded = np.zeros(0, dtype=np.int64)
+    for it in range(20):
+        sel = select_measurable(
+            G_tr,
+            pred_tr,
+            min_snr=a.spx_min_snr,
+            device=dev,
+            faint=a.selection == "a2d",
+            exclude=excluded,
+        )
+        keep = sel["keep"]
+        print(
+            f"[sources] {sel['n_candidates']} atoms with isolated predicted S/N >= {a.spx_min_snr:g}; kept "
+            f"{keep.size} (S/N with kept neighbours free: median {_fmt(float(np.median(sel['snr'])) if keep.size else None)}, "
+            f"min {_fmt(float(sel['snr'].min()) if keep.size else None)})",
+            flush=True,
+        )
+        if keep.size == 0:
+            raise SystemExit("no atom is measurable in the SPHEREx training exposures")
+        if a.selection != "a2d":
+            break
+        # A2d: SPHEREx itself must detect each kept atom (matched filter with its predicted spectrum, faint
+        # light and background profiled, training exposures only, exposure scales as the fit will use them)
+        tr_try = [
+            reduce_to_atoms(eq, keep, pred_tr[:, e]) for e, eq in enumerate(spx_tr_eqs)
+        ]
+        sc_try = {eq.name: 1.0 for eq in tr_try}
+        if a.exposure_weights == "moderated":
+            v_try, _ = moderated_variance_scales(
+                [eq.chi2_free for eq in tr_try], [eq.dof_free for eq in tr_try]
+            )
+            sc_try = {eq.name: float(v) for eq, v in zip(tr_try, v_try)}
+        t_meas = measured_snr(tr_try, pred_tr[keep], scales=sc_try)
+        sel["measured_snr"] = t_meas
+        bad = keep[t_meas < a.spx_min_snr]
+        print(
+            f"[sources] selection pass {it}: measured SPHEREx S/N of the kept atoms "
+            + ", ".join(f"{int(n)}:{v:.1f}" for n, v in zip(keep, t_meas))
+            + (f"; dropped {bad.tolist()}" if bad.size else "; all detected"),
+            flush=True,
+        )
+        if bad.size == 0:
+            break
+        excluded = np.union1d(excluded, bad)
+    else:
+        raise SystemExit("the selection did not settle in 20 passes")
 
     tr_eqs = [
         reduce_to_atoms(eq, keep, pred_tr[:, e]) for e, eq in enumerate(spx_tr_eqs)
@@ -354,6 +408,27 @@ def main() -> None:
             + f"; held-out median {np.median(v_ho):.3g}, max {np.max(v_ho):.3g}",
             flush=True,
         )
+    geometry = None
+    if a.geometry_check:
+        t_g = time.perf_counter()
+        g_tr = geometry_check(atoms, spx_train, keep, pred_tr, scales=sc_tr, device=dev)
+        g_ho = geometry_check(atoms, spx_tune, keep, pred_ho, scales=sc_ho, device=dev)
+        rows_g = g_tr["exposures"] + g_ho["exposures"]
+        geometry = {"exposures": rows_g, "summary": summarise_geometry(rows_g)}
+        for det, sm in geometry["summary"].items():
+            if not sm.get("n"):
+                continue
+            print(
+                f"[geometry] {det}: n {sm['n']}, mean shift {_fmt(sm['mean_shift_arcsec'][0], '+.3f')}, "
+                f"{_fmt(sm['mean_shift_arcsec'][1], '+.3f')} +- {_fmt(sm['mean_shift_sigma_arcsec'][0], '.3f')} "
+                f"arcsec; median |shift| {_fmt(sm['median_abs_shift_arcsec'], '.2f')} arcsec; chi2 of shifts "
+                f"about 0 {_fmt(sm['chi2_shift_zero'], '.4g')}, about the mean {_fmt(sm['chi2_shift_mean'], '.4g')} "
+                f"(dof {sm['dof_shift']}); PSF broadening {_fmt(sm['mean_eps_arcsec2'], '+.3g')} +- "
+                f"{_fmt(sm['mean_eps_sigma_arcsec2'], '.2g')} arcsec^2; chi2 gained {_fmt(sm['dchi2_scaled_sum'], '.4g')} "
+                f"(expected {sm['dchi2_expected']:.0f})",
+                flush=True,
+            )
+        print(f"[geometry] done in {time.perf_counter() - t_g:.0f}s", flush=True)
     K = make_smacs_four_latent_spectral_model(dtype=torch.float64, device=dev).K
     n_rows = int(tr_sys.L.shape[0])
     n_unknown = int(keep.size) * (K + 2)
@@ -453,7 +528,13 @@ def main() -> None:
             "keep": keep.tolist(),
             "snr": sel["snr"].tolist(),
             "iso_snr": sel["iso_snr"].tolist(),
+            "mode": a.selection,
+            "measured_snr": (
+                sel["measured_snr"].tolist() if "measured_snr" in sel else None
+            ),
+            "excluded": excluded.tolist(),
         },
+        "geometry": geometry,
         "train_rows": n_rows,
         "train_unknowns": n_unknown,
         "train_exposures": tr_sys.names,
