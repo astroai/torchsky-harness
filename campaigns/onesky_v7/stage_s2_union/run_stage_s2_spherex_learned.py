@@ -179,6 +179,7 @@ def normal_eq_torch(
         chi2_free=yWy - float(y_tgt @ y_tgt),
         dof_free=int(valid.sum()) - int(bool(exp.bg_free)) - int(L_fac.shape[0]),
         group=group,
+        n_pix=int(valid.sum()),
     )
 
 
