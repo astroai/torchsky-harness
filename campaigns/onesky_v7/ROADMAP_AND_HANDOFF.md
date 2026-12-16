@@ -630,3 +630,24 @@ Held-out SPHEREx pixel chi2 now comes from the normal equations (`spherex_source
 exposure: chi2_free + |L f - y|^2 over the unmasked pixels, `ExposureNormalEq.n_pix`), its null is background +
 faint light. `test_spherex_sources.py` checks the profiling against brute-force least squares, the interpolation,
 the selection on a blend, the profiles on a synthetic scene, and the runner's whole `main()`.
+
+b1.1 (job vs7yzyuh, 16 Dec 01:14-02:36Z; Stage One from b1): ran to the end (normal equations 4104 s, max
+support leak 7.0e-7; 42 atoms with a spec-z). Free-flux reduced chi2 per filter after the shape refits (the refits
+barely move it; most steps undone): F435W 2.41, F606W 3.07e3, F814W 792, F090W 103, F1000W 5.31, F150W 341,
+F200W 334, F277W 681, F444W 319, WFC3/IR F105W 3.6e5, F125W 4.6e5, F140W 1.1e5, F160W 1.3e6.
+Scoreboard (held out; ln(model/free) median/NMAD, pixel chi2 against its null):
+
+| arm | F200W | ACS F606W | WFC3/IR F125W | galaxies NMAD / outliers / bias | cluster bias |
+|---|---|---|---|---|---|
+| frozen | -0.39/0.99, 1.05e3 (null 1.17e3) | -2.25/4.03, 5.1e3 (4.9e3) | -2.87/2.34, 4.25e5 (4.25e5) | 0.554 / 0.81 / +0.09 | +0.47 |
+| learned | -0.82/2.32, 3.0e3 | -2.58/5.63, 7.4e4 | -4.56/6.9, 4.25e5 | 0.494 / 0.92 / +0.42 | +0.79 |
+| learned_anchored | -0.58/2.84, 4.4e4 | -3.04/4.46, 1.5e4 | -7.18/8.8, 4.25e5 | 0.468 / 0.87 / +0.39 | +0.66 |
+
+Negative, but not a verdict on learned spectra: the training likelihood is dominated by faults upstream of the
+spectra. Every WFC3/IR exposure's background-only (null) reduced chi2 is ~4e5, so its variance or pixels are wrong
+(suspects: bad pixels whose DQ bits the HST loader's mask omits, e.g. 2, 8, 128, 1024, 16384; or the variance
+law), and those four filters carry most of the training chi2. ACS F606W's null is 4.9e3 and F814W's free fit 792,
+against 2.4 in F435W: single `_flc` exposures likely keep unflagged cosmic rays. Learned spectra lower the train
+chi2 13 % by bending to these and predict every held-out filter worse. Diagnostic `diag_imaging_bands.py` (CPU):
+per cutout the variance against the empirical sky variance, null chi2, the chi2 share and DQ bits of the worst
+0.1 % of pixels, PSF basis, registration, and the free-flux chi2 with its PSF and a Gaussian.
