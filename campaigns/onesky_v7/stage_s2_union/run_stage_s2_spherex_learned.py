@@ -19,6 +19,13 @@ continuum prior) can move the features.
 
 Broadband transmissions are the measured JWST system throughputs in `filter_curves/` (`--filter-curves`).
 
+`--fit-data spherex` trains every arm on the SPHEREx training exposures alone: Stage One's JWST atoms fix the
+positions and shapes, and every JWST exposure (the training filters and the unseen F200W) is scored as held out,
+so the learned spectra are tested where galaxy shapes barely matter (SPHEREx pixels are 6.2"). `--stage1-cache`
+saves Stage One (atoms and every broadband exposure's registration shift) and reloads it instead of rerunning.
+Each arm's headline numbers go to `scoreboard` in the JSON and to the log: held-out SPHEREx pixel chi2, held-out
+broadband ln(model / free flux), and spec-z scores.
+
 Writes `<out>` (JSON: per-arm held-out pixel chi2, whitened held-out chi2, spec-z scores, fit history),
 `<out>.templates.npz` (rest densities per arm) and, when matplotlib is present, `<out>.templates.png`.
 """
@@ -329,6 +336,7 @@ def heldout_pixel_chi2(
                 "kind": "spherex_lvf"
                 if isinstance(tgt, SpherexExposureBundle)
                 else "broadband",
+                "filter": None if isinstance(tgt, SpherexExposureBundle) else fname,
                 "n_pix": int(ok.sum()),
                 "chi2_model": float(np.mean(pulls**2)),
                 "chi2_bg_null": float(np.mean(wp * (y - null) ** 2)),
@@ -338,17 +346,29 @@ def heldout_pixel_chi2(
             }
         )
 
-    def med(kind: str, key: str) -> float | None:
-        v = [r[key] for r in rows if r["kind"] == kind]
+    def med(kind: str, key: str, filt: str | None = None) -> float | None:
+        v = [
+            r[key]
+            for r in rows
+            if r["kind"] == kind and (filt is None or r["filter"] == filt)
+        ]
         return float(np.median(v)) if v else None
 
+    filters = sorted({r["filter"] for r in rows if r["kind"] == "broadband"})
     return {
         "spherex_median_chi2": med("spherex_lvf", "chi2_model"),
         "spherex_median_null": med("spherex_lvf", "chi2_bg_null"),
-        "f200w_median_chi2": med("broadband", "chi2_model"),
-        "f200w_median_null": med("broadband", "chi2_bg_null"),
+        "f200w_median_chi2": med("broadband", "chi2_model", "F200W"),
+        "f200w_median_null": med("broadband", "chi2_bg_null", "F200W"),
         "broadband_median_chi2": med("broadband", "chi2_model"),
         "broadband_median_null": med("broadband", "chi2_bg_null"),
+        "broadband_by_filter": {
+            f: {
+                "median_chi2": med("broadband", "chi2_model", f),
+                "median_null": med("broadband", "chi2_bg_null", f),
+            }
+            for f in filters
+        },
         "exposures": rows,
     }
 
@@ -368,6 +388,118 @@ def stage1_fit_quality(exposures, models) -> list[dict[str, Any]]:
             }
         )
     return rows
+
+
+def scoreboard_row(rec: dict[str, Any]) -> dict[str, Any]:
+    """An arm's headline numbers: held-out SPHEREx pixel chi2 (and its constant-background null), held-out
+    broadband ln(model / free flux) per filter, and spec-z scores (the anchored arm's from cross-fitted fits)."""
+    hp = rec["heldout_pixels"]
+
+    def sz(d: dict[str, Any] | None) -> dict[str, Any]:
+        d = d or {}
+        return {
+            k: {
+                f: d.get(k, {}).get(f)
+                for f in ("n", "median_dz", "nmad", "outlier_frac_0p15")
+            }
+            for k in ("galaxies", "cluster")
+        }
+
+    row = {
+        "heldout_spherex_chi2": hp["spherex_median_chi2"],
+        "heldout_spherex_null": hp["spherex_median_null"],
+        "heldout_flux_ln_ratio": rec["heldout_flux_ratio"],
+        "specz": sz(rec.get("specz")),
+        "train_chi2_whitened": rec["train_chi2_whitened"],
+    }
+    if "specz_refit" in rec:
+        row["specz_refit"] = sz(rec["specz_refit"])
+    return row
+
+
+def scoreboard_lines(board: dict[str, dict[str, Any]]) -> list[str]:
+    """One line per arm, then one per held-out broadband filter (NMAD of ln(model / free flux))."""
+
+    def f(v: Any, fmt: str = ".3g") -> str:
+        return "-" if v is None else format(v, fmt)
+
+    lines = []
+    for arm, r in board.items():
+        g, c = r["specz"]["galaxies"], r["specz"]["cluster"]
+        lines.append(
+            f"{arm}: SPHEREx held-out chi2 {f(r['heldout_spherex_chi2'])} (null {f(r['heldout_spherex_null'])}); "
+            f"spec-z galaxies n {f(g['n'], '.0f')} nmad {f(g['nmad'])} outliers {f(g['outlier_frac_0p15'])} "
+            f"bias {f(g['median_dz'])}; cluster n {f(c['n'], '.0f')} nmad {f(c['nmad'])} bias {f(c['median_dz'])}"
+        )
+    filters = sorted({k for r in board.values() for k in r["heldout_flux_ln_ratio"]})
+    for flt in filters:
+        cells = []
+        for arm, r in board.items():
+            v = r["heldout_flux_ln_ratio"].get(flt, {})
+            cells.append(
+                f"{arm} {f(v.get('median_ln_ratio'))}/{f(v.get('nmad_ln_ratio'))} (n {f(v.get('n'), '.0f')})"
+            )
+        lines.append(f"{flt} ln(model/free) median/nmad: " + "; ".join(cells))
+    return lines
+
+
+_STAGE1_KEYS = (
+    "splits",
+    "ra0",
+    "dec0",
+    "half_arcsec",
+    "max_bb_per_filter",
+    "bb_margin_arcsec",
+    "max_atoms",
+    "s1_rounds",
+    "s1_births",
+)
+
+
+def save_stage1(path, atoms, exposures, reg_bb, s1, n_stage1, key) -> None:
+    """Stage One's kept atoms, every broadband exposure's sky shift (registration and Stage One's own), its
+    summary and the arguments it depends on, to one npz."""
+    meta = {
+        "key": key,
+        "reg_bb": reg_bb,
+        "s1": s1,
+        "n_stage1": int(n_stage1),
+        "shifts": {
+            e.name: list(getattr(e.wcs, "extra_shift_sky", (0.0, 0.0)))
+            for e in exposures
+        },
+    }
+    arr = {
+        k: getattr(atoms, k)
+        for k in ("pos_sky", "vel_sky", "cov_sky", "is_point", "weights", "birth_order")
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    np.savez(path, meta=np.array(json.dumps(meta, default=float)), **arr)
+
+
+def load_stage1(path, exposures, key):
+    """Inverse of `save_stage1`: fails closed when the arguments or the exposures differ."""
+    from stage1_solver import SkyAtoms
+
+    d = np.load(path, allow_pickle=False)
+    meta = json.loads(str(d["meta"]))
+    want = json.loads(json.dumps(key, default=float))
+    if meta["key"] != want:
+        raise SystemExit(f"{path} was made with {meta['key']}, this run has {want}")
+    names = [e.name for e in exposures]
+    if sorted(meta["shifts"]) != sorted(names):
+        raise SystemExit(f"{path} holds other exposures than this run's")
+    for e in exposures:
+        e.wcs.extra_shift_sky = tuple(float(v) for v in meta["shifts"][e.name])
+    atoms = SkyAtoms(
+        pos_sky=d["pos_sky"],
+        vel_sky=d["vel_sky"],
+        cov_sky=d["cov_sky"],
+        is_point=d["is_point"],
+        weights=d["weights"],
+        birth_order=d["birth_order"],
+    )
+    return atoms, meta["reg_bb"], meta["s1"], int(meta["n_stage1"])
 
 
 def main() -> None:
@@ -453,6 +585,19 @@ def main() -> None:
         help="Gauss-Newton steps that refit each atom's shape per broadband filter before the shape modes are "
         "taken (template-free; needs --shape-modes)",
     )
+    ap.add_argument(
+        "--fit-data",
+        choices=["all", "spherex"],
+        default="all",
+        help="'all': train on the broadband and SPHEREx training exposures; 'spherex': train on SPHEREx alone "
+        "(Stage One's JWST atoms fix positions and shapes) and score every JWST exposure as held out",
+    )
+    ap.add_argument(
+        "--stage1-cache",
+        default="",
+        help="npz of Stage One's atoms and broadband exposure shifts: loaded when it exists (Stage One is "
+        "skipped), written after Stage One otherwise",
+    )
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -485,32 +630,48 @@ def main() -> None:
     )
     if not stage1_exps or not spx_train:
         raise SystemExit("Insufficient overlapping JWST or SPHEREx cutouts.")
-    reg_bb, res_s1, atoms = register_and_pin(
-        stage1_exps,
-        bb_f200,
-        max_atoms=a.max_atoms if a.max_atoms > 0 else 10**9,
-        device=dev,
-        max_rounds=a.s1_rounds,
-        max_births_per_round=a.s1_births if a.s1_births > 0 else None,
-    )
-    cert = res_s1.stopping_certificate or {}
-    s1 = {
-        "converged": bool(res_s1.converged),
-        "rounds": int(res_s1.rounds),
-        "stop_reason": cert.get("stop_reason"),
-        "wall_s": float(res_s1.wall_s),
-        # Stage One's own pixel fit (free flux per band): the floor the spectral fit can reach on these pixels
-        "exposures": stage1_fit_quality(stage1_exps, res_s1.models),
-    }
+    s1_key = {k: getattr(a, k) for k in _STAGE1_KEYS}
+    shifted = stage1_exps + bb_f200  # the exposures registration and Stage One move
+    if a.stage1_cache and os.path.exists(a.stage1_cache):
+        atoms, reg_bb, s1, n_stage1 = load_stage1(a.stage1_cache, shifted, s1_key)
+        print(
+            f"[learned] Stage One loaded from {a.stage1_cache}: {atoms.n_atoms} atoms",
+            flush=True,
+        )
+    else:
+        reg_bb, res_s1, atoms = register_and_pin(
+            stage1_exps,
+            bb_f200,
+            max_atoms=a.max_atoms if a.max_atoms > 0 else 10**9,
+            device=dev,
+            max_rounds=a.s1_rounds,
+            max_births_per_round=a.s1_births if a.s1_births > 0 else None,
+        )
+        cert = res_s1.stopping_certificate or {}
+        n_stage1 = res_s1.atoms.n_atoms
+        s1 = {
+            "converged": bool(res_s1.converged),
+            "rounds": int(res_s1.rounds),
+            "stop_reason": cert.get("stop_reason"),
+            "wall_s": float(res_s1.wall_s),
+            # Stage One's own pixel fit (free flux per band): the floor the spectral fit can reach on these
+            # pixels
+            "exposures": stage1_fit_quality(stage1_exps, res_s1.models),
+        }
+        if a.stage1_cache:
+            save_stage1(a.stage1_cache, atoms, shifted, reg_bb, s1, n_stage1, s1_key)
+            print(f"[learned] Stage One saved to {a.stage1_cache}", flush=True)
     print(
         f"[learned] Stage One converged={s1['converged']} after {s1['rounds']} rounds; median broadband "
         f"reduced chi2 {np.median([r['chi2_model'] for r in s1['exposures']]):.2f}",
         flush=True,
     )
-    print(
-        f"[learned] Stage One: {res_s1.atoms.n_atoms} atoms, kept {atoms.n_atoms}",
-        flush=True,
-    )
+    print(f"[learned] Stage One: {n_stage1} atoms, kept {atoms.n_atoms}", flush=True)
+    # training and held-out broadband: under --fit-data spherex every JWST exposure is held out
+    bb_fit = list(bb_train) if a.fit_data == "all" else []
+    bb_held = [(e, "F200W") for e in bb_f200]
+    if a.fit_data == "spherex":
+        bb_held = list(bb_train) + bb_held
 
     ln_lam, d_ln = make_shared_ln_lambda_grid(
         lam_min_um=0.72, lam_max_um=11.5, n_grid=1024, dtype=torch.float64, device=dev
@@ -526,19 +687,19 @@ def main() -> None:
     shape_modes = tuple(a.shape_modes)
     tr_eqs = build_normal_eqs(
         atoms,
-        bb_train,
+        bb_fit,
         spx_train,
         ln_lam,
         d_ln,
         dev,
         curve_dir,
-        shape_modes,
-        shape_iters=a.shape_iters,
+        shape_modes if bb_fit else (),
+        shape_iters=a.shape_iters if bb_fit else 0,
     )
     support_leak = max(
         (float(getattr(eq, "support_leak_max", 0.0)) for eq in tr_eqs), default=0.0
     )
-    if shape_modes:
+    if shape_modes and bb_fit:
         # each filter's shape modes shared by its exposures and profiled exactly: one equation per filter
         tr_eqs = profile_nuisance(tr_eqs)
         print(
@@ -601,7 +762,7 @@ def main() -> None:
             )
     ho_eqs = build_normal_eqs(
         atoms,
-        [(e, "F200W") for e in bb_f200],
+        bb_held,
         spx_tune,
         ln_lam,
         d_ln,
@@ -618,8 +779,8 @@ def main() -> None:
         f"{ho_sys.n_exp} ({time.perf_counter() - t0:.0f}s)",
         flush=True,
     )
-    heldout_targets = [(b, None) for b in spx_tune] + [(e, "F200W") for e in bb_f200]
-    train_targets = [(b, None) for b in spx_train] + list(bb_train)
+    heldout_targets = [(b, None) for b in spx_tune] + bb_held
+    train_targets = [(b, None) for b in spx_train] + bb_fit
 
     matches: dict[int, dict[str, float]] = {}
     if a.truth:
@@ -651,7 +812,8 @@ def main() -> None:
     out: dict[str, Any] = {
         "experiment": "stage_s2_spherex_learned_rest_frame",
         "args": vars(a),
-        "n_stage1_atoms": res_s1.atoms.n_atoms,
+        "n_stage1_atoms": n_stage1,
+        "fit_data": a.fit_data,
         "stage1": s1,
         "n_atoms": atoms.n_atoms,
         "registration_bb": reg_bb,
@@ -721,10 +883,21 @@ def main() -> None:
             out_m[key] = {
                 k: (
                     float(np.mean([r[key][k] for r in rows]))
-                    if first[k] is not None and k != "exposures"
+                    if first[k] is not None
+                    and k != "exposures"
+                    and not isinstance(first[k], dict)
                     else first[k]
                 )
                 for k in first
+            }
+            out_m[key]["broadband_by_filter"] = {
+                f: {
+                    kk: float(
+                        np.mean([r[key]["broadband_by_filter"][f][kk] for r in rows])
+                    )
+                    for kk in first["broadband_by_filter"][f]
+                }
+                for f in first["broadband_by_filter"]
             }
             out_m[key]["fold_mean_of"] = len(rows)
         return out_m
@@ -882,6 +1055,7 @@ def main() -> None:
         rec["history"] = fit["history"]
         rec["wall_s"] = time.perf_counter() - t_arm
         out["arms"][arm] = rec
+        out.setdefault("scoreboard", {})[arm] = scoreboard_row(rec)
         hp = rec["heldout_pixels"]
         sz = rec.get("specz", {})
         print(
@@ -920,6 +1094,8 @@ def main() -> None:
         fig.savefig(a.out + ".templates.png", dpi=130)
     except Exception as exc:  # the figure is optional
         print(f"[learned] no figure: {exc}", flush=True)
+    for line in scoreboard_lines(out.get("scoreboard", {})):
+        print(f"[scoreboard] {line}", flush=True)
     print(
         f"[learned] DONE in {time.perf_counter() - t_all:.0f}s -> {a.out}", flush=True
     )

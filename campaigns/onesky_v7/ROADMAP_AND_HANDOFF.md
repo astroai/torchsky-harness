@@ -518,3 +518,26 @@ check with the v5.2 error).
 v5.3 (`run_stage_s2_spherex_learned_v5_3.sh`, scripts `onesky/scripts/v7/s2_learned_v5_3`): v5's settings.
 The shape-mode builder renders each atom 14 times per broadband exposure (653 atoms x 18 exposures), so the
 normal equations may take an hour or more before the spectral fits start.
+
+### 5.12 Change of course (16 Dec 2026): two separate tracks
+
+seb, after v5.2: stop the joint JWST + SPHEREx shape-mode line (v5.3 not launched) and split the question:
+A, learned against frozen spectra on SPHEREx alone; B, separately, JWST + HST + the other imaging. Reason: since
+v3 the JWST scene model misses its pixels at reduced chi2 ~340, so every joint run tested the image model
+before it could test the spectra, and v5-v5.2 each stopped on a new image-model fault.
+
+Track A (`run_stage_s2_spherex_learned.py --fit-data spherex`, launcher `run_stage_s2_spherex_only_a1.sh`):
+JWST Stage One fixes the atoms (positions and shapes, as v5.2); every arm trains on the SPHEREx training
+exposures alone; every JWST exposure, training filters included, is held out. Scoreboard per arm (`scoreboard`
+in the JSON, `[scoreboard]` lines in the log): held-out SPHEREx pixel chi2 against its constant-background null,
+held-out ln(model / free flux) median and NMAD per JWST filter, spec-z (galaxies and cluster; the anchored arm
+cross-fitted). `--stage1-cache` saves Stage One (atoms, every broadband exposure's sky shift, its summary and the
+arguments it depends on) and reloads it, failing closed on other arguments or exposures, so a rerun after a
+later failure skips the 30 min of Stage One. `test_spherex_learned_runner.py` now runs the runner's whole
+`main()` on synthetic inputs (loaders and Stage One stubbed) in both modes with all three arms and the cache;
+it found one crash before any GPU run (a float count in the scoreboard format).
+
+Expect SPHEREx alone to be degenerate for close atoms (653 atoms over ~60 SPHEREx pixels of the fitted area):
+their split comes from the spectral model and the deblended start, the same for every arm.
+
+Track B (JWST + HST + other imaging) is separate; `data/smacs0723/union/hst` on arc was empty on 15 Dec.
