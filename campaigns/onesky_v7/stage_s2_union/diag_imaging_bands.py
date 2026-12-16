@@ -57,6 +57,53 @@ def free_rchi2(atoms, e, device):
     return eq.chi2_free / max(eq.dof_free, 1)
 
 
+def worst_pixels(sp, e, y, ok, med, v0, top: float = 1e-3) -> str:
+    """Share of the background-only chi2 in the `top` fraction of worst unmasked pixels, their S/N range,
+    and the DQ bits those pixels carry in the original file (a bad pixel the loader's DQ mask misses shows
+    here, as does an unflagged cosmic ray: DQ 0)."""
+    import re
+
+    import torchfits
+    from space_loaders import read_header_upper
+
+    pull2 = np.where(ok, (y - med) ** 2 / v0, 0.0)
+    flat = pull2.ravel()
+    n_top = max(1, int(top * ok.sum()))
+    idx = np.argpartition(flat, -n_top)[-n_top:]
+    share = float(flat[idx].sum() / max(flat.sum(), 1e-300))
+    base = e.name.split("[")[0]
+    chip = int(m.group(1)) if (m := re.search(r"\[SCI,(\d+)\]", e.name)) else 1
+    box = re.findall(r"\[(\d+):(\d+),(\d+):(\d+)\]", e.name)
+    rows = [
+        r
+        for r in sp.get("exposures", [])
+        if os.path.basename(r["path"]) == base and int(r.get("chip_extver", 1)) == chip
+    ]
+    bits: dict[int, int] = {}
+    if rows and box:
+        path = rows[0]["path"]
+        x0, _, y0, _ = (int(v) for v in box[-1])
+        for i in range(1, int(torchfits.read_num_hdus(path))):
+            if str(torchfits.read_extname(path, i) or "").strip().upper() != "DQ":
+                continue
+            if int(read_header_upper(path, i).get("EXTVER") or 1) != chip:
+                continue
+            dq = np.asarray(torchfits.read_tensor(path, i), np.int64)
+            H, W = y.shape
+            cut = dq[y0 : y0 + H, x0 : x0 + W].ravel()
+            for v in cut[idx]:
+                for b in range(16):
+                    if int(v) >> b & 1:
+                        bits[1 << b] = bits.get(1 << b, 0) + 1
+                bits[0] = bits.get(0, 0) + int(v == 0)
+            break
+    s = np.sqrt(flat[idx])
+    return (
+        f"worst {n_top} px ({top:.0e}) hold {share:.3f} of the null chi2, |S/N| {s.min():.3g}-{s.max():.3g}; "
+        f"their DQ bits {dict(sorted(bits.items()))} (0: DQ clean)"
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--splits", required=True)
@@ -124,6 +171,7 @@ def main() -> None:
                 f"| gain_inv {getattr(e, 'gain_inv', float('nan')):.4g}",
                 flush=True,
             )
+            print("  " + worst_pixels(sp, e, y, ok, med, v0), flush=True)
             kept, reps = register_to_reference(stage1_exps[0], [e], a.device)
             r = reps[0] if reps else {}
             print(
