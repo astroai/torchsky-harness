@@ -696,3 +696,38 @@ Run A2d (`run_stage_s2_spherex_sources_a2d.sh`, awaits seb's typed go) adds to A
   of the shifts about zero and about the mean, and the chi2 gained against 3 per exposure. On synthetic
   exposures it recovers a 0.3 / -0.2 pixel shift to ~0.02 px and a broadening of 0.11 px^2, and finds
   nothing where there is nothing.
+
+A2d ran (job ct8eye3g, 18:53-19:18 UTC, rc 0; a duplicate submission, o3mmi6ct, was deleted ~7 minutes in,
+before writing outputs; session.log holds its early lines). The selection settled in five passes on 11 atoms
+SPHEREx detects (measured S/N 8-87; 14 excluded, among them member 169 and the single-band artefacts):
+
+| arm | held-out SPHEREx chi2/px (null 5.69) | cluster z (n=4): bias, NMAD, outliers | JWST F090W/F150W/F200W ln(model/free) |
+|---|---|---|---|
+| frozen | 1.64 | -0.125, 0.024, 1 | +0.30 / +0.47 / +0.44 |
+| learned | 1.68 | -0.149, 0.040, 3 | +0.35 / +0.49 / +0.47 |
+| learned, anchored | 1.68 | +0.003, 0.197, 2 | +0.35 / +0.55 / +0.45 |
+
+Summed held-out chi2 change against the null is -11,620 in every arm; no interval holds any spec-z. Light
+assignment flipped: with the neighbours of 3 and 6 in the faint light (one amplitude per exposure), SPHEREx
+gives 3 4.9x and 6 2.6x their JWST flux (A2c: 1.6x and 0.09x), 86/317/5 1.5-1.75x, the bright star 240 8.1x
+(its JWST flux is likely saturated): in 6" pixels a blended atom's flux follows which neighbours are free,
+which is also why every arm over-predicts JWST at 0.9-2 um. The anchored arm fits clean member 48 at 0.390
+(z_spec 0.391; frozen 0.640, learned 0.648) and 163 at 0.396 (0.384), but its anchors are the other members
+at the same redshift, so this is not yet evidence for learned shapes.
+
+Geometry, per detector (variance-weighted means over 475 exposures, detector frame): D1 shift (+0.81,
++1.23)" +- 0.06; D6 PSF broader than the model by +14.6 +- 0.4 arcsec^2 per axis (D1-D5 within ~0.5,
+D4/D5 slightly negative); per-exposure shifts scatter far beyond their errors everywhere (median |shift|
+1.4"; chi2 12,544 on 950 dof), partly the blending above; freeing shift and broadening gains chi2 2,047
+against 1,425 expected, a small part of the training excess.
+
+Conclusion: the 32" SMACS box (11 measurable sources in ~25 SPHEREx pixels, four spec-z at one redshift)
+cannot separate learned from frozen spectra. Scouting job 1 (`run_track_a_scout1.sh`, CPU, awaits seb's
+typed go): `zensus_field_counts.py` counts the published zensus spec-z (release 20261129: 2.07 billion
+rows, ~250 million spec-z; `wspec >= 0.9` good) around SMACS, the SPHEREx deep fields (NEP, SEP), the Euclid
+deep fields, COSMOS and XMM-LSS, by class and redshift, with the SPHEREx L2 images at each centre (IRSA
+TAP metadata); `spherex_psf_audit.py` reports the PSF the loader takes for every SMACS SPHEREx exposure
+(QR2 cube, QR3 table or the 6.2" Gaussian fallback; size per detector and L2 version), to see whether the D6
+mismatch is ours. Next model changes, for any field: per-detector PSF and offset, and every neighbour
+marginalised with a Gaussian prior on its flux from the reference photometry (replacing the hard
+kept / faint-light split), with predictions interpolated over the filters that cover each atom only.
