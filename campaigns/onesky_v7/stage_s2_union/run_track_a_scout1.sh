@@ -3,7 +3,7 @@
 # Why: the SMACS box has four spec-z galaxies, all cluster members at z = 0.39, so it cannot tell learned
 # spectra from frozen ones; and A2d found the detector-6 (4.4-5.0 um) data broader than their model PSF by
 # +14.6 arcsec^2 (ROADMAP_AND_HANDOFF.md 5.15).
-# What: (1) zensus_field_counts.py: spec-z of the published all-sky zensus release (20261129) around SMACS,
+# What: (1) zensus_field_counts.py: spec-z of the first published all-sky zensus release (20261019; seb, 16 Dec: the 20261129 one may not be as good) around SMACS,
 # the SPHEREx deep fields and other candidate fields, by quality, class and redshift, plus the SPHEREx L2
 # images at each centre (IRSA TAP metadata); (2) spherex_psf_audit.py: the PSF the loader takes for every
 # SMACS SPHEREx exposure (format, version, size per detector).
@@ -15,7 +15,7 @@ ROOT=/arc/projects/astroai/torchsky
 SCRIPTS=$ROOT/onesky/scripts/v7/track_a_scout1
 OUT=$ROOT/onesky/v7/track_a_scout1
 SPLITS=$ROOT/onesky/v7/audit_s2_v1/splits_s2_SMACS_UNION.json
-ZENSUS=/arc/projects/hats/zensus/20261129/zensus_20261129
+ZENSUS=/arc/projects/hats/zensus/20261019/zensus_20261019
 mkdir -p "$OUT" /scratch/job
 exec > >(tee -a "$OUT/session.log") 2>&1
 

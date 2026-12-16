@@ -206,3 +206,21 @@ def test_psf_audit_groups_by_detector_and_version(tmp_path, monkeypatch):
     assert by[(6, 27)]["var_mean_arcsec2"] == pytest.approx(6.15**2, rel=1e-3)
     assert by[(1, 24)]["var_mean_arcsec2"] == pytest.approx(0.49 * 6.15**2, rel=1e-3)
     assert by[(6, 27)]["n_train"] == 1 and by[(6, 27)]["n"] == 2
+
+
+def test_catalog_partitions_from_info_csv_and_from_files(tmp_path):
+    from zensus_field_counts import catalog_partitions, disc_partition_files
+
+    for o, n in ((3, 17), (5, 300), (5, 12000)):
+        d = tmp_path / "dataset" / f"Norder={o}" / f"Dir={(n // 10000) * 10000}"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"Npix={n}.parquet").write_bytes(b"")
+    assert catalog_partitions(str(tmp_path)) == [(3, 17), (5, 300), (5, 12000)]
+    (tmp_path / "partition_info.csv").write_text(
+        "Norder,Npix,num_rows\n3,17,5\n5,300,7\n"
+    )
+    parts = catalog_partitions(str(tmp_path))
+    assert parts == [(3, 17), (5, 300)]
+    # a disc over the whole sky reaches every listed partition, at both orders
+    files = disc_partition_files(str(tmp_path), parts, 0.0, 0.0, 180.0)
+    assert len(files) == 2

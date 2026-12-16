@@ -3,7 +3,7 @@ track A, scouting after run A2d; ROADMAP_AND_HANDOFF.md 5.15).
 
 The SMACS box has four spec-z galaxies, all cluster members at z = 0.39, so it cannot tell learned spectra
 from frozen ones: the next field needs many spec-z over a range of redshifts, and deep SPHEREx coverage. This
-reads the published all-sky zensus HATS catalogue (only the order-`--order` partitions that touch each
+reads a published all-sky zensus HATS catalogue (only the partitions, at whatever orders it has, that touch each
 field's largest disc), and prints, per field and radius: all rows, rows with a spec-z, those with a good
 quality weight (`wspec >= --wspec-min`), how they split into stars and galaxies (`prob_str`), the galaxies'
 redshift distribution, the surveys they come from (`ref`), and rows with a photo-z. Optionally (`--irsa`)
@@ -57,6 +57,44 @@ def partition_files(catalog: str, order: int, npix: int) -> list[str]:
     out = glob.glob(os.path.join(base, f"Dir={d}", f"Npix={npix}.parquet"))
     out += glob.glob(os.path.join(base, f"Dir={d}", f"Npix={npix}", "*.parquet"))
     return sorted(out)
+
+
+def catalog_partitions(catalog: str) -> list[tuple[int, int]]:
+    """(order, npix) of every partition: `partition_info.csv` (Norder, Npix) when present, else the files."""
+    info = os.path.join(catalog, "partition_info.csv")
+    out: set[tuple[int, int]] = set()
+    if os.path.exists(info):
+        with open(info) as f:
+            head = [h.strip() for h in f.readline().split(",")]
+            io, ip = head.index("Norder"), head.index("Npix")
+            for line in f:
+                v = line.strip().split(",")
+                if len(v) > max(io, ip) and v[io].strip().isdigit():
+                    out.add((int(v[io]), int(v[ip])))
+    else:
+        for f in glob.glob(
+            os.path.join(catalog, "dataset", "Norder=*", "Dir=*", "Npix=*")
+        ):
+            o = int(f.split("Norder=")[1].split(os.sep)[0])
+            n = int(f.rsplit("Npix=", 1)[1].split(".")[0].split(os.sep)[0])
+            out.add((o, n))
+    return sorted(out)
+
+
+def disc_partition_files(
+    catalog: str, parts: list[tuple[int, int]], ra: float, dec: float, radius_deg: float
+) -> list[str]:
+    """Files of the partitions (any mix of orders) that overlap the disc."""
+    files: list[str] = []
+    for order in sorted({o for o, _ in parts}):
+        hit = set(disc_pixels(order, ra, dec, radius_deg))
+        files += [
+            f
+            for o, n in parts
+            if o == order and n in hit
+            for f in partition_files(catalog, o, n)
+        ]
+    return files
 
 
 def disc_pixels(order: int, ra: float, dec: float, radius_deg: float) -> list[int]:
@@ -164,9 +202,8 @@ def irsa_spherex_count(ra: float, dec: float, timeout: float = 90.0) -> dict[str
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument(
-        "--catalog", default="/arc/projects/hats/zensus/20261129/zensus_20261129"
+        "--catalog", default="/arc/projects/hats/zensus/20261019/zensus_20261019"
     )
-    ap.add_argument("--order", type=int, default=5)
     ap.add_argument("--radii", default="0.25,1,3,5")
     ap.add_argument("--fields", default=",".join(FIELDS))
     ap.add_argument("--wspec-min", type=float, default=0.9)
@@ -178,21 +215,23 @@ def main() -> None:
     radii = [float(r) for r in a.radii.split(",")]
     out: dict[str, Any] = {
         "catalog": a.catalog,
-        "order": a.order,
         "wspec_min": a.wspec_min,
         "fields": {},
     }
     schema_shown = False
+    parts = catalog_partitions(a.catalog)
+    orders = sorted({o for o, _ in parts})
+    print(
+        f"[zensus] {a.catalog}: {len(parts)} partitions at orders {orders}", flush=True
+    )
+    out["partition_orders"] = orders
     for name in a.fields.split(","):
         ra0, dec0 = FIELDS[name]
         t0 = time.perf_counter()
-        pix = disc_pixels(a.order, ra0, dec0, max(radii))
-        files = [f for p in pix for f in partition_files(a.catalog, a.order, p)]
+        files = disc_partition_files(a.catalog, parts, ra0, dec0, max(radii))
         if not files:
-            print(
-                f"[zensus] {name}: no partition files for {len(pix)} pixels", flush=True
-            )
-            out["fields"][name] = {"error": "no partition files", "pixels": pix}
+            print(f"[zensus] {name}: no partition files in the disc", flush=True)
+            out["fields"][name] = {"error": "no partition files"}
             continue
         schema = pl.read_parquet_schema(files[0])
         if not schema_shown:
