@@ -541,3 +541,36 @@ Expect SPHEREx alone to be degenerate for close atoms (653 atoms over ~60 SPHERE
 their split comes from the spectral model and the deblended start, the same for every arm.
 
 Track B (JWST + HST + other imaging) is separate; `data/smacs0723/union/hst` on arc was empty on 15 Dec.
+
+### 5.13 Track B: learned against frozen spectra on JWST + HST imaging (16 Dec 2026)
+
+Question: do rest-frame spectra learned from the imaging alone predict whole filters the fit never saw better
+than the four frozen hand-typed templates? No SPHEREx.
+
+Data: HST is on arc, not under `data/smacs0723/union/hst` (empty) but under `data/smacs0723/hst/raw`, read by
+the S2 audit and already in `splits_s2_SMACS_UNION.json` (RELICS WFC3/IR F105W F125W F140W F160W, programme
+14096 among others, also in the frozen `protocol_v2/splits_v2_SMACS.json`; ACS/WFC and WFC3/UVIS rows per the
+audit tests). The handoff's roadmap item 3 notes the WFC3/UVIS training rows are uncalibrated `COUNTS`; the
+loader refuses them (no PHOTFLAM) and the runner records them as skipped.
+
+Runner `stage_s2_union/run_stage_s2_imaging_learned.py`: JWST inputs and Stage One exactly as track A
+(`load_s2_spherex_inputs` with no SPHEREx, same `_STAGE1_KEYS`, so `--stage1-cache` files are interchangeable);
+HST bands by `--train-bands` / `--heldout-bands` (`INSTRUMENT:FILTER`), up to `--max-per-band` cutouts each,
+registered to Stage One's reference exposure by cross-correlation (an exposure that does not register is
+dropped and recorded); held-out bands are drawn from tune, then untouched, then train (a filter never trained
+on is unseen in any split). JWST groups keep bare filter names, HST groups are instrument-qualified
+(`ACS_WFC_F606W`), and `find_filter_curve` now also tries `<name>.par`, so `filter_curves/` gains the ACS,
+WFC3/IR and WFC3/UVIS system throughputs (sedpy copies). Wavelength grid 0.35-11.5 um. Arms as in track A
+(frozen, learned blind, learned anchored cross-fitted), no flux floor. Scoreboard: per held-out filter
+ln(model / free flux) median and NMAD, and pixel chi2 against its constant-background null; spec-z.
+`test_imaging_learned_runner.py` runs the whole `main()` on synthetic inputs (loaders, Stage One,
+registration stubbed; one exposure fails registration), checks that no SPHEREx is loaded, that no held-out
+filter enters training, the cache, and the HST curves.
+
+b1 (`run_stage_s2_imaging_learned_b1.sh`, scripts `onesky/scripts/v7/s2_imaging_b1`): train JWST (track A's
+15 exposures) + ACS F435W F814W + WFC3/IR F105W F140W F160W; held out NIRCam F200W, ACS F606W (the cluster's
+4000 A break at z = 0.39), WFC3/IR F125W. Per-filter shape modes (shift cov size2, 3 Gauss-Newton refits),
+deblended start: the scene fix validated in the 9 Dec simulation, here first run on real data past Stage One.
+Reuses track A's `stage1.npz` when present. Known risks: ACS PSFs are Gaussian diffraction stand-ins (no
+psflib entry; the shape modes absorb part of the width error) and single ACS `_flc` exposures may keep cosmic
+rays the DQ does not flag; both show in the per-filter free-flux reduced chi2 the runner prints.
