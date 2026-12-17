@@ -93,11 +93,14 @@ from spherex_joint_operator import FILTER_CURVE_DIR, make_shared_ln_lambda_grid 
 from spherex_geometry import geometry_check, summarise_geometry  # noqa: E402
 from spherex_sources import (  # noqa: E402
     broadband_free_fluxes,
+    interpolation_error_fraction,
     measured_snr,
     moderated_variance_scales,
     pixel_chi2,
+    predicted_fluxes_and_variance,
     predicted_spherex_fluxes,
     reduce_to_atoms,
+    reduce_with_priors,
     select_measurable,
 )
 
@@ -242,6 +245,13 @@ def main() -> None:
         help="a2d: predicted S/N with the faint light profiled, and SPHEREx must detect each kept atom",
     )
     ap.add_argument(
+        "--neighbours",
+        choices=["faint", "prior"],
+        default="faint",
+        help="atoms not kept: one faint-light image with a free amplitude per exposure (A2), or each "
+        "marginalised with a Gaussian prior on its flux from the JWST photometry (A3)",
+    )
+    ap.add_argument(
         "--geometry-check",
         action="store_true",
         help="fit a shift and PSF broadening per SPHEREx exposure against the JWST positions (A2d)",
@@ -313,8 +323,35 @@ def main() -> None:
 
     # which atoms SPHEREx measures, from their JWST free fluxes and the SPHEREx noise model
     free = broadband_free_fluxes(bb_eqs, ln_lam, d_ln)
-    pred_tr = predicted_spherex_fluxes(spx_tr_eqs, free, ln_lam, d_ln)
-    pred_ho = predicted_spherex_fluxes(spx_ho_eqs, free, ln_lam, d_ln)
+    prior = a.neighbours == "prior"
+    var_tr = var_ho = None
+    interp: dict[str, Any] = {}
+    if prior:
+        # A3: each neighbour's SPHEREx flux ~ N(pred, var) from the JWST filters that see it; the
+        # interpolation error from leave-one-filter-out cross-validation on JWST (no SPHEREx pixel)
+        interp = interpolation_error_fraction(free)
+        pred_tr, var_tr = predicted_fluxes_and_variance(
+            spx_tr_eqs, free, ln_lam, d_ln, frac=interp["delta"]
+        )
+        pred_ho, var_ho = predicted_fluxes_and_variance(
+            spx_ho_eqs, free, ln_lam, d_ln, frac=interp["delta"]
+        )
+        print(
+            f"[sources] flux priors: interpolation error fraction {interp['delta']:.3g} from "
+            f"{interp['n']} leave-one-filter-out JWST residuals (median z^2 at 0: "
+            f"{_fmt(interp.get('median_z2_at_zero'))}); atoms no filter sees: "
+            f"{int(np.isinf(var_tr).all(1).sum())}",
+            flush=True,
+        )
+    else:
+        pred_tr = predicted_spherex_fluxes(spx_tr_eqs, free, ln_lam, d_ln)
+        pred_ho = predicted_spherex_fluxes(spx_ho_eqs, free, ln_lam, d_ln)
+
+    def _reduce(eq: Any, kept: np.ndarray, pred: np.ndarray, var: Any, e: int) -> Any:
+        if prior:
+            return reduce_with_priors(eq, kept, pred[:, e], var[:, e])
+        return reduce_to_atoms(eq, kept, pred[:, e])
+
     G_tr = [eq.G for eq in spx_tr_eqs]
     excluded = np.zeros(0, dtype=np.int64)
     for it in range(20):
@@ -323,8 +360,10 @@ def main() -> None:
             pred_tr,
             min_snr=a.spx_min_snr,
             device=dev,
-            faint=a.selection == "a2d",
+            faint=a.selection == "a2d" and not prior,
             exclude=excluded,
+            L_list=[eq.L_factor for eq in spx_tr_eqs] if prior else None,
+            prior_var=var_tr,
         )
         keep = sel["keep"]
         print(
@@ -340,7 +379,7 @@ def main() -> None:
         # A2d: SPHEREx itself must detect each kept atom (matched filter with its predicted spectrum, faint
         # light and background profiled, training exposures only, exposure scales as the fit will use them)
         tr_try = [
-            reduce_to_atoms(eq, keep, pred_tr[:, e]) for e, eq in enumerate(spx_tr_eqs)
+            _reduce(eq, keep, pred_tr, var_tr, e) for e, eq in enumerate(spx_tr_eqs)
         ]
         sc_try = {eq.name: 1.0 for eq in tr_try}
         if a.exposure_weights == "moderated":
@@ -363,12 +402,8 @@ def main() -> None:
     else:
         raise SystemExit("the selection did not settle in 20 passes")
 
-    tr_eqs = [
-        reduce_to_atoms(eq, keep, pred_tr[:, e]) for e, eq in enumerate(spx_tr_eqs)
-    ]
-    ho_spx = [
-        reduce_to_atoms(eq, keep, pred_ho[:, e]) for e, eq in enumerate(spx_ho_eqs)
-    ]
+    tr_eqs = [_reduce(eq, keep, pred_tr, var_tr, e) for e, eq in enumerate(spx_tr_eqs)]
+    ho_spx = [_reduce(eq, keep, pred_ho, var_ho, e) for e, eq in enumerate(spx_ho_eqs)]
     ho_bb = [reduce_to_atoms(eq, keep) for eq in merge_broadband_groups(bb_eqs)]
     # pixel scores need the unscaled systems; the fit sees each exposure at its own variance scale
     tr_raw = WhitenedSystem.from_normal_eqs(tr_eqs, d_ln, device=dev)
@@ -533,6 +568,12 @@ def main() -> None:
                 sel["measured_snr"].tolist() if "measured_snr" in sel else None
             ),
             "excluded": excluded.tolist(),
+            "neighbours": a.neighbours,
+            "interpolation_error": {
+                k: v
+                for k, v in interp.items()
+                if k in ("delta", "n", "median_z2_at_zero")
+            },
         },
         "geometry": geometry,
         "train_rows": n_rows,

@@ -72,6 +72,7 @@ def broadband_free_fluxes(
             "flux": f,
             "sigma": sig,
             "ln_lam": float(np.nanmedian(lnl)),
+            "seen": (np.diag(eq.G) > 0) & (sig > 0),
         }
     return out
 
@@ -130,6 +131,8 @@ def select_measurable(
     device: str = "cpu",
     faint: bool = False,
     exclude: np.ndarray | None = None,
+    L_list: list[np.ndarray] | None = None,
+    prior_var: np.ndarray | None = None,
 ) -> dict[str, Any]:
     """Greedy forward selection of the atoms the exposures measure.
 
@@ -144,10 +147,16 @@ def select_measurable(
     `pred`, one free amplitude per exposure), exactly as `reduce_to_atoms(eq, keep, pred[:, e])` does for
     the fit. Without it (A2) an atom on top of many faint ones is credited with S/N it loses in the fit
     (A2c: cluster member 169, predicted S/N 7.3, measured 0.15). `exclude`: atoms never kept (they stay in
-    the faint light)."""
+    the faint light, or among the neighbours).
+
+    `prior_var` (N, E) with each exposure's whitened factor in `L_list` (run A3): the variances marginalise
+    every atom not kept with its flux prior N(pred, prior_var), exactly as `reduce_with_priors` does for
+    the fit (atoms with infinite variance profiled)."""
     N, E = pred.shape
     if len(G_list) != E:
         raise ValueError(f"{len(G_list)} Fisher matrices for {E} exposures")
+    if prior_var is not None and (faint or L_list is None or len(L_list) != E):
+        raise ValueError("prior_var needs L_list for every exposure and excludes faint")
     diag = np.stack([np.diag(G) for G in G_list], 1)  # (N, E)
     iso = np.sqrt(np.sum(pred * pred * diag, 1))
     cand = np.argsort(-iso, kind="stable")
@@ -169,6 +178,31 @@ def select_measurable(
         )
         Gpc = torch.as_tensor(Gp[:, cand], dtype=torch.float64, device=dev)  # (E, C)
         Pc = torch.as_tensor(pred[cand].T, dtype=torch.float64, device=dev)  # (E, C)
+    if prior_var is not None:
+        # per exposure: free (infinite-variance) atoms projected out, A_e = I + L V L^T over every atom with a
+        # prior; a trial set t is free: Sigma_t = A_e - L_t V_t L_t^T, G_t = L_t^T Sigma_t^-1 L_t
+        proj = []
+        for e, L in enumerate(L_list):
+            unc = np.flatnonzero(~np.isfinite(prior_var[:, e]))
+            proj.append(
+                _complement_basis(np.asarray(L)[:, unc], 1e-12).T @ np.asarray(L)
+            )
+        rmax = max(1, max(Lp.shape[0] for Lp in proj))
+        A_np = np.zeros((E, rmax, rmax))
+        Lc_np = np.zeros((E, rmax, cand.size))
+        for e, Lp in enumerate(proj):
+            v = np.where(np.isfinite(prior_var[:, e]), prior_var[:, e], 0.0)
+            k = Lp.shape[0]
+            A_np[e] = np.eye(rmax)
+            A_np[e, :k, :k] += (Lp * v) @ Lp.T
+            Lc_np[e, :k] = Lp[:, cand]
+        A_pr = torch.as_tensor(A_np, dtype=torch.float64, device=dev)
+        Lc_pr = torch.as_tensor(Lc_np, dtype=torch.float64, device=dev)
+        Vc_pr = torch.as_tensor(
+            np.nan_to_num(prior_var[cand].T, posinf=0.0),
+            dtype=torch.float64,
+            device=dev,
+        )  # (E, C)
     kept: list[int] = []
     snr_kept = np.zeros(0)
     for i in range(cand.size):
@@ -188,6 +222,10 @@ def select_measurable(
                 torch.zeros_like(Gt),
             )
             Gt = Gt - upd
+        if prior_var is not None:
+            Lt = Lc_pr[:, :, t]  # (E, r, k)
+            Sig = A_pr - torch.einsum("erk,ek,esk->ers", Lt, Vc_pr[:, t], Lt)
+            Gt = Lt.transpose(1, 2) @ torch.linalg.solve(Sig, Lt)
         var = _marginal_variance(Gt)  # (E, k)
         snr = torch.sqrt((P2[t].T / var).sum(0)).cpu().numpy()
         if np.all(snr >= min_snr):
@@ -290,6 +328,193 @@ def reduce_to_atoms(
         new,
         chi2_free=c0 - float(new.y_target @ new.y_target),
         dof_free=int(eq.dof_free) + rank_old - rank_new - n_nuis,
+    )
+
+
+def _interp_with_variance(
+    xq: np.ndarray, x: np.ndarray, F: np.ndarray, S: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """F (values at the sorted x, sigmas S) interpolated linearly at xq, flat beyond the ends, and the
+    variance of that interpolation from S alone."""
+    if x.size == 1:
+        return np.full(xq.shape, F[0]), np.full(xq.shape, S[0] ** 2)
+    xs = np.where(np.isfinite(xq), xq, x[0])
+    j = np.clip(np.searchsorted(x, xs), 1, x.size - 1)
+    t = np.clip((xs - x[j - 1]) / (x[j] - x[j - 1]), 0.0, 1.0)
+    p = (1.0 - t) * F[j - 1] + t * F[j]
+    v = (1.0 - t) ** 2 * S[j - 1] ** 2 + t**2 * S[j] ** 2
+    return p, v
+
+
+def _filter_table(free: dict[str, dict[str, Any]]):
+    names = sorted(free, key=lambda g: free[g]["ln_lam"])
+    if not names:
+        raise ValueError("no broadband free fluxes")
+    x = np.array([free[g]["ln_lam"] for g in names])
+    F = np.stack([np.clip(free[g]["flux"], 0.0, None) for g in names], 1)
+    S = np.stack([np.asarray(free[g]["sigma"], np.float64) for g in names], 1)
+    seen = np.stack(
+        [np.asarray(free[g].get("seen", free[g]["sigma"] > 0), bool) for g in names], 1
+    )
+    return x, F, S, seen
+
+
+def interpolation_error_fraction(
+    free: dict[str, dict[str, Any]],
+    *,
+    nu: float = 4.0,
+    grid: np.ndarray | None = None,
+) -> dict[str, Any]:
+    """The fractional error `delta` of predicting a flux by linear interpolation in ln(lambda) between two
+    broadband filters, from leave-one-filter-out cross-validation on the reference photometry itself: each
+    atom's flux in every filter with a seen filter on both sides is predicted from those two, and delta
+    maximises the Student-t (`nu` = 4, robust to single-band artefacts) likelihood of the residuals with
+    variance sigma_j^2 + var(prediction) + (delta * prediction)^2. The held-out filter sits two gaps from
+    its neighbours where a SPHEREx wavelength sits within one, so delta is conservative for SPHEREx. Uses
+    no SPHEREx pixel."""
+    x, F, S, seen = _filter_table(free)
+    r_all, m_all, p_all = [], [], []
+    for n in range(F.shape[0]):
+        s = np.flatnonzero(seen[n])
+        for i in range(1, s.size - 1):
+            a, j, b = s[i - 1], s[i], s[i + 1]
+            t = (x[j] - x[a]) / (x[b] - x[a])
+            p = (1.0 - t) * F[n, a] + t * F[n, b]
+            r_all.append(F[n, j] - p)
+            m_all.append(
+                S[n, j] ** 2 + (1.0 - t) ** 2 * S[n, a] ** 2 + t**2 * S[n, b] ** 2
+            )
+            p_all.append(p)
+    r, m, p = map(np.asarray, (r_all, m_all, p_all))
+    if grid is None:
+        grid = np.concatenate([[0.0], np.geomspace(1e-3, 3.0, 120)])
+    if r.size == 0:
+        return {"delta": 0.0, "n": 0, "grid": grid.tolist(), "loglik": []}
+    from scipy.special import gammaln
+
+    ll = []
+    for d in grid:
+        v = m + (d * p) ** 2
+        ok = v > 0
+        z2 = r[ok] ** 2 / v[ok]
+        ll.append(
+            float(
+                np.sum(
+                    gammaln((nu + 1) / 2)
+                    - gammaln(nu / 2)
+                    - 0.5 * np.log(nu * np.pi * v[ok])
+                    - (nu + 1) / 2 * np.log1p(z2 / nu)
+                )
+            )
+        )
+    best = int(np.argmax(ll))
+    return {
+        "delta": float(grid[best]),
+        "n": int(r.size),
+        "median_z2_at_zero": float(np.median(r**2 / np.where(m > 0, m, np.inf))),
+        "grid": grid.tolist(),
+        "loglik": ll,
+    }
+
+
+def predicted_fluxes_and_variance(
+    spx_eqs: list[Any],
+    free: dict[str, dict[str, Any]],
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    *,
+    frac: float = 0.0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """(N, E) each atom's predicted flux in each SPHEREx exposure and its variance: the broadband free
+    fluxes interpolated in ln(lambda) over only the filters that see the atom (a filter whose footprint
+    misses it has no flux for it, not zero flux), flat beyond its end filters, with variance from the
+    filters' sigmas plus (`frac` * prediction)^2 for the interpolation itself
+    (`interpolation_error_fraction`). An atom no filter sees gets 0 with infinite variance (free); an atom
+    without transmission in an exposure gets 0 with variance 0 (it has no column there)."""
+    x, F, S, seen = _filter_table(free)
+    N, E = F.shape[0], len(spx_eqs)
+    xq = np.stack(
+        [mean_ln_lambda(eq.trans_nl, ln_lam, d_ln_lam) for eq in spx_eqs], 1
+    ).reshape(N, E)
+    pred = np.zeros((N, E))
+    var = np.full((N, E), np.inf)
+    for n in range(N):
+        s = np.flatnonzero(seen[n])
+        if s.size == 0:
+            continue
+        p, v = _interp_with_variance(xq[n], x[s], F[n, s], S[n, s])
+        pred[n], var[n] = p, v + (frac * p) ** 2
+    off = ~np.isfinite(xq)
+    pred[off], var[off] = 0.0, 0.0
+    return pred, var
+
+
+def _complement_basis(A: np.ndarray, rel_tol: float) -> np.ndarray:
+    """(r, r - q) orthonormal basis of the orthogonal complement of A's column space (q its rank)."""
+    r = A.shape[0]
+    if A.shape[1] == 0 or r == 0:
+        return np.eye(r)
+    U, sv, _ = np.linalg.svd(A, full_matrices=True)
+    q = (
+        int(np.sum(sv > math.sqrt(rel_tol) * sv.max()))
+        if sv.size and sv.max() > 0
+        else 0
+    )
+    return U[:, q:]
+
+
+def reduce_with_priors(
+    eq: Any,
+    keep: np.ndarray,
+    mean: np.ndarray,
+    var: np.ndarray,
+    rel_tol: float = 1e-12,
+) -> Any:
+    """`eq` for the atoms `keep` alone, every other atom d marginalised with a Gaussian prior on its flux,
+    f_d ~ N(mean_d, var_d) (`predicted_fluxes_and_variance`); var_d = inf: free (profiled); 0: fixed.
+
+    In the exposure's whitened space (||L f - y||^2 + chi2_free), y - L_d mean_d ~ N(L_k f_k, S) with
+    S = I + L_d diag(var_d) L_d^T: with R R^T = S, the kept atoms see y' = R^-1 (y - L_d mean_d) and
+    L_k' = R^-1 L_k, and the free atoms' directions are projected out. This is the exact marginal
+    likelihood of the kept fluxes (up to a constant), between `reduce_to_atoms`'s two limits: every other
+    atom free (var = inf) and the faint light fixed at its prediction (var = 0, no free amplitude). A
+    neighbour can take light only within what its reference photometry allows, so a blended atom's flux
+    no longer follows which neighbours are free (A2c/A2d: member 6 at 0.09x, then 2.6x its JWST flux).
+    chi2_free and dof_free become those of the marginal fit (kept atoms free)."""
+    from scipy.linalg import solve_triangular
+
+    N = eq.G.shape[0]
+    keep = np.asarray(keep, np.int64)
+    drop = np.setdiff1d(np.arange(N), keep)
+    mean = np.asarray(mean, np.float64)
+    var = np.asarray(var, np.float64)
+    if mean.shape != (N,) or var.shape != (N,):
+        raise ValueError(f"mean and var must be ({N},)")
+    if np.any(np.isnan(var[drop])) or np.any(var[drop] < 0):
+        raise ValueError("prior variances must be >= 0 (inf for free)")
+    fin = drop[np.isfinite(var[drop])]
+    if not np.all(np.isfinite(mean[fin])):
+        raise ValueError("prior means must be finite where the variance is")
+    unc = drop[~np.isfinite(var[drop])]
+    L = np.asarray(eq.L_factor, np.float64)
+    y = np.asarray(eq.y_target, np.float64)
+    r = L.shape[0]
+    Ld = L[:, fin]
+    R = np.linalg.cholesky(np.eye(r) + (Ld * var[fin]) @ Ld.T) if r else np.eye(0)
+    yw = solve_triangular(R, y - Ld @ mean[fin], lower=True)
+    Lkw = solve_triangular(R, L[:, keep], lower=True)
+    n_nuis = 0
+    if unc.size:
+        B = _complement_basis(solve_triangular(R, L[:, unc], lower=True), rel_tol)
+        n_nuis = r - B.shape[1]
+        yw, Lkw = B.T @ yw, B.T @ Lkw
+    c0 = float(eq.chi2_free) + float(yw @ yw)
+    keep_t = torch.as_tensor(keep, device=eq.trans_nl.device)
+    new = _whiten(eq, Lkw.T @ Lkw, Lkw.T @ yw, trans_nl=eq.trans_nl[keep_t])
+    return dataclasses.replace(
+        new,
+        chi2_free=c0 - float(new.y_target @ new.y_target),
+        dof_free=int(eq.dof_free) + r - int(new.L_factor.shape[0]) - n_nuis,
     )
 
 

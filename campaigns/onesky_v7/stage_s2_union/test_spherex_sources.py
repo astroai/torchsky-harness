@@ -29,12 +29,15 @@ from spherex_joint_operator import (  # noqa: E402
     predict_exposure_from_spectral_fit,
 )
 from spherex_sources import (  # noqa: E402
+    interpolation_error_fraction,
     mean_ln_lambda,
     measured_snr,
     moderated_variance_scales,
     pixel_chi2,
+    predicted_fluxes_and_variance,
     predicted_spherex_fluxes,
     reduce_to_atoms,
+    reduce_with_priors,
     select_measurable,
 )
 from stage1_solver import ExposureSpec, LinearTangentWCS, SkyAtoms  # noqa: E402
@@ -437,6 +440,169 @@ def test_selection_with_faint_light_matches_the_reduced_equations():
     assert 0 not in s2["keep"]
 
 
+def test_reduce_with_priors_is_the_exact_marginal_likelihood():
+    """Kept fluxes free, other atoms with Gaussian flux priors (finite), free (inf) or fixed (0): the reduced
+    equations give min over the background and the other fluxes of pixel chi2 + prior chi2, and reach
+    `reduce_to_atoms`'s limits."""
+    rng = np.random.default_rng(31)
+    P, N = 40, 7
+    M = rng.normal(size=(P, N))
+    w = rng.uniform(0.5, 2.0, P)
+    y = M @ rng.uniform(1, 3, N) + 2.0 + rng.normal(0, 0.3, P)
+    eq = _eq_from_columns(M, y, w)
+    keep = np.array([1, 4])
+    mean = rng.uniform(0.5, 3.0, N)
+    var = np.array([0.3, 0.0, 2.0, np.inf, 0.0, 0.05, 0.0])  # atom 3 free, atom 6 fixed
+    red = reduce_with_priors(eq, keep, mean, var)
+    drop = np.setdiff1d(np.arange(N), keep)
+    fin = drop[np.isfinite(var[drop]) & (var[drop] > 0)]
+    fixed = drop[var[drop] == 0]
+    unc = drop[~np.isfinite(var[drop])]
+    sw = np.sqrt(w)
+
+    def brute(fk):
+        # unknowns: background, the prior atoms, the free atoms; prior rows (f_d - m_d) / sqrt(v_d)
+        t = y - M[:, keep] @ fk - M[:, fixed] @ mean[fixed]
+        cols = np.hstack([np.ones((P, 1)), M[:, fin], M[:, unc]])
+        A = np.vstack(
+            [
+                cols * sw[:, None],
+                np.hstack(
+                    [
+                        np.zeros((fin.size, 1)),
+                        np.diag(1 / np.sqrt(var[fin])),
+                        np.zeros((fin.size, unc.size)),
+                    ]
+                ),
+            ]
+        )
+        bb = np.concatenate([t * sw, mean[fin] / np.sqrt(var[fin])])
+        a = np.linalg.lstsq(A, bb, rcond=None)[0]
+        return float(np.sum((A @ a - bb) ** 2))
+
+    for _ in range(3):
+        fk = rng.normal(size=keep.size)
+        got = red.chi2_free + float(np.sum((red.L_factor @ fk - red.y_target) ** 2))
+        assert got == pytest.approx(brute(fk), rel=1e-9)
+    assert red.dof_free == P - 1 - keep.size - unc.size
+    # limits: every other atom free; every other atom fixed at its mean
+    free_all = reduce_with_priors(eq, keep, mean, np.full(N, np.inf))
+    ref = reduce_to_atoms(eq, keep)
+    assert np.allclose(free_all.G, ref.G, atol=1e-8 * np.abs(ref.G).max())
+    assert free_all.chi2_free == pytest.approx(ref.chi2_free, rel=1e-8)
+    fixed_all = reduce_with_priors(eq, keep, mean, np.zeros(N))
+    fk = rng.normal(size=keep.size)
+    got = fixed_all.chi2_free + float(
+        np.sum((fixed_all.L_factor @ fk - fixed_all.y_target) ** 2)
+    )
+    want = _min_chi2(y - M[:, keep] @ fk - M[:, drop] @ mean[drop], w, np.ones((P, 1)))
+    assert got == pytest.approx(want, rel=1e-9)
+
+
+def test_selection_with_priors_matches_the_reduced_equations():
+    """With flux priors, the selection's S/N is that of `reduce_with_priors`' equations, and lies between
+    the faint-light and all-free selections' S/N for a blended atom."""
+    rng = np.random.default_rng(12)
+    P, E = 30, 6
+    x = np.arange(P, dtype=np.float64)
+
+    def col(x0, s=1.5):
+        g = np.exp(-0.5 * ((x - x0) / s) ** 2)
+        return g / g.sum()
+
+    pos = [5.0, 15.0, 15.6, 16.4, 24.0, 14.5]
+    M = np.stack([col(c) for c in pos], 1)
+    eqs = [_eq_from_columns(M, rng.normal(size=P), np.full(P, 400.0)) for _ in range(E)]
+    pred = np.tile(np.array([[6.0], [4.0], [1.2], [1.0], [5.0], [0.9]]), (1, E))
+    pred *= rng.uniform(0.8, 1.2, pred.shape)
+    var = (0.3 * pred) ** 2
+    var[5] = np.inf  # one atom no filter sees: free
+    G = [eq.G for eq in eqs]
+    L = [eq.L_factor for eq in eqs]
+    s = select_measurable(G, pred, min_snr=5.0, L_list=L, prior_var=var)
+    keep = s["keep"]
+    red = [
+        reduce_with_priors(eq, keep, pred[:, e], var[:, e]) for e, eq in enumerate(eqs)
+    ]
+    want = np.sqrt(
+        sum(
+            pred[keep, e] ** 2 / np.diag(np.linalg.pinv(r.G)) for e, r in enumerate(red)
+        )
+    )
+    assert np.allclose(s["snr"], want, rtol=1e-8)
+    with pytest.raises(ValueError):
+        select_measurable(G, pred, L_list=L, prior_var=var, faint=True)
+    s2 = select_measurable(
+        G, pred, min_snr=5.0, L_list=L, prior_var=var, exclude=np.array([0])
+    )
+    assert 0 not in s2["keep"]
+
+
+def test_flux_priors_use_only_the_filters_that_see_each_atom():
+    ln_lam, d_ln = make_shared_ln_lambda_grid(
+        lam_min_um=0.5, lam_max_um=8.0, n_grid=801, dtype=torch.float64
+    )
+
+    def narrow(centres):
+        c = torch.as_tensor(np.log(centres), dtype=torch.float64)[:, None]
+        return torch.exp(-0.5 * ((ln_lam[None, :] - c) / 0.01) ** 2)
+
+    lam_f = np.array([1.0, 2.0, 4.0])
+    flux = np.array(
+        [[1.0, 2.0, 4.0], [3.0, 0.0, 5.0], [7.0, 7.0, 7.0]]
+    )  # atom 1 unseen by F1
+    sig = np.array(
+        [[0.1, 0.2, 0.4], [0.3, 0.0, 0.5], [0.0, 0.0, 0.0]]
+    )  # atom 2 seen nowhere
+    free = {
+        f"F{i}": {
+            "flux": flux[:, i],
+            "sigma": sig[:, i],
+            "ln_lam": float(np.log(lam)),
+            "seen": sig[:, i] > 0,
+        }
+        for i, lam in enumerate(lam_f)
+    }
+    cen = np.full(3, np.sqrt(2.0))  # halfway between F0 and F1 in ln(lambda)
+    eq = _eq_from_columns(np.eye(3), np.zeros(3), np.ones(3), trans=narrow(cen))
+    pred, var = predicted_fluxes_and_variance([eq], free, ln_lam, d_ln, frac=0.1)
+    assert pred[0, 0] == pytest.approx(1.5, rel=1e-4)
+    assert var[0, 0] == pytest.approx(0.25 * 0.01 + 0.25 * 0.04 + (0.15) ** 2, rel=1e-3)
+    # atom 1: F1 does not see it, so it is interpolated between F0 (1 um) and F2 (4 um), a quarter of the way
+    assert pred[1, 0] == pytest.approx(3.0 + 0.25 * 2.0, rel=1e-3)
+    assert np.isinf(var[2, 0]) and pred[2, 0] == 0.0
+
+
+def test_interpolation_error_fraction_from_leave_one_filter_out():
+    rng = np.random.default_rng(5)
+    x = np.log(np.array([0.9, 1.5, 2.0, 2.8, 4.4]))
+    N = 400
+    smooth = np.exp(
+        rng.normal(0, 0.5, (N, 1))
+        + rng.normal(0, 0.3, (N, 1)) * (x[None, :] - x.mean())
+    )
+
+    def table(scatter):
+        F = smooth * (1 + scatter * rng.normal(size=smooth.shape))
+        S = 0.01 * smooth
+        F = F + S * rng.normal(size=F.shape)
+        return {
+            f"F{i}": {
+                "flux": F[:, i],
+                "sigma": S[:, i],
+                "ln_lam": float(x[i]),
+                "seen": np.ones(N, bool),
+            }
+            for i in range(x.size)
+        }
+
+    d0 = interpolation_error_fraction(table(0.0))["delta"]
+    d1 = interpolation_error_fraction(table(0.15))
+    assert d0 < 0.03
+    # a filter's residual carries its own scatter and its two neighbours': delta ~ 0.15 sqrt(1 + ~0.5)
+    assert 0.15 < d1["delta"] < 0.3 and d1["n"] == 3 * N
+
+
 def test_measured_snr_is_the_predicted_snr_on_noise_free_data_and_zero_without_the_source():
     rng = np.random.default_rng(13)
     P, N, E = 40, 3, 8
@@ -534,13 +700,16 @@ def test_whitened_system_takes_explicit_exposure_scales():
         WhitenedSystem.from_normal_eqs(eqs, d_ln, var_scale=want, discrepancy=True)
 
 
-@pytest.mark.parametrize("a2b", [False, True], ids=["a2", "a2b"])
-def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch, a2b):
+@pytest.mark.parametrize("mode", ["a2", "a2b", "a3"])
+def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch, mode):
     """The A2 runner's main() on synthetic inputs (loaders stubbed, Stage One from a cache): the faint atoms
     are not fitted, every arm is scored, and the scoreboard carries the interval scores. A2b's options on a
     training set with one corrupt exposure (a hot pixel, as in A2): its moderated scale puts it out of the
-    fit, tau stays on the grid, and the fitted redshifts lie inside their own intervals."""
+    fit, tau stays on the grid, and the fitted redshifts lie inside their own intervals. A3: the same with
+    every neighbour marginalised with its JWST flux prior."""
     import json
+
+    a2b = mode in ("a2b", "a3")
 
     import run_stage_s2_spherex_sources as runner
     from audit_headers_s2 import SMACS_DEC0_DEG, SMACS_RA0_DEG
@@ -628,7 +797,8 @@ def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch, a2b):
             ]
             if a2b
             else []
-        ),
+        )
+        + (["--neighbours", "prior"] if mode == "a3" else []),
     )
     runner.main()
     res = json.loads(out.read_text())
@@ -660,6 +830,10 @@ def test_a2_runner_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch, a2b):
         return
     # A2d: SPHEREx detects the four bright atoms; the geometry needs no shift
     assert res["selection"]["mode"] == "a2d" and res["selection"]["excluded"] == []
+    assert res["selection"]["neighbours"] == ("prior" if mode == "a3" else "faint")
+    if mode == "a3":
+        # one truth made JWST and SPHEREx, so linear interpolation in ln(lambda) is nearly exact
+        assert 0.0 <= res["selection"]["interpolation_error"]["delta"] < 0.3
     assert min(res["selection"]["measured_snr"]) > 20
     gs = res["geometry"]["summary"]["all"]
     assert gs["n"] == 21 and np.hypot(*gs["mean_shift_arcsec"]) < 0.5
