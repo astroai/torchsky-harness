@@ -674,6 +674,61 @@ def test_geometry_check_finds_a_shift_and_a_broader_psf(shift, sigma):
         assert sm["dchi2_scaled_sum"] > 3 * 18 + 10 * math.sqrt(6 * 18)
 
 
+def test_geometry_summary_is_robust_to_exposures_with_underestimated_errors():
+    """A2d's per-detector numbers were inverse-variance means that two exposures with tiny quoted errors
+    carried. The medians and the random-effects means must stay near the bulk; the inverse-variance mean
+    is kept for reference and follows the outliers."""
+    from spherex_geometry import _random_effects, summarise_geometry
+
+    rng = np.random.default_rng(17)
+    n, a = 60, 6.2
+    rows = []
+    for i in range(n):
+        dx, dy = rng.normal(0.02, 0.1, 2)
+        rows.append(
+            {
+                "detector": "D6",
+                "pix_arcsec": a,
+                "dx_pix": float(dx),
+                "dy_pix": float(dy),
+                "sx_pix": 0.1,
+                "sy_pix": 0.1,
+                "cxy_pix2": 0.0,
+                "eps_pix2": float(rng.normal(-0.02, 0.05)),
+                "s_eps_pix2": 0.05,
+                "dchi2_scaled": 3.0,
+            }
+        )
+    for r, (dx, eps) in zip(rows[:2], [(0.25, 0.4), (0.2, 1.5)]):
+        r.update(dx_pix=dx, eps_pix2=eps, sx_pix=0.005, s_eps_pix2=0.003)
+    sm = summarise_geometry(rows)["D6"]
+    a2 = a**2
+    assert sm["n"] == n
+    # the inverse-variance mean follows the two outliers ...
+    assert sm["mean_eps_arcsec2"] > 0.3 * a2 and sm["mean_shift_arcsec"][0] > 0.15 * a
+    # ... the median and the random-effects mean do not
+    assert (
+        abs(sm["median_eps_arcsec2"] + 0.02 * a2)
+        < 3 * sm["median_eps_err_arcsec2"] + 0.01 * a2
+    )
+    assert (
+        abs(sm["median_shift_arcsec"][0] - 0.02 * a)
+        < 4 * sm["median_shift_err_arcsec"][0]
+    )
+    assert sm["re_eps_tau2"] > 0 and sm["re_eps_arcsec2"] < 0.1 * a2
+    # random effects: with homogeneous estimates tau^2 = 0 and it is the inverse-variance mean
+    v = rng.normal(1.0, 0.1, 200)
+    s = np.full(200, 0.1)
+    m, sig, tau2 = _random_effects(v, s)
+    assert (
+        tau2 < 0.002
+        and abs(m - v.mean()) < 0.03
+        and abs(sig - 0.1 / math.sqrt(200)) < 1e-3
+    )
+    m, sig, tau2 = _random_effects(rng.normal(1.0, 1.0, 400), np.full(400, 0.1))
+    assert abs(math.sqrt(tau2) - 1.0) < 0.15 and abs(m - 1.0) < 0.2
+
+
 def test_whitened_system_takes_explicit_exposure_scales():
     rng = np.random.default_rng(9)
     P, N = 30, 3

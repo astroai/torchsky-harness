@@ -454,12 +454,13 @@ def main() -> None:
             if not sm.get("n"):
                 continue
             print(
-                f"[geometry] {det}: n {sm['n']}, mean shift {_fmt(sm['mean_shift_arcsec'][0], '+.3f')}, "
-                f"{_fmt(sm['mean_shift_arcsec'][1], '+.3f')} +- {_fmt(sm['mean_shift_sigma_arcsec'][0], '.3f')} "
-                f"arcsec; median |shift| {_fmt(sm['median_abs_shift_arcsec'], '.2f')} arcsec; chi2 of shifts "
-                f"about 0 {_fmt(sm['chi2_shift_zero'], '.4g')}, about the mean {_fmt(sm['chi2_shift_mean'], '.4g')} "
-                f"(dof {sm['dof_shift']}); PSF broadening {_fmt(sm['mean_eps_arcsec2'], '+.3g')} +- "
-                f"{_fmt(sm['mean_eps_sigma_arcsec2'], '.2g')} arcsec^2; chi2 gained {_fmt(sm['dchi2_scaled_sum'], '.4g')} "
+                f"[geometry] {det}: n {sm['n']}, median shift {_fmt(sm['median_shift_arcsec'][0], '+.2f')} +- "
+                f"{_fmt(sm['median_shift_err_arcsec'][0], '.2f')}, {_fmt(sm['median_shift_arcsec'][1], '+.2f')} +- "
+                f"{_fmt(sm['median_shift_err_arcsec'][1], '.2f')} arcsec (random effects {_fmt(sm['re_shift_arcsec'][0], '+.2f')}, "
+                f"{_fmt(sm['re_shift_arcsec'][1], '+.2f')}; scatter {_fmt(sm['re_shift_tau_arcsec'][0], '.2f')}, "
+                f"{_fmt(sm['re_shift_tau_arcsec'][1], '.2f')}); PSF broadening median {_fmt(sm['median_eps_arcsec2'], '+.2f')} +- "
+                f"{_fmt(sm['median_eps_err_arcsec2'], '.2f')} arcsec^2 (random effects {_fmt(sm['re_eps_arcsec2'], '+.2f')} +- "
+                f"{_fmt(sm['re_eps_sigma_arcsec2'], '.2f')}); chi2 gained {_fmt(sm['dchi2_scaled_sum'], '.4g')} "
                 f"(expected {sm['dchi2_expected']:.0f})",
                 flush=True,
             )

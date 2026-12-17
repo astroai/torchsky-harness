@@ -715,19 +715,56 @@ which is also why every arm over-predicts JWST at 0.9-2 um. The anchored arm fit
 (z_spec 0.391; frozen 0.640, learned 0.648) and 163 at 0.396 (0.384), but its anchors are the other members
 at the same redshift, so this is not yet evidence for learned shapes.
 
-Geometry, per detector (variance-weighted means over 475 exposures, detector frame): D1 shift (+0.81,
+Geometry, per detector (variance-weighted means over 475 exposures, detector frame; WITHDRAWN 17 Dec, see
+the correction below: both headline numbers are weight artefacts): D1 shift (+0.81,
 +1.23)" +- 0.06; D6 PSF broader than the model by +14.6 +- 0.4 arcsec^2 per axis (D1-D5 within ~0.5,
 D4/D5 slightly negative); per-exposure shifts scatter far beyond their errors everywhere (median |shift|
 1.4"; chi2 12,544 on 950 dof), partly the blending above; freeing shift and broadening gains chi2 2,047
 against 1,425 expected, a small part of the training excess.
 
 Conclusion: the 32" SMACS box (11 measurable sources in ~25 SPHEREx pixels, four spec-z at one redshift)
-cannot separate learned from frozen spectra. Scouting job 1 (`run_track_a_scout1.sh`, CPU, awaits seb's
-typed go): `zensus_field_counts.py` counts the published zensus spec-z (release 20261129: 2.07 billion
-rows, ~250 million spec-z; `wspec >= 0.9` good) around SMACS, the SPHEREx deep fields (NEP, SEP), the Euclid
+cannot separate learned from frozen spectra. Scouting job 1 (`run_track_a_scout1.sh`, CPU): `zensus_field_counts.py`
+counts the zensus spec-z (release 20261019, which seb chose on 16 Dec over 20261129; `wspec >= 0.9` good) around SMACS, the SPHEREx deep fields (NEP, SEP), the Euclid
 deep fields, COSMOS and XMM-LSS, by class and redshift, with the SPHEREx L2 images at each centre (IRSA
 TAP metadata); `spherex_psf_audit.py` reports the PSF the loader takes for every SMACS SPHEREx exposure
 (QR2 cube, QR3 table or the 6.2" Gaussian fallback; size per detector and L2 version), to see whether the D6
 mismatch is ours. Next model changes, for any field: per-detector PSF and offset, and every neighbour
 marginalised with a Gaussian prior on its flux from the reference photometry (replacing the hard
 kept / faint-light split), with predictions interpolated over the filters that cover each atom only.
+
+Correction (17 Dec): the A2d geometry numbers were inverse-variance means that two D6 exposures carried
+(2025W28_2A_0107_2D6, eps +1.53 +- 0.021 px^2, and 2026W29_2A_0415_1D6, +0.12 +- 0.018: 55 % of the D6
+weight). Their quoted errors are far too small for ~20-pixel fits gaining dchi2 4-6. Robust per-detector
+medians: every shift within 0.4" (D1 +0.22 / +0.24 +- 0.2", D3 +0.41 +- 0.08 / +0.17"; MAD scatter
+0.6-2.2"), D6 broadening -1.5 arcsec^2 (v20-v25 PSFs) and -0.25 +- 1.4 (v27). So SPHEREx positions and PSFs
+agree with the JWST scene; no per-detector PSF or offset is needed. `summarise_geometry` now reports
+medians with MAD errors and DerSimonian-Laird random-effects means, and the `[geometry]` lines print those.
+
+Scouting job 1 (ghcox7mw, 17 Dec 07:24-07:37 UTC, rc 0; out `onesky/v7/track_a_scout1`). Good galaxy spec-z
+(`wspec >= 0.9`, `prob_str < 0.5`) within 1 deg, and SPHEREx L2 images covering each centre:
+
+| field | galaxies, r < 1 deg | SPHEREx L2 images | notes |
+|---|---|---|---|
+| NEP deep | 12,905 (90,745 within 5 deg) | 32,236 | DESI DR1 10,351, HETDEX 1,040, MMT NEP; z 5-95 % 0.09-1.55, median 0.69 |
+| Euclid EDF-North | 12,861 | 32,161 | the same patch as NEP |
+| SEP deep | 577 | 7,528 | mostly z ~ 0 |
+| COSMOS | 89,203 | 287 | |
+| XMM-LSS | 47,935 | 377 | |
+| Euclid EDF-Fornax | 29,241 | 334 | |
+| Euclid EDF-South | 221 | 426 | |
+| SMACS 0723 | 365 | 608 | |
+
+PSF audit: the QR3 v27 ePSF tables are broader than the QR2 v20-v25 cubes in every detector (second moment
+per axis D6 18.7 vs ~12.6 arcsec^2, D1 13.9 vs ~9.8), but the fitted broadening is not positive for either
+format (medians -1.5 and -0.25 arcsec^2), so the version mix explains nothing.
+
+Next field: NEP deep (= EDF-North), with ~50x the SMACS SPHEREx depth and ~13,000 spec-z over z 0.1-1.5,
+held out by cross-fitting. It needs SPHEREx cutouts fetched from IRSA to CANFAR and a reference catalogue
+for positions and flux priors in place of the JWST Stage One (candidates: Euclid Q1 EDF-N with unWISE, or
+Legacy Surveys DR10 with unWISE), so a catalogue-seeded scene.
+
+Neighbour priors (code, commit 9feda78e; no launcher yet): `--neighbours prior` replaces the kept /
+faint-light split. Each atom not kept is marginalised exactly with a Gaussian prior on its SPHEREx flux,
+interpolated over only the filters that see it, with an interpolation-error fraction delta fitted by
+leave-one-filter-out cross-validation (Student-t, nu = 4); atoms no filter sees are profiled out
+(`reduce_with_priors`). The greedy selection uses the same marginal.

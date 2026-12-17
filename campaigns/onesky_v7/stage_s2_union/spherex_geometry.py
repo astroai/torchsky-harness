@@ -196,9 +196,39 @@ def geometry_check(
     return {"exposures": rows, "summary": summarise_geometry(rows)}
 
 
+def _random_effects(v: np.ndarray, s: np.ndarray) -> tuple[float, float, float]:
+    """DerSimonian-Laird random-effects mean of estimates v with standard errors s: (mean, its sigma, tau^2,
+    the between-exposure variance). With tau^2 = 0 it is the inverse-variance mean."""
+    ok = np.isfinite(v) & (s > 0)
+    v, s = v[ok], s[ok]
+    if v.size == 0:
+        return float("nan"), float("nan"), float("nan")
+    w = 1.0 / s**2
+    m = float(np.sum(w * v) / w.sum())
+    q = float(np.sum(w * (v - m) ** 2))
+    c = float(w.sum() - np.sum(w**2) / w.sum())
+    tau2 = max(0.0, (q - (v.size - 1)) / c) if c > 0 else 0.0
+    ws = 1.0 / (s**2 + tau2)
+    return float(np.sum(ws * v) / ws.sum()), float(1.0 / math.sqrt(ws.sum())), tau2
+
+
+def _median_and_error(v: np.ndarray) -> tuple[float, float]:
+    """Median and its large-sample standard error from the MAD (1.2533 * 1.4826 MAD / sqrt(n))."""
+    v = v[np.isfinite(v)]
+    if v.size == 0:
+        return float("nan"), float("nan")
+    med = float(np.median(v))
+    return med, float(1.2533 * 1.4826 * np.median(np.abs(v - med)) / math.sqrt(v.size))
+
+
 def summarise_geometry(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """Variance-weighted mean shift [arcsec] and PSF broadening [arcsec^2], overall and per detector; the
-    chi2 of the shifts about zero and about the mean; the summed scaled chi2 gained and its expectation."""
+    """Shift [arcsec, detector frame] and PSF broadening [arcsec^2], overall and per detector: medians with
+    MAD errors and DerSimonian-Laird random-effects means (the estimates to quote), the inverse-variance
+    means, the chi2 of the shifts about zero and about the mean, and the summed scaled chi2 gained and its
+    expectation. A2d quoted the inverse-variance means, which one or two exposures with underestimated
+    errors can carry: two D6 exposures held 55 % of the weight and made A2d's +14.6 arcsec^2 broadening,
+    where the median of the v20-v25 exposures is -1.5; the D1 offset (+0.8, +1.2)" has median
+    (+0.2, +0.2) +- 0.2."""
 
     def block(rs):
         ok = [
@@ -232,7 +262,24 @@ def summarise_geometry(rows: list[dict[str, Any]]) -> dict[str, Any]:
         ea = np.array([r["eps_pix2"] for r in ok]) * a**2
         es = np.array([r["s_eps_pix2"] for r in ok]) * a**2
         we = np.where(es > 0, 1.0 / es**2, 0.0)
+        sd = np.sqrt(np.stack([cov[:, 0, 0], cov[:, 1, 1]], 1))
+        med = [_median_and_error(s[:, i]) for i in range(2)]
+        re_s = [_random_effects(s[:, i], sd[:, i]) for i in range(2)]
+        med_e = _median_and_error(ea)
+        re_e = _random_effects(ea, es)
         return {
+            "median_shift_arcsec": [m[0] for m in med],
+            "median_shift_err_arcsec": [m[1] for m in med],
+            "re_shift_arcsec": [r[0] for r in re_s],
+            "re_shift_sigma_arcsec": [r[1] for r in re_s],
+            "re_shift_tau_arcsec": [
+                math.sqrt(r[2]) if math.isfinite(r[2]) else None for r in re_s
+            ],
+            "median_eps_arcsec2": med_e[0],
+            "median_eps_err_arcsec2": med_e[1],
+            "re_eps_arcsec2": re_e[0],
+            "re_eps_sigma_arcsec2": re_e[1],
+            "re_eps_tau2": re_e[2],
             "n": len(ok),
             "mean_shift_arcsec": mean.tolist(),
             "mean_shift_sigma_arcsec": np.sqrt(np.diag(mcov)).tolist(),
