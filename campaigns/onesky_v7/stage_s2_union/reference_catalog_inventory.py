@@ -4,8 +4,8 @@ NEP deep field; ROADMAP_AND_HANDOFF.md 5.15).
 At SMACS the scene (positions, shapes, flux priors) came from JWST. A wide field needs a reference catalogue
 instead, deeper than SPHEREx, with photometry that brackets 0.75-5 um. This reports, read only:
 
-1. HATS catalogues under `--hats-roots`: every folder with a HATS `properties` file of an object catalogue
-   (margin caches and indexes skipped), with its total rows, its columns, and the rows inside a disc of
+1. HATS catalogues under `--hats-roots`: every folder with a HATS `hats.properties` (or older `properties`) file
+   of an object catalogue, and the primary table of every HATS collection (margin caches and indexes skipped), with its total rows, its columns, and the rows inside a disc of
    `--radius` degrees around the field (only the partitions touching the disc are read, ra/dec columns only).
 2. `--list-roots`: the names one or two levels down (`<root>:<depth>`, default 2) under other roots (survey
    projects whose layout is not known yet), with a time limit per folder.
@@ -48,16 +48,24 @@ def read_properties(path: str) -> dict[str, str]:
     return out
 
 
+PROPERTY_FILES = (
+    "hats.properties",
+    "properties",
+)  # current hats, then hats-import <= 0.5
+
+
 def find_hats_catalogs(
-    root: str, max_depth: int = 3, budget_s: float = 300.0
+    root: str, max_depth: int = 4, budget_s: float = 300.0
 ) -> list[dict[str, Any]]:
-    """Object catalogues under root: folders holding a `properties` file (dataproduct_type object or unset)
-    and a `dataset/` folder. Margin and index catalogues are skipped."""
+    """Object catalogues under root: folders holding a `dataset/` folder and a `hats.properties` (current hats)
+    or `properties` (hats-import <= 0.5) file with dataproduct_type object or unset. A HATS collection
+    (`collection.properties`) yields its primary table (`hats_primary_table_url`) only, with the collection's
+    path; margin and index catalogues are skipped. Unreadable folders are kept as `error` entries."""
     found: list[dict[str, Any]] = []
     t0 = time.perf_counter()
-    stack = [(root, 0)]
+    stack = [(root, 0, None)]
     while stack:
-        d, depth = stack.pop()
+        d, depth, collection = stack.pop()
         if time.perf_counter() - t0 > budget_s:
             found.append({"path": d, "error": "time budget exhausted"})
             break
@@ -67,11 +75,25 @@ def find_hats_catalogs(
             found.append({"path": d, "error": str(exc)[:200]})
             continue
         names = {e.name for e in entries}
-        if "properties" in names and "dataset" in names:
-            props = read_properties(os.path.join(d, "properties"))
+        if "collection.properties" in names:
+            cprops = read_properties(os.path.join(d, "collection.properties"))
+            primary = cprops.get("hats_primary_table_url", "").strip().strip("/")
+            if not primary:
+                found.append(
+                    {"path": d, "error": "collection without hats_primary_table_url"}
+                )
+            else:
+                stack.append((os.path.join(d, primary), depth + 1, d))
+            continue
+        pfile = next((n for n in PROPERTY_FILES if n in names), None)
+        if pfile and "dataset" in names:
+            props = read_properties(os.path.join(d, pfile))
             kind = props.get("dataproduct_type", "object").lower()
             if kind in ("object", "catalog", ""):
-                found.append({"path": d, "properties": props})
+                rec: dict[str, Any] = {"path": d, "properties": props}
+                if collection:
+                    rec["collection"] = collection
+                found.append(rec)
             continue
         if depth >= max_depth:
             continue
@@ -81,7 +103,7 @@ def find_hats_catalogs(
                 and e.name not in SKIP_DIRS
                 and not e.name.startswith("Norder=")
             ):
-                stack.append((e.path, depth + 1))
+                stack.append((e.path, depth + 1, None))
     return found
 
 
@@ -96,8 +118,14 @@ def _first_partition_file(catalog: str) -> str | None:
 
 
 def catalog_columns(catalog: str) -> list[str]:
+    """Every column: the schema in `dataset/_common_metadata` when present, else the first partition's."""
     import polars as pl
 
+    common = os.path.join(catalog, "dataset", "_common_metadata")
+    if os.path.exists(common):
+        import pyarrow.parquet as pq
+
+        return list(pq.read_schema(common).names)
     f = _first_partition_file(catalog)
     return list(pl.read_parquet_schema(f).keys()) if f else []
 
@@ -144,6 +172,8 @@ def inventory_hats(
             continue
         for c in find_hats_catalogs(root):
             rec: dict[str, Any] = {"path": c["path"]}
+            if c.get("collection"):
+                rec["collection"] = c["collection"]
             if "error" in c:
                 rec["error"] = c["error"]
                 out.append(rec)
@@ -158,7 +188,7 @@ def inventory_hats(
             t0 = time.perf_counter()
             try:
                 cols = catalog_columns(c["path"])
-                rec["n_columns"], rec["columns"] = len(cols), cols[:400]
+                rec["n_columns"], rec["columns"] = len(cols), cols
                 ra_c, dec_c = radec_names(cols, props)
                 rec["ra_dec_columns"] = [ra_c, dec_c]
                 if ra_c and dec_c:

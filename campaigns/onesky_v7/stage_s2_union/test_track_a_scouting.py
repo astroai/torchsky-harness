@@ -625,6 +625,66 @@ def test_reference_inventory_hats_sweeps_and_irsa(tmp_path):
     assert d["hats"][0]["n_disc"] == int((ang_sep_deg(ra, dec, ra0, dec0) <= 0.5).sum())
 
 
+def test_hats_finder_reads_current_property_files_and_collections(tmp_path):
+    """Current hats writes `hats.properties`, and a collection points at its primary table: the scout-2
+    inventory, which looked for `properties` alone three levels down, missed euclid/dr1/* (17 Dec)."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    import reference_catalog_inventory as r
+
+    rng = np.random.default_rng(8)
+    ra0, dec0, n = 270.0, 66.5607, 800
+    ra = ra0 + rng.uniform(-0.2, 0.2, n) / math.cos(math.radians(dec0))
+    dec = dec0 + rng.uniform(-0.2, 0.2, n)
+    root = tmp_path / "hats"
+    coll = root / "euclid" / "dr1" / "mer_deep"
+    prim = coll / "mer_deep_cat"
+    _write_hats(prim, 5, ra, dec, {"FLUX_H_TEMPLFIT": rng.uniform(0, 1, n)})
+    (prim / "hats.properties").write_text(
+        "#HATS catalog\ndataproduct_type=object\nhats_nrows=800\nhats_col_ra=ra\nhats_col_dec=dec\n"
+    )
+    # the full schema lives in _common_metadata (more columns than any one partition shows here)
+    pq.write_metadata(
+        pa.schema(
+            [
+                ("ra", pa.float64()),
+                ("dec", pa.float64()),
+                ("FLUX_H_TEMPLFIT", pa.float64()),
+            ]
+            + [(f"EXTRA_{i}", pa.float32()) for i in range(450)]
+        ),
+        prim / "dataset" / "_common_metadata",
+    )
+    marg = coll / "mer_deep_cat_10arcs"
+    _write_hats(marg, 5, ra[:5], dec[:5], {})
+    (marg / "hats.properties").write_text("dataproduct_type=margin\n")
+    (coll / "collection.properties").write_text(
+        "#HATS Collection\nobs_collection=mer_deep\nhats_primary_table_url=mer_deep_cat\n"
+        "all_margins=mer_deep_cat_10arcs\n"
+    )
+    broken = root / "unions" / "gaap" / "gaap"
+    broken.mkdir(parents=True)
+    (broken.parent / "collection.properties").write_text("obs_collection=gaap\n")
+    legacy = root / "q1"
+    _write_hats(legacy, 5, ra, dec, {})
+    (legacy / "properties").write_text("dataproduct_type=object\nhats_nrows=800\n")
+
+    found = r.find_hats_catalogs(str(root))
+    ok = {c["path"]: c for c in found if "error" not in c}
+    assert set(ok) == {str(prim), str(legacy)}
+    assert ok[str(prim)]["collection"] == str(coll)
+    assert [c["path"] for c in found if "error" in c] == [str(broken.parent)]
+    # four levels down is the default reach; three would miss the collection's table
+    assert str(prim) not in {
+        c["path"] for c in r.find_hats_catalogs(str(root), max_depth=2)
+    }
+    got = {g["path"]: g for g in r.inventory_hats([str(root)], ra0, dec0, 0.1)}
+    want = int((ang_sep_deg(ra, dec, ra0, dec0) <= 0.1).sum())
+    assert got[str(prim)]["n_disc"] == want > 10
+    assert got[str(prim)]["n_columns"] == 453 and len(got[str(prim)]["columns"]) == 453
+    assert got[str(prim)]["collection"] == str(coll)
+
+
 def test_newest_version_per_exposure_and_the_ibe_fallback(tmp_path):
     import spherex_field_inventory as m
 
