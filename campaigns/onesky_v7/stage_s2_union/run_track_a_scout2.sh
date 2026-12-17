@@ -8,10 +8,11 @@
 # What (seb, 17 Dec: whole frames, not cutouts; "2TB is nothing"; catalogues are on /arc/projects/hats):
 # (1) reference_catalog_inventory.py (minutes): the HATS catalogues on arc (Gaia, Legacy Surveys, Euclid,
 # UNIONS, CatWISE ...) with their columns and rows near the centre, read only.
-# (2) spherex_field_inventory.py --full: every L2 file holding the centre (IRSA TAP metadata, saved as CSV),
+# (2) spherex_field_inventory.py --full: every L2 file holding the centre (IRSA TAP: obscore for the
+# releases, spherex.artifact x spherex.plane for the file URLs and sizes, since obscore gives datalinks),
 # the distinct exposures (newest version), counts at 0.5-2 deg offsets, two whole frames checked with the
-# track A loader, then every distinct exposure as a whole frame (~3.5 deg across) into data/nep/spherex_l2
-# with a manifest: a spread subset of 600 over detectors and time first, then the rest round-robin;
+# track A loader, then every distinct exposure as a whole frame (~3.5 deg across, ~66 MB) into
+# data/nep/spherex_l2, from IRSA's public S3 copy (nasa-irsa-spherex; IBE as fallback), with a manifest: a spread subset of 600 over detectors and time first, then the rest round-robin;
 # refused above MAX_GB (from IRSA's size metadata); files already there are kept, so a rerun resumes.
 # Writes frames under data/nep (never under /arc/projects/hats) and JSON/CSV/log under
 # onesky/v7/track_a_scout2. Scripts: onesky/scripts/v7/track_a_scout2 (stage_s2_learned_scripts.sh).
@@ -21,7 +22,7 @@ ROOT=/arc/projects/astroai/torchsky
 SCRIPTS=$ROOT/onesky/scripts/v7/track_a_scout2
 OUT=$ROOT/onesky/v7/track_a_scout2
 DATA=$ROOT/data/nep/spherex_l2
-MAX_GB=${MAX_GB:-3000}
+MAX_GB=${MAX_GB:-2500}  # IRSA metadata, 17 Dec: 32,236 files at the centre x ~66 MB = 2.13 TB
 RA=270.0
 DEC=66.5607
 mkdir -p "$OUT" /scratch/job
@@ -47,7 +48,7 @@ echo "=== reference catalogues $(date -u +%FT%TZ) ==="
   --out "$OUT/reference_catalog_inventory.json") || RC=1
 echo "=== spherex inventory $(date -u +%FT%TZ) ==="
 (cd /scratch/job && "$PY" -u spherex_field_inventory.py --name NEP_deep --ra $RA --dec $DEC --offsets 0.5,1,2 \
-  --full --check 2 --pilot all --first 600 --max-gb "$MAX_GB" --workers 10 --data-dir "$DATA" \
+  --full --mirror s3 --check 2 --pilot all --first 600 --max-gb "$MAX_GB" --workers 10 --data-dir "$DATA" \
   --scratch /scratch/job/frame_check --out "$OUT/spherex_field_inventory.json") || RC=1
 du -sh "$DATA" 2>/dev/null
 echo "rc=$RC end=$(date -u +%FT%TZ)"

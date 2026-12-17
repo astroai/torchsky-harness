@@ -75,7 +75,9 @@ def tap_query(
     url = (
         TAP
         + "?"
-        + urllib.parse.urlencode({"QUERY": query, "LANG": "ADQL", "FORMAT": "csv"})
+        + urllib.parse.urlencode(
+            {"QUERY": query, "LANG": "ADQL", "FORMAT": "csv", "MAXREC": "5000000"}
+        )
     )
     text = fetch(url, timeout).decode("utf-8", "replace")
     if text.lstrip().startswith("<"):
@@ -153,13 +155,40 @@ def newest_per_exposure(rows: list[dict[str, str]]) -> list[dict[str, str]]:
 def artifact_rows(
     ra: float, dec: float, fetch: Fetch = http_get
 ) -> list[dict[str, str]]:
-    """The same images from `spherex.artifact` x `spherex.plane` (IRSA's cutout tutorial), with IBE URLs."""
+    """The FITS files from `spherex.artifact` x `spherex.plane` (as in IRSA's cutout tutorial): direct IBE
+    URLs, with the file size in bytes when the artifact table has `content_length`. (`spherex.obscore`
+    gives datalink documents, not files.)"""
+    acols = {
+        r["column_name"].lower()
+        for r in tap_query(
+            "SELECT column_name FROM TAP_SCHEMA.columns WHERE table_name = 'spherex.artifact'",
+            fetch,
+        )
+    }
+    size = ", a.content_length AS content_length" if "content_length" in acols else ""
     q = (
         "SELECT 'https://irsa.ipac.caltech.edu/' || a.uri AS access_url, p.energy_bandpassname, "
-        "p.time_bounds_lower AS t_min, p.planeid AS obs_id FROM spherex.artifact a JOIN spherex.plane p "
-        f"ON a.planeid = p.planeid WHERE 1 = CONTAINS(POINT('ICRS', {ra:.6f}, {dec:.6f}), p.poly)"
+        f"p.time_bounds_lower AS t_min, p.planeid AS obs_id{size} FROM spherex.artifact a "
+        "JOIN spherex.plane p ON a.planeid = p.planeid WHERE 1 = CONTAINS(POINT('ICRS', "
+        f"{ra:.6f}, {dec:.6f}), p.poly)"
     )
-    return tap_query(q, fetch)
+    return [
+        r
+        for r in tap_query(q, fetch)
+        if r["access_url"].split("?")[0].endswith(".fits")
+    ]
+
+
+S3_BASE = "https://nasa-irsa-spherex.s3.us-east-1.amazonaws.com/"
+
+
+def mirror_urls(url: str, mirror: str) -> list[str]:
+    """Where to fetch an IBE file from, in order: IRSA's public S3 copy (same key below
+    `/ibe/data/spherex/`) then IBE, or IBE alone. Cutout URLs (with a query) go to IBE only."""
+    key = url.split("/ibe/data/spherex/", 1)[1] if "/ibe/data/spherex/" in url else None
+    if mirror == "s3" and key and "?" not in url:
+        return [S3_BASE + key, url]
+    return [url]
 
 
 def is_level2(row: dict[str, str]) -> bool:
@@ -179,11 +208,17 @@ def local_name(access_url: str, size_arcmin: float) -> str:
 
 
 def estsize_bytes(rows: list[dict[str, str]]) -> float | None:
-    """Summed ObsCore `access_estsize` (kbyte) of the rows; None unless every row has one."""
-    v = [_float(r.get("access_estsize")) for r in rows]
+    """Summed file size in bytes: `content_length` (bytes, from the artifact table) or ObsCore
+    `access_estsize` (kbyte); None unless every row has one."""
+    v = []
+    for r in rows:
+        b = _float(r.get("content_length"))
+        if not (math.isfinite(b) and b > 0):
+            b = _float(r.get("access_estsize")) * 1024.0
+        v.append(b)
     if not v or not all(math.isfinite(x) and x > 0 for x in v):
         return None
-    return float(sum(v)) * 1024.0
+    return float(sum(v))
 
 
 def as_fits_bytes(data: bytes) -> bytes:
@@ -197,18 +232,25 @@ def as_fits_bytes(data: bytes) -> bytes:
 
 
 def fetch_to(
-    url: str, path: str, fetch: Fetch = http_get, tries: int = 4
+    url: str | list[str], path: str, fetch: Fetch = http_get, tries: int = 4
 ) -> dict[str, Any]:
-    """Download to path (atomic rename) with retries; returns bytes and sha256."""
+    """Download to path (atomic rename) with retries, trying each URL of a list in turn; returns bytes,
+    sha256 and the URL that answered."""
+    urls = [url] if isinstance(url, str) else list(url)
     err = None
     for i in range(tries):
+        u = urls[i % len(urls)]
         try:
-            data = as_fits_bytes(fetch(url, 300.0))
+            data = as_fits_bytes(fetch(u, 300.0))
             tmp = path + ".part"
             with open(tmp, "wb") as f:
                 f.write(data)
             os.replace(tmp, path)
-            return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+            return {
+                "bytes": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "source": u,
+            }
         except Exception as exc:  # noqa: BLE001 (retried, then reported)
             err = f"{type(exc).__name__}: {exc}"[:300]
             time.sleep(2.0**i)
@@ -434,6 +476,12 @@ def main(
     )
     ap.add_argument("--max-gb", type=float, default=25.0)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument(
+        "--mirror",
+        choices=["s3", "irsa"],
+        default="s3",
+        help="whole frames from IRSA's public S3 copy first (IBE as fallback), or IBE only",
+    )
     ap.add_argument("--data-dir", default="")
     ap.add_argument("--scratch", default="/scratch/job/cutout_check")
     ap.add_argument("--zensus", default="")
@@ -452,12 +500,13 @@ def main(
         "full_frames": a.full,
     }
 
-    def url_of(r: dict[str, str]) -> str:
-        return (
+    def url_of(r: dict[str, str]) -> list[str]:
+        u = (
             r["access_url"]
             if a.full
             else cutout_url(r["access_url"], a.ra, a.dec, a.size)
         )
+        return mirror_urls(u, a.mirror)
 
     def name_of(r: dict[str, str]) -> str:
         if a.full:
@@ -473,17 +522,32 @@ def main(
     out["obscore_columns"] = cols_all
     rows_all = images_at(a.ra, a.dec, cols, fetch)
     rows = [r for r in rows_all if is_level2(r)]
-    n_ibe = sum("/ibe/data/" in r.get("access_url", "") for r in rows)
-    out["metadata_source"] = "spherex.obscore"
-    if rows and n_ibe == 0 and not a.full:
-        # IRSA's cutout service works on /ibe/data/ URLs only
-        rows = rows_all = artifact_rows(a.ra, a.dec, fetch)
-        cols = ["access_url", "energy_bandpassname", "t_min", "obs_id"]
-        out["metadata_source"] = (
-            "spherex.artifact x spherex.plane (obscore URLs are not IBE)"
-        )
+    n_count = count_at(a.ra, a.dec, fetch)
+    out["n_count_query"] = n_count
+    if len(rows_all) < n_count:
+        # a truncated listing would silently drop exposures
+        out["truncated"] = f"listed {len(rows_all)} of {n_count} rows"
+        print(f"[spherex] WARNING {out['truncated']}", flush=True)
+        rc = 1
     out["images_at_centre"] = summarise_rows(rows)
     out["images_at_centre"]["n_all_levels"] = len(rows_all)
+    out["images_at_centre"]["per_collection"] = dict(
+        Counter(r.get("obs_collection", "") for r in rows)
+    )
+    n_direct = sum(
+        "/ibe/data/" in r.get("access_url", "")
+        and r["access_url"].split("?")[0].endswith(".fits")
+        for r in rows
+    )
+    out["metadata_source"] = "spherex.obscore"
+    if rows and n_direct < len(rows):
+        # obscore's access_url is a datalink document; the files (and the cutout service) are on IBE
+        rows = artifact_rows(a.ra, a.dec, fetch)
+        cols = list(rows[0].keys()) if rows else ["access_url"]
+        out["metadata_source"] = (
+            "spherex.artifact x spherex.plane (obscore gives datalinks)"
+        )
+        out["files_at_centre"] = summarise_rows(rows)
     newest = newest_per_exposure(rows)
     out["exposures_at_centre"] = summarise_rows(newest)
     est_all = estsize_bytes(newest)
@@ -548,10 +612,11 @@ def main(
     if a.check > 0 and newest:
         os.makedirs(a.scratch, exist_ok=True)
         for r in spread_selection(newest, a.check):
-            url = url_of(r)
+            urls = url_of(r)
+            url = urls[-1]
             path = os.path.join(a.scratch, name_of(r))
             try:
-                got = fetch_to(url, path, fetch)
+                got = fetch_to(urls, path, fetch)
                 c = check_cutout(path, a.ra, a.dec, loader)
                 c.update(got, url=url, bandpass=r.get("energy_bandpassname"))
             except Exception as exc:  # noqa: BLE001
@@ -594,6 +659,7 @@ def main(
                 "t_min",
                 "bytes",
                 "sha256",
+                "source",
                 "status",
             ]
             done: dict[str, dict[str, str]] = {}
@@ -612,7 +678,8 @@ def main(
                 wr.writeheader()
 
             def one(r: dict[str, str]) -> dict[str, Any]:
-                url = url_of(r)
+                urls = url_of(r)
+                url = urls[-1]
                 name = name_of(r)
                 path = os.path.join(a.data_dir, name)
                 rec = {
@@ -631,7 +698,7 @@ def main(
                     )
                     return rec
                 try:
-                    rec.update(fetch_to(url, path, fetch), status="ok")
+                    rec.update(fetch_to(urls, path, fetch), status="ok")
                 except Exception as exc:  # noqa: BLE001
                     rec.update(status=f"error: {exc}"[:300])
                 with lock:

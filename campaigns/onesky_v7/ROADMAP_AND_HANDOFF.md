@@ -769,14 +769,19 @@ interpolated over only the filters that see it, with an interpolation-error frac
 leave-one-filter-out cross-validation (Student-t, nu = 4); atoms no filter sees are profiled out
 (`reduce_with_priors`). The greedy selection uses the same marginal.
 
-Scouting job 2 (`run_track_a_scout2.sh`, CPU, awaits seb's typed go and his choice of field): what a fit at
-NEP needs. `spherex_field_inventory.py` lists every Level-2 file holding the centre (IRSA TAP; falls back to
-`spherex.artifact` x `spherex.plane` when obscore's URLs are not IBE URLs, the only ones IRSA's cutout
-service takes), keeps the newest version per exposure (QR3 and DR1 reprocessings supersede QR2), counts files
-at 0.5-2 deg offsets, checks three 10' cutouts with the track A loader, then fetches a pilot of 600 10'
-cutouts of distinct exposures spread over detectors and time (refused above 25 GB) to
-`data/nep/spherex_l2_cutout10arcmin` with a manifest, and counts the zensus spec-z inside the cutout.
-`reference_catalog_inventory.py` lists the HATS catalogues on arc with their rows near the centre, the
-folder names of candidate survey projects (UNIONS, Euclid), IRSA's Euclid and WISE tables with their rows
-near the centre, and the Legacy Surveys sweep files covering it. Both read only; IRSA is unreachable from
-the cloud container, so the URL logic is tested against a fake IRSA.
+Scouting job 2 (`run_track_a_scout2.sh`, CPU, awaits seb's typed go). seb (17 Dec): whole frames, not
+cutouts ("2TB is nothing"); the reference catalogues are on `/arc/projects/hats` (~37 HATS catalogues:
+Gaia, Legacy Surveys, Euclid, UNIONS, CatWISE, PS1, HSC, 2MASS, AllWISE ...; no SPHEREx). IRSA metadata
+(17 Dec, from seb's Mac): a whole Level-2 frame is ~66 MB (66,087,360 bytes); 32,236 files hold the NEP
+centre (DR1 deep 20,854, QR3 deep 10,647, DR1 439, QR3 296), 2.13 TB; the whole archive to 30 Nov 2026 is
+1.78 M files, ~117 TB (DR1 62 + 15 deep, QR3 32 + 8 deep; the releases cover separate dates), growing
+~6 TB a month. `spherex.obscore`'s `access_url` is a datalink document and `access_estsize` is empty, so the
+file URLs and sizes come from `spherex.artifact` x `spherex.plane`; IRSA also serves the files from the
+public S3 bucket `nasa-irsa-spherex` (us-east-1, same key below `/ibe/data/spherex/`). The job first lists
+the HATS catalogues on arc with their columns and rows near NEP (`reference_catalog_inventory.py`), then
+(`spherex_field_inventory.py --full`) checks two whole frames with the track A loader and fetches every
+distinct NEP exposure to `data/nep/spherex_l2` from S3 (IBE as fallback): a subset of 600 spread over
+detectors and time first, then the rest round-robin, refused above 2.5 TB, resumable, with a manifest.
+The fit itself will need windows of whole frames with the PSF zone of each window (the loader now takes
+the zone at the cutout centre), and a scene seeded from the HATS catalogues (Gaia stars for per-frame
+calibration; galaxies with positions, shapes and flux priors).

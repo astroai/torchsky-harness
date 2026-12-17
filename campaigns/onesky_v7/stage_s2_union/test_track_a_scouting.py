@@ -247,6 +247,9 @@ class _FakeIrsa:
         extra: dict[str, str] | None = None,
     ):
         self.rows, self.fits, self.extra, self.urls = rows, fits, extra or {}, []
+        self.missing = (
+            0  # rows the count query has beyond the listing (a truncated listing)
+        )
 
     def __call__(self, url: str, timeout: float) -> bytes:
         import csv
@@ -271,25 +274,42 @@ class _FakeIrsa:
                     )
                     + "\n"
                 ).encode()
+            if "TAP_SCHEMA.columns" in q and "spherex.artifact" in q:
+                return b"column_name\nuri\nplaneid\ncontent_length\n"
             if "spherex.artifact" in q:
                 buf = io.StringIO()
                 w = csv.DictWriter(
                     buf,
-                    fieldnames=["access_url", "energy_bandpassname", "t_min", "obs_id"],
+                    fieldnames=[
+                        "access_url",
+                        "energy_bandpassname",
+                        "t_min",
+                        "obs_id",
+                        "content_length",
+                    ],
                     extrasaction="ignore",
                 )
                 w.writeheader()
-                w.writerows(
-                    {
-                        **r,
-                        "access_url": r["access_url"].replace(
-                            "s3.example/", "irsa.example/ibe/data/"
-                        ),
-                    }
-                    for r in self.rows
+                for r in self.rows:
+                    u = r["access_url"]
+                    if "datalink" in u:
+                        u = "https://irsa.example/ibe/data/spherex/" + u.split("ID=")[1]
+                    w.writerow(
+                        {
+                            **r,
+                            "access_url": u.replace(
+                                "s3.example/", "irsa.example/ibe/data/spherex/"
+                            ),
+                            "content_length": "66087360",
+                        }
+                    )
+                buf.write(
+                    "https://irsa.example/ibe/data/spherex/x/preview.png,SPHEREx-D1,61000,p,10\n"
                 )
                 return buf.getvalue().encode()
             if "COUNT(*)" in q and "spherex.obscore" in q:
+                if "270.000000, 66.560700" in q:
+                    return f"n\n{len(self.rows) + self.missing}\n".encode()
                 return b"n\n1234\n"
             if "spherex.obscore" in q:
                 cols = [
@@ -721,11 +741,11 @@ def test_whole_frames_with_a_metadata_budget_and_resume(tmp_path):
         0.86016, rel=1e-4
     )
     # an interrupted fetch: two files failed; the rerun fetches only those and keeps the manifest
-    calls = {"n": 0}
+    hosts = []
 
     def flaky(url, timeout):
-        if "irsa.example" in url and "TAP" not in url:
-            calls["n"] += 1
+        if "TAP" not in url:
+            hosts.append(url.split("/")[2])
             if url.endswith(
                 ("0003_1D1_spx_l2b-v25-2026-1.fits", "0004_1D6_spx_l2b-v27-2026-1.fits")
             ):
@@ -740,6 +760,12 @@ def test_whole_frames_with_a_metadata_budget_and_resume(tmp_path):
         assert m.main(base + ["--max-gb", "5"], fetch=flaky) == 1
         d = json.loads(out.read_text())
         assert d["pilot"]["status"] == {"ok": 10, "error": 2}
+        # whole frames come from the S3 copy; a failing file is retried there and on IBE
+        assert (
+            hosts.count("nasa-irsa-spherex.s3.us-east-1.amazonaws.com")
+            == 1 + 10 + 2 * 2
+        )
+        assert hosts.count("irsa.example") == 2 * 2
         assert m.main(base + ["--max-gb", "5"], fetch=fetch) == 0
         d = json.loads(out.read_text())
         assert d["pilot"]["status"] == {"present": 10, "ok": 2}
@@ -747,6 +773,89 @@ def test_whole_frames_with_a_metadata_budget_and_resume(tmp_path):
         m.time.sleep = orig_sleep
     man = (data / "manifest.csv").read_text().splitlines()
     assert man[0].startswith("file,url") and len(man) == 1 + 10 + 2 + 2
+    assert all("/ibe/data/" in ln.split(",")[1] for ln in man[1:])
+    assert sum("amazonaws.com" in ln for ln in man) == 12
     assert sorted(f for f in os.listdir(data) if f.endswith(".fits")) == sorted(
         os.path.basename(r["access_url"]) for r in rows
     )
+
+
+def test_datalinks_resolve_to_files_with_sizes(tmp_path):
+    import spherex_field_inventory as m
+
+    rows = _rows({"D1": 3, "D4": 3})
+    for r in rows:
+        key = r["access_url"].split("/ibe/data/spherex/")[1]
+        r["access_url"] = "https://irsa.example/datalink/links/spherex?ID=" + key
+        r["obs_collection"] = "spherex_dr1_deep"
+    fake = _FakeIrsa(rows, _fits_bytes(tmp_path))
+    cols = [
+        "obs_id",
+        "obs_collection",
+        "access_url",
+        "energy_bandpassname",
+        "t_min",
+        "s_region",
+        "calib_level",
+    ]
+
+    def fetch(url, timeout):
+        if "SELECT+TOP+1" in url or "SELECT%20TOP%201" in url:
+            return (",".join(cols) + "\n").encode()
+        return fake(url, timeout)
+
+    out = tmp_path / "inv.json"
+    args = [
+        "--out",
+        str(out),
+        "--full",
+        "--check",
+        "1",
+        "--scratch",
+        str(tmp_path / "s"),
+        "--offsets",
+        "",
+        "--no-loader",
+        "--mirror",
+        "irsa",
+    ]
+    assert m.main(args, fetch=fetch) == 0
+    d = json.loads(out.read_text())
+    assert d["metadata_source"].startswith("spherex.artifact")
+    assert d["images_at_centre"]["per_collection"] == {"spherex_dr1_deep": 6}
+    # the preview PNG artifact is dropped; sizes come from content_length
+    assert d["files_at_centre"]["n"] == 6
+    assert d["exposures_at_centre"]["estimated_gb_full_frames"] == pytest.approx(
+        6 * 66087360 / 1e9
+    )
+    assert d["checks"][0]["url"].startswith("https://irsa.example/ibe/data/spherex/")
+    assert d["checks"][0]["source"] == d["checks"][0]["url"]
+    assert m.mirror_urls(
+        "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/a.fits", "s3"
+    ) == [
+        "https://nasa-irsa-spherex.s3.us-east-1.amazonaws.com/dr1/level2/a.fits",
+        "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/a.fits",
+    ]
+    assert (
+        len(
+            m.mirror_urls(
+                "https://irsa.ipac.caltech.edu/ibe/data/spherex/a.fits?center=1,2&size=10arcmin",
+                "s3",
+            )
+        )
+        == 1
+    )
+
+
+def test_a_truncated_listing_fails_the_job(tmp_path):
+    import spherex_field_inventory as m
+
+    fake = _FakeIrsa(_rows({"D1": 4}), _fits_bytes(tmp_path))
+    fake.missing = 3
+    out = tmp_path / "inv.json"
+    args = ["--out", str(out), "--check", "0", "--offsets", "", "--no-loader"]
+    assert m.main(args, fetch=fake) == 1
+    d = json.loads(out.read_text())
+    assert d["truncated"] == "listed 4 of 7 rows" and d["n_count_query"] == 7
+    tap = [u for u in fake.urls if "TAP/sync" in u and "TOP+1" not in u]
+    assert tap and all("MAXREC=5000000" in u for u in tap)
