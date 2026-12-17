@@ -513,6 +513,12 @@ def main(
             return os.path.basename(urllib.parse.urlparse(r["access_url"]).path)
         return local_name(r["access_url"], a.size)
 
+    def save(o: dict[str, Any]) -> None:
+        tmp = a.out + ".part"
+        with open(tmp, "w") as f:
+            json.dump(o, f, indent=1, default=str)
+        os.replace(tmp, a.out)
+
     rc = 0
     t0 = time.perf_counter()
     cols_all = obscore_columns(fetch)
@@ -567,6 +573,7 @@ def main(
         wr.writeheader()
         wr.writerows(rows)
     out["images_csv"] = meta_csv
+    save(out)
 
     offs = {}
     for r_off in [float(x) for x in a.offsets.split(",") if x.strip()]:
@@ -623,8 +630,13 @@ def main(
                 c = {"url": url, "error": f"{type(exc).__name__}: {exc}"[:400]}
                 rc = 1
             checks.append(c)
-            print(f"[check] {json.dumps(c)[:600]}", flush=True)
+            short = {k: v for k, v in c.items() if k not in ("hdus", "url", "source")}
+            short["hdus"] = [
+                f"{h['extname'] or h['i']}{h['naxis']}" for h in c.get("hdus", [])
+            ]
+            print(f"[check] {json.dumps(short, default=str)}", flush=True)
     out["checks"] = checks
+    save(out)  # the checks survive a job stopped during the long fetch
 
     sizes = [c["bytes"] for c in checks if "bytes" in c]
     n_pilot = len(newest) if a.pilot.strip().lower() == "all" else int(a.pilot)
@@ -735,8 +747,7 @@ def main(
         out["pilot"] = pilot
         print(f"[pilot] {json.dumps(pilot)}", flush=True)
 
-    with open(a.out, "w") as f:
-        json.dump(out, f, indent=1, default=str)
+    save(out)
     print(
         f"[spherex] wrote {a.out} and {meta_csv} in {time.perf_counter() - t0:.0f}s",
         flush=True,
