@@ -768,3 +768,15 @@ faint-light split. Each atom not kept is marginalised exactly with a Gaussian pr
 interpolated over only the filters that see it, with an interpolation-error fraction delta fitted by
 leave-one-filter-out cross-validation (Student-t, nu = 4); atoms no filter sees are profiled out
 (`reduce_with_priors`). The greedy selection uses the same marginal.
+
+Scouting job 2 (`run_track_a_scout2.sh`, CPU, awaits seb's typed go and his choice of field): what a fit at
+NEP needs. `spherex_field_inventory.py` lists every Level-2 file holding the centre (IRSA TAP; falls back to
+`spherex.artifact` x `spherex.plane` when obscore's URLs are not IBE URLs, the only ones IRSA's cutout
+service takes), keeps the newest version per exposure (QR3 and DR1 reprocessings supersede QR2), counts files
+at 0.5-2 deg offsets, checks three 10' cutouts with the track A loader, then fetches a pilot of 600 10'
+cutouts of distinct exposures spread over detectors and time (refused above 25 GB) to
+`data/nep/spherex_l2_cutout10arcmin` with a manifest, and counts the zensus spec-z inside the cutout.
+`reference_catalog_inventory.py` lists the HATS catalogues on arc with their rows near the centre, the
+folder names of candidate survey projects (UNIONS, Euclid), IRSA's Euclid and WISE tables with their rows
+near the centre, and the Legacy Surveys sweep files covering it. Both read only; IRSA is unreachable from
+the cloud container, so the URL logic is tested against a fake IRSA.
