@@ -14,6 +14,9 @@
 # track A loader, then every distinct exposure as a whole frame (~3.5 deg across, ~66 MB) into
 # data/nep/spherex_l2, from IRSA's public S3 copy (nasa-irsa-spherex; IBE as fallback), with a manifest: a spread subset of 600 over detectors and time first, then the rest round-robin;
 # refused above MAX_GB (from IRSA's size metadata); files already there are kept, so a rerun resumes.
+# Resubmitted 17 Dec (seb's go on the card): CANFAR ended the first job at ~20:35Z after 12,410 frames; the
+# rerun keeps those (manifest rows with status ok) and fetches the rest. The inventory now also finds HATS
+# collections and hats.properties catalogues (Euclid DR1 deep), which the first run missed.
 # Writes frames under data/nep (never under /arc/projects/hats) and JSON/CSV/log under
 # onesky/v7/track_a_scout2. Scripts: onesky/scripts/v7/track_a_scout2 (stage_s2_learned_scripts.sh).
 set -uo pipefail
@@ -37,7 +40,7 @@ export PIP_CACHE_DIR=/scratch/pip-cache TMPDIR=/scratch/tmp PYTHONUNBUFFERED=1 P
 mkdir -p "$PIP_CACHE_DIR" "$TMPDIR"
 python3 -m venv /scratch/venvScout2
 /scratch/venvScout2/bin/pip install -q "torch==2.14.0" --index-url https://download.pytorch.org/whl/cpu
-/scratch/venvScout2/bin/pip install -q "numpy>=2.0" scipy polars "torchfits>=1.3.3" "torchsky>=0.6.0"
+/scratch/venvScout2/bin/pip install -q "numpy>=2.0" scipy polars pyarrow "torchfits>=1.3.3" "torchsky>=0.6.0"
 PY=/scratch/venvScout2/bin/python
 "$PY" -c "import torch, torchfits, torchsky, polars; print('versions:', torch.__version__, torchfits.__version__, torchsky.__version__, polars.__version__)"
 

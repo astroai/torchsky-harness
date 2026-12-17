@@ -123,9 +123,12 @@ def catalog_columns(catalog: str) -> list[str]:
 
     common = os.path.join(catalog, "dataset", "_common_metadata")
     if os.path.exists(common):
-        import pyarrow.parquet as pq
+        try:
+            import pyarrow.parquet as pq
 
-        return list(pq.read_schema(common).names)
+            return list(pq.read_schema(common).names)
+        except ImportError:
+            return list(pl.read_parquet_schema(common).keys())
     f = _first_partition_file(catalog)
     return list(pl.read_parquet_schema(f).keys()) if f else []
 
