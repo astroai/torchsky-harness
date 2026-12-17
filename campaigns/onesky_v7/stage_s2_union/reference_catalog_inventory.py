@@ -331,8 +331,11 @@ def main(argv: list[str] | None = None, fetch: Fetch = http_get) -> int:
         out["listings"].update(list_tree(r, depth=int(depth or 2)))
         print(f"[list] {r}: {json.dumps(out['listings'].get(r))[:400]}", flush=True)
     irsa: dict[str, Any] = {}
+    patterns = [p for p in a.irsa_like.split(",") if p]
     try:
-        tabs = irsa_tables([p for p in a.irsa_like.split(",") if p], fetch)
+        if not patterns:
+            raise LookupError("not asked (--irsa-like empty)")
+        tabs = irsa_tables(patterns, fetch)
         irsa["tables"] = tabs
         counts = []
         for t in tabs[:20]:
@@ -353,6 +356,8 @@ def main(argv: list[str] | None = None, fetch: Fetch = http_get) -> int:
                 flush=True,
             )
         irsa["counts"] = counts
+    except LookupError as exc:
+        irsa["skipped"] = str(exc)
     except Exception as exc:  # noqa: BLE001
         irsa["error"] = f"{type(exc).__name__}: {exc}"[:300]
     out["irsa"] = irsa

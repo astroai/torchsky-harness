@@ -305,7 +305,7 @@ class _FakeIrsa:
                 if k in q:
                     return v.encode()
             return b'<?xml version="1.0"?><VOTABLE><INFO name="QUERY_STATUS" value="ERROR">bad table</INFO></VOTABLE>'
-        if "center=" in url:
+        if "center=" in url or url.endswith(".fits"):
             return gzip.compress(self.fits) if "D2" in url else self.fits
         return self.extra.get(url, "").encode()
 
@@ -646,3 +646,107 @@ def test_newest_version_per_exposure_and_the_ibe_fallback(tmp_path):
         and d["exposures_at_centre"]["n"] == 8
     )
     assert all("/ibe/data/" in c["url"] for c in d["checks"]) and len(d["checks"]) == 2
+
+
+def test_fetch_order_puts_a_spread_subset_first_then_round_robin():
+    from spherex_field_inventory import fetch_order, spread_selection
+
+    rows = _rows({"D1": 50, "D2": 20, "D6": 30})
+    order = fetch_order(rows, len(rows), 12)
+    assert len(order) == 100 and len({r["obs_id"] for r in order}) == 100
+    head = order[:12]
+    assert {r["obs_id"] for r in head} == {
+        r["obs_id"] for r in spread_selection(spread_selection(rows, 100), 12)
+    }
+    # after the head, the detectors alternate while each still has files
+    tail_bands = [r["energy_bandpassname"][-2:] for r in order[12:]]
+    assert tail_bands[:6] == ["D1", "D2", "D6", "D1", "D2", "D6"]
+    assert fetch_order(rows, 10, 0) == spread_selection(rows, 10)[:0] + fetch_order(
+        rows, 10, 0
+    )
+    assert len(fetch_order(rows, 10, 50)) == 10
+
+
+def test_whole_frames_with_a_metadata_budget_and_resume(tmp_path):
+    import spherex_field_inventory as m
+
+    rows = _rows({"D1": 6, "D6": 6})
+    for r in rows:
+        r["access_estsize"] = "70000"  # kbyte
+    fake = _FakeIrsa(rows, _fits_bytes(tmp_path))
+    real = fake.__call__
+    cols = [
+        "obs_id",
+        "access_url",
+        "access_estsize",
+        "energy_bandpassname",
+        "t_min",
+        "s_region",
+        "calib_level",
+    ]
+
+    def fetch(url, timeout):
+        if "SELECT+TOP+1" in url or "SELECT%20TOP%201" in url:
+            return (",".join(cols) + "\n").encode()
+        return real(url, timeout)
+
+    out, data = tmp_path / "inv.json", tmp_path / "full"
+    base = [
+        "--out",
+        str(out),
+        "--full",
+        "--check",
+        "1",
+        "--scratch",
+        str(tmp_path / "s"),
+        "--offsets",
+        "",
+        "--no-loader",
+        "--data-dir",
+        str(data),
+        "--pilot",
+        "all",
+        "--first",
+        "4",
+    ]
+    # 12 frames x 70000 kB = 0.86 GB: over a 0.5 GB budget, refused before any fetch
+    assert m.main(base + ["--max-gb", "0.5"], fetch=fetch) == 0
+    d = json.loads(out.read_text())
+    assert d["full_frames"] and d["pilot"][
+        "estimated_gb_from_metadata"
+    ] == pytest.approx(12 * 70000 * 1024 / 1e9)
+    assert "exceeds" in d["pilot"]["skipped"] and not data.exists()
+    assert all("center=" not in c["url"] for c in d["checks"])
+    assert d["exposures_at_centre"]["estimated_gb_full_frames"] == pytest.approx(
+        0.86016, rel=1e-4
+    )
+    # an interrupted fetch: two files failed; the rerun fetches only those and keeps the manifest
+    calls = {"n": 0}
+
+    def flaky(url, timeout):
+        if "irsa.example" in url and "TAP" not in url:
+            calls["n"] += 1
+            if url.endswith(
+                ("0003_1D1_spx_l2b-v25-2026-1.fits", "0004_1D6_spx_l2b-v27-2026-1.fits")
+            ):
+                raise TimeoutError("read timed out")
+        return fetch(url, timeout)
+
+    import time as _t
+
+    orig_sleep = _t.sleep
+    m.time.sleep = lambda s: None
+    try:
+        assert m.main(base + ["--max-gb", "5"], fetch=flaky) == 1
+        d = json.loads(out.read_text())
+        assert d["pilot"]["status"] == {"ok": 10, "error": 2}
+        assert m.main(base + ["--max-gb", "5"], fetch=fetch) == 0
+        d = json.loads(out.read_text())
+        assert d["pilot"]["status"] == {"present": 10, "ok": 2}
+    finally:
+        m.time.sleep = orig_sleep
+    man = (data / "manifest.csv").read_text().splitlines()
+    assert man[0].startswith("file,url") and len(man) == 1 + 10 + 2 + 2
+    assert sorted(f for f in os.listdir(data) if f.endswith(".fits")) == sorted(
+        os.path.basename(r["access_url"]) for r in rows
+    )

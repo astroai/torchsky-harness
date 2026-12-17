@@ -7,12 +7,15 @@ the NEP deep field; ROADMAP_AND_HANDOFF.md 5.15).
    image counts at offsets of `--offsets` degrees, to see how the depth falls off. When obscore's URLs are not
    IBE URLs (the only ones the cutout service takes), the images come from `spherex.artifact` x
    `spherex.plane` as in IRSA's cutout tutorial.
-2. Format check: `--check` cutouts of `--size` arcmin around the centre from IRSA's cutout service
+2. Format check: `--check` whole Level-2 frames (`--full`, about 3.5 deg across, so one frame holds the
+   field's spec-z disc) or cutouts of `--size` arcmin around the centre from IRSA's cutout service
    (`<access_url>?center=<ra>,<dec>&size=<size>arcmin`), to scratch: bytes, HDU names and shapes, and
    whether `space_loaders.load_spherex_exposure` reads them (PSF format, wavelength range, shape).
-3. Pilot (`--pilot N`): N cutouts of distinct exposures (newest version), spread evenly over the detectors
-   and over time, to `--data-dir`, with the URL, sha256 and size of each in `manifest.csv`. It is refused
-   when N times the mean size of the checked cutouts exceeds `--max-gb`.
+3. Fetch (`--pilot N` or `all`): N files of distinct exposures (newest version), spread evenly over the
+   detectors and over time, to `--data-dir`; a spread subset of `--first` comes first and the rest follow
+   round-robin over detectors, and files already there are kept, so an interrupted job resumes. Each file's
+   URL, sha256 and size go to `manifest.csv` as it lands. It is refused when their size (ObsCore `access_estsize` for whole frames, else N times the mean checked size) exceeds
+   `--max-gb`.
 4. With `--zensus`, the zensus spec-z inside the cutout square (all, good, good galaxies).
 
 Runs on CANFAR; the images stay there. Writes one JSON, the metadata CSV, and the pilot files.
@@ -30,6 +33,7 @@ import json
 import math
 import os
 import re
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -174,6 +178,14 @@ def local_name(access_url: str, size_arcmin: float) -> str:
     return f"{stem}_cutout{size_arcmin:g}arcmin.fits"
 
 
+def estsize_bytes(rows: list[dict[str, str]]) -> float | None:
+    """Summed ObsCore `access_estsize` (kbyte) of the rows; None unless every row has one."""
+    v = [_float(r.get("access_estsize")) for r in rows]
+    if not v or not all(math.isfinite(x) and x > 0 for x in v):
+        return None
+    return float(sum(v)) * 1024.0
+
+
 def as_fits_bytes(data: bytes) -> bytes:
     """Gunzip if gzipped; refuse anything that is not a FITS file."""
     if data[:2] == b"\x1f\x8b":
@@ -242,6 +254,25 @@ def _float(v: Any) -> float:
         return float(v)
     except (TypeError, ValueError):
         return float("nan")
+
+
+def fetch_order(rows: list[dict[str, str]], n: int, first: int) -> list[dict[str, str]]:
+    """The n rows to fetch (spread over bandpasses and time), ordered so that a spread subset of `first`
+    comes first and the rest follow round-robin over bandpasses: an interrupted fetch leaves a usable set."""
+    sel = spread_selection(rows, n)
+    head = spread_selection(sel, min(first, len(sel))) if first > 0 else []
+    ids = {id(r) for r in head}
+    groups: dict[str, list[dict[str, str]]] = defaultdict(list)
+    for r in sorted(sel, key=lambda r: (_float(r.get("t_min")), r.get("obs_id", ""))):
+        if id(r) not in ids:
+            groups[r.get("energy_bandpassname", "")].append(r)
+    tail = []
+    queues = [groups[g] for g in sorted(groups)]
+    while any(queues):
+        for q in queues:
+            if q:
+                tail.append(q.pop(0))
+    return head + tail
 
 
 def summarise_rows(rows: list[dict[str, str]]) -> dict[str, Any]:
@@ -384,8 +415,23 @@ def main(
     ap.add_argument("--dec", type=float, default=66.5607)
     ap.add_argument("--offsets", default="0.5,1.0,2.0")
     ap.add_argument("--size", type=float, default=10.0, help="cutout side, arcmin")
+    ap.add_argument(
+        "--full", action="store_true", help="whole Level-2 frames, not cutouts"
+    )
+    ap.add_argument(
+        "--zensus-box",
+        type=float,
+        default=None,
+        help="side of the square for the zensus count, arcmin (default: the cutout size; none with --full)",
+    )
     ap.add_argument("--check", type=int, default=3)
-    ap.add_argument("--pilot", type=int, default=0)
+    ap.add_argument("--pilot", default="0", help="number of files, or 'all'")
+    ap.add_argument(
+        "--first",
+        type=int,
+        default=600,
+        help="fetch a subset of this many, spread over detectors and time, before the rest",
+    )
     ap.add_argument("--max-gb", type=float, default=25.0)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--data-dir", default="")
@@ -402,8 +448,22 @@ def main(
         "field": a.name,
         "ra": a.ra,
         "dec": a.dec,
-        "size_arcmin": a.size,
+        "size_arcmin": None if a.full else a.size,
+        "full_frames": a.full,
     }
+
+    def url_of(r: dict[str, str]) -> str:
+        return (
+            r["access_url"]
+            if a.full
+            else cutout_url(r["access_url"], a.ra, a.dec, a.size)
+        )
+
+    def name_of(r: dict[str, str]) -> str:
+        if a.full:
+            return os.path.basename(urllib.parse.urlparse(r["access_url"]).path)
+        return local_name(r["access_url"], a.size)
+
     rc = 0
     t0 = time.perf_counter()
     cols_all = obscore_columns(fetch)
@@ -415,7 +475,7 @@ def main(
     rows = [r for r in rows_all if is_level2(r)]
     n_ibe = sum("/ibe/data/" in r.get("access_url", "") for r in rows)
     out["metadata_source"] = "spherex.obscore"
-    if rows and n_ibe == 0:
+    if rows and n_ibe == 0 and not a.full:
         # IRSA's cutout service works on /ibe/data/ URLs only
         rows = rows_all = artifact_rows(a.ra, a.dec, fetch)
         cols = ["access_url", "energy_bandpassname", "t_min", "obs_id"]
@@ -426,6 +486,10 @@ def main(
     out["images_at_centre"]["n_all_levels"] = len(rows_all)
     newest = newest_per_exposure(rows)
     out["exposures_at_centre"] = summarise_rows(newest)
+    est_all = estsize_bytes(newest)
+    out["exposures_at_centre"]["estimated_gb_full_frames"] = (
+        est_all / 1e9 if est_all else None
+    )
     print(
         f"[spherex] {a.name}: {len(rows)} Level-2 images hold the centre ({len(rows_all)} rows), "
         f"{len(newest)} distinct exposures; "
@@ -468,14 +532,14 @@ def main(
         flush=True,
     )
 
-    if a.zensus:
+    zbox = a.zensus_box if a.zensus_box is not None else (0.0 if a.full else a.size)
+    if a.zensus and zbox > 0:
         try:
             out["zensus_in_box"] = zensus_in_box(
-                a.zensus, a.ra, a.dec, a.size, a.wspec_min
+                a.zensus, a.ra, a.dec, zbox, a.wspec_min
             )
-            print(
-                f"[zensus] in the {a.size:g}' box: {out['zensus_in_box']}", flush=True
-            )
+            out["zensus_in_box"]["side_arcmin"] = zbox
+            print(f"[zensus] in the {zbox:g}' box: {out['zensus_in_box']}", flush=True)
         except Exception as exc:  # noqa: BLE001
             out["zensus_in_box"] = {"error": f"{type(exc).__name__}: {exc}"[:300]}
             rc = 1
@@ -484,8 +548,8 @@ def main(
     if a.check > 0 and newest:
         os.makedirs(a.scratch, exist_ok=True)
         for r in spread_selection(newest, a.check):
-            url = cutout_url(r["access_url"], a.ra, a.dec, a.size)
-            path = os.path.join(a.scratch, local_name(r["access_url"], a.size))
+            url = url_of(r)
+            path = os.path.join(a.scratch, name_of(r))
             try:
                 got = fetch_to(url, path, fetch)
                 c = check_cutout(path, a.ra, a.dec, loader)
@@ -498,23 +562,58 @@ def main(
     out["checks"] = checks
 
     sizes = [c["bytes"] for c in checks if "bytes" in c]
-    if a.pilot > 0:
+    n_pilot = len(newest) if a.pilot.strip().lower() == "all" else int(a.pilot)
+    if n_pilot > 0:
         pilot: dict[str, Any] = {"requested": a.pilot}
-        est = a.pilot * (float(np.mean(sizes)) if sizes else float("nan")) / 1e9
-        pilot["estimated_gb"] = est
+        sel = fetch_order(newest, n_pilot, a.first)
+        est_meta = estsize_bytes(sel) if a.full else None
+        est_check = len(sel) * (float(np.mean(sizes)) if sizes else float("nan"))
+        est = (est_meta if est_meta is not None else est_check) / 1e9
+        pilot.update(
+            selected=len(sel),
+            first=min(a.first, len(sel)),
+            estimated_gb=est,
+            estimated_gb_from_metadata=est_meta / 1e9 if est_meta else None,
+            estimated_gb_from_checks=est_check / 1e9 if sizes else None,
+        )
+        print(f"[pilot] {len(sel)} files, about {est:.1f} GB", flush=True)
         if not sizes or not a.data_dir:
-            pilot["skipped"] = "no checked cutout" if not sizes else "no --data-dir"
+            pilot["skipped"] = "no checked file" if not sizes else "no --data-dir"
             rc = 1
         elif est > a.max_gb:
             pilot["skipped"] = f"estimated {est:.1f} GB exceeds --max-gb {a.max_gb:g}"
         else:
             os.makedirs(a.data_dir, exist_ok=True)
-            sel = spread_selection(newest, a.pilot)
             t1 = time.perf_counter()
+            man = os.path.join(a.data_dir, "manifest.csv")
+            fields = [
+                "file",
+                "url",
+                "obs_id",
+                "bandpass",
+                "t_min",
+                "bytes",
+                "sha256",
+                "status",
+            ]
+            done: dict[str, dict[str, str]] = {}
+            if os.path.exists(man):
+                with open(man, newline="") as f:
+                    done = {
+                        r["file"]: r
+                        for r in csv.DictReader(f)
+                        if r.get("status") == "ok"
+                    }
+            lock = threading.Lock()
+            new_man = not os.path.exists(man)
+            mf = open(man, "a", newline="")
+            wr = csv.DictWriter(mf, fieldnames=fields)
+            if new_man:
+                wr.writeheader()
 
             def one(r: dict[str, str]) -> dict[str, Any]:
-                url = cutout_url(r["access_url"], a.ra, a.dec, a.size)
-                name = local_name(r["access_url"], a.size)
+                url = url_of(r)
+                name = name_of(r)
                 path = os.path.join(a.data_dir, name)
                 rec = {
                     "file": name,
@@ -524,39 +623,39 @@ def main(
                     "t_min": r.get("t_min", ""),
                 }
                 if os.path.exists(path):
-                    rec.update(bytes=os.path.getsize(path), sha256="", status="present")
+                    prev = done.get(name, {})
+                    rec.update(
+                        bytes=os.path.getsize(path),
+                        sha256=prev.get("sha256", ""),
+                        status="present",
+                    )
                     return rec
                 try:
                     rec.update(fetch_to(url, path, fetch), status="ok")
                 except Exception as exc:  # noqa: BLE001
                     rec.update(status=f"error: {exc}"[:300])
+                with lock:
+                    wr.writerow(rec)
+                    mf.flush()
                 return rec
 
+            recs = []
             with cf.ThreadPoolExecutor(max(1, a.workers)) as ex:
-                recs = list(ex.map(one, sel))
-            man = os.path.join(a.data_dir, "manifest.csv")
-            with open(man, "w", newline="") as f:
-                wr = csv.DictWriter(
-                    f,
-                    fieldnames=[
-                        "file",
-                        "url",
-                        "obs_id",
-                        "bandpass",
-                        "t_min",
-                        "bytes",
-                        "sha256",
-                        "status",
-                    ],
-                )
-                wr.writeheader()
-                wr.writerows(recs)
+                for i, rec in enumerate(ex.map(one, sel), 1):
+                    recs.append(rec)
+                    if i % 200 == 0 or i == len(sel):
+                        gb = sum(int(x.get("bytes") or 0) for x in recs) / 1e9
+                        dt = time.perf_counter() - t1
+                        print(
+                            f"[pilot] {i}/{len(sel)} files, {gb:.1f} GB, {dt:.0f}s",
+                            flush=True,
+                        )
+            mf.close()
             st = Counter(
                 "error" if str(x["status"]).startswith("error") else x["status"]
                 for x in recs
             )
             pilot.update(
-                selected=len(sel),
                 status=dict(st),
                 per_bandpass=dict(Counter(x["bandpass"] for x in recs)),
                 gb=sum(int(x.get("bytes") or 0) for x in recs) / 1e9,
