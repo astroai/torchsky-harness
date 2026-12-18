@@ -67,7 +67,9 @@ def test_detector_and_cell_scales():
     ho, _ = T.unit_scales(
         [(np.array([70.0 * 1.2, 70.0 * 50]), np.array([70.0, 70.0]))], prior=prior
     )
-    assert ho[0][0] < 2 and 10 < ho[0][1] < 50  # held-out cells shrink toward the training prior
+    assert (
+        ho[0][0] < 2 and 10 < ho[0][1] < 50
+    )  # held-out cells shrink toward the training prior
 
 
 def _truth():
@@ -217,6 +219,15 @@ def test_select_units_fit_end_to_end(tmp_path, monkeypatch):
     )  # clean cells keep the pixel variance
     ho = [rec["arms"][arm]["heldout"]["chi2_total"] for arm in ("frozen", "learned")]
     assert ho[0] != ho[1]  # each arm is scored on its own spectra
+    T.main(
+        ["calibrate", *base, "--cal-snr", "20"]
+    )  # the check alone, on the same units
+    cj = json.loads((out / "calibration.json").read_text())
+    assert (
+        cj["all"] == rec["calibration"]["all"]
+        and cj["by_class_ab"]["star"]["0-15"]["n"] == 0
+    )
+    assert sum(v["n"] for v in cj["by_class_ab"]["galaxy"].values()) == cj["all"]["n"]
     t = np.load(out / "templates.npz")
     assert (
         t["frozen"].shape == t["learned"].shape and t["frozen"].shape[-1] == t["u"].size

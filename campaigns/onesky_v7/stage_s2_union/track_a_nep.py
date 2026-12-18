@@ -405,12 +405,15 @@ def _scale_summary(files, stats, scales, prior) -> dict[str, Any]:
 
 
 def calibration_check(
-    files, scales, prior, *, sample: int = 200, snr_min: float = 20.0
+    files, scales, prior, *, is_star=None, sample: int = 200, snr_min: float = 20.0
 ) -> dict[str, Any]:
     """SPHEREx against the catalogue: on up to `sample` frames (evenly spaced), each cell's owner flux from the
     free fit of its unit (error scaled by the cell's variance scale) over the catalogue prior's mean at that
-    wavelength, for owners measured at S/N >= `snr_min`. Median ratio and its robust scatter by detector and
-    by wavelength; a ratio far from 1 means the scene's fluxes, the frame calibration or the PSF disagree."""
+    wavelength. Owners are chosen by their predicted S/N (prior mean / error >= `snr_min`), not the measured
+    one, so the ratio carries no selection bias. Median ratio, its robust scatter and the median fractional
+    error by detector, by wavelength, and by class (`is_star`: Gaia stars, else galaxies) x wavelength and
+    x predicted AB magnitude. A ratio far from 1 means the scene's fluxes, their interpolation, the frame
+    calibration or the PSF disagree; a scatter above the fractional error is prior error (delta)."""
     pick = np.unique(
         np.round(np.linspace(0, len(files) - 1, min(sample, len(files)))).astype(int)
     )
@@ -442,9 +445,16 @@ def calibration_check(
     if not rows:
         return {"n": 0}
     det = np.array([r[0] for r in rows])
-    lam, src, f, sig = (np.array([r[j] for r in rows]) for j in (1, 2, 3, 4))
-    mu, _ = prior(src.astype(np.int64), lam)
-    ok = (sig > 0) & (f > snr_min * sig) & (mu > 0)
+    lam, f, sig = (np.array([r[j] for r in rows], np.float64) for j in (1, 3, 4))
+    src = np.array([r[2] for r in rows], np.int64)
+    mu, _ = prior(src, lam)
+    ok = (sig > 0) & (mu > snr_min * sig)
+    star = (
+        np.zeros(src.size, bool) if is_star is None else np.asarray(is_star, bool)[src]
+    )
+    ab = np.where(
+        mu > 0, -2.5 * np.log10(np.maximum(mu, 1e-300) * 23.5045 / 3.631e9), np.inf
+    )
 
     def summ(sel: np.ndarray) -> dict[str, Any]:
         q = f[sel] / mu[sel]
@@ -452,16 +462,44 @@ def calibration_check(
             return {"n": 0}
         med = float(np.median(q))
         return {"n": int(q.size), "median_ratio": round(med, 4),
-                "scatter": round(float(1.4826 * np.median(np.abs(q - med))), 4)}  # fmt: skip
+                "scatter": round(float(1.4826 * np.median(np.abs(q - med))), 4),
+                "noise_frac": round(float(np.median(sig[sel] / mu[sel])), 4)}  # fmt: skip
 
     edges = np.geomspace(0.74, 5.05, 9)
+    lam_bins = [
+        (f"{lo:.2f}-{hi:.2f}", (lam >= lo) & (lam < hi))
+        for lo, hi in zip(edges[:-1], edges[1:])
+    ]
+    mag_bins = [(f"{lo:g}-{hi:g}", (ab >= lo) & (ab < hi))
+                for lo, hi in ((0, 15), (15, 17), (17, 18), (18, 19), (19, 20), (20, 30))]  # fmt: skip
+    classes = (("galaxy", ~star), ("star", star))
     return {
         "snr_min": snr_min,
+        "selection": "predicted S/N (prior mean / error)",
         "n_cells": int(f.size),
-        "by_detector": {d: summ(ok & (det == d)) for d in sorted(set(det.tolist()))},
-        "by_lam_um": {f"{lo:.2f}-{hi:.2f}": summ(ok & (lam >= lo) & (lam < hi)) for lo, hi in zip(edges[:-1], edges[1:])},
         "all": summ(ok),
+        "by_detector": {d: summ(ok & (det == d)) for d in sorted(set(det.tolist()))},
+        "by_lam_um": {k: summ(ok & m) for k, m in lam_bins},
+        "by_class_lam_um": {c: {k: summ(ok & cm & m) for k, m in lam_bins} for c, cm in classes},
+        "by_class_ab": {c: {k: summ(ok & cm & m) for k, m in mag_bins} for c, cm in classes},
     }  # fmt: skip
+
+
+def run_calibrate(a: argparse.Namespace) -> None:
+    """The calibration check alone, on the units already computed (training frames): calibration.json."""
+    out = Path(a.out)
+    sel = _selection(out)
+    scene = Scene.load(a.scene)
+    frames = [str(f) for f in sel["frames"]]
+    held_of = dict(zip(frames, sel["heldout"].tolist()))
+    tr_files = _unit_files(out, [f for f in frames if not held_of[f]])
+    sc_tr, prior_sc = unit_scales(_unit_stats(tr_files))
+    cal = calibration_check(tr_files, sc_tr, FluxPrior(scene.free_fluxes(), float(sel["delta"])),
+                            is_star=scene.is_star, sample=a.cal_frames, snr_min=a.cal_snr)  # fmt: skip
+    cal["var_scale_prior"] = list(prior_sc)
+    (out / "calibration.json").write_text(json.dumps(cal, indent=1))
+    log(f"calibration: all {cal.get('all')}; by class and wavelength {cal.get('by_class_lam_um')}; "
+        f"by class and AB {cal.get('by_class_ab')}")  # fmt: skip
 
 
 def run_fit(a: argparse.Namespace) -> None:
@@ -493,9 +531,8 @@ def run_fit(a: argparse.Namespace) -> None:
         f"{scale_info['quantiles_10_50_90_99']}; held-out median "
         f"{float(np.median(np.concatenate(sc_ho))) if sc_ho else float('nan'):.3f}")  # fmt: skip
     log(f"cell chi2/dof medians by detector: {scale_info['median_s2_by_detector']}")
-    cal = calibration_check(
-        tr_files, sc_tr, FluxPrior(scene.free_fluxes(), float(sel["delta"]))
-    )
+    cal = calibration_check(tr_files, sc_tr, FluxPrior(scene.free_fluxes(), float(sel["delta"])),
+                            is_star=scene.is_star, sample=a.cal_frames, snr_min=a.cal_snr)  # fmt: skip
     log(f"calibration (SPHEREx free flux / catalogue prior, S/N >= {cal.get('snr_min')}): all {cal.get('all')}; "
         f"by detector {cal.get('by_detector')}; by wavelength {cal.get('by_lam_um')}")  # fmt: skip
     ln_lam, d_ln = make_shared_ln_lambda_grid(lam_min_um=0.72, lam_max_um=11.5, n_grid=1024, dtype=f64,
@@ -623,7 +660,7 @@ def run_fit(a: argparse.Namespace) -> None:
 # ====================================================================================== command line
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("stage", choices=["select", "units", "fit"])
+    ap.add_argument("stage", choices=["select", "units", "fit", "calibrate"])
     ap.add_argument("--scene", required=True, help="catalog_scene .npz")
     ap.add_argument("--out", required=True)
     ap.add_argument("--frames-dir", default="")
@@ -667,9 +704,26 @@ def main(argv: list[str] | None = None) -> int:
         "--specz-json", default="", help='{"objects": [{ra, dec, z}]} instead of zensus'
     )
     ap.add_argument("--match-radius", type=float, default=1.0, help="arcsec")
+    ap.add_argument(
+        "--cal-frames",
+        type=int,
+        default=200,
+        help="training frames the calibration check reads",
+    )
+    ap.add_argument(
+        "--cal-snr",
+        type=float,
+        default=20.0,
+        help="predicted S/N of the sources it compares",
+    )
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     a = ap.parse_args(argv)
-    {"select": run_select, "units": run_units, "fit": run_fit}[a.stage](a)
+    {
+        "select": run_select,
+        "units": run_units,
+        "fit": run_fit,
+        "calibrate": run_calibrate,
+    }[a.stage](a)
     return 0
 
 
