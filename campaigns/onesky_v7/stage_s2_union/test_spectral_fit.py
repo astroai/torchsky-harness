@@ -194,7 +194,9 @@ def test_normal_eq_sums_shard_by_shard(blended):
     same chi2 and products. A shard outside the plan fails closed."""
     f = blended
     pair, kw, N = f["pair"], f["kw"], f["N"]
-    shards = [pair.subset_exposures(np.arange(e, min(e + 7, 30))) for e in range(0, 30, 7)]
+    shards = [
+        pair.subset_exposures(np.arange(e, min(e + 7, 30))) for e in range(0, 30, 7)
+    ]
     plan = sn.plan_normal_eq(shards[0], kw["ln_lam"])
     for sh in shards[1:]:
         plan = plan.merge(sn.plan_normal_eq(sh, kw["ln_lam"]))
@@ -422,3 +424,19 @@ def test_deblended_start_needs_its_system_and_a_rest_grid(blended):
     kw = dict(f["kw"], ref_rest=None)
     with pytest.raises(ValueError, match="ref_rest"):
         sf.spectra(f["model"], f["z"], f["z"] * 0, **kw)
+
+
+def test_batched_eigh_matches_eigh_in_chunks():
+    import spectral_normal_eq as sn
+
+    g = torch.Generator().manual_seed(0)
+    for m in (1, 2, 5):
+        X = torch.randn(37, m, m + 3, generator=g, dtype=torch.float64)
+        A = X @ X.transpose(1, 2)
+        ev, Q = sn.batched_eigh(A, chunk=8)
+        assert ev.shape == (37, m) and Q.shape == (37, m, m)
+        rec = Q @ torch.diag_embed(ev) @ Q.transpose(1, 2)
+        assert torch.allclose(rec, A, rtol=1e-10, atol=1e-10)
+        assert torch.allclose(ev, torch.linalg.eigvalsh(A), rtol=1e-10, atol=1e-10)
+    e0, q0 = sn.batched_eigh(torch.zeros((0, 3, 3), dtype=torch.float64))
+    assert e0.shape == (0, 3) and q0.shape == (0, 3, 3)

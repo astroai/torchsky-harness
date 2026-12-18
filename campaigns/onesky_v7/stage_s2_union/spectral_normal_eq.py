@@ -394,6 +394,31 @@ def deblended_normal_eq(
     )
 
 
+def batched_eigh(
+    A: torch.Tensor, chunk: int = 1 << 14
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """`torch.linalg.eigh` of a batch (B, m, m) of small symmetric matrices, `chunk` at a time; 1 x 1 matrices
+    directly. A chunk the device's batched solver refuses (cuSOLVER's batched syev rejected NEP run 1's unit
+    batches with INVALID_VALUE on finite input) is solved on the CPU: the same decomposition."""
+    if A.shape[-1] == 1:
+        return A[:, :, 0].clone(), torch.ones_like(A)
+    evs, Qs = [], []
+    for i in range(0, A.shape[0], chunk):
+        a = A[i : i + chunk]
+        try:
+            e, q = torch.linalg.eigh(a)
+        except RuntimeError:  # torch.linalg.LinAlgError is a RuntimeError
+            if a.device.type == "cpu":
+                raise
+            e, q = torch.linalg.eigh(a.cpu())
+            e, q = e.to(a.device), q.to(a.device)
+        evs.append(e)
+        Qs.append(q)
+    if not evs:
+        return A.new_zeros(A.shape[:2]), A.new_zeros(A.shape)
+    return torch.cat(evs), torch.cat(Qs)
+
+
 def unit_marginal_fluxes(
     system: PairSystem, rel_tol: float = 1e-12
 ) -> tuple[torch.Tensor, torch.Tensor]:
@@ -429,7 +454,12 @@ def unit_marginal_fluxes(
         first = torch.cumsum(cnt, 0) - cnt
         z1, z2 = _row_combos(rr, 0, int(ur.numel()), cnt, first)
         G.index_put_((uu[z1], li[z1], li[z2]), vv[z1] * vv[z2], accumulate=True)
-        ev, Q = torch.linalg.eigh(0.5 * (G + G.transpose(1, 2)))
+        bad = ~(torch.isfinite(G).flatten(1).all(1) & torch.isfinite(b).all(1))
+        if bool(bad.any()):
+            raise ValueError(
+                f"{int(bad.sum())} units of {mm} atoms have non-finite normal equations"
+            )
+        ev, Q = batched_eigh(0.5 * (G + G.transpose(1, 2)))
         top = ev.amax(1, keepdim=True)
         ok = (ev > rel_tol * top) & (top > 0)
         inv = torch.where(ok, 1.0 / ev.clamp(min=1e-300), torch.zeros_like(ev))
