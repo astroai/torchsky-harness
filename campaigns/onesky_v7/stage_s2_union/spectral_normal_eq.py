@@ -159,7 +159,6 @@ def _row_combos(
 ):
     """Entry index pairs (z1, z2) sharing a row, for the rows [start, stop) of entries sorted by row."""
     c = cnt[start:stop]
-    f = first[start:stop]
     n_pair = c * c
     rid = torch.repeat_interleave(torch.arange(start, stop, device=row.device), n_pair)
     k = torch.arange(int(n_pair.sum()), device=row.device) - torch.repeat_interleave(
