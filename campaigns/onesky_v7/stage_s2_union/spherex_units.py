@@ -6,8 +6,8 @@ A frame is read once. Every pixel within h of a fitted ("kept") atom (its neares
 nearest such atom (`assign_cells`), so the cells partition the pixels and no pixel enters two units. At
 Euclid-deep density the fitted atoms overlap on SPHEREx's 6" pixels and blend groups would percolate into
 one window the size of the field; a cell stays (2 h + 1)^2 pixels at most. In a cell with pixels y, flat sky
-variance s2 and unit-flux columns A_k (every fitted atom whose light reaches it, the owner and its fitted
-neighbours) and A_d (every other source whose ePSF reaches it):
+variance s2 and unit-flux columns A_k (the owner, and the fitted neighbours whose light there their prior
+cannot predict to the noise level; `frame_units`) and A_d (every other source whose ePSF reaches it):
 
     y = A_k f_k + A_d f_d + beta 1 + noise,    f_d ~ N(mu_d, v_d),   beta free,
 
@@ -462,29 +462,46 @@ def frame_units(
     sizes_pix: tuple[float, ...] = (0.25, 1.0, 4.0),
     faint_eps: float = 0.03,
     rel_tol: float = 1e-12,
+    n_eff: np.ndarray | float = 1.0,
+    kappa: float = 0.3,
     device: str = "cpu",
     work_bytes: float = 5e8,
-) -> tuple[list[dict[str, Any]], dict[str, float]]:
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """The units of one frame (one per fitted atom on it, its cell) and the frame's free-fit statistics.
 
     `pos_arcsec` (S, 2), `cov_arcsec2` (S, 2, 2), `is_point` (S,): every catalogue source on the fit's tangent
     plane; `kept` the indices of the fitted atoms; `prior(idx, lam_um)` -> (mean, var) of those sources'
     fluxes [MJy/sr arcsec^2] at the given wavelengths (var = inf: free). Returns units for
     `pair_system.build_pair_system` (atoms numbered by their position in `kept`; "cell" is the owner's) and
-    {chi2_free, dof_free, n_pix, n_faint, n_too_large} summed over the frame.
+    {chi2_free, dof_free, n_pix, n_faint, n_too_large} summed over the frame, with "promote" (below).
 
     Faint neighbours: a source whose prior flux, at the ePSF's peak pixel value, stays below `faint_eps` of the
     pixel noise ((mu^2 + v) (peak fac)^2 < eps^2 s2) is not a column: its prior mean is rendered as a point
     (bilinear in the ePSF table) and subtracted from the frame, and its variance is left out. Each such
     source changes a pixel's variance by less than eps^2 v / (mu^2 + v) s2 and its rendering by ~1 % of
-    eps s (test_faint_neighbours_change_the_units_by_less_than_their_bound). `work_bytes` bounds the memory
-    of one batch of cells."""
+    eps s (test_faint_neighbours_change_the_units_by_less_than_their_bound).
+
+    Neighbours and depth: a neighbour's prior error is the same in every visit at a given wavelength, so it
+    does not average down over the frames as the noise does. A neighbour d marginalised with its prior biases
+    the owner o's flux by up to sqrt(v_d) |a_o . a_d| / |a_o|^2, against the owner's full-depth error
+    s / (|a_o| sqrt(n_eff_o)), where `n_eff` (per source, or one value) is the number of visits per spectral
+    resolution element (~ visits / 100 for SPHEREx). Another fitted atom is therefore fitted jointly with the
+    owner in its cell where
+
+        sqrt(v_d n_eff_o) |a_o . a_d| > kappa s |a_o|,
+
+    and marginalised with its prior elsewhere (both are the exact likelihood of the cell's fitted atoms; a
+    joint fit costs a block between the two atoms in `spectral_normal_eq`). kappa = 0: every fitted atom that
+    reaches the cell; inf: the owner alone. A source that is not fitted but passes the same test is listed
+    in stats["promote"]: the kept set should hold it (the runner adds such sources and rebuilds). `work_bytes`
+    bounds the memory of one batch of cells."""
     dev = torch.device(device)
     H, W = frame.y.shape
     S_all = pos_arcsec.shape[0]
     kept = np.asarray(kept, np.int64)
     kpos = np.full(S_all, -1, np.int64)
     kpos[kept] = np.arange(kept.size)
+    n_eff_of = np.broadcast_to(np.asarray(n_eff, np.float64), (S_all,))
     if np.unique(kept).size != kept.size:
         raise ValueError("kept holds a source twice")
     p, J = frame.wcs.sky_to_pixel_and_jacobian(np.asarray(pos_arcsec, np.float64))
@@ -493,12 +510,13 @@ def frame_units(
     cov[np.asarray(is_point, bool)] = 0.0
     rend = SizedRenderer(frame.zones, sizes_pix, device=device)
     reach = rend.half_table + 5.0 * rend.max_sigma
-    stats = {
+    stats: dict[str, Any] = {
         "chi2_free": 0.0,
         "dof_free": 0.0,
         "n_pix": 0.0,
         "n_faint": 0.0,
         "n_too_large": 0.0,
+        "promote": np.zeros(0, np.int64),
     }
     # sources whose light can reach the frame, with their priors at the frame's wavelength there
     near = np.flatnonzero(
@@ -599,12 +617,50 @@ def frame_units(
     stamps = rend.own_stamps(
         frame.zones.nearest(p[uniq, 0], p[uniq, 1]), p[uniq, 0], p[uniq, 1], cov[uniq]
     )
+    # the owner's column in its cell (valid pixels, flux units) and its norm
+    P = S * S
+    f64 = torch.float64
+    vmask = torch.as_tensor(valid.reshape(owners.size, P), dtype=f64, device=dev)
+    a_own = (
+        stamps.gather(np.searchsorted(uniq, owners), x0, y0, S).reshape(-1, P) * vmask
+    )
+    a_own = a_own * torch.as_tensor(fac[owners], dtype=f64, device=dev)[:, None]
+    norm_own = a_own.norm(dim=1).cpu().numpy()
+    tol = kappa * math.sqrt(frame.var0) * np.where(norm_own > 0, norm_own, np.inf)
+    neff_own = n_eff_of[owners]
+    # another fitted atom is fitted jointly in a cell only where its prior error would bias the owner's flux by
+    # more than `kappa` of the owner's full-depth error (see the docstring); elsewhere it is marginalised with
+    # its prior like any other source
+    pw = np.repeat(np.arange(owners.size), [len(k) for k in cols_k])
+    pk = np.concatenate(cols_k)
+    joint = pk == owners[pw]
+    other = np.flatnonzero(~joint)
+    if other.size:
+        dot = np.zeros(other.size)
+        step = max(1, int(work_bytes // (P * 8 * 4)))
+        for c0 in range(0, other.size, step):
+            o = other[c0 : c0 + step]
+            g = stamps.gather(np.searchsorted(uniq, pk[o]), x0[pw[o]], y0[pw[o]], S)
+            tw = torch.as_tensor(pw[o], device=dev)
+            dot[c0 : c0 + o.size] = (
+                (g.reshape(o.size, P) * a_own[tw]).sum(1).cpu().numpy()
+            )
+        k_o, w_o = pk[other], pw[other]
+        v_o = v_of[k_o]
+        bias = np.sqrt(np.where(np.isfinite(v_o), v_o, 0.0) * neff_own[w_o]) * np.abs(
+            dot * fac[k_o]
+        )
+        joint[other] = ~np.isfinite(v_o) | (bias > tol[w_o])
+    if not joint.all():
+        cut = np.cumsum([len(k) for k in cols_k])[:-1]
+        jk = np.split(joint, cut)
+        cols_d = [np.concatenate([d, k[~j]]) for k, j, d in zip(cols_k, jk, cols_d)]
+        cols_k = [k[j] for k, j in zip(cols_k, jk)]
     # batches of cells of similar column counts, each within `work_bytes`
     nk = np.array([len(k) for k in cols_k])
     nd = np.array([len(d) for d in cols_d])
     by_cols = np.argsort(nk + nd, kind="stable")
     units: list[dict[str, Any]] = []
-    P = S * S
     i = 0
     while i < by_cols.size:
         j, m, d = i, 0, 0
@@ -620,7 +676,7 @@ def frame_units(
         units += _cell_units(
             frame, y_eff, exp_index, stamps, uniq, S, x0[sel], y0[sel], valid[sel], owners[sel],
             [cols_k[t] for t in sel], [cols_d[t] for t in sel], fac, kpos, mu_of, v_of, lam_of, bw_of,
-            stats, rel_tol, dev,
+            neff_own[sel], tol[sel], stats, rel_tol, dev,
         )  # fmt: skip
         i = j
     units.sort(key=lambda u: u["cell"])
@@ -628,7 +684,7 @@ def frame_units(
 
 
 def _cell_units(frame, y_img, exp_index, stamps, uniq, S, x0, y0, valid, owners, cols_k, cols_d, fac, kpos,
-                mu_of, v_of, lam_of, bw_of, stats, rel_tol, dev):  # fmt: skip
+                mu_of, v_of, lam_of, bw_of, neff_own, tol, stats, rel_tol, dev):  # fmt: skip
     """The units of a batch of cells (see the module docstring); accumulates the free-fit statistics."""
     H, W = frame.y.shape
     n_w = owners.size
@@ -665,6 +721,20 @@ def _cell_units(frame, y_img, exp_index, stamps, uniq, S, x0, y0, valid, owners,
     y = torch.as_tensor(ypix, dtype=f64, device=dev)
     Ak, Ad = Ak * vf[:, :, None], Ad * vf[:, :, None]
     free = ~torch.isfinite(vv)
+    # neighbours that are not fitted but would bias the owner beyond tolerance (`frame_units`: "promote")
+    io = torch.as_tensor(
+        [int(np.flatnonzero(k == o)[0]) for k, o in zip(cols_k, owners)], device=dev
+    )
+    a_o = Ak[torch.arange(n_w, device=dev), :, io]  # (n_w, P)
+    vfin = torch.where(free, torch.zeros_like(vv), vv)
+    neff = torch.as_tensor(neff_own, dtype=f64, device=dev)[:, None]
+    bias = (vfin * neff).sqrt() * torch.einsum("wpd,wp->wd", Ad, a_o).abs()
+    over = (bias > torch.as_tensor(tol, dtype=f64, device=dev)[:, None]).cpu().numpy()
+    if over.any():
+        ws, ds = np.nonzero(over)
+        stats["promote"] = np.union1d(
+            stats["promote"], [cols_d[w][d] for w, d in zip(ws, ds)]
+        )
     fin_v = torch.where(free, torch.zeros_like(vv), vv)
     fin_mu = torch.where(free, torch.zeros_like(mu), mu)
     y = (y - torch.einsum("wpd,wd->wp", Ad, fin_mu)) * vf

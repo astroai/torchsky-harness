@@ -175,53 +175,76 @@ def _scene_frame(seed=0, noise=1.0, H=60, W=60):
                 prior_mean=prior_mean, prior_var=prior_sd**2, rend=rend, J=J)  # fmt: skip
 
 
-def test_units_are_the_exact_marginal_likelihood():
+@pytest.mark.parametrize(
+    "kappa, n_eff, atoms",
+    [
+        (0.0, 1.0, [[0, 1], [0, 1], [2], [3]]),
+        (0.3, 1.0, None),
+        (0.3, 400.0, None),
+        (math.inf, 1.0, [[0], [1], [2], [3]]),
+    ],
+)
+def test_units_are_the_exact_marginal_likelihood(kappa, n_eff, atoms):
     """Each unit's ||L f - y||^2 plus its cell's share of chi2_free equals the generalised least-squares chi2
-    of the cell's pixels with the neighbours marginalised (Sigma = s2 I + A_d V A_d^T), the background and
-    the free neighbour profiled; a cell holds every fitted atom whose light reaches it."""
+    of the cell's pixels with the other sources marginalised (Sigma = s2 I + A_d V A_d^T), the background and
+    the free neighbour profiled. Another fitted atom is fitted jointly where its prior error would bias the
+    owner beyond kappa of its full-depth error (n_eff visits), else marginalised with its prior; a source
+    that is not fitted but fails that test is reported for promotion."""
     sc = _scene_frame()
     units, stats = su.frame_units(
-        sc["frame"], 0, sc["pos"], sc["cov"], sc["is_point"], sc["kept"], sc["prior"]
-    )
+        sc["frame"], 0, sc["pos"], sc["cov"], sc["is_point"], sc["kept"], sc["prior"],
+        kappa=kappa, n_eff=n_eff,
+    )  # fmt: skip
     assert [u["cell"] for u in units] == [0, 1, 2, 3]
-    assert [sorted(u["atoms"].tolist()) for u in units] == [[0, 1], [0, 1], [2], [3]]
+    if atoms is not None:
+        assert [sorted(u["atoms"].tolist()) for u in units] == atoms
     fr, rend = sc["frame"], sc["rend"]
     pp = (sc["pos"] / 6.15) + 30.0
     kept = sc["kept"]
     x0, y0, own = su.assign_cells(pp[kept, 0], pp[kept, 1], 4, fr.y.shape)
     C_det = np.einsum("ij,njk,lk->nil", sc["J"], sc["cov"], sc["J"])
-    nb = np.array([i for i in range(10) if i not in kept])
-    cols = np.concatenate(
-        [kept, nb]
-    )  # every source: the ones that miss a cell render to zero there
+    src = np.arange(10)  # every source: the ones that miss a cell render to zero there
+    pv, pm = sc["prior_var"], sc["prior_mean"]
     rng = np.random.default_rng(1)
-    chi2_free = 0.0
+    chi2_free, promote, n_joint = 0.0, set(), 0
     for c, u in enumerate(units):
         S = own.shape[1]
         yy, xx = np.mgrid[y0[c] : y0[c] + S, x0[c] : x0[c] + S]
         ok = own[c] & fr.mask[np.clip(yy, 0, 59), np.clip(xx, 0, 59)]
-        st = rend.render(fr.zones.nearest(pp[kept[[c]], 0], pp[kept[[c]], 1]).repeat(cols.size),
-                         pp[cols, 0], pp[cols, 1], C_det[cols], np.full(cols.size, x0[c]),
-                         np.full(cols.size, y0[c]), S).numpy()  # fmt: skip
-        A = st.reshape(cols.size, -1).T[ok.ravel()] / 6.15**2
+        st = rend.render(fr.zones.nearest(pp[src, 0], pp[src, 1]), pp[:, 0], pp[:, 1], C_det,
+                         np.full(10, x0[c]), np.full(10, y0[c]), S).numpy()  # fmt: skip
+        A = st.reshape(10, -1).T[ok.ravel()] / 6.15**2
         y = fr.y[yy[ok], xx[ok]]
-        Ak, Ad = A[:, : kept.size], A[:, kept.size :]
-        v = sc["prior_var"][nb]
+        a_o = A[:, kept[c]]
+        tol = kappa * math.sqrt(fr.var0) * np.linalg.norm(a_o)
+        bias = np.sqrt(np.where(np.isfinite(pv), pv, 0.0) * n_eff) * np.abs(a_o @ A)
+        fit = [k for k in kept if k == kept[c] or (np.any(A[:, k]) and bias[k] > tol)]
+        oth = np.array([i for i in src if i not in fit])
+        promote |= {
+            int(i)
+            for i in oth
+            if i not in kept and np.isfinite(pv[i]) and bias[i] > tol
+        }
+        assert sorted(fit) == sorted(kept[u["atoms"]].tolist())
+        n_joint += len(fit) - 1
+        Ak, Ad = A[:, fit], A[:, oth]
+        v = pv[oth]
         fin = np.isfinite(v)
         Si = np.linalg.inv(
             fr.var0 * np.eye(ok.sum()) + (Ad[:, fin] * v[fin]) @ Ad[:, fin].T
         )
-        yr = y - Ad[:, fin] @ sc["prior_mean"][nb][fin]
+        yr = y - Ad[:, fin] @ pm[oth][fin]
         F = np.concatenate([np.ones((ok.sum(), 1)), Ad[:, ~fin]], 1)
         cf = _window_chi2_free(yr, Ak, F, Si)
         chi2_free += cf
+        order = [fit.index(k) for k in kept[u["atoms"]]]
         for _ in range(3):
-            fk = sc["true"][kept] * rng.uniform(0.7, 1.3, kept.size)
+            fk = sc["true"][fit] * rng.uniform(0.7, 1.3, len(fit))
             r = yr - Ak @ fk
             # a free neighbour may miss the cell: pinv
             beta = np.linalg.pinv(F.T @ Si @ F) @ (F.T @ Si @ r)
             chi2_ref = float((r - F @ beta) @ Si @ (r - F @ beta))
-            chi2_u = float(np.sum((u["L"] @ fk[u["atoms"]] - u["y"]) ** 2))
+            chi2_u = float(np.sum((u["L"] @ fk[order] - u["y"]) ** 2))
             assert chi2_u + cf == pytest.approx(chi2_ref, rel=1e-9), c
         # the fitted fluxes come back within their errors
         f_hat = np.linalg.lstsq(u["L"], u["y"], rcond=None)[0]
@@ -229,6 +252,12 @@ def test_units_are_the_exact_marginal_likelihood():
         pull = (f_hat - sc["true"][kept[u["atoms"]]]) / np.sqrt(np.diag(cov_f))
         assert np.all(np.abs(pull) < 5), pull
     assert stats["chi2_free"] == pytest.approx(chi2_free, rel=1e-9)
+    assert set(stats["promote"].tolist()) == promote
+    if (kappa, n_eff) == (
+        0.3,
+        400.0,
+    ):  # at depth the whole blend is fitted and the neighbours are wanted
+        assert n_joint == 2 and len(promote) >= 2
     # two boxes share 6 columns, one pixel is flagged
     assert stats["n_pix"] == 4 * 81 - 6 * 9 - 1 and stats["dof_free"] > 0
 
