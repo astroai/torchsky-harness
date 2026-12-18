@@ -237,6 +237,9 @@ def test_units_are_the_exact_marginal_likelihood(kappa, n_eff, atoms):
         F = np.concatenate([np.ones((ok.sum(), 1)), Ad[:, ~fin]], 1)
         cf = _window_chi2_free(yr, Ak, F, Si)
         chi2_free += cf
+        # each unit keeps its cell's residual chi2 and degrees of freedom
+        assert u["chi2"] == pytest.approx(cf, rel=1e-9), c
+        assert u["dof"] == ok.sum() - np.linalg.matrix_rank(F) - len(fit), c
         order = [fit.index(k) for k in kept[u["atoms"]]]
         for _ in range(3):
             fk = sc["true"][fit] * rng.uniform(0.7, 1.3, len(fit))
@@ -292,8 +295,24 @@ def test_units_feed_the_pair_system(tmp_path):
         assert v["exp"] == 3 and v["cell"] == u["cell"] and v["n_nb"] == u["n_nb"]
         for k in ("atoms", "src", "lam_um", "bw_um", "L", "y"):
             assert np.array_equal(np.asarray(u[k]), v[k]), k
+        assert v["chi2"] == u["chi2"] and v["dof"] == u["dof"]
     assert all(st2[k] == stats[k] for k in su._STAT_KEYS)
     assert np.array_equal(st2["promote"], stats["promote"])
+
+
+def test_flat_sky_variance_ignores_the_masked_pixels():
+    """The loader fills masked pixels with a sentinel (1.0); a frame whose corner pixel is masked must still get
+    its sky variance (NEP run 1 read the corner and whitened half its detectors with variance 1)."""
+    mask = np.ones((5, 6), bool)
+    mask[0, 0] = mask[3, 4] = False
+    v = np.where(mask, 2.3e-4, 1.0)
+    assert su.flat_sky_variance(v, mask) == pytest.approx(2.3e-4, rel=1e-12)
+    with pytest.raises(ValueError, match="not flat"):
+        su.flat_sky_variance(
+            np.where(mask, v * np.linspace(1, 2, 30).reshape(5, 6), 1.0), mask
+        )
+    with pytest.raises(ValueError, match="no valid pixel"):
+        su.flat_sky_variance(v, np.zeros_like(mask))
 
 
 def test_faint_neighbours_change_the_units_by_less_than_their_bound():

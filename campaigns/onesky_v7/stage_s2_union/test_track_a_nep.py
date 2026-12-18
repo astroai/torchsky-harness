@@ -53,6 +53,23 @@ def test_heldout_split_is_a_fixed_share_by_name():
     )
 
 
+def test_detector_and_cell_scales():
+    assert T.detector("/x/level2_2025W51_2A_0204_1D4_spx_l2b-v27-2026-211.npz") == "D4"
+    assert T.detector("frame.fits") == ""
+    rng = np.random.default_rng(0)
+    dof = np.full(3000, 70.0)
+    chi2 = rng.chisquare(70, 3000) * 1.2
+    chi2[7] = 70 * 400.0  # a cell spoilt by a star's wings
+    stats = [(chi2[:1000], dof[:1000]), (chi2[1000:], dof[1000:])]
+    sc, prior = T.unit_scales(stats)
+    assert [x.size for x in sc] == [1000, 2000]
+    assert sc[0][7] > 100 and 1.0 <= np.median(np.concatenate(sc)) < 1.4
+    ho, _ = T.unit_scales(
+        [(np.array([70.0 * 1.2, 70.0 * 50]), np.array([70.0, 70.0]))], prior=prior
+    )
+    assert ho[0][0] < 2 and 10 < ho[0][1] < 50  # held-out cells shrink toward the training prior
+
+
 def _truth():
     """The frozen templates on the runner's grids: synthetic sources drawn from them, so the frozen arm's model
     holds the truth."""
@@ -191,6 +208,13 @@ def test_select_units_fit_end_to_end(tmp_path, monkeypatch):
         )  # the fits carry the held-out frames' light
         fit = np.load(out / f"fit_{arm}.npz")
         assert fit["z"].shape == (sel["kept"].size,)
+    cal = rec["calibration"]["all"]
+    assert (
+        cal["n"] > 50 and abs(cal["median_ratio"] - 1.0) < 0.05
+    )  # SPHEREx agrees with the catalogue here
+    assert (
+        1.0 <= rec["var_scales"]["quantiles_10_50_90_99"][1] < 1.5
+    )  # clean cells keep the pixel variance
     ho = [rec["arms"][arm]["heldout"]["chi2_total"] for arm in ("frozen", "learned")]
     assert ho[0] != ho[1]  # each arm is scored on its own spectra
     t = np.load(out / "templates.npz")

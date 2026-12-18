@@ -15,7 +15,8 @@ is marginalised exactly over f_d and profiled over beta (and over neighbours wit
 with R R^T = s2 I + A_d V A_d^T over the cell's valid pixels, the fitted atoms see the whitened data
 R^-1 (y - A_d mu_d) with the free directions R^-1 [1, A_free] projected out. Its normal equations are
 whitened per unit (`pair_system.build_pair_system`); chi2_free and dof_free are those of the fitted atoms'
-free-flux fit per cell, for the moderated exposure scales.
+free-flux fit: each unit keeps its cell's ("chi2", "dof", for moderated per-cell variance scales) and the
+frame's statistics sum them.
 
 The cells are independent: a neighbour whose light falls in two cells is marginalised in each, so the
 covariance v_d a_i a_j between pixels i, j of different cells is left out, at most v_d (peak fac)^2 per
@@ -418,6 +419,20 @@ class FrameData:
     epoch_yr: float = 0.0
 
 
+def flat_sky_variance(var0: Any, mask: Any) -> float:
+    """The loader's flat blank-sky variance: its value on the valid pixels (masked pixels hold a sentinel, so
+    no single pixel can stand for it). Fails closed when the valid pixels disagree or there are none."""
+    v = np.asarray(var0, np.float64)[np.asarray(mask, bool)]
+    if v.size == 0:
+        raise ValueError("no valid pixel")
+    lo, hi = float(v.min()), float(v.max())
+    if not (lo > 0.0 and np.isfinite(hi) and hi - lo <= 1e-6 * hi):
+        raise ValueError(
+            f"the sky variance is not flat on the valid pixels: [{lo:g}, {hi:g}]"
+        )
+    return float(np.median(v))
+
+
 def load_frame(path: str, ra0_deg: float, dec0_deg: float) -> FrameData:
     """A whole SPHEREx L2 frame (`space_loaders.load_spherex_exposure`: zodi subtracted, fatal flags masked,
     flat blank-sky variance) with all its ePSF zones and its exact wavelength map."""
@@ -440,7 +455,7 @@ def load_frame(path: str, ra0_deg: float, dec0_deg: float) -> FrameData:
         name=e.name,
         y=np.asarray(e.y, np.float64),
         mask=np.asarray(e.mask, bool),
-        var0=float(np.asarray(e.var0).flat[0]),
+        var0=flat_sky_variance(e.var0, e.mask),
         wcs=e.wcs,
         lam_um=lambda x, y: eval_spherex_wcs_wave(h1, wt, x, y),
         zones=load_epsf_zones(path, h1),
@@ -480,6 +495,8 @@ def save_units(
         L=cat("L", np.float64),
         y=cat("y", np.float64),
         n_nb=np.array([u["n_nb"] for u in units], np.int64),
+        chi2=np.array([u["chi2"] for u in units], np.float64),
+        dof=np.array([u["dof"] for u in units], np.int64),
         stats=np.array([float(stats[k]) for k in _STAT_KEYS]),
         promote=np.asarray(stats.get("promote", np.zeros(0)), np.int64),
     )
@@ -507,6 +524,8 @@ def load_units(
                 "L": d["L"][il : il + r * m].reshape(r, m),
                 "y": d["y"][iy : iy + r],
                 "n_nb": int(d["n_nb"][u]),
+                "chi2": float(d["chi2"][u]),
+                "dof": int(d["dof"][u]),
             }
         )
         ia, il, iy = ia + m, il + r * m, iy + r
@@ -851,8 +870,10 @@ def _cell_units(frame, y_img, exp_index, stamps, uniq, S, x0, y0, valid, owners,
         sq = np.sqrt(ev[ok])
         L = sq[:, None] * Q[:, ok].T
         yt = (Q[:, ok].T @ bw) / sq
-        stats["chi2_free"] += float(yy2[w]) - float(yt @ yt)
-        stats["dof_free"] += int(n_valid[w]) - int(n_free[w]) - int(ok.sum())
+        c2 = float(yy2[w]) - float(yt @ yt)
+        dof = int(n_valid[w]) - int(n_free[w]) - int(ok.sum())
+        stats["chi2_free"] += c2
+        stats["dof_free"] += dof
         stats["n_pix"] += int(n_valid[w])
         if not ok.any():
             continue
@@ -867,6 +888,8 @@ def _cell_units(frame, y_img, exp_index, stamps, uniq, S, x0, y0, valid, owners,
                 "bw_um": bw_of[ks],
                 "src": ks,
                 "n_nb": len(cols_d[w]),
+                "chi2": c2,
+                "dof": dof,
             }
         )
     return units

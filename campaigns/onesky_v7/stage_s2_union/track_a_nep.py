@@ -30,6 +30,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -251,8 +252,10 @@ def run_units(a: argparse.Namespace) -> None:
             continue
         done += 1
         dof = max(st["dof_free"], 1.0)
+        s2 = [u["chi2"] / u["dof"] for u in units if u["dof"] > 0]
         log(f"worker {a.worker}: {k + 1}/{len(mine)} {frame_stem(f)}: {len(units)} units, "
-            f"chi2_free/dof {st['chi2_free'] / dof:.3f}, faint {st['n_faint']:.0f}, promote {st['promote'].size}, "
+            f"chi2_free/dof {st['chi2_free'] / dof:.3f} (cell median {np.median(s2) if s2 else float('nan'):.3f}), "
+            f"var0 {fr.var0:.3g}, faint {st['n_faint']:.0f}, promote {st['promote'].size}, "
             f"{time.perf_counter() - t0:.1f} s")  # fmt: skip
     (out / f"units_worker{wi}of{wn}.json").write_text(json.dumps(
         {"done": done, "failed": failed, "seconds": time.perf_counter() - t_all}, indent=1))  # fmt: skip
@@ -270,32 +273,65 @@ def _unit_files(out: Path, frames: list[str]) -> list[Path]:
     ]
 
 
-def _frame_stats(files: list[Path]) -> np.ndarray:
-    """(F, 3) chi2_free, dof_free, n_pix per frame."""
-    rows = []
+def _unit_stats(files: list[Path]) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Per frame, its units' residual (chi2, dof) after the free-flux fit of each cell."""
+    out = []
     for p in files:
         with np.load(p, allow_pickle=False) as z:
-            rows.append(z["stats"][:3])
-    return np.array(rows, np.float64).reshape(-1, 3)
+            if "chi2" not in z.files:
+                raise SystemExit(
+                    f"{p}: no per-cell chi2 (units from an older runner); recompute the units"
+                )
+            out.append((z["chi2"].astype(np.float64), z["dof"].astype(np.float64)))
+    return out
+
+
+def detector(name: str) -> str:
+    """SPHEREx detector (D1..D6) of a Level-2 file name (`..._1D4_spx_...` -> D4), "" if none."""
+    m = re.search(r"_\dD(\d)_spx", os.path.basename(str(name)))
+    return f"D{m.group(1)}" if m else ""
+
+
+def unit_scales(stats, prior=None) -> tuple[list[np.ndarray], tuple[float, float]]:
+    """Moderated variance scales per cell (`spherex_sources.moderated_variance_scales` over every unit of
+    every frame): a cell's free-fit residual chi2 / dof shrunk to the population, so a cell spoilt by light
+    the scene does not model (a star's wings, a missing source, an artefact) is down-weighted by as much as
+    it misses, and a clean one keeps the pixel variance (floor 1). `prior`: the training cells' (d0, s0^2),
+    for the held-out ones. Returns the scales per frame and the prior."""
+    from spherex_sources import moderated_variance_scales
+
+    if not stats:
+        return [], prior if prior is not None else (math.inf, 1.0)
+    c = np.concatenate([a for a, _ in stats])
+    d = np.concatenate([b for _, b in stats])
+    sc, pr = moderated_variance_scales(c, d, prior=prior)
+    cut = np.cumsum([a.size for a, _ in stats])[:-1]
+    return np.split(sc, cut), pr
 
 
 def _shards(
-    files: list[Path], scales: np.ndarray, n_atoms: int, size: int, device: str
+    files: list[Path], scales: list[np.ndarray], n_atoms: int, size: int, device: str
 ):
-    """Pair systems of `size` frames at a time, rows divided by each frame's variance scale."""
+    """Pair systems of `size` frames at a time, each unit's rows divided by the square root of its cell's
+    variance scale."""
     from pair_system import build_pair_system
 
     for i in range(0, len(files), size):
         units, names, chi2, npix = [], [], [], []
         for j, p in enumerate(files[i : i + size]):
             name, us, st = su.load_units(str(p), exp_index=j)
+            sc = scales[i + j]
+            if sc.size != len(us):
+                raise ValueError(f"{p}: {len(us)} units but {sc.size} scales")
+            for u, s in zip(us, sc):
+                r = 1.0 / math.sqrt(float(s))
+                u["L"], u["y"] = u["L"] * r, u["y"] * r
             units += us
             names.append(name)
-            chi2.append(st["chi2_free"])
+            chi2.append(float(sum(u["chi2"] / s for u, s in zip(us, sc))))
             npix.append(st["n_pix"])
-        sysP = build_pair_system(units, names, n_atoms, chi2_free=np.array(chi2), n_pix=np.array(npix),
-                                 device=device)  # fmt: skip
-        yield sysP.with_var_scale(scales[i : i + size])
+        yield build_pair_system(units, names, n_atoms, chi2_free=np.array(chi2), n_pix=np.array(npix),
+                                device=device)  # fmt: skip
 
 
 def build_equations(files, scales, n_atoms, ln_lam, d_ln, *, shard: int, device: str):
@@ -351,13 +387,89 @@ def specz_truth(a: argparse.Namespace, scene: Scene) -> dict[str, Any]:
     }
 
 
+def _scale_summary(files, stats, scales, prior) -> dict[str, Any]:
+    """Quantiles of the training cells' scales and the median free-fit chi2 / dof by detector."""
+    if not stats:
+        return {"prior": list(prior)}
+    sc = np.concatenate(scales)
+    by: dict[str, list[np.ndarray]] = {}
+    for p, (c, d) in zip(files, stats):
+        ok = d > 0
+        by.setdefault(detector(p.name) or "?", []).append(c[ok] / d[ok])
+    return {
+        "prior": list(prior),
+        "quantiles_10_50_90_99": [round(float(q), 4) for q in np.quantile(sc, [0.1, 0.5, 0.9, 0.99])],
+        "median_s2_by_detector": {k: round(float(np.median(np.concatenate(v))), 4)
+                                  for k, v in sorted(by.items()) if sum(x.size for x in v)},
+    }  # fmt: skip
+
+
+def calibration_check(
+    files, scales, prior, *, sample: int = 200, snr_min: float = 20.0
+) -> dict[str, Any]:
+    """SPHEREx against the catalogue: on up to `sample` frames (evenly spaced), each cell's owner flux from the
+    free fit of its unit (error scaled by the cell's variance scale) over the catalogue prior's mean at that
+    wavelength, for owners measured at S/N >= `snr_min`. Median ratio and its robust scatter by detector and
+    by wavelength; a ratio far from 1 means the scene's fluxes, the frame calibration or the PSF disagree."""
+    pick = np.unique(
+        np.round(np.linspace(0, len(files) - 1, min(sample, len(files)))).astype(int)
+    )
+    rows = []
+    for i in pick:
+        _, us, _ = su.load_units(str(files[i]))
+        det = detector(files[i].name) or "?"
+        for u, s in zip(us, scales[i]):
+            io = np.flatnonzero(u["atoms"] == u["cell"])
+            if io.size != 1:
+                continue
+            L, y = u["L"], u["y"]
+            G = L.T @ L
+            try:
+                f = np.linalg.solve(G, L.T @ y)
+                var = float(s) * float(np.linalg.inv(G)[io[0], io[0]])
+            except np.linalg.LinAlgError:
+                continue
+            k = int(io[0])
+            rows.append(
+                (
+                    det,
+                    float(u["lam_um"][k]),
+                    int(u["src"][k]),
+                    float(f[k]),
+                    math.sqrt(max(var, 0.0)),
+                )
+            )
+    if not rows:
+        return {"n": 0}
+    det = np.array([r[0] for r in rows])
+    lam, src, f, sig = (np.array([r[j] for r in rows]) for j in (1, 2, 3, 4))
+    mu, _ = prior(src.astype(np.int64), lam)
+    ok = (sig > 0) & (f > snr_min * sig) & (mu > 0)
+
+    def summ(sel: np.ndarray) -> dict[str, Any]:
+        q = f[sel] / mu[sel]
+        if q.size == 0:
+            return {"n": 0}
+        med = float(np.median(q))
+        return {"n": int(q.size), "median_ratio": round(med, 4),
+                "scatter": round(float(1.4826 * np.median(np.abs(q - med))), 4)}  # fmt: skip
+
+    edges = np.geomspace(0.74, 5.05, 9)
+    return {
+        "snr_min": snr_min,
+        "n_cells": int(f.size),
+        "by_detector": {d: summ(ok & (det == d)) for d in sorted(set(det.tolist()))},
+        "by_lam_um": {f"{lo:.2f}-{hi:.2f}": summ(ok & (lam >= lo) & (lam < hi)) for lo, hi in zip(edges[:-1], edges[1:])},
+        "all": summ(ok),
+    }  # fmt: skip
+
+
 def run_fit(a: argparse.Namespace) -> None:
     import spectral_fit as sf
     from learned_rest_frame import LearnedRestFrameSpectra, PopulationFitConfig
     from smacs_templates import make_smacs_four_latent_spectral_model
     from specz_xmatch import match_atoms_to_specz, redshift_scores
     from spherex_joint_operator import make_shared_ln_lambda_grid
-    from spherex_sources import moderated_variance_scales
 
     out = Path(a.out)
     dev = a.device
@@ -373,11 +485,19 @@ def run_fit(a: argparse.Namespace) -> None:
     log(
         f"{len(tr_files)} training and {len(ho_files)} held-out frames with units; {N} atoms"
     )
-    st_tr, st_ho = _frame_stats(tr_files), _frame_stats(ho_files)
-    sc_tr, prior_sc = moderated_variance_scales(st_tr[:, 0], st_tr[:, 1])
-    sc_ho, _ = moderated_variance_scales(st_ho[:, 0], st_ho[:, 1], prior=prior_sc)
-    log(f"variance scales: prior (d0 {prior_sc[0]:.3g}, s0^2 {prior_sc[1]:.4g}); training median "
-        f"{np.median(sc_tr):.3f}, held-out median {np.median(sc_ho):.3f}")  # fmt: skip
+    us_tr, us_ho = _unit_stats(tr_files), _unit_stats(ho_files)
+    sc_tr, prior_sc = unit_scales(us_tr)
+    sc_ho, _ = unit_scales(us_ho, prior=prior_sc)
+    scale_info = _scale_summary(tr_files, us_tr, sc_tr, prior_sc)
+    log(f"cell variance scales: prior (d0 {prior_sc[0]:.3g}, s0^2 {prior_sc[1]:.4g}); training quantiles "
+        f"{scale_info['quantiles_10_50_90_99']}; held-out median "
+        f"{float(np.median(np.concatenate(sc_ho))) if sc_ho else float('nan'):.3f}")  # fmt: skip
+    log(f"cell chi2/dof medians by detector: {scale_info['median_s2_by_detector']}")
+    cal = calibration_check(
+        tr_files, sc_tr, FluxPrior(scene.free_fluxes(), float(sel["delta"]))
+    )
+    log(f"calibration (SPHEREx free flux / catalogue prior, S/N >= {cal.get('snr_min')}): all {cal.get('all')}; "
+        f"by detector {cal.get('by_detector')}; by wavelength {cal.get('by_lam_um')}")  # fmt: skip
     ln_lam, d_ln = make_shared_ln_lambda_grid(lam_min_um=0.72, lam_max_um=11.5, n_grid=1024, dtype=f64,
                                               device=dev)  # fmt: skip
     ref_rest = torch.linspace(
@@ -428,7 +548,7 @@ def run_fit(a: argparse.Namespace) -> None:
     u_grid = torch.linspace(*REST_U_GRID, dtype=f64, device=dev)
     board: dict[str, Any] = {}
     record: dict[str, Any] = {"args": vars(a), "n_atoms": N, "n_train": len(tr_files), "n_heldout": len(ho_files),
-                              "var_scale_prior": list(prior_sc), "n_specz_matched": len(matches), "arms": {}}  # fmt: skip
+                              "var_scale_prior": list(prior_sc), "var_scales": scale_info, "calibration": cal, "n_specz_matched": len(matches), "arms": {}}  # fmt: skip
     densities: dict[str, np.ndarray] = {"u": u_grid.cpu().numpy()}
     for arm in a.arms:
         t_arm = time.perf_counter()
