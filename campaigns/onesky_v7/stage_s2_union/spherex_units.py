@@ -448,6 +448,73 @@ def load_frame(path: str, ra0_deg: float, dec0_deg: float) -> FrameData:
     )
 
 
+# ====================================================================================== storage
+_STAT_KEYS = ("chi2_free", "dof_free", "n_pix", "n_faint", "n_too_large")
+
+
+def save_units(
+    path: str, name: str, units: list[dict[str, Any]], stats: dict[str, Any]
+) -> None:
+    """One frame's units and statistics as flat arrays (npz, written atomically)."""
+    import os
+
+    m = np.array([len(u["atoms"]) for u in units], np.int64)
+    r = np.array([np.asarray(u["y"]).size for u in units], np.int64)
+
+    def cat(k: str, dt: Any) -> np.ndarray:
+        if not units:
+            return np.zeros(0, dt)
+        return np.concatenate([np.asarray(u[k], dt).reshape(-1) for u in units])
+
+    tmp = path + ".part.npz"
+    np.savez(
+        tmp,
+        name=np.array(name),
+        cell=np.array([u["cell"] for u in units], np.int64),
+        m=m,
+        r=r,
+        atoms=cat("atoms", np.int64),
+        src=cat("src", np.int64),
+        lam_um=cat("lam_um", np.float64),
+        bw_um=cat("bw_um", np.float64),
+        L=cat("L", np.float64),
+        y=cat("y", np.float64),
+        n_nb=np.array([u["n_nb"] for u in units], np.int64),
+        stats=np.array([float(stats[k]) for k in _STAT_KEYS]),
+        promote=np.asarray(stats.get("promote", np.zeros(0)), np.int64),
+    )
+    os.replace(tmp, path)
+
+
+def load_units(
+    path: str, exp_index: int = 0
+) -> tuple[str, list[dict[str, Any]], dict[str, Any]]:
+    """(frame name, units with "exp" = `exp_index`, statistics) as `save_units` wrote them."""
+    with np.load(path, allow_pickle=False) as z:
+        d = {k: z[k] for k in z.files}
+    units = []
+    ia = il = iy = 0
+    for u in range(d["m"].size):
+        m, r = int(d["m"][u]), int(d["r"][u])
+        units.append(
+            {
+                "exp": exp_index,
+                "cell": int(d["cell"][u]),
+                "atoms": d["atoms"][ia : ia + m],
+                "src": d["src"][ia : ia + m],
+                "lam_um": d["lam_um"][ia : ia + m],
+                "bw_um": d["bw_um"][ia : ia + m],
+                "L": d["L"][il : il + r * m].reshape(r, m),
+                "y": d["y"][iy : iy + r],
+                "n_nb": int(d["n_nb"][u]),
+            }
+        )
+        ia, il, iy = ia + m, il + r * m, iy + r
+    stats: dict[str, Any] = dict(zip(_STAT_KEYS, d["stats"].tolist()))
+    stats["promote"] = d["promote"]
+    return str(d["name"]), units, stats
+
+
 # ====================================================================================== units
 def frame_units(
     frame: FrameData,

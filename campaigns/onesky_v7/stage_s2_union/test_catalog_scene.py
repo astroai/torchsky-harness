@@ -385,6 +385,42 @@ def test_flux_priors_from_the_scene_feed_the_spherex_predictions(tmp_path):
     assert interp["n"] > 100 and 0.0 <= interp["delta"] < 0.1
 
 
+def test_flux_prior_is_the_spherex_prediction_rule(tmp_path):
+    """`FluxPrior` gives, source by source, the mean and variance of `spherex_sources._interp_with_variance`
+    over the filters that see the source (flat beyond the end ones, exact at a filter), plus (delta p)^2."""
+    import spherex_sources as ss
+
+    rng = np.random.default_rng(6)
+    t = _make(tmp_path, rng)
+    spec = cs.PRESETS["euclid_dr1_mer"]
+    df = cs.read_hats_disc(f"{t['root']}/euclid/dr1/deep/deep-hats", spec.columns(), "ra", "dec",
+                           RA0, DEC0, t["radius"])  # fmt: skip
+    sc = cs.build_scene(RA0, DEC0, t["radius"], (spec, df))
+    free = sc.free_fluxes()
+    x, F, S, seen = ss._filter_table(free)
+    seen[::7, ::2] = False  # holes in the coverage
+    seen[3] = False  # a source no filter sees
+    for k, g in enumerate(sorted(free, key=lambda g: free[g]["ln_lam"])):
+        free[g]["seen"] = seen[:, k]
+    prior = cs.FluxPrior(free, delta=0.07)
+    n = sc.n
+    idx = np.repeat(np.arange(n), 5)
+    lam = np.exp(rng.uniform(math.log(0.5), math.log(6.0), idx.size))
+    lam[::5] = np.exp(x[rng.integers(0, x.size, n)])  # exactly at a filter
+    mean, var = prior(idx, lam, chunk=97)
+    for i in range(idx.size):
+        a = idx[i]
+        sa = np.flatnonzero(seen[a])
+        if sa.size == 0:
+            assert mean[i] == 0.0 and var[i] == np.inf
+            continue
+        p, v = ss._interp_with_variance(
+            np.log(lam[i : i + 1]), x[sa], F[a, sa], S[a, sa]
+        )
+        assert mean[i] == pytest.approx(p[0], rel=1e-12, abs=1e-300)
+        assert var[i] == pytest.approx(v[0] + (0.07 * p[0]) ** 2, rel=1e-12, abs=1e-300)
+
+
 def test_scene_with_sky_matches_and_the_position_angle_reference(tmp_path):
     pytest.importorskip("xmatcher")
     rng = np.random.default_rng(12)

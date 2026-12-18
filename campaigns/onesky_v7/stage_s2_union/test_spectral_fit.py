@@ -189,6 +189,40 @@ def test_normal_eq_is_the_same_chi2_and_gradient(blended):
     assert torch.allclose(Mb[:N].transpose(1, 2), Mb[:N])
 
 
+def test_normal_eq_sums_shard_by_shard(blended):
+    """Planned per exposure shard, merged and summed shard by shard, the equations are the whole field's: the
+    same chi2 and products. A shard outside the plan fails closed."""
+    f = blended
+    pair, kw, N = f["pair"], f["kw"], f["N"]
+    shards = [pair.subset_exposures(np.arange(e, min(e + 7, 30))) for e in range(0, 30, 7)]
+    plan = sn.plan_normal_eq(shards[0], kw["ln_lam"])
+    for sh in shards[1:]:
+        plan = plan.merge(sn.plan_normal_eq(sh, kw["ln_lam"]))
+    sne = sn.empty_normal_eq(plan)
+    for sh in shards:
+        sn.add_pairs(sne, sh, kw["ln_lam"], kw["d_ln_lam"])
+    ref = f["sne"]
+    assert (sne.n_rows, sne.n_pairs) == (ref.n_rows, ref.n_pairs)
+    assert sne.const == pytest.approx(ref.const, rel=1e-13)
+    key = lambda e: sorted(zip(e.bi.tolist(), e.bj.tolist()))  # noqa: E731
+    assert key(sne) == key(ref)
+    rng = np.random.default_rng(2)
+    full = torch.as_tensor(rng.normal(size=(N, 1024)), dtype=DT)
+    x, xr = sne.cut(full), ref.cut(full)
+    assert float(sne.chi2(x)) == pytest.approx(float(ref.chi2(xr)), rel=1e-12)
+    pad = torch.zeros((N, 1024), dtype=DT)
+    pad[:, sne.l0 : sne.l0 + sne.L] = sne.matvec(x)
+    padr = torch.zeros((N, 1024), dtype=DT)
+    padr[:, ref.l0 : ref.l0 + ref.L] = ref.matvec(xr)
+    assert torch.allclose(pad, padr, rtol=1e-12, atol=1e-12 * float(padr.abs().max()))
+    # a blend the plan does not hold
+    lone = sn.empty_normal_eq(
+        sn.plan_normal_eq(shards[0].subset_exposures([]), kw["ln_lam"])
+    )
+    with pytest.raises(ValueError):
+        sn.add_pairs(lone, shards[0], kw["ln_lam"], kw["d_ln_lam"])
+
+
 def test_unit_marginal_fluxes_are_the_dense_profiles():
     rng = np.random.default_rng(5)
     N, E = 4, 3

@@ -894,6 +894,54 @@ def build_scene(
     )
 
 
+class FluxPrior:
+    """Every source's flux prior at any wavelength from its reference photometry (`Scene.free_fluxes`):
+    linear in ln(lambda) between the two seen filters that bracket the wavelength, flat beyond the end ones,
+    with variance from those filters' sigmas plus (delta x prediction)^2 for the interpolation itself
+    (`spherex_sources.interpolation_error_fraction`). The rule of `spherex_sources.predicted_fluxes_and_variance`,
+    vectorised over sources and wavelengths so a frame's whole neighbourhood is one call. A source no filter
+    sees is free (mean 0, variance inf). Negative fluxes are clipped to zero, as there."""
+
+    def __init__(self, free: dict[str, dict[str, Any]], delta: float):
+        from spherex_sources import _filter_table
+
+        self.x, self.F, self.S, self.seen = _filter_table(free)
+        self.delta = float(delta)
+
+    def __call__(
+        self, idx: np.ndarray, lam_um: np.ndarray, *, chunk: int = 1 << 16
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """(mean, var) of sources `idx` at wavelengths `lam_um` (one per source) [the fit's flux unit]."""
+        idx = np.asarray(idx, np.int64)
+        xq = np.log(np.asarray(lam_um, np.float64)).reshape(idx.shape)
+        mean, var = np.zeros(idx.size), np.full(idx.size, np.inf)
+        x, B = self.x, self.x.size
+        ar = np.arange(B)
+        for i in range(0, idx.size, chunk):
+            sl = slice(i, i + chunk)
+            n, q = idx[sl], xq[sl]
+            sn = self.seen[n]
+            below = sn & (x[None] < q[:, None])
+            above = sn & (x[None] >= q[:, None])
+            has_lo, has_hi = below.any(1), above.any(1)
+            lo = np.where(has_lo, np.where(below, ar, -1).max(1), 0)
+            hi = np.where(has_hi, np.where(above, ar, B).min(1), 0)
+            Flo, Fhi = self.F[n, lo], self.F[n, hi]
+            Slo, Shi = self.S[n, lo], self.S[n, hi]
+            both = has_lo & has_hi
+            t = np.where(both, (q - x[lo]) / np.where(both, x[hi] - x[lo], 1.0), 0.0)
+            p = np.where(both, (1 - t) * Flo + t * Fhi, np.where(has_lo, Flo, Fhi))
+            v = np.where(
+                both,
+                (1 - t) ** 2 * Slo**2 + t**2 * Shi**2,
+                np.where(has_lo, Slo**2, Shi**2),
+            )
+            none = ~(has_lo | has_hi)
+            mean[sl] = np.where(none, 0.0, p)
+            var[sl] = np.where(none, np.inf, v + (self.delta * p) ** 2)
+        return mean, var
+
+
 def scene_summary(scene: Scene) -> dict[str, Any]:
     seen = np.isfinite(scene.flux_ujy)
     out = {

@@ -168,35 +168,47 @@ def _row_combos(
     return first[rid] + k // cr, first[rid] + k % cr
 
 
-def from_pairs(
-    system: PairSystem,
-    ln_lam: torch.Tensor,
-    d_ln_lam: torch.Tensor,
-    *,
-    budget: int = 1 << 24,
-) -> SpectralNormalEq:
-    """Sum a pair system's rows into per-atom spectral normal equations (exact; see the module docstring).
-    `budget` bounds the scattered entries held at once (combos x W^2)."""
+@dataclass
+class NormalEqPlan:
+    """The layout of a field's spectral normal equations: atoms, grid slice [l0, l0 + L), band half-width H,
+    and the off-diagonal (blend) blocks as sorted keys a N + a' (both orientations). Plans of parts of a field
+    (exposure shards) merge into one, so the equations can be summed shard by shard (`add_pairs`)."""
+
+    n_atoms: int
+    l0: int
+    L: int
+    H: int
+    blend: torch.Tensor  # (nb,) int64, sorted
+
+    def merge(self, other: NormalEqPlan) -> NormalEqPlan:
+        if other.n_atoms != self.n_atoms:
+            raise ValueError("plans of different atom sets")
+        l0 = min(self.l0, other.l0)
+        return NormalEqPlan(
+            n_atoms=self.n_atoms,
+            l0=l0,
+            L=max(self.l0 + self.L, other.l0 + other.L) - l0,
+            H=max(self.H, other.H),
+            blend=torch.unique(
+                torch.cat([self.blend, other.blend.to(self.blend.device)])
+            ),
+        )
+
+
+def plan_normal_eq(
+    system: PairSystem, ln_lam: torch.Tensor, *, budget: int = 1 << 24
+) -> NormalEqPlan:
+    """The layout `system`'s rows need (pass 1 of `from_pairs`): grid slice, band half-width, blend blocks."""
     dev, dt = system.val.device, system.val.dtype
-    ln_lam, d_ln_lam = ln_lam.to(dev, dt), d_ln_lam.to(dev, dt)
+    ln_lam = ln_lam.to(dev, dt)
     N, P = system.n_atoms, system.n_pairs
     Lg = int(ln_lam.numel())
     lo, W = _window(ln_lam, system.c, system.sig)
     l0 = int(lo.min()) if P else 0
     L = (min(int((lo + W).max()), Lg) - l0) if P else 1
-    # entries sorted by row, the rows' entry counts and first entries
-    order = torch.argsort(system.row, stable=True)
-    row, pair, val = system.row[order], system.pair[order], system.val[order]
-    R = system.n_rows
-    cnt = torch.bincount(row, minlength=R)
-    first = torch.cumsum(cnt, 0) - cnt
-    per_row = cnt * cnt
-    # pass 1: blend blocks and the band half-width
+    row, pair, cnt, first = _sorted_rows(system)
     keys, H = [], W - 1
-    cum = torch.cumsum(per_row, 0)
-    step = max(1, budget // max(W * W, 1))
-    bounds = _chunks(cum, step)
-    for r0, r1 in bounds:
+    for r0, r1 in _chunks(torch.cumsum(cnt * cnt, 0), max(1, budget // max(W * W, 1))):
         z1, z2 = _row_combos(row, r0, r1, cnt, first)
         p, q = pair[z1], pair[z2]
         ap, aq = system.atom[p], system.atom[q]
@@ -209,45 +221,120 @@ def from_pairs(
         if keys
         else torch.zeros(0, dtype=torch.int64, device=dev)
     )
+    return NormalEqPlan(n_atoms=N, l0=l0, L=L, H=H, blend=blend)
+
+
+def empty_normal_eq(
+    plan: NormalEqPlan, *, dtype: torch.dtype = torch.float64, device="cpu"
+) -> SpectralNormalEq:
+    """Zero equations with `plan`'s layout, to be filled by `add_pairs`."""
+    N, L, D = plan.n_atoms, plan.L, 2 * plan.H + 1
+    blend = plan.blend.to(device)
+    return SpectralNormalEq(
+        bi=torch.cat([torch.arange(N, device=device), blend // N]),
+        bj=torch.cat([torch.arange(N, device=device), blend % N]),
+        band=torch.zeros((N + int(blend.numel()), L, D), dtype=dtype, device=device),
+        v=torch.zeros((N, L), dtype=dtype, device=device),
+        const=0.0,
+        l0=plan.l0,
+        n_rows=0,
+        n_pairs=0,
+    )
+
+
+def add_pairs(
+    sne: SpectralNormalEq,
+    system: PairSystem,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    *,
+    budget: int = 1 << 24,
+) -> SpectralNormalEq:
+    """Add a pair system's rows to `sne` in place (pass 2 of `from_pairs`); fails if its layout does not hold
+    them (plan every shard and merge the plans first)."""
+    dev, dt = sne.band.device, sne.band.dtype
+    system = system.to(dev) if system.val.device != dev else system
+    ln_lam, d_ln_lam = ln_lam.to(dev, dt), d_ln_lam.to(dev, dt)
+    N, P, L, H = sne.n_atoms, system.n_pairs, sne.L, sne.H
     D = 2 * H + 1
-    B = N + int(blend.numel())
-    bi = torch.cat([torch.arange(N, device=dev), blend // N])
-    bj = torch.cat([torch.arange(N, device=dev), blend % N])
-    band = torch.zeros(B * L * D, dtype=dt, device=dev)
-    # pass 2: scatter L[row, i] L[row, j] t_i t_j^T
-    for r0, r1 in bounds:
+    if system.n_atoms != N:
+        raise ValueError(f"system has {system.n_atoms} atoms, the equations {N}")
+    if P == 0:
+        return sne
+    lo, W = _window(ln_lam, system.c, system.sig)
+    if (
+        int(lo.min()) < sne.l0
+        or min(int((lo + W).max()), int(ln_lam.numel())) > sne.l0 + L
+    ):
+        raise ValueError("the system's LVF windows leave the equations' grid slice")
+    row, pair, cnt, first = _sorted_rows(system)
+    val = system.val[torch.argsort(system.row, stable=True)]
+    blend = sne.bi[N:] * N + sne.bj[N:]
+    band = sne.band.view(-1)
+    for r0, r1 in _chunks(torch.cumsum(cnt * cnt, 0), max(1, budget // max(W * W, 1))):
         z1, z2 = _row_combos(row, r0, r1, cnt, first)
         p, q = pair[z1], pair[z2]
         g = val[z1] * val[z2]
         ap, aq = system.atom[p], system.atom[q]
-        blk = torch.where(ap == aq, ap, N + torch.searchsorted(blend, ap * N + aq))
+        key = ap * N + aq
+        pos = torch.searchsorted(blend, key).clamp(max=max(int(blend.numel()) - 1, 0))
+        off = ap != aq
+        if bool(off.any()) and (
+            blend.numel() == 0 or bool((blend[pos[off]] != key[off]).any())
+        ):
+            raise ValueError(
+                "a blend block of the system is missing from the equations' plan"
+            )
+        blk = torch.where(off, N + pos, ap)
         ip, wp = lvf_weights(ln_lam, d_ln_lam, system.c[p], system.sig[p])
         iq, wq = lvf_weights(ln_lam, d_ln_lam, system.c[q], system.sig[q])
-        lrow = ip - l0  # (C, W)
+        lrow = ip - sne.l0  # (C, W)
         o = iq[:, None, :] - ip[:, :, None] + H  # (C, W, W)
+        if bool(((o < 0) | (o >= D)).any()):
+            raise ValueError("a blend offset exceeds the equations' band")
         flat = ((blk[:, None, None] * L + lrow[:, :, None]) * D + o).reshape(-1)
         band.index_add_(
             0, flat, (g[:, None, None] * wp[:, :, None] * wq[:, None, :]).reshape(-1)
         )
     # v: b_i t_i with b = L^T y
     b_pair = system.h(system.y)
-    v = torch.zeros(N * L, dtype=dt, device=dev)
+    v = sne.v.view(-1)
     pstep = max(1, budget // max(W, 1))
     for i in range(0, P, pstep):
         sl = slice(i, i + pstep)
         ip, wp = lvf_weights(ln_lam, d_ln_lam, system.c[sl], system.sig[sl])
-        flat = (system.atom[sl][:, None] * L + (ip - l0)).reshape(-1)
+        flat = (system.atom[sl][:, None] * L + (ip - sne.l0)).reshape(-1)
         v.index_add_(0, flat, (b_pair[sl][:, None] * wp).reshape(-1))
-    return SpectralNormalEq(
-        bi=bi,
-        bj=bj,
-        band=band.reshape(B, L, D),
-        v=v.reshape(N, L),
-        const=float((system.y * system.y).sum()),
-        l0=l0,
-        n_rows=R,
-        n_pairs=P,
+    sne.const += float((system.y * system.y).sum())
+    sne.n_rows += system.n_rows
+    sne.n_pairs += P
+    return sne
+
+
+def _sorted_rows(system: PairSystem):
+    """Entries sorted by row (row, pair), the rows' entry counts and first entries."""
+    order = torch.argsort(system.row, stable=True)
+    row, pair = system.row[order], system.pair[order]
+    cnt = torch.bincount(row, minlength=system.n_rows)
+    return row, pair, cnt, torch.cumsum(cnt, 0) - cnt
+
+
+def from_pairs(
+    system: PairSystem,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    *,
+    budget: int = 1 << 24,
+) -> SpectralNormalEq:
+    """Sum a pair system's rows into per-atom spectral normal equations (exact; see the module docstring).
+    `budget` bounds the scattered entries held at once (combos x W^2). For a field read shard by shard:
+    `plan_normal_eq` each shard, merge the plans, `empty_normal_eq`, then `add_pairs` each shard."""
+    sne = empty_normal_eq(
+        plan_normal_eq(system, ln_lam, budget=budget),
+        dtype=system.val.dtype,
+        device=system.val.device,
     )
+    return add_pairs(sne, system, ln_lam, d_ln_lam, budget=budget)
 
 
 def _chunks(cum: torch.Tensor, step: int) -> list[tuple[int, int]]:
@@ -264,24 +351,15 @@ def _chunks(cum: torch.Tensor, step: int) -> list[tuple[int, int]]:
     return out
 
 
-def deblended_normal_eq(
-    system: PairSystem,
-    ln_lam: torch.Tensor,
-    d_ln_lam: torch.Tensor,
-    *,
-    rel_tol: float = 1e-12,
-    budget: int = 1 << 24,
-) -> SpectralNormalEq:
-    """Each atom alone, every neighbour free: sum_p prec_p (t_p . x_a - fhat_p)^2 over the atom's pairs, with
-    (fhat, prec) its flux and profile precision in its unit when every other atom of the unit is free
-    (`learned_rest_frame.marginal_free_fluxes` per unit; prec = 0 for a direction outside the unit's range).
-    Diagonal blocks only: the start of `learned_rest_frame.deblended_start`, at survey scale."""
+def deblended_pairs(system: PairSystem, *, rel_tol: float = 1e-12) -> PairSystem:
+    """Each pair alone, its unit's other atoms free: one row per pair, sqrt(prec_p) (t_p . x_a - fhat_p), with
+    (fhat, prec) its flux and profile precision in its unit (`unit_marginal_fluxes`; prec = 0 for a direction
+    outside the unit's range). Summed by `from_pairs` (or shard by shard with `add_pairs`) these are the
+    deblended start's equations."""
     fhat, prec = unit_marginal_fluxes(system, rel_tol=rel_tol)
-    P = system.n_pairs
-    dev = system.val.device
-    ar = torch.arange(P, device=dev)
+    ar = torch.arange(system.n_pairs, device=system.val.device)
     sq = prec.sqrt()
-    single = PairSystem(
+    return PairSystem(
         atom=system.atom,
         c=system.c,
         sig=system.sig,
@@ -298,7 +376,22 @@ def deblended_normal_eq(
         n_pix=system.n_pix,
         var_scale=system.var_scale,
     )
-    return from_pairs(single, ln_lam, d_ln_lam, budget=budget)
+
+
+def deblended_normal_eq(
+    system: PairSystem,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    *,
+    rel_tol: float = 1e-12,
+    budget: int = 1 << 24,
+) -> SpectralNormalEq:
+    """Each atom alone, every neighbour free: sum_p prec_p (t_p . x_a - fhat_p)^2 over the atom's pairs
+    (`deblended_pairs`). Diagonal blocks only: the start of `learned_rest_frame.deblended_start`, at survey
+    scale."""
+    return from_pairs(
+        deblended_pairs(system, rel_tol=rel_tol), ln_lam, d_ln_lam, budget=budget
+    )
 
 
 def unit_marginal_fluxes(

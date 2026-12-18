@@ -270,7 +270,7 @@ def _window_chi2_free(yr, Ak, F, Si):
     return float(r @ Si @ r)
 
 
-def test_units_feed_the_pair_system():
+def test_units_feed_the_pair_system(tmp_path):
     sc = _scene_frame(seed=4)
     units, stats = su.frame_units(
         sc["frame"], 0, sc["pos"], sc["cov"], sc["is_point"], sc["kept"], sc["prior"]
@@ -281,14 +281,19 @@ def test_units_feed_the_pair_system():
     assert np.allclose(
         np.exp(sysP.c.numpy()), np.concatenate([u["lam_um"] for u in units])
     )
-    assert sorted(sysP.atom.tolist()) == [
-        0,
-        0,
-        1,
-        1,
-        2,
-        3,
-    ]  # the blended pair sits in both cells
+    # the blended pair sits in both cells
+    assert sorted(sysP.atom.tolist()) == [0, 0, 1, 1, 2, 3]
+    # stored and read back: the same units and statistics
+    path = str(tmp_path / "frame.npz")
+    su.save_units(path, "synthetic", units, stats)
+    name, back, st2 = su.load_units(path, exp_index=3)
+    assert name == "synthetic" and len(back) == len(units)
+    for u, v in zip(units, back):
+        assert v["exp"] == 3 and v["cell"] == u["cell"] and v["n_nb"] == u["n_nb"]
+        for k in ("atoms", "src", "lam_um", "bw_um", "L", "y"):
+            assert np.array_equal(np.asarray(u[k]), v[k]), k
+    assert all(st2[k] == stats[k] for k in su._STAT_KEYS)
+    assert np.array_equal(st2["promote"], stats["promote"])
 
 
 def test_faint_neighbours_change_the_units_by_less_than_their_bound():
