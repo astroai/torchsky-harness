@@ -151,14 +151,20 @@ class FoldCache:
     """Checkpoints of each anchored cross-fit fold and of its anchor-free refit, so the folds can run in separate
     processes (each within a job time limit) and a last process, finding every fold cached, only scores.
 
-    Files are keyed by a hash of every argument that changes a fit, so runs with other settings never mix."""
+    Files are keyed by a hash of the fit-changing arguments that differ from their defaults, so runs with
+    other settings never mix and a new option (at its default) leaves earlier keys valid."""
 
-    _RUN_ONLY = ("out", "folds", "checkpoint")
+    _RUN_ONLY = ("out", "folds", "checkpoint", "no_refit")
 
     def __init__(self, root: str, args: argparse.Namespace) -> None:
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
-        key = {k: v for k, v in sorted(vars(args).items()) if k not in self._RUN_ONLY}
+        defaults = vars(build_parser().parse_args([]))
+        key = {
+            k: v
+            for k, v in sorted(vars(args).items())
+            if k not in self._RUN_ONLY and (k not in defaults or v != defaults[k])
+        }
         self.key = json.dumps(key, sort_keys=True, default=str)
         self.tag = hashlib.sha1(self.key.encode()).hexdigest()[:12]
         self._t0 = time.perf_counter()
@@ -446,6 +452,11 @@ def run(args: argparse.Namespace) -> dict:
                 ),
                 folds=args.folds,
                 cache=cache,
+                known_tau=(
+                    {i: float(sim.tau[i]) for i in known_z}
+                    if args.anchor_dust
+                    else None
+                ),
                 **kw,
             )
             # held-out and train chi2 from refits of every atom without any anchor on each fold's learned
@@ -453,7 +464,11 @@ def run(args: argparse.Namespace) -> dict:
             refits = []
             for fd, ft in zip(cf["folds_done"], cf["fits"]):
                 r = cache.load_refit(fd) if cache is not None else None
-                if r is None:
+                if r is None and args.no_refit:
+                    # scores on the anchored fits themselves (anchors held): redshifts are unaffected
+                    r = {k: ft[k] for k in ("z", "tau", "w", "chi2_train_total")}
+                    r["history"] = []
+                elif r is None:
                     r = fit_population(
                         ft["model"],
                         arm_sys,
@@ -483,6 +498,7 @@ def run(args: argparse.Namespace) -> dict:
             scored = np.zeros(len(zh), bool)
             scored[known] = True
             out[label] = {
+                "refit": not args.no_refit,
                 "cluster_scored": redshift_metrics(zh, sim.z, sim.is_cluster & scored),
                 "galaxies_scored": redshift_metrics(zh, sim.z, gal & scored),
                 "galaxies_unknown": redshift_metrics(zh, sim.z, gal & ~scored),
@@ -564,7 +580,7 @@ def run(args: argparse.Namespace) -> dict:
     return out
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n-atoms", type=int, default=30)
     ap.add_argument("--n-cluster", type=int, default=12)
@@ -683,8 +699,24 @@ def main() -> None:
         default="",
         help="anchored arm: directory for per-fold checkpoints; a run finding every fold there only scores",
     )
+    ap.add_argument(
+        "--anchor-dust",
+        action="store_true",
+        help="anchored arm: the anchored galaxies' dust depths are known too (held at the truth), a test of "
+        "whether the dust zero point of the templates is what the redshift anchors leave free",
+    )
+    ap.add_argument(
+        "--no-refit",
+        action="store_true",
+        help="anchored arm: skip the anchor-free refits; chi2 scores then use the anchored fits (redshift "
+        "scores are unchanged)",
+    )
     ap.add_argument("--out", default="")
-    a = ap.parse_args()
+    return ap
+
+
+def main() -> None:
+    a = build_parser().parse_args()
     res = run(a)
     if a.out:
         Path(a.out).write_text(json.dumps(res, indent=1, default=float))

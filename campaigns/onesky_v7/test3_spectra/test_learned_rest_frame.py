@@ -726,3 +726,53 @@ def test_anchor_gauge_holds_the_features_the_anchors_registered(small_sim):
     assert shifts[1e4][0] is None
     held = np.abs(np.array(shifts[1e4][1:]))
     assert held.max() < 2e-3  # ln-wavelength, i.e. under 0.2 % in (1 + z)
+
+
+def test_known_dust_is_held_by_every_step(small_sim):
+    """Known dust depths (`dust`) are held exactly by the deblended start, every sweep and every polish step,
+    alone (redshift free) or with a known redshift, at a value off the tau grid; other atoms stay free."""
+    sim = small_sim
+    tr = WhitenedSystem.from_normal_eqs(sim.train, sim.d_ln_lam)
+    kw = dict(ln_lam=sim.ln_lam, d_ln_lam=sim.d_ln_lam, ref_rest=sim.ref_rest)
+    gal = np.flatnonzero(~sim.is_star)
+    both, dust_only, z_only = int(gal[0]), int(gal[1]), int(gal[2])
+    anchors = {both: float(sim.z[both]), z_only: float(sim.z[z_only])}
+    dust = {both: 0.45, dust_only: 0.45}
+    z_grid = np.linspace(-0.02, 2.5, 64)
+    fit = fit_population(
+        make_smacs_four_latent_spectral_model(),
+        tr,
+        cfg=PopulationFitConfig(
+            rounds=2,
+            polish_steps=30,
+            verbose=False,
+            z_grid=z_grid,
+            learn_templates=False,
+            start="deblended",
+        ),
+        anchors=anchors,
+        dust=dust,
+        **kw,
+    )
+    for n, t in dust.items():
+        assert float(fit["tau"][n]) == t
+    for n, z in anchors.items():
+        assert float(fit["z"][n]) == z
+    free = [i for i in range(tr.n_atoms) if i not in dust]
+    assert (fit["tau"][free] != 0.45).all()
+    # a sweep alone: the dust-only atom searches the redshift grid at its known depth
+    z, tau, w, _ = grid_sweep(
+        make_smacs_four_latent_spectral_model(),
+        tr,
+        torch.zeros(tr.n_atoms, dtype=torch.float64),
+        torch.zeros(tr.n_atoms, dtype=torch.float64),
+        torch.zeros((tr.n_atoms, 4), dtype=torch.float64),
+        z_grid=z_grid,
+        tau_grid=np.array([0.0, 0.3, 0.7]),
+        anchors=anchors,
+        dust=dust,
+        **kw,
+    )
+    assert float(tau[dust_only]) == 0.45 and float(tau[both]) == 0.45
+    assert np.isclose(z_grid, float(z[dust_only])).any()
+    assert float(z[both]) == anchors[both]

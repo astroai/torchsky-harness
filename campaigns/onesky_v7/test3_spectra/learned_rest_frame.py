@@ -1048,6 +1048,32 @@ def batched_nnls_quadratic(
 
 
 # ============================================================================== coordinate sweep over atoms
+def _atom_candidates(
+    model: RestFrameSpectralModel,
+    gb: BandpassSet,
+    n: int,
+    anchors: dict[int, float],
+    dust: dict[int, float],
+    grid: tuple[torch.Tensor, torch.Tensor, torch.Tensor],
+    z_values: torch.Tensor,
+    tau_values: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Atom n's (z, tau) candidates and their normalized spectra (G, K, L): the shared grid `grid` = (spectra,
+    z, tau), or with a known redshift (`anchors`) and/or a known dust depth (`dust`) the grid's slice there."""
+    za, ta = anchors.get(n), dust.get(n)
+    if za is None and ta is None:
+        return grid
+    dt, dev = z_values.dtype, z_values.device
+    zc = z_values if za is None else torch.tensor([float(za)], dtype=dt, device=dev)
+    tc = tau_values if ta is None else torch.tensor([float(ta)], dtype=dt, device=dev)
+    cz, ct = (v.reshape(-1) for v in torch.meshgrid(zc, tc, indexing="ij"))
+    s, _ = model.normalized_observed_spectra(
+        gb, cz, tau_atom=ct, ref_rest_ln_grid=ref_rest
+    )
+    return s, cz, ct
+
+
 def grid_sweep(
     model: RestFrameSpectralModel,
     system: WhitenedSystem,
@@ -1062,18 +1088,22 @@ def grid_sweep(
     tau_grid: np.ndarray,
     anchors: dict[int, float] | None = None,
     order: np.ndarray | None = None,
+    dust: dict[int, float] | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, int]:
     """One Gauss-Seidel pass: each atom moves to the exact conditional optimum over (z, tau) grid x (w >= 0).
 
+    `anchors` and `dust` hold known redshifts and known dust depths: those atoms search only the rest.
     Returns updated (z, tau, w) and the number of atoms that moved.
     """
     anchors = anchors or {}
+    dust = dust or {}
     dev, dt = system.L.device, system.L.dtype
     N = w.shape[0]
     zz, tt = np.meshgrid(z_grid, tau_grid, indexing="ij")
     zg = torch.as_tensor(zz.ravel(), dtype=dt, device=dev)
     tg = torch.as_tensor(tt.ravel(), dtype=dt, device=dev)
     tu = torch.as_tensor(np.asarray(tau_grid, np.float64), dtype=dt, device=dev)
+    zu = torch.as_tensor(np.asarray(z_grid, np.float64), dtype=dt, device=dev)
     gb = _grid_bandpass(ln_lam, d_ln_lam)
     with torch.no_grad():
         s_gkl, _ = model.normalized_observed_spectra(
@@ -1092,24 +1122,10 @@ def grid_sweep(
                 0, system.row_e, Ln * r_minus
             )
             d = system.gdiag[:, n]
-            if n in anchors:
-                # redshift known: only the distinct tau values are candidates
-                za = float(anchors[n])
-                s_akl, _ = model.normalized_observed_spectra(
-                    gb,
-                    torch.full((tu.numel(),), za, dtype=dt, device=dev),
-                    tau_atom=tu,
-                    ref_rest_ln_grid=ref_rest,
-                )
-                Sg = torch.einsum("gkl,el->gke", s_akl, system.wtrans[:, n])
-                cand_z = torch.full_like(tu, za)
-                cand_t = tu
-            else:
-                Sg = torch.einsum(
-                    "gkl,el->gke", s_gkl, system.wtrans[:, n]
-                )  # (G, K, E)
-                cand_z = zg
-                cand_t = tg
+            s_n, cand_z, cand_t = _atom_candidates(
+                model, gb, n, anchors, dust, (s_gkl, zg, tg), zu, tu, ref_rest
+            )
+            Sg = torch.einsum("gkl,el->gke", s_n, system.wtrans[:, n])  # (G, K, E)
             Q = torch.einsum("gke,e,gje->gkj", Sg, d, Sg)
             b = -torch.einsum("gke,e->gk", Sg, h)
             wg, qg = batched_nnls_quadratic(Q, b)
@@ -1176,6 +1192,7 @@ def deblended_start(
     z_grid: np.ndarray,
     tau_grid: np.ndarray,
     anchors: dict[int, float] | None = None,
+    dust: dict[int, float] | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Starting (z, tau, w) of every atom from its own deblended fluxes (`marginal_free_fluxes`).
 
@@ -1185,6 +1202,7 @@ def deblended_start(
     does in blends (the first atom of a pair to be visited takes the pair's summed fluxes at the pair's
     blended redshift, and a single-atom move never undoes it)."""
     anchors = anchors or {}
+    dust = dust or {}
     dev, dt = system.L.device, system.L.dtype
     N, K = system.n_atoms, model.K
     fhat, prec = marginal_free_fluxes(system)
@@ -1192,6 +1210,7 @@ def deblended_start(
     zg = torch.as_tensor(zz.ravel(), dtype=dt, device=dev)
     tg = torch.as_tensor(tt.ravel(), dtype=dt, device=dev)
     tu = torch.as_tensor(np.asarray(tau_grid, np.float64), dtype=dt, device=dev)
+    zu = torch.as_tensor(np.asarray(z_grid, np.float64), dtype=dt, device=dev)
     gb = _grid_bandpass(ln_lam, d_ln_lam)
     z = torch.zeros(N, dtype=dt, device=dev)
     tau = torch.zeros(N, dtype=dt, device=dev)
@@ -1201,19 +1220,10 @@ def deblended_start(
             gb, zg, tau_atom=tg, ref_rest_ln_grid=ref_rest
         )
         for n in range(N):
-            if n in anchors:
-                za = float(anchors[n])
-                s_akl, _ = model.normalized_observed_spectra(
-                    gb,
-                    torch.full((tu.numel(),), za, dtype=dt, device=dev),
-                    tau_atom=tu,
-                    ref_rest_ln_grid=ref_rest,
-                )
-                Sg = torch.einsum("gkl,el->gke", s_akl, system.wtrans[:, n])
-                cand_z, cand_t = torch.full_like(tu, za), tu
-            else:
-                Sg = torch.einsum("gkl,el->gke", s_gkl, system.wtrans[:, n])
-                cand_z, cand_t = zg, tg
+            s_n, cand_z, cand_t = _atom_candidates(
+                model, gb, n, anchors, dust, (s_gkl, zg, tg), zu, tu, ref_rest
+            )
+            Sg = torch.einsum("gkl,el->gke", s_n, system.wtrans[:, n])
             p = prec[n]
             Q = torch.einsum("gke,e,gje->gkj", Sg, p, Sg)
             b = torch.einsum("gke,e->gk", Sg, p * fhat[n])
@@ -1278,6 +1288,7 @@ def polish(
     gauge: ShiftGauge | None,
     anchors: dict[int, float] | None = None,
     anchors_only: bool = False,
+    dust: dict[int, float] | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, dict[str, float]]:
     """Joint continuous descent on (templates, z, tau, w) of the exact whitened chi2 plus priors.
 
@@ -1304,6 +1315,14 @@ def polish(
         dtype=z.dtype,
         device=dev,
     )
+    # known dust depths, held like the known redshifts
+    dust = dust or {}
+    fixed_tau = torch.zeros_like(fixed)
+    for n in dust:
+        fixed_tau[n] = True
+    tau = tau.clone()
+    for n, t in dust.items():
+        tau[n] = float(t)
     with torch.no_grad():
         S0 = atom_responses(model, system, z0, tau, ln_lam, d_ln_lam, ref_rest)
         scale = torch.maximum(w.sum(1), flux_scale(system, S0))[:, None]
@@ -1374,12 +1393,15 @@ def polish(
         loss.backward()
         if fixed.any():
             zp.grad[fixed] = 0.0
+        if fixed_tau.any():
+            tp.grad[fixed_tau] = 0.0
         opt.step()
         sched.step()
         with torch.no_grad():  # projection onto the feasible set
             zp.clamp_(lo, hi)
             zp[fixed] = z0[fixed]
             tp.clamp_(min=0.0)
+            tp[fixed_tau] = tau[fixed_tau]
             wp.clamp_(min=0.0)
         if step == 0:
             rec["chi2_start"] = float(chi2.detach())
@@ -1455,10 +1477,13 @@ def fit_population(
     cfg: PopulationFitConfig | None = None,
     anchors: dict[int, float] | None = None,
     init: dict[str, torch.Tensor] | None = None,
+    dust: dict[int, float] | None = None,
     log=print,
 ) -> dict[str, Any]:
     """Fit (z_n, tau_n, w_nk) of every atom, and the templates when `cfg.learn_templates` and the model is
-    learnable, on the exact likelihood of `system`. Same algorithm with frozen templates is the baseline."""
+    learnable, on the exact likelihood of `system`. Same algorithm with frozen templates is the baseline.
+
+    `anchors` hold known redshifts and `dust` known dust depths (`polish`, `grid_sweep`)."""
     cfg = cfg or PopulationFitConfig()
     dev, dt = system.L.device, system.L.dtype
     N, K = system.n_atoms, model.K
@@ -1472,6 +1497,7 @@ def fit_population(
             z_grid=cfg.z_grid,
             tau_grid=cfg.tau_grid,
             anchors=anchors,
+            dust=dust,
         )
         if cfg.verbose:
             c0 = system_chi2(
@@ -1513,6 +1539,7 @@ def fit_population(
             tau_grid=cfg.tau_grid,
             anchors=anchors,
             order=order,
+            dust=dust,
         )
         chi_sweep = float(
             system_chi2(
@@ -1554,6 +1581,7 @@ def fit_population(
             gauge=round_gauge,
             anchors=anchors,
             anchors_only=warm,
+            dust=dust,
         )
         h = {"round": rd, "moved": moved, "chi2_after_sweep": chi_sweep, **prec}
         if learn:
@@ -1583,6 +1611,7 @@ def fit_population(
             tau_grid=cfg.tau_grid,
             anchors=anchors,
             order=rng.permutation(N),
+            dust=dust,
         )
         z, tau, w, prec = polish(
             model,
@@ -1597,6 +1626,7 @@ def fit_population(
             learn_templates=False,
             gauge=None,
             anchors=anchors,
+            dust=dust,
         )
         hist.append({"round": "final", "moved": moved, **prec})
     chi_e = system_chi2(
@@ -1625,6 +1655,7 @@ def cross_fit_anchored(
     seed: int = 0,
     folds: Iterable[int] | None = None,
     cache: Any = None,
+    known_tau: dict[int, float] | None = None,
     log=print,
 ) -> dict[str, Any]:
     """Fix the shift gauge with known redshifts, scored honestly by cross-fitting.
@@ -1636,7 +1667,8 @@ def cross_fit_anchored(
     `folds` limits which fits are run (default all); `cache`, if given, has `load(f, model) -> fit | None`
     (restoring the model in place) and `save(f, model, fit)`, so fits can run in separate processes and be
     combined later. Fits neither run nor cached are left out: their scored atoms stay NaN, `fits` holds the
-    others and `folds_done` names them.
+    others and `folds_done` names them. `known_tau` (optional) holds known dust depths, applied to the same
+    anchored atoms as their redshifts.
     """
     cfg = cfg or PopulationFitConfig()
     idx = np.array(sorted(known_z), dtype=np.int64)
@@ -1667,6 +1699,9 @@ def cross_fit_anchored(
                 ref_rest=ref_rest,
                 cfg=cfg,
                 anchors=anchors,
+                dust={i: float(known_tau[i]) for i in anchors if i in known_tau}
+                if known_tau
+                else None,
                 log=log,
             )
             if cache is not None:
