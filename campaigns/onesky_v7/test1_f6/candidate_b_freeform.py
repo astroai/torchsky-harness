@@ -12,17 +12,17 @@ Implements onesky.md §2.4 Candidate B and §2.13 options (a)-(c):
   with exact zeroing of all nonzero integer-pixel alias harmonics (r_y, r_x) != (0, 0), guaranteeing
   EXACT sub-pixel flux conservation to machine rounding for every atom position and size.
 - Explicit `forward(S)` and explicit algebraic `transpose(R)` (zero autograd overhead).
-- Also provides `TiledFreeFormFFTF6` (overlap-add tiling for bounded memory and tile-seam checks)
+- Also provides `TiledFreeFormFFTF6` (disjoint output tiles)
   and `CoreWingFFTF6` (Section 2.13 option c: sharp core at O=3 + smooth wing at O=1).
 """
 
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 import numpy as np
 import torch
-
 from psf_models import OpticalPSFBasis
 
 
@@ -273,6 +273,7 @@ class FreeFormFFTF6:
         cov_2x2: torch.Tensor,  # (B, 2, 2) native pixels^2
         stride: int,
         radius: int,
+        atom_radii: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """Compute normalized discrete Gaussian placement weights (B, P) and wrapped flat indices (B, P)
         on the stride-s grid of shape (H_f // s, W_f // s)."""
@@ -297,8 +298,6 @@ class FreeFormFFTF6:
         offs = torch.arange(-radius, radius + 1, device=self.device, dtype=torch.long)
         xs = ix0[:, None] + offs[None, :]  # (B, D)
         ys = iy0[:, None] + offs[None, :]  # (B, D)
-        D = 2 * radius + 1
-
         dx = xs.to(self.dtype) - cx[:, None]  # (B, D)
         dy = ys.to(self.dtype) - cy[:, None]  # (B, D)
         quad = (
@@ -306,14 +305,25 @@ class FreeFormFFTF6:
             + 2.0 * inv01 * (dx[:, None, :] * dy[:, :, None])
             + inv11 * (dy[:, :, None] * dy[:, :, None])
         )
-        w = torch.exp(-0.5 * quad).reshape(pos_xy.shape[0], D * D)
-        w = w / w.sum(dim=1, keepdim=True).clamp(min=1e-30)
+        w = self._placement_weights(quad, offs, atom_radii)
 
         # Periodic wrap on padded grid (padding guarantees atoms stay away from wrap seam)
         wx = torch.remainder(xs, Wc)
         wy = torch.remainder(ys, Hc)
-        flat = (wy[:, :, None] * Wc + wx[:, None, :]).reshape(pos_xy.shape[0], D * D)
+        flat = (wy[:, :, None] * Wc + wx[:, None, :]).flatten(1)
         return w, flat
+
+    @staticmethod
+    def _placement_weights(
+        quad: torch.Tensor, offsets: torch.Tensor, atom_radii: torch.Tensor | None
+    ) -> torch.Tensor:
+        if atom_radii is not None:
+            inside = offsets.abs() <= atom_radii[:, None]
+            quad = quad.masked_fill(
+                ~(inside[:, :, None] & inside[:, None, :]), torch.inf
+            )
+        w = torch.exp(-0.5 * quad).flatten(1)
+        return w / w.sum(dim=1, keepdim=True).clamp(min=1e-30)
 
     def _radius_for_batch(self, cov_2x2: torch.Tensor, stride: int) -> int:
         scale = float(self.O) / float(stride)
@@ -333,35 +343,28 @@ class FreeFormFFTF6:
 
     def _radius_buckets_for_level(
         self, cov_2x2: torch.Tensor, stride: int
-    ) -> list[tuple[torch.Tensor, int]]:
+    ) -> list[tuple[torch.Tensor, int, torch.Tensor | None]]:
         """Partition atoms on one pyramid level into dyadic stencil-radius buckets.
 
         Eliminates the O(N * rad_max^2) blowup where a single elongated anisotropic atom
         forces hundreds of point/compact atoms on the same level to evaluate huge stencils.
-        Exact adjoint parity is preserved because forward & transpose use identical buckets.
+        Each atom is normalized over its own radius so the placement is
+        independent of which other atoms share the bucket.
         """
         n_l = cov_2x2.shape[0]
         if n_l == 0:
             return []
-        scale = float(self.O) / float(stride)
-        s2 = scale * scale
-        C00 = (cov_2x2[:, 0, 0] + self.sigma_p * self.sigma_p) * s2
-        C11 = (cov_2x2[:, 1, 1] + self.sigma_p * self.sigma_p) * s2
-        C01 = cov_2x2[:, 0, 1] * s2
-        tr = C00 + C11
-        diff = C00 - C11
-        lmax = 0.5 * (tr + torch.sqrt((diff * diff + 4.0 * C01 * C01).clamp(min=0.0)))
-        sig_max = torch.sqrt(lmax.clamp(min=0.0))
         Hc = self.H_f // stride
         Wc = self.W_f // stride
         max_cap = max(self.base_radius, min(Hc, Wc) // 2 - 1)
-        rads = torch.ceil(5.2 * sig_max).long().clamp(min=self.base_radius, max=max_cap)
+        rads = self._stencil_radii(cov_2x2, stride).clamp(max=max_cap)
         r_max_all = int(rads.max().item())
         if r_max_all <= self.base_radius:
             return [
                 (
                     torch.arange(n_l, device=self.device, dtype=torch.long),
                     self.base_radius,
+                    None,
                 )
             ]
 
@@ -372,14 +375,31 @@ class FreeFormFFTF6:
             edges.append(cur)
             if cur >= max_cap:
                 break
-        buckets: list[tuple[torch.Tensor, int]] = []
+        buckets = []
         lo = -1
         for hi in edges:
             sub = torch.nonzero((rads > lo) & (rads <= hi), as_tuple=False).squeeze(-1)
             if sub.numel() > 0:
-                buckets.append((sub, int(rads[sub].max().item())))
+                atom_radii = rads[sub]
+                buckets.append((sub, int(atom_radii.max().item()), atom_radii))
             lo = hi
         return buckets
+
+    def _stencil_radii(self, cov_2x2: torch.Tensor, stride: int) -> torch.Tensor:
+        """Unclipped placement stencil radii in grid cells for one pyramid level."""
+        scale = float(self.O) / float(stride)
+        s2 = scale * scale
+        C00 = (cov_2x2[:, 0, 0] + self.sigma_p * self.sigma_p) * s2
+        C11 = (cov_2x2[:, 1, 1] + self.sigma_p * self.sigma_p) * s2
+        C01 = cov_2x2[:, 0, 1] * s2
+        tr = C00 + C11
+        diff = C00 - C11
+        lmax = 0.5 * (tr + torch.sqrt((diff * diff + 4.0 * C01 * C01).clamp(min=0.0)))
+        return (
+            torch.ceil(5.2 * torch.sqrt(lmax.clamp(min=0.0)))
+            .long()
+            .clamp_min(self.base_radius)
+        )
 
     def _embed_coarse_fft_into_fine_2d(
         self, F_fine: torch.Tensor, F_coarse: torch.Tensor, stride: int
@@ -444,7 +464,7 @@ class FreeFormFFTF6:
             pos_l = pos_xy[idx]
             cov_l = cov_2x2[idx]
             S_l = S_nq[idx]
-            for sub, rad in self._radius_buckets_for_level(cov_l, stride):
+            for sub, rad, atom_radii in self._radius_buckets_for_level(cov_l, stride):
                 pos_b = pos_l[sub]
                 cov_b = cov_l[sub]
                 S_b = S_l[sub]
@@ -454,7 +474,11 @@ class FreeFormFFTF6:
                 for i0 in range(0, n_b, step):
                     i1 = min(n_b, i0 + step)
                     w, flat = self._stencil_for_stride(
-                        pos_b[i0:i1], cov_b[i0:i1], stride, rad
+                        pos_b[i0:i1],
+                        cov_b[i0:i1],
+                        stride,
+                        rad,
+                        None if atom_radii is None else atom_radii[i0:i1],
                     )
                     flat_1d = flat.reshape(-1)
                     for q in range(self.Q1):
@@ -532,7 +556,7 @@ class FreeFormFFTF6:
             g_lvl = torch.empty(
                 (idx.numel(), self.Q1), device=self.device, dtype=self.dtype
             )
-            for sub, rad in self._radius_buckets_for_level(cov_l, stride):
+            for sub, rad, atom_radii in self._radius_buckets_for_level(cov_l, stride):
                 pos_b = pos_l[sub]
                 cov_b = cov_l[sub]
                 P = (2 * rad + 1) ** 2
@@ -542,7 +566,11 @@ class FreeFormFFTF6:
                 for i0 in range(0, n_b, step):
                     i1 = min(n_b, i0 + step)
                     w, flat = self._stencil_for_stride(
-                        pos_b[i0:i1], cov_b[i0:i1], stride, rad
+                        pos_b[i0:i1],
+                        cov_b[i0:i1],
+                        stride,
+                        rad,
+                        None if atom_radii is None else atom_radii[i0:i1],
                     )
                     for q in range(self.Q1):
                         vals = adj_grid[q][flat]
@@ -558,6 +586,7 @@ class FreeFormFFTF6:
         cov_2x2: torch.Tensor,
         stride: int,
         radius: int,
+        atom_radii: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         """Return (w, flat, vx, vy) where v = Sigma^-1 (x_grid - c) in coarse-grid cell units."""
         Hc = self.H_f // stride
@@ -588,8 +617,7 @@ class FreeFormFFTF6:
         vx = (inv00 * dx + inv01 * dy).reshape(B, D * D)
         vy = (inv01 * dx + inv11 * dy).reshape(B, D * D)
         quad = inv00 * dx * dx + 2.0 * inv01 * dx * dy + inv11 * dy * dy
-        w = torch.exp(-0.5 * quad).reshape(B, D * D)
-        w = w / w.sum(dim=1, keepdim=True).clamp(min=1e-30)
+        w = self._placement_weights(quad, offs, atom_radii)
 
         wx = torch.remainder(xs, Wc)
         wy = torch.remainder(ys, Hc)
@@ -653,7 +681,7 @@ class FreeFormFFTF6:
             gS_l = torch.empty((n_l, self.Q1), device=self.device, dtype=self.dtype)
             gp_l = torch.empty((n_l, 2), device=self.device, dtype=self.dtype)
             gc_l = torch.empty((n_l, 2, 2), device=self.device, dtype=self.dtype)
-            for sub, rad in self._radius_buckets_for_level(cov_l, stride):
+            for sub, rad, atom_radii in self._radius_buckets_for_level(cov_l, stride):
                 pos_b = pos_l[sub]
                 cov_b = cov_l[sub]
                 S_b = S_l[sub]
@@ -666,7 +694,11 @@ class FreeFormFFTF6:
                 for i0 in range(0, n_b, step):
                     i1 = min(n_b, i0 + step)
                     w, flat, vx, vy = self._stencil_with_derivs(
-                        pos_b[i0:i1], cov_b[i0:i1], stride, rad
+                        pos_b[i0:i1],
+                        cov_b[i0:i1],
+                        stride,
+                        rad,
+                        None if atom_radii is None else atom_radii[i0:i1],
                     )
                     A_tot = torch.zeros_like(w)
                     for q in range(self.Q1):
@@ -720,7 +752,7 @@ class FreeFormFFTF6:
             pos_l = pos_xy[idx]
             cov_l = cov_2x2[idx]
             s0_l = S_n0[idx]
-            for sub, rad in self._radius_buckets_for_level(cov_l, stride):
+            for sub, rad, atom_radii in self._radius_buckets_for_level(cov_l, stride):
                 pos_b = pos_l[sub]
                 cov_b = cov_l[sub]
                 s0_b = s0_l[sub]
@@ -730,7 +762,11 @@ class FreeFormFFTF6:
                 for i0 in range(0, n_b, step):
                     i1 = min(n_b, i0 + step)
                     w, flat = self._stencil_for_stride(
-                        pos_b[i0:i1], cov_b[i0:i1], stride, rad
+                        pos_b[i0:i1],
+                        cov_b[i0:i1],
+                        stride,
+                        rad,
+                        None if atom_radii is None else atom_radii[i0:i1],
                     )
                     grid.scatter_add_(
                         0, flat.reshape(-1), (w * s0_b[i0:i1, None]).reshape(-1)
@@ -818,7 +854,19 @@ class FreeFormFFTF6:
 
 
 class TiledFreeFormFFTF6:
-    """Overlap-add tiled wrapper around FreeFormFFTF6 for bounded GPU memory and tile-seam testing."""
+    """Render disjoint output tiles using the projected atom and kernel support.
+
+    Positions and covariances must already include the detector projection and
+    any motion represented by the scene. A trail sampled as several atoms uses
+    the support of each sample. `halo_native` is a minimum selection margin.
+    Tile FFT storage grows with the widest overlapping stencil.
+
+    With `max_pyramid_levels=1` the selection is exact for the discrete model:
+    the Gaussian placement stencil and the deconvolved kernel both have finite
+    support. Coarse Fourier interpolation has noncompact tails. With the
+    pyramid enabled, the selection drops those tails outside the halo and the
+    interpolant can depend weakly on the tile FFT dimensions.
+    """
 
     def __init__(
         self,
@@ -837,62 +885,126 @@ class TiledFreeFormFFTF6:
         self.H = int(H)
         self.W = int(W)
         self.tile_size = int(tile_size)
-        psf_half = int(math.ceil(basis.modes.shape[1] / (2.0 * basis.oversample)))
+        psf_half = math.ceil(basis.modes.shape[1] / (2.0 * basis.oversample))
         self.halo = int(halo_native) if halo_native is not None else psf_half + 16
+        if min(self.H, self.W, self.tile_size) <= 0 or self.halo < 0:
+            raise ValueError(
+                "Tile dimensions must be positive and halo_native must be nonnegative"
+            )
         self.device = torch.device(device)
         self.dtype = dtype
         self.Q1 = int(basis.modes.shape[0])
+        self._basis = replace(basis, modes=basis.modes.copy())
+        self._oversample = oversample
+        self._sigma_g = sigma_g
+        self._max_pyramid_levels = max(1, int(max_pyramid_levels))
+        self._target_sums = (
+            None if target_sums is None else np.array(target_sums, copy=True)
+        )
+        max_stride = 1 << (self._max_pyramid_levels - 1)
+        # An even translation on every grid also preserves rounding at half-cell ties.
+        self._phase_period = 2 * max_stride
+        phase_prefix = self._phase_period - math.gcd(self.tile_size, self._phase_period)
+        self._y_prefix = phase_prefix if self.H > self.tile_size else 0
+        self._x_prefix = phase_prefix if self.W > self.tile_size else 0
+        self._phase_pad = max(psf_half + 8, 24)
+        self._base_pad = self._align_padding(
+            max(self.halo + psf_half + 8, math.ceil(8 * max_stride / oversample))
+        )
+        self._kernel_updated = False
+        shape = (
+            min(self.H, self.tile_size) + self._y_prefix,
+            min(self.W, self.tile_size) + self._x_prefix,
+        )
+        self._template = self._make_tile_op(*shape, self._base_pad)
+        self._base_ops = {shape: self._template}
 
-        # Build reusable tile operators keyed by (th, tw) — usually just 1 operator when H,W % tile_size == 0
-        self.tiles: list[tuple[int, int, int, int, FreeFormFFTF6]] = []
-        op_cache: dict[tuple[int, int], FreeFormFFTF6] = {}
-        # An atom at distance `halo` outside a tile extends another `R_k + R_atom` outward,
-        # so the tile FFT grid needs pad_native >= halo + ceil(R_k / 2) + 4 (W_nat > T + halo + R_k)
-        # to eliminate periodic wraparound into the tile interior completely.
-        tile_pad = self.halo + psf_half + 8
+    def _align_padding(self, pad: int) -> int:
+        return pad + (self._phase_pad - pad) % self._phase_period
+
+    def _make_tile_op(self, height: int, width: int, pad: int) -> FreeFormFFTF6:
+        op = FreeFormFFTF6(
+            basis=self._basis,
+            H=height,
+            W=width,
+            oversample=self._oversample,
+            sigma_g=self._sigma_g,
+            pad_native=pad,
+            max_pyramid_levels=self._max_pyramid_levels,
+            target_sums=self._target_sums,
+            device=self.device,
+            dtype=self.dtype,
+        )
+        if self._kernel_updated:
+            op.update_h0(self._template.h_k[0], project_gauge=False)
+        return op
+
+    def _tiles_for_scene(self, pos_xy: torch.Tensor, cov_2x2: torch.Tensor):
+        levels = self._template._assign_pyramid_levels(cov_2x2)
+        reach = torch.full_like(pos_xy[:, 0], self.halo)
+        for level, stride in enumerate(self._template.strides):
+            idx = torch.nonzero(levels == level, as_tuple=False).squeeze(-1)
+            radius = self._template._stencil_radii(cov_2x2[idx], stride)
+            # The stencil centre can round by half a cell.
+            cells_per_pixel = 2 * self._oversample
+            span = ((2 * radius + 1) * stride + cells_per_pixel - 1) // cells_per_pixel
+            reach[idx] = (
+                (span + self._template.compact_half_nat)
+                .clamp_min(self.halo)
+                .to(reach.dtype)
+            )
+
+        # Reuse the last expanded FFT within a call without retaining a grid
+        # for every distinct stencil size in the scene.
+        expanded_ops: dict[tuple[int, int, int], FreeFormFFTF6] = {}
         for y0 in range(0, self.H, self.tile_size):
             y1 = min(self.H, y0 + self.tile_size)
             for x0 in range(0, self.W, self.tile_size):
                 x1 = min(self.W, x0 + self.tile_size)
-                key = (y1 - y0, x1 - x0)
-                if key not in op_cache:
-                    op_cache[key] = FreeFormFFTF6(
-                        basis=basis,
-                        H=key[0],
-                        W=key[1],
-                        oversample=oversample,
-                        sigma_g=sigma_g,
-                        pad_native=tile_pad,
-                        max_pyramid_levels=max_pyramid_levels,
-                        target_sums=target_sums,
-                        device=device,
-                        dtype=dtype,
-                    )
-                self.tiles.append((y0, y1, x0, x1, op_cache[key]))
-
-    def _select_tile_atoms(
-        self, pos_xy: torch.Tensor, y0: int, y1: int, x0: int, x1: int
-    ) -> torch.Tensor:
-        mask = (
-            (pos_xy[:, 0] >= x0 - self.halo)
-            & (pos_xy[:, 0] < x1 + self.halo)
-            & (pos_xy[:, 1] >= y0 - self.halo)
-            & (pos_xy[:, 1] < y1 + self.halo)
-        )
-        return torch.nonzero(mask, as_tuple=False).squeeze(-1)
+                mask = (
+                    (pos_xy[:, 0] + reach >= x0)
+                    & (pos_xy[:, 0] - reach <= x1 - 1)
+                    & (pos_xy[:, 1] + reach >= y0)
+                    & (pos_xy[:, 1] - reach <= y1 - 1)
+                )
+                idx = torch.nonzero(mask, as_tuple=False).squeeze(-1)
+                if idx.numel() == 0:
+                    continue
+                # The source centre is at most reach outside the owned pixels
+                # and the response extends reach farther. A period >= width
+                # + 2 * reach excludes periodic copies from the owned pixels.
+                pad = self._align_padding(
+                    max(self._base_pad, int(reach[idx].max().item()))
+                )
+                dy = y0 % self._phase_period
+                dx = x0 % self._phase_period
+                shape = (y1 - y0 + self._y_prefix, x1 - x0 + self._x_prefix)
+                if pad == self._base_pad:
+                    op = self._base_ops.get(shape)
+                    if op is None:
+                        op = self._make_tile_op(*shape, pad)
+                        self._base_ops[shape] = op
+                else:
+                    key = (*shape, pad)
+                    op = expanded_ops.get(key)
+                    if op is None:
+                        expanded_ops.clear()
+                        op = self._make_tile_op(*shape, pad)
+                        expanded_ops[key] = op
+                origin = pos_xy.new_tensor((x0 - dx, y0 - dy))
+                owned = (slice(y0, y1), slice(x0, x1))
+                crop = (slice(dy, dy + y1 - y0), slice(dx, dx + x1 - x0))
+                padding = (dx, self._x_prefix - dx, dy, self._y_prefix - dy)
+                yield owned, crop, padding, op, idx, pos_xy[idx] - origin
 
     def forward(
         self, pos_xy: torch.Tensor, cov_2x2: torch.Tensor, S_nq: torch.Tensor
     ) -> torch.Tensor:
         out = torch.zeros((self.H, self.W), device=self.device, dtype=self.dtype)
-        for y0, y1, x0, x1, op in self.tiles:
-            idx = self._select_tile_atoms(pos_xy, y0, y1, x0, x1)
-            if idx.numel() == 0:
-                continue
-            local_pos = pos_xy[idx] - torch.tensor(
-                [float(x0), float(y0)], device=self.device, dtype=self.dtype
-            )
-            out[y0:y1, x0:x1] = op.forward(local_pos, cov_2x2[idx], S_nq[idx])
+        for owned, crop, _, op, idx, local_pos in self._tiles_for_scene(
+            pos_xy, cov_2x2
+        ):
+            out[owned] = op.forward(local_pos, cov_2x2[idx], S_nq[idx])[crop]
         return out
 
     def transpose(
@@ -901,14 +1013,11 @@ class TiledFreeFormFFTF6:
         grad_S = torch.zeros(
             (pos_xy.shape[0], self.Q1), device=self.device, dtype=self.dtype
         )
-        for y0, y1, x0, x1, op in self.tiles:
-            idx = self._select_tile_atoms(pos_xy, y0, y1, x0, x1)
-            if idx.numel() == 0:
-                continue
-            local_pos = pos_xy[idx] - torch.tensor(
-                [float(x0), float(y0)], device=self.device, dtype=self.dtype
-            )
-            grad_S[idx] += op.transpose(local_pos, cov_2x2[idx], img_hw[y0:y1, x0:x1])
+        for owned, _, padding, op, idx, local_pos in self._tiles_for_scene(
+            pos_xy, cov_2x2
+        ):
+            tile_img = torch.nn.functional.pad(img_hw[owned], padding)
+            grad_S[idx] += op.transpose(local_pos, cov_2x2[idx], tile_img)
         return grad_S
 
     def transpose_with_coords(
@@ -923,15 +1032,12 @@ class TiledFreeFormFFTF6:
         grad_S = torch.zeros((N, self.Q1), device=self.device, dtype=self.dtype)
         grad_pos = torch.zeros((N, 2), device=self.device, dtype=self.dtype)
         grad_cov = torch.zeros((N, 2, 2), device=self.device, dtype=self.dtype)
-        for y0, y1, x0, x1, op in self.tiles:
-            idx = self._select_tile_atoms(pos_xy, y0, y1, x0, x1)
-            if idx.numel() == 0:
-                continue
-            local_pos = pos_xy[idx] - torch.tensor(
-                [float(x0), float(y0)], device=self.device, dtype=self.dtype
-            )
+        for owned, _, padding, op, idx, local_pos in self._tiles_for_scene(
+            pos_xy, cov_2x2
+        ):
+            tile_img = torch.nn.functional.pad(img_hw[owned], padding)
             gs, gp, gc = op.transpose_with_coords(
-                local_pos, cov_2x2[idx], S_nq[idx], img_hw[y0:y1, x0:x1]
+                local_pos, cov_2x2[idx], S_nq[idx], tile_img
             )
             grad_S[idx] += gs
             grad_pos[idx] += gp
@@ -940,7 +1046,7 @@ class TiledFreeFormFFTF6:
 
     @property
     def h_k(self) -> torch.Tensor:
-        return self.tiles[0][4].h_k
+        return self._template.h_k
 
     def kernel_grad_h0(
         self,
@@ -950,29 +1056,23 @@ class TiledFreeFormFFTF6:
         img_hw: torch.Tensor,
     ) -> torch.Tensor:
         """Exact tiled gradient of <M(S; h_0), img_hw> w.r.t. compact oversampled kernel h_k[0]."""
-        grad_h0 = torch.zeros_like(self.tiles[0][4].h_k[0])
-        for y0, y1, x0, x1, op in self.tiles:
-            idx = self._select_tile_atoms(pos_xy, y0, y1, x0, x1)
-            if idx.numel() == 0:
-                continue
-            local_pos = pos_xy[idx] - torch.tensor(
-                [float(x0), float(y0)], device=self.device, dtype=self.dtype
-            )
+        grad_h0 = torch.zeros_like(self.h_k[0])
+        for owned, _, padding, op, idx, local_pos in self._tiles_for_scene(
+            pos_xy, cov_2x2
+        ):
+            tile_img = torch.nn.functional.pad(img_hw[owned], padding)
             grad_h0.add_(
-                op.kernel_grad_h0(
-                    local_pos, cov_2x2[idx], S_n0[idx], img_hw[y0:y1, x0:x1]
-                )
+                op.kernel_grad_h0(local_pos, cov_2x2[idx], S_n0[idx], tile_img)
             )
         return grad_h0
 
     def update_h0(self, new_h0: torch.Tensor, project_gauge: bool = True) -> None:
         """Update compact kernel h_k[0] consistently across all unique tile operators."""
-        seen: set[int] = set()
-        for _, _, _, _, op in self.tiles:
-            oid = id(op)
-            if oid not in seen:
-                op.update_h0(new_h0, project_gauge=project_gauge)
-                seen.add(oid)
+        self._template.update_h0(new_h0, project_gauge=project_gauge)
+        self._kernel_updated = True
+        for op in self._base_ops.values():
+            if op is not self._template:
+                op.update_h0(self._template.h_k[0], project_gauge=False)
 
 
 def split_kernel_core_wing(
