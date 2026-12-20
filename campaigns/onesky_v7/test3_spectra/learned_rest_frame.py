@@ -364,6 +364,36 @@ class ShiftGauge:
         return (c * c).sum()
 
 
+def dust_colour_change(
+    model: RestFrameSpectralModel,
+    reference: RestFrameSpectralModel,
+    ref_rest: torch.Tensor | None = None,
+) -> np.ndarray:
+    """Per template, the dust depth delta that best describes the change from `reference` to `model` as
+    reddening: the slope of log rho_k(c_j) - log rho_ref,k(c_j) on -a(c_j) over the components c_j, weighted
+    by the reference's component masses (the constant, a renormalisation, is removed). > 0: redder.
+
+    This measures the second near-symmetry of learned spectra: attenuation multiplies the whole rest-frame
+    spectrum, so a template reddened by exp(-delta a(lambda_rest)) trades against delta less dust in every
+    atom that uses it (exactly for single-template atoms). Redshift anchors do not fix it; only atoms of known
+    dust or a physical continuum prior do. Both models must share the component centres (`from_templates` on
+    the same basis) and the attenuation curve is `model`'s."""
+    with torch.no_grad():
+        c = model.comb_centers
+        a = model.eval_attenuation_curve(c, ref_rest_ln_grid=ref_rest)
+        lw = torch.log(model.latent_comb_weights().clamp(min=1e-300))
+        lr = torch.log(reference.latent_comb_weights().clamp(min=1e-300))
+        m = reference.latent_comb_weights()
+        m = m / m.sum(1, keepdim=True)
+        d = lw - lr
+        am = (m * a).sum(1, keepdim=True)
+        dm = (m * d).sum(1, keepdim=True)
+        slope = (m * (d - dm) * -(a - am)).sum(1) / (m * (a - am) ** 2).sum(1).clamp(
+            min=1e-300
+        )
+    return slope.cpu().numpy()
+
+
 # ============================================================================== likelihood
 @dataclass
 class WhitenedSystem:

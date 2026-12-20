@@ -22,6 +22,7 @@ from learned_rest_frame import (  # noqa: E402
     atom_responses,
     batched_nnls_quadratic,
     cross_fit_anchored,
+    dust_colour_change,
     fit_population,
     grid_sweep,
     system_chi2,
@@ -776,3 +777,19 @@ def test_known_dust_is_held_by_every_step(small_sim):
     assert float(tau[dust_only]) == 0.45 and float(tau[both]) == 0.45
     assert np.isclose(z_grid, float(z[dust_only])).any()
     assert float(z[both]) == anchors[both]
+
+
+def test_dust_colour_change_measures_a_reddening():
+    """A template reddened by exp(-delta a(lambda_rest)) on its components reads delta; the other templates 0."""
+    ref = LearnedRestFrameSpectra.from_templates(
+        make_smacs_four_latent_spectral_model()
+    )
+    red = LearnedRestFrameSpectra.from_templates(
+        make_smacs_four_latent_spectral_model()
+    )
+    with torch.no_grad():
+        a = red.eval_attenuation_curve(red.comb_centers)
+        red.latent_logits[0] -= 0.4 * a
+    got = dust_colour_change(red, ref)
+    assert abs(got[0] - 0.4) < 1e-9
+    assert np.abs(got[1:]).max() < 1e-12

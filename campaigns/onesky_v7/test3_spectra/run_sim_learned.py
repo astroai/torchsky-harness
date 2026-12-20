@@ -29,6 +29,7 @@ from learned_rest_frame import (  # noqa: E402
     _grid_bandpass,
     atom_responses,
     batched_nnls_quadratic,
+    dust_colour_change,
     cross_fit_anchored,
     PopulationFitConfig,
     WhitenedSystem,
@@ -339,6 +340,15 @@ def run(args: argparse.Namespace) -> dict:
     gal = (
         ~sim.is_star & primary
     )  # scored galaxies: fitted faint neighbours are not scored
+    hand_basis = LearnedRestFrameSpectra.from_templates(
+        make_smacs_four_latent_spectral_model()
+    )
+
+    def colour(m: Any) -> list[float] | None:
+        if not isinstance(m, LearnedRestFrameSpectra):
+            return None
+        return [float(v) for v in dust_colour_change(m, hand_basis, sim.ref_rest)]
+
     # redshift profiles of every scored galaxy, on the population fit's own grid
     prof_atoms = np.flatnonzero(gal)
     prof_cfg = PopulationFitConfig()
@@ -540,6 +550,12 @@ def run(args: argparse.Namespace) -> dict:
                     if label == "learned_anchored"
                     else continuum_peak_um(model)
                 ),
+                # each template's reddening against the hand start, in dust-depth units (> 0: redder)
+                "dust_colour_vs_hand": (
+                    [colour(f["model"]) for f in cf["fits"]]
+                    if label == "learned_anchored"
+                    else colour(model)
+                ),
                 "history": fit["history"],
                 # per atom, for diagnosis (the cross-fitted z for the anchored arm)
                 "z": zh.tolist(),
@@ -566,6 +582,9 @@ def run(args: argparse.Namespace) -> dict:
         show = {k: v for k, v in out[label].items() if k not in per_atom}
         print(label, json.dumps(show), flush=True)
     out["truth"]["old_template_peak_um"] = continuum_peak_um(sim.truth)
+    out["truth"]["dust_colour_vs_hand"] = colour(
+        LearnedRestFrameSpectra.from_templates(sim.truth)
+    )
     print("truth", json.dumps(out["truth"]), flush=True)
     out["truth"].update(
         {
