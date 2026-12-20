@@ -38,9 +38,9 @@ symmetry's generator, as in bundle adjustment and equivariant learning.
 from __future__ import annotations
 
 import dataclasses
-
 import itertools
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -1623,6 +1623,8 @@ def cross_fit_anchored(
     cfg: PopulationFitConfig | None = None,
     n_folds: int = 2,
     seed: int = 0,
+    folds: Iterable[int] | None = None,
+    cache: Any = None,
     log=print,
 ) -> dict[str, Any]:
     """Fix the shift gauge with known redshifts, scored honestly by cross-fitting.
@@ -1630,6 +1632,11 @@ def cross_fit_anchored(
     The atoms with a known redshift are split into `n_folds` folds. Fit f learns the templates with the known
     redshifts of every other fold held fixed (anchors) and reports the redshifts of fold f, which it never saw.
     Atoms without a known redshift take the median over the fits. `make_model()` returns a fresh model.
+
+    `folds` limits which fits are run (default all); `cache`, if given, has `load(f, model) -> fit | None`
+    (restoring the model in place) and `save(f, model, fit)`, so fits can run in separate processes and be
+    combined later. Fits neither run nor cached are left out: their scored atoms stay NaN, `fits` holds the
+    others and `folds_done` names them.
     """
     cfg = cfg or PopulationFitConfig()
     idx = np.array(sorted(known_z), dtype=np.int64)
@@ -1640,34 +1647,44 @@ def cross_fit_anchored(
     }
     N = system.n_atoms
     z_out = torch.full((N,), float("nan"), dtype=system.L.dtype, device=system.L.device)
-    fits = []
+    run = set(range(n_folds)) if folds is None else {int(f) for f in folds}
+    fits, done = [], []
     for f in range(n_folds):
         anchors = {i: float(known_z[i]) for i in idx.tolist() if fold_of[int(i)] != f}
         model = make_model()
-        log(
-            f"[cross-fit] fold {f}: {len(anchors)} anchors, {sum(1 for v in fold_of.values() if v == f)} scored"
-        )
-        fit = fit_population(
-            model,
-            system,
-            ln_lam=ln_lam,
-            d_ln_lam=d_ln_lam,
-            ref_rest=ref_rest,
-            cfg=cfg,
-            anchors=anchors,
-            log=log,
-        )
+        fit = cache.load(f, model) if cache is not None else None
+        if fit is not None:
+            log(f"[cross-fit] fold {f}: from cache")
+        elif f in run:
+            log(
+                f"[cross-fit] fold {f}: {len(anchors)} anchors, {sum(1 for v in fold_of.values() if v == f)} scored"
+            )
+            fit = fit_population(
+                model,
+                system,
+                ln_lam=ln_lam,
+                d_ln_lam=d_ln_lam,
+                ref_rest=ref_rest,
+                cfg=cfg,
+                anchors=anchors,
+                log=log,
+            )
+            if cache is not None:
+                cache.save(f, model, fit)
+        else:
+            continue
         fit["model"] = model
         fit["anchors"] = anchors
         fits.append(fit)
+        done.append(f)
         for i, ff in fold_of.items():
             if ff == f:
                 z_out[i] = fit["z"][i]
     unknown = torch.ones(N, dtype=torch.bool, device=z_out.device)
     unknown[torch.as_tensor(idx, device=z_out.device, dtype=torch.long)] = False
-    if unknown.any():
+    if unknown.any() and fits:
         z_out[unknown] = torch.stack([ft["z"] for ft in fits]).median(0).values[unknown]
-    return {"z": z_out, "fold_of": fold_of, "fits": fits}
+    return {"z": z_out, "fold_of": fold_of, "fits": fits, "folds_done": done}
 
 
 def sub_system(system: WhitenedSystem, keep: np.ndarray) -> WhitenedSystem:

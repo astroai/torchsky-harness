@@ -9,6 +9,7 @@ F200W and held-out SPHEREx exposures) for both fits and for the truth.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -25,6 +26,9 @@ if str(_HERE) not in sys.path:
 
 from learned_rest_frame import (  # noqa: E402
     LearnedRestFrameSpectra,
+    _grid_bandpass,
+    atom_responses,
+    batched_nnls_quadratic,
     cross_fit_anchored,
     PopulationFitConfig,
     WhitenedSystem,
@@ -58,6 +62,78 @@ def redshift_metrics(
     }
 
 
+def conditional_z_profiles(
+    model: Any,
+    system: WhitenedSystem,
+    fit: dict[str, Any],
+    atoms: np.ndarray,
+    z_true: np.ndarray,
+    *,
+    z_grid: np.ndarray,
+    tau_grid: np.ndarray,
+    ln_lam: torch.Tensor,
+    d_ln_lam: torch.Tensor,
+    ref_rest: torch.Tensor | None,
+) -> dict[str, Any]:
+    """Exact training-chi2 change when one atom alone moves to each redshift, every other atom held at the fit.
+
+    For atom n at redshift z the weights w >= 0 are re-solved exactly and the best tau on `tau_grid` taken (the
+    conditional objective of `grid_sweep`), minus the atom's conditional chi2 at the fit. `profile` is (A, Z)
+    on `z_grid`; `at_truth` (A,) is the change at the atom's true redshift: > 0 means these spectra prefer the
+    fitted redshift over the truth (a spectra fault, not a search fault), ~0 means the data cannot tell."""
+    dev, dt = system.L.device, system.L.dtype
+    zz, tt = np.meshgrid(z_grid, tau_grid, indexing="ij")
+    zg = torch.as_tensor(zz.ravel(), dtype=dt, device=dev)
+    tg = torch.as_tensor(tt.ravel(), dtype=dt, device=dev)
+    tu = torch.as_tensor(np.asarray(tau_grid, np.float64), dtype=dt, device=dev)
+    gb = _grid_bandpass(ln_lam, d_ln_lam)
+    z, tau, w = (fit[k].to(dev, dt) for k in ("z", "tau", "w"))
+    prof = np.empty((len(atoms), len(z_grid)))
+    at_truth = np.empty(len(atoms))
+    with torch.no_grad():
+        s_gkl, _ = model.normalized_observed_spectra(
+            gb, zg, tau_atom=tg, ref_rest_ln_grid=ref_rest
+        )
+        S = atom_responses(model, system, z, tau, ln_lam, d_ln_lam, ref_rest)
+        f = system.fluxes(S, w)
+        r = system.residual(f)
+        for i, n in enumerate(int(a) for a in atoms):
+            Ln = system.L[:, n]
+            r_minus = r - Ln * f[n, system.row_e]
+            h = torch.zeros(system.n_exp, dtype=dt, device=dev).index_add(
+                0, system.row_e, Ln * r_minus
+            )
+            d = system.gdiag[:, n]
+            Sc = S[n]
+            qc = float(
+                w[n] @ torch.einsum("ke,e,je->kj", Sc, d, Sc) @ w[n]
+                + 2.0 * torch.einsum("ke,e->k", Sc, h) @ w[n]
+            )
+
+            def best(s_gkl_n: torch.Tensor) -> torch.Tensor:
+                Sg = torch.einsum("gkl,el->gke", s_gkl_n, system.wtrans[:, n])
+                Q = torch.einsum("gke,e,gje->gkj", Sg, d, Sg)
+                b = -torch.einsum("gke,e->gk", Sg, h)
+                return batched_nnls_quadratic(Q, b)[1]
+
+            prof[i] = (
+                best(s_gkl).reshape(len(z_grid), len(tau_grid)).min(1).values - qc
+            ).numpy()
+            s_t, _ = model.normalized_observed_spectra(
+                gb,
+                torch.full((tu.numel(),), float(z_true[n]), dtype=dt, device=dev),
+                tau_atom=tu,
+                ref_rest_ln_grid=ref_rest,
+            )
+            at_truth[i] = float(best(s_t).min()) - qc
+    return {
+        "atoms": [int(a) for a in atoms],
+        "z_grid": [float(v) for v in z_grid],
+        "profile": prof.tolist(),
+        "at_truth": at_truth.tolist(),
+    }
+
+
 def continuum_peak_um(
     model: Any, k: int = 0, lo_um: float = 0.8, hi_um: float = 3.0
 ) -> float | None:
@@ -69,6 +145,58 @@ def continuum_peak_um(
     with torch.no_grad():
         rho = model.rest_density(u, continuum_only=True)[k]
     return float(math.exp(float(u[int(torch.argmax(rho))])))
+
+
+class FoldCache:
+    """Checkpoints of each anchored cross-fit fold and of its anchor-free refit, so the folds can run in separate
+    processes (each within a job time limit) and a last process, finding every fold cached, only scores.
+
+    Files are keyed by a hash of every argument that changes a fit, so runs with other settings never mix."""
+
+    _RUN_ONLY = ("out", "folds", "checkpoint")
+
+    def __init__(self, root: str, args: argparse.Namespace) -> None:
+        self.root = Path(root)
+        self.root.mkdir(parents=True, exist_ok=True)
+        key = {k: v for k, v in sorted(vars(args).items()) if k not in self._RUN_ONLY}
+        self.key = json.dumps(key, sort_keys=True, default=str)
+        self.tag = hashlib.sha1(self.key.encode()).hexdigest()[:12]
+        self._t0 = time.perf_counter()
+
+    def _path(self, f: int, kind: str) -> Path:
+        return self.root / f"anchored_{self.tag}_fold{f}_{kind}.pt"
+
+    def _write(self, path: Path, obj: dict) -> None:
+        obj = {**obj, "key": self.key, "wall_s": time.perf_counter() - self._t0}
+        tmp = path.with_suffix(".tmp")
+        torch.save(obj, tmp)
+        tmp.replace(path)
+        self._t0 = time.perf_counter()
+        print(f"[checkpoint] {path}", flush=True)
+
+    def _read(self, path: Path) -> dict | None:
+        if not path.exists():
+            return None
+        obj = torch.load(path, weights_only=False)
+        if obj.pop("key") != self.key:
+            raise ValueError(f"{path} was written with other settings")
+        return obj
+
+    def load(self, f: int, model: Any) -> dict | None:
+        obj = self._read(self._path(f, "fit"))
+        if obj is not None:
+            model.load_state_dict(obj.pop("state"))
+        return obj
+
+    def save(self, f: int, model: Any, fit: dict) -> None:
+        keep = {k: v for k, v in fit.items() if k not in ("model", "anchors")}
+        self._write(self._path(f, "fit"), {**keep, "state": model.state_dict()})
+
+    def load_refit(self, f: int) -> dict | None:
+        return self._read(self._path(f, "refit"))
+
+    def save_refit(self, f: int, fit: dict) -> None:
+        self._write(self._path(f, "refit"), fit)
 
 
 def run(args: argparse.Namespace) -> dict:
@@ -205,6 +333,10 @@ def run(args: argparse.Namespace) -> dict:
     gal = (
         ~sim.is_star & primary
     )  # scored galaxies: fitted faint neighbours are not scored
+    # redshift profiles of every scored galaxy, on the population fit's own grid
+    prof_atoms = np.flatnonzero(gal)
+    prof_cfg = PopulationFitConfig()
+    prof_kw = dict(z_grid=prof_cfg.z_grid, tau_grid=prof_cfg.tau_grid)
 
     def held_chi2(model, fit) -> dict[str, float]:
         c = system_chi2(model, ho, fit["z"], fit["tau"], fit["w"], **kw).numpy()
@@ -297,6 +429,7 @@ def run(args: argparse.Namespace) -> dict:
                     make_smacs_four_latent_spectral_model()
                 )
             )
+            cache = FoldCache(args.checkpoint, args) if args.checkpoint else None
             cf = cross_fit_anchored(
                 lambda: LearnedRestFrameSpectra.from_templates(
                     make_smacs_four_latent_spectral_model()
@@ -311,19 +444,34 @@ def run(args: argparse.Namespace) -> dict:
                     anchor_gauge=args.anchor_gauge,
                     **cfg_common,
                 ),
+                folds=args.folds,
+                cache=cache,
                 **kw,
             )
             # held-out and train chi2 from refits of every atom without any anchor on each fold's learned
             # templates (fold means), so no arm's scores use spec-z; redshifts scored on the never-anchored folds
-            refits = [
-                fit_population(
-                    f["model"],
-                    arm_sys,
-                    cfg=PopulationFitConfig(learn_templates=False, **cfg_common),
-                    **kw,
+            refits = []
+            for fd, ft in zip(cf["folds_done"], cf["fits"]):
+                r = cache.load_refit(fd) if cache is not None else None
+                if r is None:
+                    r = fit_population(
+                        ft["model"],
+                        arm_sys,
+                        cfg=PopulationFitConfig(learn_templates=False, **cfg_common),
+                        **kw,
+                    )
+                    if cache is not None:
+                        cache.save_refit(fd, r)
+                refits.append(r)
+            n_folds = len(set(cf["fold_of"].values()))
+            if len(cf["folds_done"]) < n_folds:
+                print(
+                    f"{label}: folds {cf['folds_done']} of {n_folds} checkpointed; run the others, then rerun "
+                    "with every fold cached to score",
+                    flush=True,
                 )
-                for f in cf["fits"]
-            ]
+                out[label] = {"partial": cf["folds_done"]}
+                continue
             fit = dict(refits[0])
             fit["history"] = cf["fits"][0]["history"]
             fit["chi2_train_total"] = float(
@@ -338,6 +486,16 @@ def run(args: argparse.Namespace) -> dict:
                 "cluster_scored": redshift_metrics(zh, sim.z, sim.is_cluster & scored),
                 "galaxies_scored": redshift_metrics(zh, sim.z, gal & scored),
                 "galaxies_unknown": redshift_metrics(zh, sim.z, gal & ~scored),
+                "known": sorted(int(i) for i in known),
+                "z_profiles_folds": [
+                    conditional_z_profiles(
+                        f["model"], arm_sys, f, prof_atoms, sim.z, **prof_kw, **kw
+                    )
+                    for f in cf["fits"]
+                ],
+                # each fold's anchored fit and its anchor-free refit, for every atom
+                "z_folds": [f["z"].tolist() for f in cf["fits"]],
+                "z_refits": [r["z"].tolist() for r in refits],
             }
         else:
             raise ValueError(label)
@@ -367,13 +525,42 @@ def run(args: argparse.Namespace) -> dict:
                     else continuum_peak_um(model)
                 ),
                 "history": fit["history"],
+                # per atom, for diagnosis (the cross-fitted z for the anchored arm)
+                "z": zh.tolist(),
+                "z_profiles": conditional_z_profiles(
+                    model, arm_sys, fit, prof_atoms, sim.z, **prof_kw, **kw
+                ),
+                "tau": fit["tau"].tolist(),
+                "w": fit["w"].tolist(),
                 "wall_s": time.perf_counter() - t0,
             }
         )
-        show = {k: v for k, v in out[label].items() if k not in ("history", "wall_s")}
+        per_atom = (
+            "history",
+            "wall_s",
+            "z",
+            "tau",
+            "w",
+            "known",
+            "z_folds",
+            "z_refits",
+            "z_profiles",
+            "z_profiles_folds",
+        )
+        show = {k: v for k, v in out[label].items() if k not in per_atom}
         print(label, json.dumps(show), flush=True)
     out["truth"]["old_template_peak_um"] = continuum_peak_um(sim.truth)
     print("truth", json.dumps(out["truth"]), flush=True)
+    out["truth"].update(
+        {
+            "z": sim.z.tolist(),
+            "tau": sim.tau.tolist(),
+            "w": sim.w.tolist(),
+            "is_cluster": np.flatnonzero(sim.is_cluster).tolist(),
+            "is_star": np.flatnonzero(sim.is_star).tolist(),
+            "scored_galaxies": np.flatnonzero(gal).tolist(),
+        }
+    )
     return out
 
 
@@ -483,6 +670,18 @@ def main() -> None:
         default=0.0,
         help="anchored arm: weight of a shift-gauge penalty registered on the templates when the warmup ends "
         "(holds the continuum features where the anchors put them; 0 = off)",
+    )
+    ap.add_argument(
+        "--folds",
+        type=int,
+        nargs="+",
+        default=None,
+        help="anchored arm: run only these cross-fit folds (with --checkpoint; default all)",
+    )
+    ap.add_argument(
+        "--checkpoint",
+        default="",
+        help="anchored arm: directory for per-fold checkpoints; a run finding every fold there only scores",
     )
     ap.add_argument("--out", default="")
     a = ap.parse_args()
