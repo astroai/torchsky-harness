@@ -462,3 +462,59 @@ region, standardized with the Gauss-Newton joint covariance; Clopper-Pearson 95 
 The science scalars are calibrated within the precision of 256 draws, no draw beyond 5 sigma. The camera block
 is mildly conservative (68 % region coverage 77 %, an interval that excludes 68.27 %; mean chi2 2.1 standard
 errors below 6). Known variance, fixed PSF and a static scene: this does not cover misspecified responses.
+
+### 6.3 The anchored redshift bias is the templates' dust zero point, not a shift (seed 0)
+
+Section 5.8's SMACS-density simulation on the current code (`run_sim_learned.py --n-atoms 130 --n-cluster 20
+--rounds 8 --bb-snr 600 --bb-shape-error 0.6 --bb-size-modes 2 --bb-size-iters 3 --start deblended`, seed 0;
+shape modes, 3 Gauss-Newton size iterations, no floor). Truth: train chi2 22,891, held F200W 118, held
+SPHEREx 369. Anchored arm: 2-fold cross-fit over 64 spec-z galaxies (11 in the cluster), chi2 scores from the
+anchor-free refits (fold means). Scores: `results_20261220/spectra_frozen_learned_s0.json`,
+`spectra_anchored_base_s0.json`.
+
+| Arm | train chi2 | held F200W chi2 | held SPHEREx chi2 | F200W ln ratio NMAD | galaxies NMAD / outliers | cluster median dz (NMAD, outliers) |
+|---|---:|---:|---:|---:|---|---|
+| frozen hand templates | 646,769 | 7.90e6 | 242,586 | 0.157 | 0.149 / 0.36 | +0.458 (0.014, 100 %) |
+| learned, blind | 49,383 | 1.91e6 | 46,848 | 0.103 | 0.111 / 0.36 | +0.418 (0.101, 100 %) |
+| learned, anchored | 59,354 | **1.42e6** | 58,847 | **0.084** | **0.078 / 0.24** | **+0.170** (0.202, 50 %) |
+
+Anchored galaxies never anchored in either fold: 0.067 / 24 %; scored out of fold: 0.107 / 23 %; the cluster's
+out-of-fold members +0.211 (64 % outliers). Anchoring now also beats blind learning on held-out F200W pixels
+and flux ratios (in 5.8 it cost 1.5-2x); held-out SPHEREx is 26 % worse.
+
+The anchor-registered shift gauge (`--anchor-gauge 10`, section 6 base): both folds stayed within 1 % of the
+run without it (train chi2 after round 7: 40,591 vs 40,480 and 45,605 vs 45,692). Both runs reached the
+session's 2-hour job limit in the refits and were not scored; the runner now checkpoints each fold
+(`--folds`, `--checkpoint`, `--no-refit`; a split run reproduces a single run bit for bit). The diagnosis
+below shows why a shift gauge cannot help.
+
+Diagnosis of the two fold fits, `conditional_z_profiles`: each free galaxy's exact training-chi2 change when it
+alone moves to each redshift, weights re-solved, others held (`spectra_anchored_base_s0_dust_diagnosis.json`):
+
+1. The anchors register the features. Fold 0's old-template continuum peaks at 1.596 um (truth 1.600, hand
+   start 1.488); fold 1's at 1.368 um.
+2. It is a spectra fault, not a search fault. For 69 % (fold 0) and 44 % (fold 1) of the free cluster members
+   the profile minimum lies at a wrong redshift; moving to the truth costs a median 967 and 367 in chi2 (best
+   dust on a 0.05 grid).
+3. Dust carries it. At their true redshift the cluster members need dust tau = 0.6-1.5 (median 1.2 and 1.4;
+   truth 0). In fold 0 the fitted cluster tau is 0.24-1.5 and the old-template share 0.01-0.86 (truth
+   0.76-0.82). Field galaxies near their truth recover their dust (true 0 / 0.3 / 0.7: fitted median 0.00 /
+   0.50 / 0.79), so there is no global offset. With tau held at 0, every free cluster member's profile minimum
+   lies at z = 0.48-0.58 (median dz +0.08 / +0.12, no outliers), a median 1.2e3 / 3.4e3 in chi2 above its
+   fitted state, and the truth 4.1e4 / 5.7e4 above it: dust is what lets the members scatter.
+4. The old template keeps the hand colour. `dust_colour_change` projects each template's change of
+   log-density onto the attenuation curve: the true old template is 1.07 tau-units redder than the hand
+   start; the learned ones moved +0.05 (fold 0) and +0.34 (fold 1).
+
+Reading. Learned spectra have a second near-symmetry besides the template shift of section 5: attenuation
+multiplies the whole rest-frame spectrum, so a template reddened by exp(-delta a(lambda_rest)) trades against
+delta less dust in every atom that uses it (exactly for single-template atoms). Spec-z anchors fix the shift,
+not this dust zero point: the anchored cluster members take the missing redness from their own tau, so the
+old template keeps the hand template's colour (about one tau-unit too blue) and nothing teaches it the
+truth's. Dust reddening is not the old population's real colour difference, so at the true redshift the
+members still misfit, and redshift, dust and template mix trade to fit better elsewhere. The anchor shift
+gauge targets the wrong symmetry.
+
+Two runs test this (fold fits only, `--no-refit`): `--anchor-dust` (the anchored galaxies' dust is known as
+well, which fixes the dust zero point) and `--anchor-warmup 8` (templates learn from anchored atoms only in
+every round, which tests whether free members at wrong redshifts reinforce the bias).
