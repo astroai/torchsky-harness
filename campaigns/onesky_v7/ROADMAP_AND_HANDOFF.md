@@ -515,6 +515,44 @@ truth's. Dust reddening is not the old population's real colour difference, so a
 members still misfit, and redshift, dust and template mix trade to fit better elsewhere. The anchor shift
 gauge targets the wrong symmetry.
 
-Two runs test this (fold fits only, `--no-refit`): `--anchor-dust` (the anchored galaxies' dust is known as
-well, which fixes the dust zero point) and `--anchor-warmup 8` (templates learn from anchored atoms only in
-every round, which tests whether free members at wrong redshifts reinforce the bias).
+Two tests, scored on the anchored fold fits themselves (`--no-refit`; redshift scores do not depend on it).
+`--anchor-dust`: the anchored galaxies' dust is known as well, which fixes the dust zero point.
+`--anchor-warmup 8`: the templates learn from anchored atoms only, in every round. Summary:
+`results_20261220/spectra_anchored_variants_s0.json`; the dust run in full: `spectra_anchored_dust_s0.json`.
+
+| Anchored arm | train chi2 | held F200W | held SPHEREx | F200W ratio NMAD | galaxies NMAD / outliers (never anchored) | cluster median dz (NMAD, outliers) | old template colour vs hand (truth +1.07) |
+|---|---:|---:|---:|---:|---|---|---|
+| spec-z anchors (base) | 42,111 | 1.35e6 | 24,370 | 0.080 | 0.078 / 0.24 (0.067 / 0.24) | +0.170 (0.202, 50 %) | +0.05 / +0.34 |
+| spec-z and dust known | **34,357** | **1.15e6** | 27,583 | **0.076** | **0.029 / 0.16** (0.027 / 0.16) | **+0.067** (0.155, 40 %) | +0.44 / +0.72 |
+| anchors-only templates, every round | 335,178 | 4.38e6 | 41,688 | 0.134 | 0.110 / 0.22 (0.091 / 0.21) | +0.174 (0.174, 55 %) | -0.13 / +0.15 |
+
+1. Fixing the dust zero point is most of the cure. Galaxy scatter drops 2.7x (0.078 -> 0.029) and outliers
+   from 24 % to 16 %. The cluster bias falls from +0.170 to +0.067, and training and held-out F200W chi2 fall
+   by 18 % and 15 %. The old template reddens towards the truth (+0.44 and +0.72 of +1.07 tau-units). The
+   galaxies that were never anchored improve as much as the scored ones, so this is the templates, not the
+   anchors' own fits.
+2. A residual cluster mode remains. The anchored members, held at tau = 0, fit as old populations (old
+   share 0.74-0.92). In fold 0 only 3 of the 13 free members do (share 0.72-0.74, z = 0.40-0.51); the rest
+   take young-dominated mixtures (share 0.15-0.40), either dusty (tau = 1.1-1.24) at z = 0.44-0.76 or nearly
+   dust-free at z = 1.0-1.36. Nothing holds the free members on the old branch.
+3. Anchors-only learning in every round stalls and does not test its hypothesis. In that mode the template
+   gradient comes from the anchored atoms, but `polish` keeps the best state of the full objective. A
+   template step that helps the anchors and hurts the free atoms is never accepted, so from round 3 the polish
+   returns its start (training chi2 8x the base). The same rule makes the warmup rounds return their start
+   at times (base fold 1, round 1).
+
+Next, in order:
+1. Fix the dust zero point without known dust, as real data have none. Candidates: dust-free calibrators
+   (spec-z red-sequence members held at tau = 0, the astrophysical analogue of `--anchor-dust`), a physical
+   continuum basis for the old population (stellar-population spectra) that carries its colour, or a
+   population prior on tau per template. Avoid holding each template at the hand colour: the hand old
+   template is a full tau-unit too blue. `dust_colour_change` measures the result.
+2. The dusty-mixture branch of free old galaxies: score the dust-free calibrator run on the same profiles
+   (`conditional_z_profiles`) to see whether reddening the template removes it.
+3. Optimizer. Make the anchors-only acceptance test consistent with its gradient (accept on the anchored
+   atoms' objective, or alternate template and atom steps). The anchor-free refits end above the anchored
+   fits they start from (train chi2 59,354 vs 42,111 with anchors held): restarting from the deblended
+   start loses the optimum, so warm-started refits would score the templates more fairly.
+4. Seeds. Everything in 6.3 is seed 0; repeat the base and the winner on two more seeds before quoting
+   magnitudes, at 1 thread per fold (about 80 minutes per fold fit, `--folds` and `--checkpoint`).
+5. Real SMACS: harvest v5 (section 5.8) on CANFAR, then rerun with the dust zero point fixed.
