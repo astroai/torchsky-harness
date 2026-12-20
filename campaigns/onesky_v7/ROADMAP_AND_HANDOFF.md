@@ -407,3 +407,58 @@ with misspecified templates a better training optimum need not predict better (o
 v5 (`run_stage_s2_spherex_learned_v5.sh`, scripts `onesky/scripts/v7/s2_learned_v5`): shape modes, 3
 Gauss-Newton shape iterations, no floor, deblended start; frozen / learned / anchored on the v4 atoms setup.
 Submitted 9 Dec 20:2xZ on seb's "launch v5" (3bc9322e): session b4j9x4xm, torchsky-s2-learned-v5, queued.
+
+## 6. Identifiability, coverage and the anchored redshift bias (20 Dec 2026)
+
+Base: lab PR #17's branch (`onesky` plus the 16 Dec torchsky sync). The Dec 13-15 working-tree files from the
+Mac checkout (`psf_handoff_20261214/`, `TORCHSKY_MERGE_ROADMAP.md`, `test2_solver/{torchsky_bridge,fit_response,
+fit_geometry}.py` and tests, `TiledFreeFormFFTF6`) are committed unchanged first. The v5 SMACS job (b4j9x4xm,
+section 5.8) could not be harvested from the cloud session (no CANFAR access): its results are still to read
+from `/arc/projects/astroai/torchsky/onesky/v7/`. Everything below is CPU simulation (pixi `test` env, torch
+2.14.1, Linux, 4 cores).
+
+### 6.1 The two-camera null table (`CROSS_INSTRUMENT_OPERATOR.md` section 5)
+
+`test2_solver/identifiability.py` implements section 4 of the spec: complete singular spectrum with the
+eps * max(m, n) * scale rule, the projected rank of a target block with the tolerance from the unprojected
+block norm, full null bases, compensating nuisance changes -N^+ S v, contrast support |G V0|, the local
+contrast covariance (G V_r S_r^-1)(...)^T and the first-order bias G J^+ d. `test2_solver/native_gaussian.py`
+is an independent native renderer in which every source, halo, PSF component and diffuse blob is a bivariate
+Gaussian: convolutions are exact covariance sums and only the Gauss-Legendre pixel integral is numerical
+(order 12 vs 20: 8e-16), so constructed nulls are exact and their absence in a control is information.
+`test2_solver/test_identifiability.py` has one test per row of the spec's table (19 tests, 2 min):
+
+| Case | Training nulls (exact) | Lost | Survives | Control that restores it |
+|---|---|---|---|---|
+| Both camera gains free | 1: f -> c f, g -> g / c | absolute flux | flux ratios, separations, gain x flux, held pixels | one gain fixed; reference and flux-unit changes give identical contrast covariances (absolute flux variance x unit^2) |
+| Disjoint support | 3: relative translation (2) and camera B gain, compensated by B's stars only | cross-camera separations and flux ratios | within-camera ones | one shared point of known colour |
+| Collinear point anchors | affine block rank 4: dB u = 0, dt = -dB p; finite perpendicular maps give identical images | | | a third, noncollinear anchor gives rank 6; masking it in camera B gives 4 again |
+| Repeated phase 1/4 | shift and phase columns identical (rank 1) | held pixels at phase 3/4 (depend on a - b) | held pixels at phase 1/4 | calibrators also at 3/4; with private per-exposure shifts, dithers across exposures do not help, phases within each exposure do |
+| Proportional passbands | one per star | a nonproportional held band | a proportional held band | a calibrated nonproportional training band |
+| Two epochs, free motions | 2: common drift v with dt = -dt_epoch v | absolute positions at a third epoch | pair separations at a third epoch | a third epoch through the same camera, or stationary anchors |
+| PSF shift vs registration | translation rank 0 after profiling the PSF shifts | either part alone | the combined centroid H t + d | a centred continuous PSF |
+| Common blur, free PSF covariances | 3: C added to every source, H C H^T taken from each PSF | intrinsic sizes | size differences | a known point source; a detector-tied PSF over rolls (or a quarter turn) leaves only the isotropic null, one roll leaves 3 |
+| PSF wing vs source halo (same broad kernel) | at h = d the columns coincide; away from it full rank, yet the exchanged (h, d) reproduces every image | the halo fraction | total flux | a point with known zero halo |
+| Sky vs detector | diffuse constant vs pedestals (1); a sky gradient vs detector planes (+2); a detector template equal to the sky structure at one pointing (1) | absolute diffuse level and pattern amplitudes | blob flux | an external sky zero; a shifted, rotated visit |
+| Off-patch source | its light arrives only through the wing; free detector planes take about a quarter of that information | | | |
+
+Renderer contracts: centred differences over a step sweep agree to 2e-10, adjoint inner product, uniform
+illumination, zero flux, edge losses, singular headers and empty support rejected.
+
+### 6.2 Coverage of the two-camera geometry fit (spec section 6)
+
+`test2_solver/coverage_geometry.py` on the `test_fit_geometry` fixture: 256 independent noise draws (frozen
+SeedSequence 20261220), an affine refit per draw, one preassigned scalar per family plus the camera's joint
+region, standardized with the Gauss-Newton joint covariance; Clopper-Pearson 95 % intervals. 0 failed fits,
+9.6 s per fit on one thread. Draws: `results_20261220/coverage_geometry_256.json`.
+
+| Family | bias z | RMS z | 68.27 % coverage | 95 % coverage |
+|---|---:|---:|---|---|
+| companion separation (sigma 6.0 mas) | -0.04 +- 0.06 | 1.02 | 180 / 256 [64.3, 75.8] % | 239 [89.6, 96.1] % |
+| companion / primary flux | +0.01 +- 0.06 | 1.01 | 179 [63.9, 75.5] % | 241 [90.5, 96.7] % |
+| extended / anchor flux | 0.00 +- 0.06 | 0.99 | 177 [63.1, 74.7] % | 243 [91.5, 97.3] % |
+| camera B 6-D region (mean chi2 5.55 of 6) | | 0.91-1.03 per coefficient | 197 [71.3, 82.0] % | 245 [92.4, 97.8] % |
+
+The science scalars are calibrated within the precision of 256 draws, no draw beyond 5 sigma. The camera block
+is mildly conservative (68 % region coverage 77 %, an interval that excludes 68.27 %; mean chi2 2.1 standard
+errors below 6). Known variance, fixed PSF and a static scene: this does not cover misspecified responses.
