@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 from typing import Any
@@ -55,6 +56,19 @@ def redshift_metrics(
         "outlier_frac_0p15": float(np.mean(np.abs(d) > 0.15)),
         "median_abs_dz": float(np.median(np.abs(d))),
     }
+
+
+def continuum_peak_um(
+    model: Any, k: int = 0, lo_um: float = 0.8, hi_um: float = 3.0
+) -> float | None:
+    """Rest wavelength of the peak of template k's continuum density between lo_um and hi_um (the old
+    population's stellar bump for k = 0: 1.6 um in the truth, ~1.4 um in the hand-typed start)."""
+    if not isinstance(model, LearnedRestFrameSpectra):
+        return None
+    u = torch.linspace(math.log(lo_um), math.log(hi_um), 2001, dtype=torch.float64)
+    with torch.no_grad():
+        rho = model.rest_density(u, continuum_only=True)[k]
+    return float(math.exp(float(u[int(torch.argmax(rho))])))
 
 
 def run(args: argparse.Namespace) -> dict:
@@ -293,6 +307,8 @@ def run(args: argparse.Namespace) -> dict:
                     learn_templates=True,
                     gauge=0.0,
                     roughness=args.roughness,
+                    anchor_warmup=args.anchor_warmup,
+                    anchor_gauge=args.anchor_gauge,
                     **cfg_common,
                 ),
                 **kw,
@@ -345,12 +361,18 @@ def run(args: argparse.Namespace) -> dict:
                     if label == "learned_anchored"
                     else held_chi2(model, fit)
                 ),
+                "old_template_peak_um": (
+                    [continuum_peak_um(f["model"]) for f in cf["fits"]]
+                    if label == "learned_anchored"
+                    else continuum_peak_um(model)
+                ),
                 "history": fit["history"],
                 "wall_s": time.perf_counter() - t0,
             }
         )
         show = {k: v for k, v in out[label].items() if k not in ("history", "wall_s")}
         print(label, json.dumps(show), flush=True)
+    out["truth"]["old_template_peak_um"] = continuum_peak_um(sim.truth)
     print("truth", json.dumps(out["truth"]), flush=True)
     return out
 
@@ -448,6 +470,19 @@ def main() -> None:
         default=0,
         help="Gauss-Newton steps that refit each atom's size per filter before the size modes are taken "
         "(template-free scene-model fit; needs --bb-size-modes)",
+    )
+    ap.add_argument(
+        "--anchor-warmup",
+        type=int,
+        default=2,
+        help="anchored arm: rounds in which only anchored atoms shape the templates (>= --rounds: all of them)",
+    )
+    ap.add_argument(
+        "--anchor-gauge",
+        type=float,
+        default=0.0,
+        help="anchored arm: weight of a shift-gauge penalty registered on the templates when the warmup ends "
+        "(holds the continuum features where the anchors put them; 0 = off)",
     )
     ap.add_argument("--out", default="")
     a = ap.parse_args()

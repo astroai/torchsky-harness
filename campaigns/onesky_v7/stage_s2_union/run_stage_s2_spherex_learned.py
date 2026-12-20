@@ -411,6 +411,18 @@ def main() -> None:
     ap.add_argument("--steps", type=int, default=300)
     ap.add_argument("--roughness", type=float, default=1.0)
     ap.add_argument("--gauge", type=float, default=10.0)
+    ap.add_argument(
+        "--anchor-warmup",
+        type=int,
+        default=2,
+        help="anchored arm: rounds in which only anchored atoms shape the templates",
+    )
+    ap.add_argument(
+        "--anchor-gauge",
+        type=float,
+        default=0.0,
+        help="anchored arm: shift-gauge weight registered on the templates when the warmup ends (0 = off)",
+    )
     ap.add_argument("--folds", type=int, default=2)
     ap.add_argument("--match-radius", type=float, default=0.8)
     ap.add_argument(
@@ -803,7 +815,13 @@ def main() -> None:
                 learned_model,
                 arm_sys,
                 known,
-                cfg=PopulationFitConfig(learn_templates=True, gauge=0.0, **common),
+                cfg=PopulationFitConfig(
+                    learn_templates=True,
+                    gauge=0.0,
+                    anchor_warmup=a.anchor_warmup,
+                    anchor_gauge=a.anchor_gauge,
+                    **common,
+                ),
                 n_folds=a.folds,
                 **kw,
             )

@@ -37,6 +37,8 @@ symmetry's generator, as in bundle adjustment and equivariant learning.
 
 from __future__ import annotations
 
+import dataclasses
+
 import itertools
 import math
 from dataclasses import dataclass, field
@@ -1240,6 +1242,11 @@ class PopulationFitConfig:
     anchor_warmup: int = (
         2  # with anchors, rounds in which the templates learn from anchored atoms only
     )
+    # with anchors and > 0: weight of a shift-gauge penalty registered on the templates as they stand when
+    # the warmup ends, i.e. where the anchored atoms put the continuum features. After the warmup every atom
+    # shapes the templates; this keeps atoms whose redshift is free from shifting the features again (the
+    # template-shift / ln(1+z) near-symmetry of section 5), while the shapes stay free. 0 = off.
+    anchor_gauge: float = 0.0
     # where the atoms start when no `init` is given: 'zero' (w = 0, z = tau = 0; the first sweep fits each
     # atom against the others' current fluxes) or 'deblended' (`deblended_start`: every atom from its own
     # deblended fluxes, every neighbour free)
@@ -1488,6 +1495,7 @@ def fit_population(
         z, tau, w = (init[k].to(dev, dt).clone() for k in ("z", "tau", "w"))
     learn = cfg.learn_templates and isinstance(model, LearnedRestFrameSpectra)
     gauge = ShiftGauge.from_model(model) if (learn and cfg.gauge > 0) else None
+    anchor_gauge: ShiftGauge | None = None
     rng = np.random.default_rng(cfg.seed)
     hist: list[dict[str, Any]] = []
     for rd in range(cfg.rounds):
@@ -1518,6 +1526,20 @@ def fit_population(
                 ref_rest=ref_rest,
             ).sum()
         )
+        warm = bool(anchors) and rd < cfg.anchor_warmup
+        if (
+            learn
+            and anchors
+            and not warm
+            and cfg.anchor_gauge > 0
+            and anchor_gauge is None
+        ):
+            # the anchors have registered the features: hold them there from now on
+            anchor_gauge = ShiftGauge.from_model(model)
+        round_gauge, round_cfg = gauge, cfg
+        if anchor_gauge is not None:
+            round_gauge = anchor_gauge
+            round_cfg = dataclasses.replace(cfg, gauge=cfg.anchor_gauge)
         z, tau, w, prec = polish(
             model,
             system,
@@ -1527,19 +1549,19 @@ def fit_population(
             ln_lam=ln_lam,
             d_ln_lam=d_ln_lam,
             ref_rest=ref_rest,
-            cfg=cfg,
+            cfg=round_cfg,
             learn_templates=learn,
-            gauge=gauge,
+            gauge=round_gauge,
             anchors=anchors,
-            anchors_only=bool(anchors) and rd < cfg.anchor_warmup,
+            anchors_only=warm,
         )
         h = {"round": rd, "moved": moved, "chi2_after_sweep": chi_sweep, **prec}
         if learn:
             with torch.no_grad():
                 h["roughness"] = float(model.roughness())
-            if gauge is not None:
+            if round_gauge is not None:
                 h["shift_equivalent_ln"] = [
-                    float(v) for v in gauge.shift_equivalent(model)
+                    float(v) for v in round_gauge.shift_equivalent(model)
                 ]
         hist.append(h)
         if cfg.verbose:

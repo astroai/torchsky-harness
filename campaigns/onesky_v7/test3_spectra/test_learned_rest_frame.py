@@ -688,3 +688,41 @@ def test_deblended_start_beats_the_zero_start_in_blends():
         fit_population(
             sim.truth, tr, cfg=PopulationFitConfig(start="nope", verbose=False), **kw
         )
+
+
+def test_anchor_gauge_holds_the_features_the_anchors_registered(small_sim):
+    """After the warmup, a shift gauge registered on the warmed-up templates keeps atoms with free redshifts
+    from shifting the continuum features again; without it nothing is recorded or penalised."""
+    sim = small_sim
+    tr = WhitenedSystem.from_normal_eqs(sim.train, sim.d_ln_lam)
+    kw = dict(ln_lam=sim.ln_lam, d_ln_lam=sim.d_ln_lam, ref_rest=sim.ref_rest)
+    gal = np.flatnonzero(~sim.is_star)
+    anchors = {int(i): float(sim.z[i]) for i in gal[::2]}
+    common = dict(
+        rounds=3,
+        polish_steps=80,
+        verbose=False,
+        z_grid=np.linspace(-0.02, 2.5, 64),
+        learn_templates=True,
+        gauge=0.0,
+        anchor_warmup=1,
+    )
+    shifts = {}
+    for weight in (0.0, 1e4):
+        model = LearnedRestFrameSpectra.from_templates(
+            make_smacs_four_latent_spectral_model()
+        )
+        fit = fit_population(
+            model,
+            tr,
+            cfg=PopulationFitConfig(anchor_gauge=weight, **common),
+            anchors=anchors,
+            **kw,
+        )
+        rounds = [h for h in fit["history"] if h["round"] != "final"]
+        shifts[weight] = [h.get("shift_equivalent_ln") for h in rounds]
+    assert all(s is None for s in shifts[0.0])
+    # warmup round: anchored atoms only, nothing registered yet
+    assert shifts[1e4][0] is None
+    held = np.abs(np.array(shifts[1e4][1:]))
+    assert held.max() < 2e-3  # ln-wavelength, i.e. under 0.2 % in (1 + z)
