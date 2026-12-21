@@ -15,6 +15,11 @@ New One Sky work starts there, and the scripts here become thin drivers.
 
 ## Where to start
 
+- [`formulation/onesky.md`](formulation/onesky.md): the formulation the tests
+  answer to (version 7), with its order of work in section 11.1. Earlier
+  versions are in `formulation/history/`.
+- [`notes/`](notes/README.md): the handoff, task list, checks and results
+  written while the tests ran, including the SMACS 0723 multi-instrument plan.
 - [`ROADMAP_AND_HANDOFF.md`](ROADMAP_AND_HANDOFF.md): status, results by test
   and track, and the open items (section 6.3 and later).
 - [`TORCHSKY_MERGE_ROADMAP.md`](TORCHSKY_MERGE_ROADMAP.md): the forward and

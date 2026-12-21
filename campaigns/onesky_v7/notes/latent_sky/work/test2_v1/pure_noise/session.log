@@ -1,0 +1,19 @@
+start 2026-11-28T06:05:02Z host=os3-t2-noise suite=pure_noise
+GPU 0: NVIDIA H100 NVL (UUID: GPU-0603f6a3-c514-fb3f-6e7f-3628af93c795)
+  MIG 1g.12gb     Device  0: (UUID: MIG-406ee2c0-b011-5d3c-bf88-24febff697e1)
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvT2/bin/python3 -m pip install --upgrade pip
+versions: 2.14.0+cu126 torchfits: 1.3.3 cuda: 12.6 gpu: NVIDIA H100 NVL MIG 1g.12gb
+=== RUN TEST 2 SUITE: pure_noise ===
+[pure_noise] Loaded 12 real 2048x2048 NRCBLONG/F277W footprints
+[stage1 r= 1] atoms=0 (pts=0) +2/-2 excess=+0.06 minL=inf 2nll=49167222.5 kkt=2.5e-06 dt=21.7s
+[stage1 r= 2] atoms=0 (pts=0) +2/-2 excess=+0.06 minL=inf 2nll=49167222.5 kkt=2.5e-06 dt=20.8s
+[stage1 r= 3] atoms=0 (pts=0) +2/-2 excess=+0.06 minL=inf 2nll=49167222.5 kkt=2.5e-06 dt=20.8s
+[stage1 r= 4] atoms=0 (pts=0) +2/-2 excess=+0.06 minL=inf 2nll=49167222.5 kkt=2.5e-06 dt=20.8s
+[stage1 r= 5] atoms=0 (pts=0) +2/-2 excess=+0.06 minL=inf 2nll=49167222.5 kkt=2.5e-06 dt=20.8s
+[pure_noise seed=101] false_births=0, mean_pull=-1.718e-05 (se=1.43e-04), max_excess=+0.06, wall=736.0s
+[stage1 r= 1] atoms=0 (pts=0) +0/-0 excess=-0.06 minL=inf 2nll=49165247.1 kkt=0.0e+00 dt=9.8s
+[pure_noise seed=202] false_births=0, mean_pull=+2.955e-06 (se=1.43e-04), max_excess=-0.06, wall=640.7s
+=== SUITE pure_noise COMPLETE in 1385.8s ===
+rc=0 end=2026-11-28T06:30:20Z

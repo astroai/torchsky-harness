@@ -1,0 +1,33 @@
+start 2026-11-28T01:36:37Z host=os3-test1-f6
+GPU 0: NVIDIA H100 NVL (UUID: GPU-86d16aa7-65e5-1a5a-24a3-049d45aa2a51)
+  MIG 1g.12gb     Device  0: (UUID: MIG-5bd31563-e820-50d1-a416-e14721d5a628)
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvG/bin/python3 -m pip install --upgrade pip
+versions: 2.14.0+cu126 cuda: 12.6 gpu: NVIDIA H100 NVL MIG 1g.12gb
+=== RUN TEST 1 GATE SUITE ON CANFAR ===
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /scratch/venvG/bin/python3
+cachedir: .pytest_cache
+rootdir: /scratch/job
+collecting ... collected 9 items
+
+../../../scratch/job/test_f6_gates.py::test_exact_reference_matches_closed_form_erf_and_section_2_4_numbers PASSED [ 11%]
+../../../scratch/job/test_f6_gates.py::test_candidate_a_pixel_rules_and_exact_adjoint PASSED [ 22%]
+../../../scratch/job/test_f6_gates.py::test_candidate_b_passes_all_section_2_4_gates_on_nircam[F090W-3-0.95] PASSED [ 33%]
+../../../scratch/job/test_f6_gates.py::test_candidate_b_passes_all_section_2_4_gates_on_nircam[F090W-3-1.1] PASSED [ 44%]
+../../../scratch/job/test_f6_gates.py::test_candidate_b_passes_all_section_2_4_gates_on_nircam[F090W-4-0.95] PASSED [ 55%]
+../../../scratch/job/test_f6_gates.py::test_candidate_b_passes_all_section_2_4_gates_on_nircam[F277W-3-0.95] PASSED [ 66%]
+../../../scratch/job/test_f6_gates.py::test_candidate_b_pre_pixel_integrated_epsf_and_ground_moffat PASSED [ 77%]
+../../../scratch/job/test_f6_gates.py::test_tile_seam_continuity_and_core_wing_split PASSED [ 88%]
+../../../scratch/job/test_f6_gates.py::test_shortcuts_zero_sum_over_million_faint_atoms_and_non_affine_wcs PASSED [100%]
+
+============================== 9 passed in 4.35s ===============================
+=== RUN TEST 1 FULL 2048x2048 GPU BENCHMARK ===
+[bench] sparse_2048_cluster | CandB_FFT_O3_sg0.95_full: round=0.037 us/px (fwd=0.014, adj=0.023, peak_mb=2436.330078125)
+[bench] crowded_2048_LMC | CandB_FFT_O3_sg0.95_full: round=0.106 us/px (fwd=0.047, adj=0.059, peak_mb=2443.3876953125)
+[bench] sparse_2048_cluster | CandB_FFT_O3_sg0.95_tiled512: round=0.075 us/px (fwd=0.031, adj=0.044, peak_mb=301.140625)
+[bench] crowded_2048_LMC | CandB_FFT_O3_sg0.95_tiled512: round=0.219 us/px (fwd=0.097, adj=0.121, peak_mb=381.75244140625)
+[bench] sparse_2048_cluster | CandB_CoreWing_O3+O1_tiled512: round=0.066 us/px (fwd=0.028, adj=0.038, peak_mb=395.2548828125)
+[bench] crowded_2048_LMC | CandB_CoreWing_O3+O1_tiled512: round=0.236 us/px (fwd=0.107, adj=0.129, peak_mb=452.5966796875)
+[bench] sparse_2048_cluster | CandA_spikes_M64_gl3norm: round=7.097 us/px (fwd=3.535, adj=3.562, peak_mb=305.39892578125)

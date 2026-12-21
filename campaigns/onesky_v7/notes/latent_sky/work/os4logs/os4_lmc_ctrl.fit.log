@@ -1,0 +1,590 @@
+torchsky 0.6.0 torch 2.14.0+cu126 cuda 12.6; private settings changed: {'coarse_reg_reference': 'visit', 'coarse_reg_radius': 3, 'coarse_reg_refused': 'visit', 'direct_compact': 1, 'warm_kernel_steps': 4000, 'coarse_reg': 'xcorr', 'ckpt_kernel': 1, 'dilation_stop': 5}
+LMC box {'id': 0, 'ra': 80.4975347788567, 'dec': -69.50100552210364, 'size_arcsec': 20.48}: 232 exposure files (212 train, 20 held-out), instruments ['NIRCAM'], filters ['F090W', 'F150W', 'F200W', 'F277W', 'F356W', 'F444W']
+loaded 232 observations with pixels in the box (20 held-out) in 260 s
+kernel start from /arc/projects/ots/adass2026/psflib/v1/nircam_epsf.npz: NIRCam ['F090W', 'F150W', 'F200W', 'F277W', 'F356W', 'F444W'] (mean over wavelength nodes and detectors)
+spectral domain 0.7000-5.3000 um (union; nodes 0.8159-4.8542 um), K = 12 (fixed, bump spacing 0.184 in ln lambda), filter-curve grid 0.5500-5.6000 um x 48
+kernel warm start: 4000 steps, final log-density mse 0.0178 (166.4 s)
+kernel warm start from given stamps, log-density mse inside each stamp: filter 0: 0.0169, filter 1: 0.0244, filter 2: 0.0288, filter 3: 0.0187, filter 4: 0.0161, filter 5: 0.0121
+coarse registration (xcorr): every exposure outside visit 04447002001 against a sky built from that visit's 14 training exposures (filters [1, 2, 3, 4, 5]), radius 3 arcsec, min peak 0.05, min second-peak ratio 1.5
+coarse registration jw01476001001_02101_00001_nrcblong: shift (+1358.3, -1235.6) mas, peak 0.887, ratio 16.50, overlap 111576 px
+coarse registration jw01476001001_02101_00002_nrcblong: shift (+1355.8, -1230.5) mas, peak 0.886, ratio 17.50, overlap 112940 px
+coarse registration jw01476001001_02101_00003_nrcblong: shift (+1362.9, -1228.8) mas, peak 0.883, ratio 17.40, overlap 111106 px
+coarse registration jw01476001002_02101_00001_nrcblong: shift (+1360.6, -1236.4) mas, peak 0.853, ratio 15.17, overlap 110299 px
+coarse registration jw01476001002_02101_00002_nrcblong: shift (+1352.9, -1240.3) mas, peak 0.888, ratio 14.02, overlap 111439 px
+coarse registration jw01476001002_02101_00003_nrcblong: shift (+1353.4, -1237.5) mas, peak 0.893, ratio 15.00, overlap 112120 px
+coarse registration jw01476001002_02101_00004_nrcblong: shift (+1357.1, -1223.9) mas, peak 0.886, ratio 14.64, overlap 111738 px
+coarse registration jw01476001002_02101_00005_nrcblong: shift (+1356.6, -1233.6) mas, peak 0.889, ratio 16.88, overlap 110497 px
+coarse registration jw01476001002_02101_00006_nrcblong: shift (+1359.5, -1241.1) mas, peak 0.881, ratio 17.07, overlap 110682 px
+coarse registration jw01476001003_02101_00001_nrcb1: shift (+1355.8, -1232.6) mas, peak 0.784, ratio 7.10, overlap 222664 px
+coarse registration jw01476001003_02101_00001_nrcb2: shift (+1351.4, -1249.5) mas, peak 0.694, ratio 2.79, overlap 32143 px
+coarse registration jw01476001003_02101_00001_nrcblong: shift (+1358.9, -1235.3) mas, peak 0.845, ratio 14.65, overlap 111533 px
+coarse registration jw01476001003_02101_00002_nrcb1: shift (+1356.0, -1227.2) mas, peak 0.779, ratio 9.86, overlap 388804 px
+coarse registration jw01476001003_02101_00002_nrcblong: shift (+1355.7, -1232.7) mas, peak 0.869, ratio 14.34, overlap 112855 px
+coarse registration jw01476001003_02101_00003_nrcb2: shift (+1368.0, -1224.9) mas, peak 0.811, ratio 10.74, overlap 381064 px
+coarse registration jw01476001003_02101_00003_nrcblong: shift (+1364.9, -1228.2) mas, peak 0.872, ratio 13.41, overlap 111073 px
+coarse registration jw01476001004_02101_00001_nrcb4: shift (+1364.5, -1235.8) mas, peak 0.816, ratio 9.44, overlap 359810 px
+coarse registration jw01476001004_02101_00001_nrcblong: shift (+1363.9, -1234.8) mas, peak 0.854, ratio 14.13, overlap 110235 px
+coarse registration jw01476001004_02101_00002_nrcb3: shift (+1351.9, -1238.4) mas, peak 0.783, ratio 10.74, overlap 365173 px
+coarse registration jw01476001004_02101_00002_nrcblong: shift (+1353.9, -1241.4) mas, peak 0.877, ratio 15.07, overlap 111371 px
+coarse registration jw01476001004_02101_00003_nrcb1: shift (+1353.4, -1229.5) mas, peak 0.774, ratio 7.17, overlap 350173 px
+coarse registration jw01476001004_02101_00003_nrcblong: shift (+1352.1, -1237.2) mas, peak 0.880, ratio 13.75, overlap 112062 px
+coarse registration jw01476001004_02101_00004_nrcb1: shift (+1356.3, -1218.0) mas, peak 0.790, ratio 8.53, overlap 243547 px
+coarse registration jw01476001004_02101_00004_nrcb2: shift (+1359.4, -1224.9) mas, peak 0.752, ratio 2.88, overlap 36234 px
+coarse registration jw01476001004_02101_00004_nrcblong: shift (+1359.6, -1226.8) mas, peak 0.883, ratio 13.40, overlap 111677 px
+coarse registration jw01476001004_02101_00005_nrcb2: shift (+1360.7, -1231.3) mas, peak 0.806, ratio 7.68, overlap 345670 px
+coarse registration jw01476001004_02101_00005_nrcblong: shift (+1359.2, -1232.4) mas, peak 0.868, ratio 15.05, overlap 110454 px
+coarse registration jw01476001004_02101_00006_nrcb3: shift (+1356.8, -1231.9) mas, peak 0.787, ratio 7.31, overlap 225286 px
+coarse registration jw01476001004_02101_00006_nrcb4: shift (+1367.0, -1241.1) mas, peak 0.779, ratio 3.34, overlap 32738 px
+coarse registration jw01476001004_02101_00006_nrcblong: shift (+1358.7, -1240.6) mas, peak 0.860, ratio 12.45, overlap 110660 px
+coarse registration jw01476001005_02101_00001_nrcblong: shift (+1357.7, -1236.2) mas, peak 0.854, ratio 11.93, overlap 111508 px
+coarse registration jw01476001005_02101_00002_nrcblong: shift (+1358.8, -1228.3) mas, peak 0.845, ratio 11.40, overlap 112884 px
+coarse registration jw01476001005_02101_00003_nrcblong: shift (+1367.7, -1227.9) mas, peak 0.851, ratio 12.45, overlap 111059 px
+coarse registration jw01476001006_02101_00001_nrcblong: shift (+1360.2, -1236.2) mas, peak 0.825, ratio 13.33, overlap 110223 px
+coarse registration jw01476001006_02101_00002_nrcblong: shift (+1352.9, -1237.4) mas, peak 0.849, ratio 12.85, overlap 111378 px
+coarse registration jw01476001006_02101_00003_nrcblong: shift (+1355.3, -1236.1) mas, peak 0.862, ratio 9.73, overlap 112087 px
+coarse registration jw01476001006_02101_00004_nrcblong: shift (+1361.6, -1222.7) mas, peak 0.844, ratio 12.04, overlap 111671 px
+coarse registration jw01476001006_02101_00005_nrcblong: shift (+1360.0, -1235.2) mas, peak 0.827, ratio 12.52, overlap 110431 px
+coarse registration jw01476001006_02101_00006_nrcblong: shift (+1360.5, -1239.7) mas, peak 0.845, ratio 11.73, overlap 110648 px
+coarse registration jw01476001007_02101_00001_nrcb1: shift (+1358.5, -1240.5) mas, peak 0.829, ratio 6.78, overlap 222680 px
+coarse registration jw01476001007_02101_00001_nrcb2: shift (+1358.2, -1238.0) mas, peak 0.819, ratio 2.19, overlap 32191 px
+coarse registration jw01476001007_02101_00002_nrcb1: shift (+1354.3, -1230.0) mas, peak 0.833, ratio 11.18, overlap 388737 px
+coarse registration jw01476001007_02101_00003_nrcb2: shift (+1364.2, -1228.2) mas, peak 0.849, ratio 10.84, overlap 381063 px
+coarse registration jw01476001008_02101_00001_nrcb4: shift (+1365.8, -1230.8) mas, peak 0.849, ratio 9.32, overlap 359805 px
+coarse registration jw01476001008_02101_00002_nrcb3: shift (+1359.5, -1241.8) mas, peak 0.820, ratio 8.96, overlap 365057 px
+coarse registration jw01476001008_02101_00003_nrcb1: shift (+1352.5, -1232.2) mas, peak 0.825, ratio 9.34, overlap 350156 px
+coarse registration jw01476001008_02101_00004_nrcb1: shift (+1359.5, -1223.0) mas, peak 0.820, ratio 8.78, overlap 243519 px
+coarse registration jw01476001008_02101_00004_nrcb2: shift (+1360.9, -1224.3) mas, peak 0.782, ratio 2.62, overlap 36257 px
+coarse registration jw01476001008_02101_00005_nrcb2: shift (+1355.3, -1227.2) mas, peak 0.846, ratio 9.94, overlap 345648 px
+coarse registration jw01476001008_02101_00006_nrcb3: shift (+1364.9, -1235.9) mas, peak 0.834, ratio 7.70, overlap 225024 px
+coarse registration jw01476001008_02101_00006_nrcb4: shift (+1358.1, -1230.9) mas, peak 0.786, ratio 2.73, overlap 32787 px
+coarse registration jw01476001011_02101_00001_nrcb1: shift (+1361.3, -1239.5) mas, peak 0.844, ratio 8.72, overlap 221321 px
+coarse registration jw01476001011_02101_00001_nrcb2: shift (+1362.2, -1235.5) mas, peak 0.787, ratio 2.77, overlap 32824 px
+coarse registration jw01476001011_02101_00002_nrcb1: shift (+1355.2, -1228.9) mas, peak 0.831, ratio 12.64, overlap 387879 px
+coarse registration jw01476001011_02101_00003_nrcb2: shift (+1363.5, -1226.7) mas, peak 0.841, ratio 12.58, overlap 380246 px
+coarse registration jw01476001012_02101_00001_nrcb4: shift (+1366.2, -1228.8) mas, peak 0.850, ratio 13.75, overlap 359286 px
+coarse registration jw01476001012_02101_00002_nrcb3: shift (+1358.7, -1237.2) mas, peak 0.822, ratio 12.39, overlap 364514 px
+coarse registration jw01476001012_02101_00003_nrcb1: shift (+1356.6, -1237.5) mas, peak 0.833, ratio 10.02, overlap 348860 px
+coarse registration jw01476001012_02101_00004_nrcb1: shift (+1359.5, -1225.2) mas, peak 0.836, ratio 9.54, overlap 242160 px
+coarse registration jw01476001012_02101_00004_nrcb2: shift (+1358.2, -1220.8) mas, peak 0.804, ratio 2.77, overlap 36887 px
+coarse registration jw01476001012_02101_00005_nrcb2: shift (+1357.4, -1229.7) mas, peak 0.839, ratio 11.00, overlap 344389 px
+coarse registration jw01476001012_02101_00006_nrcb3: shift (+1370.8, -1241.3) mas, peak 0.824, ratio 8.88, overlap 223971 px
+coarse registration jw01476001012_02101_00006_nrcb4: shift (+1374.9, -1239.0) mas, peak 0.795, ratio 2.42, overlap 33443 px
+coarse registration jw01476003001_05101_00001_nrcb4: shift (+254.3, +720.1) mas, peak 0.948, ratio 18.29, overlap 398624 px
+coarse registration jw01476003001_05101_00001_nrcblong: shift (+246.1, +712.5) mas, peak 0.953, ratio 16.45, overlap 111826 px
+coarse registration jw01476003001_05101_00002_nrcb4: shift (+250.2, +719.7) mas, peak 0.949, ratio 18.05, overlap 400864 px
+coarse registration jw01476003001_05101_00002_nrcblong: shift (+243.8, +713.8) mas, peak 0.953, ratio 17.17, overlap 111915 px
+coarse registration jw01476003001_07101_00001_nrcb4: shift (+251.9, +717.6) mas, peak 0.949, ratio 14.13, overlap 398857 px
+coarse registration jw01476003001_07101_00001_nrcblong: shift (+247.5, +712.2) mas, peak 0.944, ratio 13.77, overlap 111253 px
+coarse registration jw01476003001_07101_00002_nrcb4: shift (+248.5, +718.4) mas, peak 0.950, ratio 15.33, overlap 400391 px
+coarse registration jw01476003001_07101_00002_nrcblong: shift (+245.1, +713.0) mas, peak 0.940, ratio 15.04, overlap 111629 px
+coarse registration jw01476003003_04101_00001_nrcb1: shift (+16.6, -24.9) mas, peak 0.951, ratio 15.17, overlap 430394 px
+coarse registration jw01476003003_04101_00001_nrcblong: shift (+14.6, -25.7) mas, peak 0.962, ratio 17.60, overlap 122620 px
+coarse registration jw01476003003_04101_00002_nrcb1: shift (+14.8, -21.5) mas, peak 0.952, ratio 13.59, overlap 431643 px
+coarse registration jw01476003003_04101_00002_nrcblong: shift (+13.3, -22.4) mas, peak 0.960, ratio 16.81, overlap 122557 px
+coarse registration jw01476003003_06101_00001_nrcb1: shift (+18.6, -24.2) mas, peak 0.955, ratio 14.88, overlap 429469 px
+coarse registration jw01476003003_06101_00001_nrcblong: shift (+15.1, -24.1) mas, peak 0.965, ratio 15.83, overlap 123132 px
+coarse registration jw01476003003_06101_00002_nrcb1: shift (+16.2, -21.3) mas, peak 0.953, ratio 13.91, overlap 430243 px
+coarse registration jw01476003003_06101_00002_nrcblong: shift (+14.2, -21.4) mas, peak 0.967, ratio 15.78, overlap 122526 px
+coarse registration jw01476003004_04101_00001_nrcb2: shift (-1042.8, +1430.1) mas, peak 0.950, ratio 12.91, overlap 374138 px
+coarse registration jw01476003004_04101_00001_nrcblong: shift (-1043.6, +1423.8) mas, peak 0.955, ratio 19.29, overlap 105522 px
+coarse registration jw01476003004_04101_00002_nrcb2: shift (-1043.5, +1432.6) mas, peak 0.952, ratio 11.91, overlap 375505 px
+coarse registration jw01476003004_04101_00002_nrcblong: shift (-1043.8, +1427.2) mas, peak 0.956, ratio 18.85, overlap 105813 px
+coarse registration jw01476003004_06101_00001_nrcb2: shift (-1043.3, +1428.2) mas, peak 0.951, ratio 14.12, overlap 373150 px
+coarse registration jw01476003004_06101_00001_nrcblong: shift (-1043.9, +1425.1) mas, peak 0.959, ratio 17.22, overlap 104599 px
+coarse registration jw01476003004_06101_00002_nrcb2: shift (-1042.7, +1430.6) mas, peak 0.953, ratio 15.19, overlap 374544 px
+coarse registration jw01476003004_06101_00002_nrcblong: shift (-1044.3, +1427.9) mas, peak 0.956, ratio 15.71, overlap 106427 px
+coarse registration jw01476004001_02101_00001_nrcalong: shift (-8.1, -18.3) mas, peak 0.846, ratio 13.90, overlap 121470 px
+coarse registration jw01476004001_02101_00002_nrcalong: shift (+1.6, -21.5) mas, peak 0.855, ratio 13.27, overlap 123210 px
+coarse registration jw01476004001_04101_00001_nrca1: shift (-4.6, -19.5) mas, peak 0.875, ratio 2.41, overlap 34948 px
+coarse registration jw01476004001_04101_00001_nrca2: shift (-11.5, -19.5) mas, peak 0.836, ratio 4.71, overlap 63807 px
+coarse registration jw01476004001_04101_00001_nrca4: shift (-9.9, -10.1) mas, peak 0.805, ratio 6.22, overlap 125032 px
+coarse registration jw01476004001_04101_00001_nrcalong: shift (-10.5, -17.1) mas, peak 0.873, ratio 14.13, overlap 121538 px
+coarse registration jw01476004001_04101_00002_nrca4: shift (-2.6, -15.6) mas, peak 0.853, ratio 12.18, overlap 433417 px
+coarse registration jw01476004001_04101_00002_nrcalong: shift (-1.5, -21.9) mas, peak 0.867, ratio 15.10, overlap 123245 px
+coarse registration jw01476004001_06101_00001_nrca1: shift (-3.1, -17.9) mas, peak 0.872, ratio 2.05, overlap 33492 px
+coarse registration jw01476004001_06101_00001_nrca2: shift (-10.7, -14.8) mas, peak 0.838, ratio 4.49, overlap 63980 px
+coarse registration jw01476004001_06101_00001_nrca4: shift (-2.9, -10.1) mas, peak 0.823, ratio 7.63, overlap 128056 px
+coarse registration jw01476004001_06101_00001_nrcalong: shift (-10.7, -14.9) mas, peak 0.870, ratio 13.86, overlap 121452 px
+coarse registration jw01476006001_04101_00001_nrca1: shift (-23.1, -27.8) mas, peak 0.954, ratio 11.79, overlap 413255 px
+coarse registration jw01476006001_04101_00001_nrcalong: shift (-27.2, -29.6) mas, peak 0.963, ratio 17.06, overlap 117862 px
+coarse registration jw01476006001_04101_00002_nrca1: shift (-24.3, -26.2) mas, peak 0.955, ratio 13.41, overlap 417987 px
+coarse registration jw01476006001_04101_00002_nrcalong: shift (-27.7, -27.9) mas, peak 0.963, ratio 15.48, overlap 117853 px
+coarse registration jw01476006001_06101_00001_nrca1: shift (-21.9, -27.3) mas, peak 0.954, ratio 12.09, overlap 412468 px
+coarse registration jw01476006001_06101_00001_nrcalong: shift (-25.7, -30.2) mas, peak 0.961, ratio 15.60, overlap 117906 px
+coarse registration jw01476006001_06101_00002_nrca1: shift (-22.2, -26.0) mas, peak 0.956, ratio 13.81, overlap 416754 px
+coarse registration jw01476006001_06101_00002_nrcalong: shift (-25.8, -27.6) mas, peak 0.961, ratio 14.15, overlap 116653 px
+coarse registration jw01476006002_05101_00001_nrca2: shift (-15.7, -19.2) mas, peak 0.954, ratio 14.42, overlap 427256 px
+coarse registration jw01476006002_05101_00001_nrcalong: shift (-19.9, -21.1) mas, peak 0.958, ratio 14.93, overlap 121394 px
+coarse registration jw01476006002_05101_00002_nrca2: shift (-13.2, -22.8) mas, peak 0.953, ratio 14.31, overlap 430526 px
+coarse registration jw01476006002_05101_00002_nrcalong: shift (-18.2, -24.3) mas, peak 0.961, ratio 15.52, overlap 122081 px
+coarse registration jw01476006002_07101_00001_nrca2: shift (-13.3, -17.4) mas, peak 0.955, ratio 15.17, overlap 427189 px
+coarse registration jw01476006002_07101_00001_nrcalong: shift (-17.7, -21.1) mas, peak 0.960, ratio 14.50, overlap 121530 px
+coarse registration jw01476006002_07101_00002_nrca2: shift (-10.5, -19.8) mas, peak 0.955, ratio 15.34, overlap 429437 px
+coarse registration jw01476006002_07101_00002_nrcalong: shift (-15.8, -22.7) mas, peak 0.961, ratio 13.76, overlap 122046 px
+coarse registration jw01476006003_05101_00001_nrca4: shift (-928.0, -488.5) mas, peak 0.949, ratio 12.12, overlap 393253 px
+coarse registration jw01476006003_05101_00001_nrcalong: shift (-930.3, -485.6) mas, peak 0.960, ratio 14.36, overlap 109956 px
+coarse registration jw01476006003_07101_00001_nrca4: shift (-924.8, -488.4) mas, peak 0.945, ratio 12.18, overlap 392238 px
+coarse registration jw01476006003_07101_00001_nrcalong: shift (-927.4, -484.9) mas, peak 0.953, ratio 13.06, overlap 110291 px
+coarse registration jw01476006003_07101_00002_nrca4: shift (-926.4, -487.2) mas, peak 0.944, ratio 14.43, overlap 394376 px
+coarse registration jw01476006003_07101_00002_nrcalong: shift (-929.1, -483.5) mas, peak 0.951, ratio 13.03, overlap 111153 px
+coarse registration jw01476006004_04101_00001_nrca3: shift (-10.4, +0.4) mas, peak 0.950, ratio 14.58, overlap 412777 px
+coarse registration jw01476006004_04101_00001_nrcalong: shift (-12.8, -5.1) mas, peak 0.967, ratio 15.26, overlap 117003 px
+coarse registration jw01476006004_04101_00002_nrca3: shift (-11.2, -1.6) mas, peak 0.954, ratio 13.51, overlap 414557 px
+coarse registration jw01476006004_04101_00002_nrcalong: shift (-12.6, -6.5) mas, peak 0.968, ratio 16.42, overlap 117762 px
+coarse registration jw01476006004_06101_00001_nrca3: shift (-8.2, -0.7) mas, peak 0.957, ratio 13.07, overlap 413004 px
+coarse registration jw01476006004_06101_00001_nrcalong: shift (-11.9, -5.6) mas, peak 0.965, ratio 15.22, overlap 117403 px
+coarse registration jw01476006004_06101_00002_nrca3: shift (-9.7, -2.7) mas, peak 0.958, ratio 12.97, overlap 414593 px
+coarse registration jw01476006004_06101_00002_nrcalong: shift (-11.7, -7.1) mas, peak 0.966, ratio 16.54, overlap 117532 px
+coarse registration jw01476103001_04101_00001_nrcb3: shift (+760.9, +448.2) mas, peak 0.949, ratio 16.17, overlap 413967 px
+coarse registration jw01476103001_04101_00001_nrcblong: shift (+757.9, +449.3) mas, peak 0.960, ratio 19.33, overlap 113905 px
+coarse registration jw01476103001_04101_00002_nrcb3: shift (+765.9, +454.1) mas, peak 0.947, ratio 14.75, overlap 414967 px
+coarse registration jw01476103001_04101_00002_nrcblong: shift (+762.0, +453.6) mas, peak 0.960, ratio 18.01, overlap 113539 px
+coarse registration jw01476103001_06101_00001_nrcb3: shift (+761.8, +449.0) mas, peak 0.947, ratio 15.52, overlap 413526 px
+coarse registration jw01476103001_06101_00001_nrcblong: shift (+758.7, +449.6) mas, peak 0.948, ratio 14.48, overlap 114306 px
+coarse registration jw01476103001_06101_00002_nrcb3: shift (+766.1, +453.1) mas, peak 0.948, ratio 15.71, overlap 414056 px
+coarse registration jw01476103001_06101_00002_nrcblong: shift (+763.2, +451.9) mas, peak 0.952, ratio 15.37, overlap 113676 px
+coarse registration jw01476104001_02101_00001_nrca4: shift (+688.2, +295.5) mas, peak 0.855, ratio 11.76, overlap 403541 px
+coarse registration jw01476104001_02101_00001_nrcalong: shift (+694.7, +294.5) mas, peak 0.895, ratio 17.37, overlap 117118 px
+coarse registration jw01476104001_02101_00002_nrca4: shift (+692.0, +308.0) mas, peak 0.848, ratio 10.83, overlap 417223 px
+coarse registration jw01476104001_02101_00002_nrcalong: shift (+695.3, +306.5) mas, peak 0.907, ratio 17.39, overlap 115679 px
+coarse registration jw01476104001_02103_00001_nrca4: shift (+689.4, +295.7) mas, peak 0.859, ratio 13.81, overlap 403930 px
+coarse registration jw01476104001_02103_00001_nrcalong: shift (+698.1, +292.8) mas, peak 0.872, ratio 15.70, overlap 117088 px
+coarse registration jw01476104001_02103_00002_nrca4: shift (+694.0, +311.6) mas, peak 0.846, ratio 12.40, overlap 416396 px
+coarse registration jw01476104001_02103_00002_nrcalong: shift (+696.5, +308.8) mas, peak 0.895, ratio 14.86, overlap 115590 px
+coarse registration jw01476104001_02105_00001_nrca4: shift (+685.0, +294.7) mas, peak 0.823, ratio 10.60, overlap 403562 px
+coarse registration jw01476104001_02105_00002_nrca4: shift (+689.0, +307.9) mas, peak 0.822, ratio 13.39, overlap 417225 px
+coarse registration jw04447001001_04101_00001_nrca3: shift (+16.9, -16.3) mas, peak 0.953, ratio 11.26, overlap 245813 px
+coarse registration jw04447001001_04101_00001_nrcalong: shift (+14.2, -18.7) mas, peak 0.953, ratio 8.98, overlap 53207 px
+coarse registration jw04447001001_04101_00002_nrca3: shift (+18.1, -9.6) mas, peak 0.958, ratio 11.29, overlap 248971 px
+coarse registration jw04447001001_04101_00002_nrcalong: shift (+13.8, -14.0) mas, peak 0.955, ratio 9.77, overlap 54057 px
+coarse registration jw04447001001_06101_00001_nrca3: shift (+20.8, -17.2) mas, peak 0.951, ratio 10.18, overlap 243817 px
+coarse registration jw04447001001_06101_00001_nrcalong: shift (+12.9, -19.6) mas, peak 0.954, ratio 8.72, overlap 52916 px
+coarse registration jw04447001001_06101_00002_nrca3: shift (+19.4, -11.3) mas, peak 0.948, ratio 9.66, overlap 246642 px
+coarse registration jw04447001001_06101_00002_nrcalong: shift (+13.0, -13.9) mas, peak 0.950, ratio 8.62, overlap 53873 px
+coarse registration jw04447001001_08101_00001_nrcalong: shift (+14.0, -17.2) mas, peak 0.950, ratio 7.96, overlap 52769 px
+coarse registration jw04447001001_08101_00002_nrcalong: shift (+13.8, -11.4) mas, peak 0.945, ratio 8.27, overlap 53895 px
+coarse registration jw04447001002_04101_00001_nrca4: shift (+9.5, -8.4) mas, peak 0.956, ratio 11.04, overlap 254133 px
+coarse registration jw04447001002_04101_00001_nrcalong: shift (+12.1, -10.8) mas, peak 0.944, ratio 9.46, overlap 55283 px
+coarse registration jw04447001002_04101_00002_nrca4: shift (+11.6, -6.7) mas, peak 0.958, ratio 11.39, overlap 256981 px
+coarse registration jw04447001002_04101_00002_nrcalong: shift (+14.3, -6.2) mas, peak 0.954, ratio 9.82, overlap 56159 px
+coarse registration jw04447001002_06101_00001_nrca4: shift (+12.2, -8.9) mas, peak 0.956, ratio 10.33, overlap 252122 px
+coarse registration jw04447001002_06101_00001_nrcalong: shift (+15.8, -10.7) mas, peak 0.923, ratio 7.50, overlap 55364 px
+coarse registration jw04447001002_06101_00002_nrca4: shift (+13.2, -8.3) mas, peak 0.956, ratio 10.32, overlap 255221 px
+coarse registration jw04447001002_06101_00002_nrcalong: shift (+14.0, -7.9) mas, peak 0.957, ratio 8.28, overlap 55950 px
+coarse registration jw04447001002_08101_00001_nrcalong: shift (+16.0, -6.5) mas, peak 0.948, ratio 7.32, overlap 55102 px
+coarse registration jw04447001002_08101_00002_nrcalong: shift (+16.5, -3.9) mas, peak 0.951, ratio 7.78, overlap 55994 px
+coarse registration jw04447001003_04101_00001_nrcb3: shift (+16.2, -16.0) mas, peak 0.959, ratio 13.13, overlap 428224 px
+coarse registration jw04447001003_04101_00001_nrcblong: shift (+14.0, -18.1) mas, peak 0.966, ratio 16.29, overlap 118560 px
+coarse registration jw04447001003_04101_00002_nrcb3: shift (+14.1, -14.7) mas, peak 0.957, ratio 13.10, overlap 429555 px
+coarse registration jw04447001003_04101_00002_nrcblong: shift (+12.2, -16.4) mas, peak 0.966, ratio 17.21, overlap 119030 px
+coarse registration jw04447001003_06101_00001_nrcb3: shift (+17.9, -16.0) mas, peak 0.957, ratio 13.73, overlap 426261 px
+coarse registration jw04447001003_06101_00001_nrcblong: shift (+14.8, -19.0) mas, peak 0.964, ratio 14.11, overlap 119011 px
+coarse registration jw04447001003_06101_00002_nrcb3: shift (+14.4, -14.8) mas, peak 0.957, ratio 13.10, overlap 428714 px
+coarse registration jw04447001003_06101_00002_nrcblong: shift (+13.3, -17.0) mas, peak 0.965, ratio 13.12, overlap 118840 px
+coarse registration jw04447001003_08101_00001_nrcblong: shift (+17.2, -19.0) mas, peak 0.961, ratio 12.39, overlap 116598 px
+coarse registration jw04447001003_08101_00002_nrcblong: shift (+15.4, -18.2) mas, peak 0.962, ratio 12.30, overlap 118328 px
+coarse registration jw04447001004_04101_00001_nrcb4: shift (+20.9, -23.1) mas, peak 0.961, ratio 13.15, overlap 413703 px
+coarse registration jw04447001004_04101_00001_nrcblong: shift (+13.6, -22.1) mas, peak 0.961, ratio 16.48, overlap 115300 px
+coarse registration jw04447001004_04101_00002_nrcb4: shift (+22.1, -23.2) mas, peak 0.962, ratio 13.07, overlap 415447 px
+coarse registration jw04447001004_04101_00002_nrcblong: shift (+16.0, -22.3) mas, peak 0.961, ratio 17.75, overlap 115977 px
+coarse registration jw04447001004_06101_00001_nrcb4: shift (+20.0, -21.4) mas, peak 0.959, ratio 13.05, overlap 412714 px
+coarse registration jw04447001004_06101_00001_nrcblong: shift (+13.7, -22.8) mas, peak 0.959, ratio 14.46, overlap 115460 px
+coarse registration jw04447001004_06101_00002_nrcb4: shift (+21.4, -22.6) mas, peak 0.959, ratio 13.84, overlap 414654 px
+coarse registration jw04447001004_06101_00002_nrcblong: shift (+16.2, -23.5) mas, peak 0.960, ratio 16.29, overlap 115509 px
+coarse registration jw04447001004_08101_00001_nrcblong: shift (+14.3, -21.4) mas, peak 0.961, ratio 12.88, overlap 114727 px
+coarse registration jw04447001004_08101_00002_nrcblong: shift (+18.3, -22.5) mas, peak 0.958, ratio 14.49, overlap 115165 px
+coarse registration jw04447002002_04101_00001_nrca2: shift (+4.9, +9.1) mas, peak 0.977, ratio 11.01, overlap 382626 px
+coarse registration jw04447002002_04101_00001_nrcalong: shift (+2.4, +15.4) mas, peak 0.989, ratio 15.88, overlap 123098 px
+coarse registration jw04447002002_04101_00002_nrca2: shift (-0.3, +8.5) mas, peak 0.978, ratio 11.11, overlap 384303 px
+coarse registration jw04447002002_04101_00002_nrcalong: shift (-2.6, +14.5) mas, peak 0.990, ratio 14.97, overlap 123177 px
+coarse registration jw04447002002_06101_00001_nrca2: shift (+9.6, +9.4) mas, peak 0.969, ratio 11.05, overlap 380880 px
+coarse registration jw04447002002_06101_00001_nrca4: shift (+3.5, +8.7) mas, peak 0.981, ratio 5.38, overlap 39171 px
+coarse registration jw04447002002_06101_00001_nrcalong: shift (+3.9, +15.0) mas, peak 0.988, ratio 15.12, overlap 122894 px
+coarse registration jw04447002002_06101_00002_nrca2: shift (+3.3, +8.5) mas, peak 0.972, ratio 10.64, overlap 382305 px
+coarse registration jw04447002002_06101_00002_nrcalong: shift (-1.0, +14.4) mas, peak 0.987, ratio 15.07, overlap 123271 px
+coarse registration jw04447002002_08101_00001_nrcalong: shift (+5.5, +15.6) mas, peak 0.984, ratio 13.51, overlap 122513 px
+coarse registration jw04447002002_08101_00002_nrcalong: shift (+1.3, +14.8) mas, peak 0.987, ratio 13.62, overlap 122927 px
+coarse registration jw04447002003_04101_00001_nrca4: shift (+1.8, -8.7) mas, peak 0.982, ratio 13.39, overlap 405075 px
+coarse registration jw04447002003_04101_00001_nrcalong: shift (+3.9, -8.8) mas, peak 0.990, ratio 14.86, overlap 110413 px
+coarse registration jw04447002003_04101_00002_nrca4: shift (+0.2, -10.7) mas, peak 0.973, ratio 13.25, overlap 407843 px
+coarse registration jw04447002003_04101_00002_nrcalong: shift (+2.6, -8.7) mas, peak 0.981, ratio 16.31, overlap 111552 px
+coarse registration jw04447002003_06101_00001_nrca4: shift (+4.4, -9.5) mas, peak 0.981, ratio 14.10, overlap 403677 px
+coarse registration jw04447002003_06101_00001_nrcalong: shift (+4.1, -7.8) mas, peak 0.986, ratio 13.44, overlap 111309 px
+coarse registration jw04447002003_06101_00002_nrca4: shift (+1.8, -10.8) mas, peak 0.980, ratio 12.70, overlap 406335 px
+coarse registration jw04447002003_06101_00002_nrcalong: shift (+3.6, -7.2) mas, peak 0.985, ratio 15.19, overlap 111218 px
+coarse registration jw04447002003_08101_00001_nrcalong: shift (+6.2, -6.7) mas, peak 0.985, ratio 13.48, overlap 110814 px
+coarse registration jw04447002003_08101_00002_nrcalong: shift (+4.1, -6.9) mas, peak 0.988, ratio 13.07, overlap 111092 px
+coarse registration jw04447002004_04101_00001_nrca3: shift (+18.9, -4.1) mas, peak 0.978, ratio 14.19, overlap 392774 px
+coarse registration jw04447002004_04101_00001_nrcalong: shift (+14.0, -2.7) mas, peak 0.990, ratio 15.24, overlap 109007 px
+coarse registration jw04447002004_04101_00002_nrca3: shift (+16.5, -6.1) mas, peak 0.979, ratio 13.94, overlap 394876 px
+coarse registration jw04447002004_04101_00002_nrcalong: shift (+11.8, -5.8) mas, peak 0.977, ratio 15.86, overlap 109049 px
+coarse registration jw04447002004_06101_00001_nrca3: shift (+19.8, -4.7) mas, peak 0.978, ratio 14.27, overlap 391085 px
+coarse registration jw04447002004_06101_00001_nrcalong: shift (+13.6, -1.5) mas, peak 0.988, ratio 15.38, overlap 108244 px
+coarse registration jw04447002004_06101_00002_nrca3: shift (+17.4, -5.7) mas, peak 0.978, ratio 13.99, overlap 393038 px
+coarse registration jw04447002004_06101_00002_nrcalong: shift (+11.2, -4.5) mas, peak 0.980, ratio 14.93, overlap 108654 px
+coarse registration jw04447002004_08101_00001_nrcalong: shift (+14.7, -0.5) mas, peak 0.987, ratio 14.40, overlap 108442 px
+coarse registration jw04447002004_08101_00002_nrcalong: shift (+11.9, -3.4) mas, peak 0.985, ratio 14.56, overlap 108998 px
+coarse registration visit 01476001001: 3 exposures, mean shift (+1359.0, -1231.6) mas, scatter (3.6, 3.6) mas
+coarse registration visit 01476001002: 6 exposures, mean shift (+1356.7, -1235.5) mas, scatter (3.1, 6.3) mas
+coarse registration visit 01476001003: 7 exposures, mean shift (+1358.7, -1232.9) mas, scatter (5.8, 8.2) mas
+coarse registration visit 01476001004: 14 exposures, mean shift (+1358.4, -1233.2) mas, scatter (4.7, 6.8) mas
+coarse registration visit 01476001005: 3 exposures, mean shift (+1361.4, -1230.8) mas, scatter (5.5, 4.6) mas
+coarse registration visit 01476001006: 6 exposures, mean shift (+1358.4, -1234.6) mas, scatter (3.5, 6.0) mas
+coarse registration visit 01476001007: 4 exposures, mean shift (+1358.8, -1234.2) mas, scatter (4.1, 6.0) mas
+coarse registration visit 01476001008: 8 exposures, mean shift (+1359.6, -1230.8) mas, scatter (4.5, 6.2) mas
+coarse registration visit 01476001011: 4 exposures, mean shift (+1360.6, -1232.6) mas, scatter (3.7, 5.9) mas
+coarse registration visit 01476001012: 8 exposures, mean shift (+1362.8, -1232.4) mas, scatter (6.9, 7.3) mas
+coarse registration visit 01476003001: 8 exposures, mean shift (+248.4, +715.9) mas, scatter (3.6, 3.3) mas
+coarse registration visit 01476003003: 8 exposures, mean shift (+15.4, -23.2) mas, scatter (1.7, 1.8) mas
+coarse registration visit 01476003004: 8 exposures, mean shift (-1043.5, +1428.2) mas, scatter (0.5, 2.9) mas
+coarse registration visit 01476004001: 12 exposures, mean shift (-6.2, -16.8) mas, scatter (4.5, 3.9) mas
+coarse registration visit 01476006001: 8 exposures, mean shift (-24.8, -27.8) mas, scatter (2.2, 1.5) mas
+coarse registration visit 01476006002: 8 exposures, mean shift (-15.5, -21.0) mas, scatter (3.1, 2.2) mas
+coarse registration visit 01476006003: 6 exposures, mean shift (-927.7, -486.4) mas, scatter (1.9, 2.0) mas
+coarse registration visit 01476006004: 8 exposures, mean shift (-11.1, -3.6) mas, scatter (1.6, 2.8) mas
+coarse registration visit 01476103001: 8 exposures, mean shift (+762.1, +451.1) mas, scatter (3.0, 2.3) mas
+coarse registration visit 01476104001: 10 exposures, mean shift (+692.2, +301.6) mas, scatter (4.2, 7.5) mas
+coarse registration visit 04447001001: 10 exposures, mean shift (+15.7, -14.9) mas, scatter (2.9, 3.4) mas
+coarse registration visit 04447001002: 10 exposures, mean shift (+13.5, -7.8) mas, scatter (2.2, 2.1) mas
+coarse registration visit 04447001003: 10 exposures, mean shift (+14.9, -16.9) mas, scatter (1.8, 1.6) mas
+coarse registration visit 04447001004: 10 exposures, mean shift (+17.6, -22.5) mas, scatter (3.3, 0.7) mas
+coarse registration visit 04447002002: 11 exposures, mean shift (+2.8, +12.2) mas, scatter (3.4, 3.2) mas
+coarse registration visit 04447002003: 10 exposures, mean shift (+3.3, -8.6) mas, scatter (1.7, 1.5) mas
+coarse registration visit 04447002004: 10 exposures, mean shift (+15.0, -3.9) mas, scatter (3.0, 1.9) mas
+coarse registration: mean translation of the training exposures (+317.4, -197.8) mas removed from every exposure (common-translation gauge)
+coarse registration: 218 of 218 exposures moved, 0 refused (19.7 s); sky warm start rebuilt
+registration pre-pass 0: 150 steps x 1 tile(s), translation rms 927.8 mas (59.2 s); sky warm start rebuilt
+registration pre-pass 1: 150 steps x 1 tile(s), translation rms 927.9 mas (57.9 s); sky warm start rebuilt
+fit: 212 training exposures, 17075 patches (14346 bright in tile 0), mean valid px/patch 3158; tau scales ['k_exp', 'g_exp']
+random-effect prior weight: 1 / 256061 per pixel (mean valid pixels per training exposure)
+step      0 t     3.1s prog 0.000 loss 1.4932 chi2/px(batch) 7.868 chi2/px(input noise) 8.017 noise-floor [0.01001, 0.01001] gauge-shift [23.60, -25.57] mas dil 1 Mref 1169e-6 floor 533e-6 cuda peak 4.59 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step     25 t    88.6s prog 0.002 loss 2.0753 chi2/px(batch) 8.566 chi2/px(input noise) 8.799 noise-floor [0.010227, 0.010162] gauge-shift [23.60, -25.58] mas dil 1 Mref 925e-6 floor 533e-6 cuda peak 5.07 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step     50 t   176.3s prog 0.004 loss 0.9071 chi2/px(batch) 2.813 chi2/px(input noise) 2.991 noise-floor [0.010438, 0.010314] gauge-shift [23.59, -25.58] mas dil 1 Mref 683e-6 floor 533e-6 cuda peak 5.07 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step     75 t   266.9s prog 0.006 loss 1.2816 chi2/px(batch) 12.251 chi2/px(input noise) 15.619 noise-floor [0.010638, 0.010525] gauge-shift [23.60, -25.59] mas dil 1 Mref 552e-6 floor 533e-6 cuda peak 5.07 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    100 t   368.5s prog 0.008 loss 2.1275 chi2/px(batch) 8.544 chi2/px(input noise) 10.211 noise-floor [0.011027, 0.010715] gauge-shift [23.59, -25.57] mas dil 1 Mref 557e-6 floor 533e-6 cuda peak 5.07 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    125 t   477.4s prog 0.011 loss 1.2590 chi2/px(batch) 3.357 chi2/px(input noise) 4.076 noise-floor [0.011473, 0.010896] gauge-shift [23.60, -25.59] mas dil 1 Mref 538e-6 floor 533e-6 cuda peak 5.07 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    150 t   586.2s prog 0.013 loss 0.9387 chi2/px(batch) 7.738 chi2/px(input noise) 10.147 noise-floor [0.011885, 0.01121] gauge-shift [23.63, -25.61] mas dil 1 Mref 583e-6 floor 533e-6 cuda peak 5.07 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    175 t   694.5s prog 0.016 loss 0.4760 chi2/px(batch) 2.324 chi2/px(input noise) 3.304 noise-floor [0.012427, 0.011899] gauge-shift [23.61, -25.58] mas dil 1.338 Mref 523e-6 floor 533e-6 cuda peak 5.07 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    200 t   803.8s prog 0.018 loss 0.9060 chi2/px(batch) 4.624 chi2/px(input noise) 7.728 noise-floor [0.013183, 0.013149] gauge-shift [23.55, -25.59] mas dil 1.191 Mref 538e-6 floor 533e-6 cuda peak 5.07 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    225 t   916.3s prog 0.021 loss 1.4579 chi2/px(batch) 7.093 chi2/px(input noise) 16.630 noise-floor [0.013783, 0.014931] gauge-shift [23.62, -25.60] mas dil 1.166 Mref 562e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    250 t  1034.6s prog 0.024 loss 0.6452 chi2/px(batch) 2.885 chi2/px(input noise) 4.029 noise-floor [0.014432, 0.018098] gauge-shift [23.54, -25.63] mas dil 1 Mref 573e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    275 t  1156.6s prog 0.027 loss 1.3816 chi2/px(batch) 2.238 chi2/px(input noise) 4.087 noise-floor [0.016016, 0.021966] gauge-shift [23.64, -25.74] mas dil 1 Mref 705e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    300 t  1281.2s prog 0.030 loss 1.7881 chi2/px(batch) 4.508 chi2/px(input noise) 11.424 noise-floor [0.018085, 0.028468] gauge-shift [23.74, -25.78] mas dil 1 Mref 687e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    325 t  1411.3s prog 0.033 loss 0.7947 chi2/px(batch) 2.384 chi2/px(input noise) 6.187 noise-floor [0.020867, 0.03648] gauge-shift [23.74, -25.80] mas dil 1 Mref 595e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    350 t  1542.4s prog 0.036 loss 0.9711 chi2/px(batch) 3.196 chi2/px(input noise) 7.449 noise-floor [0.023214, 0.049412] gauge-shift [23.76, -25.82] mas dil 1 Mref 531e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    375 t  1677.2s prog 0.039 loss 0.4585 chi2/px(batch) 0.938 chi2/px(input noise) 2.193 noise-floor [0.026013, 0.061374] gauge-shift [23.82, -25.82] mas dil 1 Mref 795e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    400 t  1815.2s prog 0.042 loss 0.7008 chi2/px(batch) 1.226 chi2/px(input noise) 3.092 noise-floor [0.028841, 0.078519] gauge-shift [23.75, -25.86] mas dil 1 Mref 721e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    425 t  1956.5s prog 0.045 loss 1.3704 chi2/px(batch) 1.693 chi2/px(input noise) 4.335 noise-floor [0.032321, 0.108174] gauge-shift [23.78, -25.82] mas dil 1 Mref 804e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    450 t  2096.7s prog 0.048 loss 0.7599 chi2/px(batch) 1.226 chi2/px(input noise) 6.129 noise-floor [0.036708, 0.132167] gauge-shift [23.77, -25.79] mas dil 1 Mref 627e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    475 t  2239.6s prog 0.052 loss 0.6136 chi2/px(batch) 1.061 chi2/px(input noise) 5.690 noise-floor [0.041509, 0.160424] gauge-shift [23.74, -25.82] mas dil 1.028 Mref 539e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    500 t  2384.9s prog 0.055 loss 0.7943 chi2/px(batch) 0.923 chi2/px(input noise) 4.543 noise-floor [0.046762, 0.19461] gauge-shift [23.78, -25.73] mas dil 1 Mref 846e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+WARNING: at step 525 a learned noise term sits at its bound: noise floor [(1, 0.2)] (bound 0.2), noise scale exp(h) [] (bound x2.0 and 1/x); the model-noise chi2 is then not a measure of fit (compare chi2/px(input noise))
+step    525 t  2531.4s prog 0.058 loss 0.6705 chi2/px(batch) 0.723 chi2/px(input noise) 2.511 noise-floor [0.051465, 0.2] gauge-shift [23.81, -25.67] mas dil 1 Mref 1158e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    550 t  2678.8s prog 0.062 loss 0.5588 chi2/px(batch) 0.847 chi2/px(input noise) 2.529 noise-floor [0.059514, 0.2] gauge-shift [23.87, -25.69] mas dil 1 Mref 1119e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    575 t  2827.0s prog 0.065 loss 0.9113 chi2/px(batch) 0.908 chi2/px(input noise) 3.308 noise-floor [0.068132, 0.2] gauge-shift [23.87, -25.65] mas dil 1 Mref 912e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    600 t  2974.7s prog 0.069 loss 0.6011 chi2/px(batch) 1.242 chi2/px(input noise) 4.490 noise-floor [0.080751, 0.2] gauge-shift [23.86, -25.68] mas dil 1 Mref 807e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    625 t  3122.4s prog 0.072 loss 0.5324 chi2/px(batch) 2.060 chi2/px(input noise) 3.289 noise-floor [0.093976, 0.2] gauge-shift [23.83, -25.68] mas dil 1 Mref 766e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    650 t  3269.6s prog 0.076 loss 0.6791 chi2/px(batch) 0.808 chi2/px(input noise) 2.639 noise-floor [0.103189, 0.2] gauge-shift [23.81, -25.61] mas dil 1 Mref 780e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    675 t  3419.8s prog 0.079 loss 0.6621 chi2/px(batch) 0.807 chi2/px(input noise) 2.312 noise-floor [0.111617, 0.2] gauge-shift [23.72, -25.66] mas dil 1 Mref 715e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    700 t  3568.7s prog 0.082 loss 0.3147 chi2/px(batch) 0.819 chi2/px(input noise) 6.839 noise-floor [0.12283, 0.2] gauge-shift [23.74, -25.61] mas dil 1 Mref 594e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    725 t  3718.7s prog 0.086 loss 1.1565 chi2/px(batch) 1.648 chi2/px(input noise) 5.558 noise-floor [0.135741, 0.2] gauge-shift [23.72, -25.55] mas dil 1 Mref 571e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    750 t  3866.8s prog 0.089 loss 0.6085 chi2/px(batch) 0.965 chi2/px(input noise) 1.884 noise-floor [0.142715, 0.2] gauge-shift [23.69, -25.63] mas dil 1 Mref 777e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    775 t  4016.0s prog 0.093 loss 0.7480 chi2/px(batch) 1.366 chi2/px(input noise) 6.006 noise-floor [0.149431, 0.2] gauge-shift [23.66, -25.66] mas dil 1 Mref 868e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    800 t  4162.8s prog 0.096 loss 0.4010 chi2/px(batch) 1.027 chi2/px(input noise) 5.400 noise-floor [0.155745, 0.2] gauge-shift [23.70, -25.70] mas dil 1 Mref 800e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    825 t  4313.0s prog 0.100 loss 0.4662 chi2/px(batch) 1.026 chi2/px(input noise) 5.493 noise-floor [0.163847, 0.2] gauge-shift [23.66, -25.72] mas dil 1 Mref 722e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    850 t  4465.6s prog 0.103 loss 0.6146 chi2/px(batch) 1.215 chi2/px(input noise) 2.150 noise-floor [0.176208, 0.2] gauge-shift [23.68, -25.75] mas dil 1 Mref 636e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    875 t  4621.7s prog 0.107 loss 0.4381 chi2/px(batch) 0.888 chi2/px(input noise) 1.516 noise-floor [0.188665, 0.2] gauge-shift [23.63, -25.68] mas dil 1 Mref 655e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    900 t  4777.8s prog 0.110 loss 0.4612 chi2/px(batch) 0.992 chi2/px(input noise) 5.612 noise-floor [0.192142, 0.2] gauge-shift [23.59, -25.70] mas dil 1.016 Mref 545e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    925 t  4935.0s prog 0.114 loss 1.0625 chi2/px(batch) 1.381 chi2/px(input noise) 7.661 noise-floor [0.196613, 0.2] gauge-shift [23.54, -25.72] mas dil 1 Mref 622e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    950 t  5091.2s prog 0.118 loss 0.3012 chi2/px(batch) 0.955 chi2/px(input noise) 5.724 noise-floor [0.2, 0.2] gauge-shift [23.53, -25.71] mas dil 1 Mref 600e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    975 t  5245.8s prog 0.121 loss 0.6580 chi2/px(batch) 2.455 chi2/px(input noise) 4.030 noise-floor [0.2, 0.2] gauge-shift [23.51, -25.71] mas dil 1 Mref 635e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1000 t  5402.9s prog 0.125 loss 0.4288 chi2/px(batch) 0.904 chi2/px(input noise) 1.972 noise-floor [0.2, 0.2] gauge-shift [23.49, -25.70] mas dil 1 Mref 618e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1025 t  5560.1s prog 0.129 loss 0.7092 chi2/px(batch) 3.463 chi2/px(input noise) 20.800 noise-floor [0.2, 0.2] gauge-shift [23.50, -25.71] mas dil 1 Mref 611e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1050 t  5717.1s prog 0.132 loss 1.0183 chi2/px(batch) 1.777 chi2/px(input noise) 5.109 noise-floor [0.2, 0.2] gauge-shift [23.47, -25.73] mas dil 1 Mref 633e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1075 t  5876.0s prog 0.136 loss 0.8457 chi2/px(batch) 2.582 chi2/px(input noise) 7.753 noise-floor [0.2, 0.2] gauge-shift [23.51, -25.73] mas dil 1 Mref 635e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1100 t  6034.0s prog 0.140 loss 0.8096 chi2/px(batch) 1.069 chi2/px(input noise) 7.718 noise-floor [0.2, 0.2] gauge-shift [23.49, -25.73] mas dil 1 Mref 601e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1125 t  6194.4s prog 0.143 loss 1.2748 chi2/px(batch) 2.090 chi2/px(input noise) 6.604 noise-floor [0.2, 0.2] gauge-shift [23.45, -25.71] mas dil 1 Mref 640e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1150 t  6354.2s prog 0.147 loss 0.6941 chi2/px(batch) 1.343 chi2/px(input noise) 5.824 noise-floor [0.2, 0.2] gauge-shift [23.44, -25.73] mas dil 1.031 Mref 535e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1175 t  6513.4s prog 0.151 loss 0.4799 chi2/px(batch) 1.138 chi2/px(input noise) 4.227 noise-floor [0.2, 0.2] gauge-shift [23.43, -25.68] mas dil 1 Mref 567e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1200 t  6673.2s prog 0.154 loss 0.7454 chi2/px(batch) 0.985 chi2/px(input noise) 1.672 noise-floor [0.2, 0.2] gauge-shift [23.47, -25.65] mas dil 1 Mref 629e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1225 t  6831.7s prog 0.158 loss 0.8154 chi2/px(batch) 1.061 chi2/px(input noise) 3.106 noise-floor [0.2, 0.2] gauge-shift [23.40, -25.66] mas dil 1 Mref 641e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1250 t  6992.3s prog 0.162 loss 1.3183 chi2/px(batch) 1.072 chi2/px(input noise) 10.301 noise-floor [0.2, 0.2] gauge-shift [23.46, -25.62] mas dil 1 Mref 597e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1275 t  7150.5s prog 0.165 loss 0.6061 chi2/px(batch) 1.565 chi2/px(input noise) 9.136 noise-floor [0.2, 0.2] gauge-shift [23.47, -25.58] mas dil 1 Mref 635e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1300 t  7308.6s prog 0.169 loss 0.7645 chi2/px(batch) 1.100 chi2/px(input noise) 8.265 noise-floor [0.2, 0.2] gauge-shift [23.49, -25.54] mas dil 1 Mref 599e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1325 t  7464.0s prog 0.173 loss 0.8189 chi2/px(batch) 1.261 chi2/px(input noise) 6.266 noise-floor [0.2, 0.2] gauge-shift [23.58, -25.62] mas dil 1.002 Mref 518e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1350 t  7601.1s prog 0.176 loss 0.8801 chi2/px(batch) 1.017 chi2/px(input noise) 5.394 noise-floor [0.2, 0.2] gauge-shift [23.54, -25.60] mas dil 1 Mref 590e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1375 t  7736.1s prog 0.179 loss 0.4318 chi2/px(batch) 1.994 chi2/px(input noise) 4.312 noise-floor [0.2, 0.2] gauge-shift [23.54, -25.68] mas dil 1 Mref 610e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1400 t  7872.1s prog 0.182 loss 0.3797 chi2/px(batch) 1.173 chi2/px(input noise) 1.341 noise-floor [0.2, 0.2] gauge-shift [23.49, -25.71] mas dil 1 Mref 638e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1425 t  8007.6s prog 0.185 loss 0.8794 chi2/px(batch) 1.186 chi2/px(input noise) 17.624 noise-floor [0.2, 0.2] gauge-shift [23.50, -25.75] mas dil 1 Mref 686e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1450 t  8151.6s prog 0.189 loss 0.4502 chi2/px(batch) 0.939 chi2/px(input noise) 3.677 noise-floor [0.2, 0.2] gauge-shift [23.49, -25.80] mas dil 1 Mref 559e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1475 t  8312.0s prog 0.192 loss 0.4540 chi2/px(batch) 1.037 chi2/px(input noise) 2.984 noise-floor [0.2, 0.2] gauge-shift [23.50, -25.85] mas dil 1 Mref 535e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1500 t  8453.4s prog 0.196 loss 0.4520 chi2/px(batch) 1.005 chi2/px(input noise) 2.452 noise-floor [0.2, 0.2] gauge-shift [23.48, -25.90] mas dil 1 Mref 670e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1525 t  8587.9s prog 0.199 loss 0.8733 chi2/px(batch) 1.524 chi2/px(input noise) 3.182 noise-floor [0.2, 0.2] gauge-shift [23.47, -25.86] mas dil 1 Mref 589e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1550 t  8723.8s prog 0.202 loss 0.4882 chi2/px(batch) 1.017 chi2/px(input noise) 1.954 noise-floor [0.2, 0.2] gauge-shift [23.43, -25.83] mas dil 1 Mref 604e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1575 t  8860.3s prog 0.205 loss 0.8652 chi2/px(batch) 1.033 chi2/px(input noise) 5.411 noise-floor [0.2, 0.2] gauge-shift [23.50, -25.74] mas dil 1 Mref 659e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1600 t  9026.3s prog 0.209 loss 0.2045 chi2/px(batch) 0.994 chi2/px(input noise) 2.025 noise-floor [0.2, 0.2] gauge-shift [23.52, -25.75] mas dil 1 Mref 574e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1625 t  9175.5s prog 0.212 loss 0.6573 chi2/px(batch) 1.101 chi2/px(input noise) 1.838 noise-floor [0.2, 0.2] gauge-shift [23.50, -25.66] mas dil 1.020 Mref 527e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1650 t  9315.5s prog 0.216 loss 0.2339 chi2/px(batch) 0.895 chi2/px(input noise) 2.344 noise-floor [0.2, 0.2] gauge-shift [23.58, -25.66] mas dil 1 Mref 562e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1675 t  9456.0s prog 0.219 loss 1.0671 chi2/px(batch) 1.432 chi2/px(input noise) 11.638 noise-floor [0.2, 0.2] gauge-shift [23.53, -25.68] mas dil 1 Mref 585e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1700 t  9592.9s prog 0.222 loss 0.6890 chi2/px(batch) 1.168 chi2/px(input noise) 36.310 noise-floor [0.2, 0.2] gauge-shift [23.47, -25.71] mas dil 1 Mref 548e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1725 t  9731.6s prog 0.225 loss 0.7159 chi2/px(batch) 1.083 chi2/px(input noise) 3.933 noise-floor [0.2, 0.2] gauge-shift [23.47, -25.71] mas dil 1.019 Mref 512e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1750 t  9868.5s prog 0.228 loss 0.2346 chi2/px(batch) 0.950 chi2/px(input noise) 2.173 noise-floor [0.2, 0.2] gauge-shift [23.49, -25.76] mas dil 1 Mref 742e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1775 t 10006.7s prog 0.232 loss 1.1329 chi2/px(batch) 1.167 chi2/px(input noise) 4.326 noise-floor [0.2, 0.2] gauge-shift [23.47, -25.78] mas dil 1 Mref 691e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1800 t 10146.5s prog 0.235 loss 0.4850 chi2/px(batch) 5.324 chi2/px(input noise) 6.017 noise-floor [0.2, 0.2] gauge-shift [23.49, -25.74] mas dil 1 Mref 684e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1825 t 10285.0s prog 0.238 loss 0.5877 chi2/px(batch) 2.139 chi2/px(input noise) 6.592 noise-floor [0.2, 0.2] gauge-shift [23.51, -25.72] mas dil 1 Mref 711e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1850 t 10424.3s prog 0.241 loss 0.5170 chi2/px(batch) 1.074 chi2/px(input noise) 17.491 noise-floor [0.2, 0.2] gauge-shift [23.54, -25.71] mas dil 1 Mref 674e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1875 t 10560.8s prog 0.244 loss 0.6924 chi2/px(batch) 1.065 chi2/px(input noise) 2.603 noise-floor [0.2, 0.2] gauge-shift [23.53, -25.72] mas dil 1 Mref 622e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1900 t 10699.0s prog 0.248 loss 0.9860 chi2/px(batch) 1.350 chi2/px(input noise) 1.947 noise-floor [0.2, 0.2] gauge-shift [23.48, -25.73] mas dil 1 Mref 607e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1925 t 10841.2s prog 0.251 loss 0.9864 chi2/px(batch) 1.217 chi2/px(input noise) 2.339 noise-floor [0.2, 0.2] gauge-shift [23.48, -25.71] mas dil 1 Mref 563e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1950 t 10994.6s prog 0.254 loss 0.7788 chi2/px(batch) 1.032 chi2/px(input noise) 19.962 noise-floor [0.2, 0.2] gauge-shift [23.55, -25.74] mas dil 1 Mref 638e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   1975 t 11131.7s prog 0.258 loss 0.5310 chi2/px(batch) 1.140 chi2/px(input noise) 3.402 noise-floor [0.2, 0.2] gauge-shift [23.53, -25.72] mas dil 1 Mref 566e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2000 t 11272.6s prog 0.261 loss 0.3241 chi2/px(batch) 0.999 chi2/px(input noise) 6.220 noise-floor [0.2, 0.2] gauge-shift [23.63, -25.72] mas dil 1 Mref 543e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2025 t 11411.2s prog 0.264 loss 0.4599 chi2/px(batch) 1.101 chi2/px(input noise) 7.183 noise-floor [0.2, 0.2] gauge-shift [23.59, -25.76] mas dil 1 Mref 531e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2050 t 11549.7s prog 0.267 loss 0.5909 chi2/px(batch) 1.263 chi2/px(input noise) 1.679 noise-floor [0.2, 0.2] gauge-shift [23.61, -25.72] mas dil 1 Mref 696e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2075 t 11690.2s prog 0.270 loss 0.6614 chi2/px(batch) 1.089 chi2/px(input noise) 7.639 noise-floor [0.2, 0.2] gauge-shift [23.59, -25.74] mas dil 1 Mref 689e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2100 t 11828.6s prog 0.274 loss 0.8193 chi2/px(batch) 1.620 chi2/px(input noise) 2.532 noise-floor [0.2, 0.2] gauge-shift [23.59, -25.74] mas dil 1 Mref 890e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2125 t 11966.8s prog 0.277 loss 0.4668 chi2/px(batch) 1.065 chi2/px(input noise) 3.041 noise-floor [0.2, 0.2] gauge-shift [23.66, -25.74] mas dil 1 Mref 690e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2150 t 12106.4s prog 0.280 loss 0.5580 chi2/px(batch) 1.113 chi2/px(input noise) 2.299 noise-floor [0.2, 0.2] gauge-shift [23.65, -25.75] mas dil 1 Mref 652e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2175 t 12247.3s prog 0.283 loss 0.7266 chi2/px(batch) 1.229 chi2/px(input noise) 3.958 noise-floor [0.2, 0.2] gauge-shift [23.62, -25.75] mas dil 1 Mref 592e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2200 t 12388.0s prog 0.287 loss 0.3870 chi2/px(batch) 0.939 chi2/px(input noise) 2.926 noise-floor [0.2, 0.2] gauge-shift [23.65, -25.73] mas dil 1 Mref 704e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2225 t 12548.5s prog 0.290 loss 0.4980 chi2/px(batch) 1.152 chi2/px(input noise) 2.346 noise-floor [0.2, 0.2] gauge-shift [23.64, -25.71] mas dil 1 Mref 670e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2250 t 12718.6s prog 0.294 loss 0.2752 chi2/px(batch) 1.028 chi2/px(input noise) 3.681 noise-floor [0.2, 0.2] gauge-shift [23.60, -25.67] mas dil 1 Mref 553e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2275 t 12884.8s prog 0.298 loss 0.6714 chi2/px(batch) 2.573 chi2/px(input noise) 3.997 noise-floor [0.2, 0.2] gauge-shift [23.63, -25.64] mas dil 1 Mref 639e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2300 t 13054.1s prog 0.302 loss 0.7694 chi2/px(batch) 1.782 chi2/px(input noise) 2.282 noise-floor [0.2, 0.2] gauge-shift [23.63, -25.68] mas dil 1 Mref 545e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2325 t 13217.2s prog 0.306 loss 0.6926 chi2/px(batch) 1.182 chi2/px(input noise) 3.722 noise-floor [0.2, 0.2] gauge-shift [23.70, -25.71] mas dil 1 Mref 729e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2350 t 13369.2s prog 0.309 loss 1.3877 chi2/px(batch) 1.314 chi2/px(input noise) 4.791 noise-floor [0.2, 0.2] gauge-shift [23.57, -25.75] mas dil 1 Mref 635e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2375 t 13508.8s prog 0.313 loss 0.9277 chi2/px(batch) 1.031 chi2/px(input noise) 2.646 noise-floor [0.2, 0.2] gauge-shift [23.56, -25.75] mas dil 1 Mref 635e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2400 t 13669.6s prog 0.316 loss 0.7328 chi2/px(batch) 2.892 chi2/px(input noise) 7.286 noise-floor [0.2, 0.2] gauge-shift [23.53, -25.76] mas dil 1 Mref 643e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2425 t 13822.7s prog 0.320 loss 0.5529 chi2/px(batch) 1.274 chi2/px(input noise) 2.190 noise-floor [0.2, 0.2] gauge-shift [23.52, -25.73] mas dil 1 Mref 551e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2450 t 13962.9s prog 0.323 loss 0.6388 chi2/px(batch) 1.005 chi2/px(input noise) 3.910 noise-floor [0.2, 0.2] gauge-shift [23.53, -25.64] mas dil 1 Mref 612e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2475 t 14098.6s prog 0.326 loss 0.9723 chi2/px(batch) 1.632 chi2/px(input noise) 3.708 noise-floor [0.2, 0.2] gauge-shift [23.60, -25.60] mas dil 1 Mref 632e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2500 t 14238.5s prog 0.329 loss 0.5414 chi2/px(batch) 0.962 chi2/px(input noise) 2.633 noise-floor [0.2, 0.2] gauge-shift [23.57, -25.66] mas dil 1 Mref 539e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2525 t 14377.9s prog 0.333 loss 0.6996 chi2/px(batch) 1.291 chi2/px(input noise) 2.857 noise-floor [0.2, 0.2] gauge-shift [23.58, -25.72] mas dil 1 Mref 700e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2550 t 14504.8s prog 0.336 loss 0.6596 chi2/px(batch) 1.094 chi2/px(input noise) 10.100 noise-floor [0.2, 0.2] gauge-shift [23.56, -25.72] mas dil 1 Mref 654e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2575 t 14631.5s prog 0.339 loss 0.9603 chi2/px(batch) 1.204 chi2/px(input noise) 8.288 noise-floor [0.2, 0.2] gauge-shift [23.52, -25.71] mas dil 1 Mref 647e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2600 t 14779.5s prog 0.342 loss 0.2681 chi2/px(batch) 1.019 chi2/px(input noise) 1.895 noise-floor [0.2, 0.2] gauge-shift [23.53, -25.74] mas dil 1 Mref 688e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2625 t 14929.8s prog 0.345 loss 0.4164 chi2/px(batch) 1.437 chi2/px(input noise) 7.178 noise-floor [0.197427, 0.2] gauge-shift [23.52, -25.74] mas dil 1 Mref 642e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2650 t 15094.6s prog 0.349 loss 0.7326 chi2/px(batch) 2.440 chi2/px(input noise) 13.008 noise-floor [0.193166, 0.2] gauge-shift [23.47, -25.72] mas dil 1 Mref 585e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step   2675 t 15257.4s prog 0.353 loss 0.4751 chi2/px(batch) 1.184 chi2/px(input noise) 1.621 noise-floor [0.197106, 0.2] gauge-shift [23.55, -25.74] mas dil 1 Mref 552e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.21213, 'g_exp': 0.01414}
+step   2700 t 15412.3s prog 0.357 loss 0.6176 chi2/px(batch) 1.100 chi2/px(input noise) 4.768 noise-floor [0.2, 0.2] gauge-shift [23.53, -25.81] mas dil 1 Mref 588e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.10607, 'g_exp': 0.00707}
+step   2725 t 15565.6s prog 0.360 loss 0.3535 chi2/px(batch) 0.962 chi2/px(input noise) 6.662 noise-floor [0.199586, 0.2] gauge-shift [23.53, -25.79] mas dil 1.008 Mref 539e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.075, 'g_exp': 0.005}
+step   2750 t 15718.1s prog 0.364 loss 0.2710 chi2/px(batch) 1.030 chi2/px(input noise) 3.203 noise-floor [0.198915, 0.2] gauge-shift [23.52, -25.78] mas dil 1 Mref 635e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.0396, 'g_exp': 0.0025}
+step   2775 t 15871.4s prog 0.367 loss 0.5986 chi2/px(batch) 0.974 chi2/px(input noise) 2.057 noise-floor [0.195273, 0.2] gauge-shift [23.50, -25.81] mas dil 1 Mref 611e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.03422, 'g_exp': 0.00199}
+step   2800 t 16026.4s prog 0.371 loss 0.6631 chi2/px(batch) 0.896 chi2/px(input noise) 1.727 noise-floor [0.194955, 0.2] gauge-shift [23.45, -25.78] mas dil 1 Mref 682e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.03067, 'g_exp': 0.00168}
+step   2825 t 16179.3s prog 0.374 loss 0.3192 chi2/px(batch) 1.358 chi2/px(input noise) 4.393 noise-floor [0.199687, 0.2] gauge-shift [23.43, -25.79] mas dil 1 Mref 833e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.03011, 'g_exp': 0.00163}
+step   2850 t 16333.1s prog 0.378 loss 0.4610 chi2/px(batch) 1.891 chi2/px(input noise) 2.821 noise-floor [0.2, 0.2] gauge-shift [23.48, -25.79] mas dil 1 Mref 873e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.0297, 'g_exp': 0.00159}
+step   2875 t 16485.6s prog 0.381 loss 0.3830 chi2/px(batch) 1.553 chi2/px(input noise) 5.016 noise-floor [0.2, 0.2] gauge-shift [23.48, -25.72] mas dil 1 Mref 815e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02964, 'g_exp': 0.00159}
+step   2900 t 16637.8s prog 0.385 loss 0.4287 chi2/px(batch) 1.000 chi2/px(input noise) 3.154 noise-floor [0.2, 0.2] gauge-shift [23.47, -25.69] mas dil 1 Mref 802e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02958, 'g_exp': 0.00158}
+step   2925 t 16785.6s prog 0.388 loss 0.5505 chi2/px(batch) 2.043 chi2/px(input noise) 3.365 noise-floor [0.19735, 0.2] gauge-shift [23.47, -25.66] mas dil 1 Mref 751e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02957, 'g_exp': 0.00158}
+step   2950 t 16938.9s prog 0.392 loss 0.4239 chi2/px(batch) 2.372 chi2/px(input noise) 3.104 noise-floor [0.194669, 0.2] gauge-shift [23.51, -25.64] mas dil 1 Mref 757e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02957, 'g_exp': 0.00158}
+step   2975 t 17092.4s prog 0.396 loss 0.6280 chi2/px(batch) 1.148 chi2/px(input noise) 2.920 noise-floor [0.192476, 0.2] gauge-shift [23.56, -25.64] mas dil 1 Mref 613e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02957, 'g_exp': 0.00158}
+step   3000 t 17244.9s prog 0.399 loss 0.6290 chi2/px(batch) 1.088 chi2/px(input noise) 2.262 noise-floor [0.196824, 0.2] gauge-shift [23.56, -25.73] mas dil 1 Mref 647e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02957, 'g_exp': 0.00158}
+step   3025 t 17395.3s prog 0.403 loss 0.6603 chi2/px(batch) 1.093 chi2/px(input noise) 4.650 noise-floor [0.2, 0.2] gauge-shift [23.55, -25.68] mas dil 1 Mref 662e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02957, 'g_exp': 0.00158}
+step   3050 t 17547.0s prog 0.406 loss 0.6842 chi2/px(batch) 0.969 chi2/px(input noise) 1.826 noise-floor [0.197695, 0.2] gauge-shift [23.50, -25.74] mas dil 1 Mref 667e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02957, 'g_exp': 0.00158}
+step   3075 t 17700.9s prog 0.410 loss 0.7644 chi2/px(batch) 1.690 chi2/px(input noise) 4.213 noise-floor [0.194127, 0.2] gauge-shift [23.51, -25.74] mas dil 1 Mref 691e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3100 t 17853.1s prog 0.413 loss 0.7094 chi2/px(batch) 0.983 chi2/px(input noise) 1.755 noise-floor [0.197243, 0.2] gauge-shift [23.51, -25.72] mas dil 1 Mref 663e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3125 t 18004.2s prog 0.417 loss 0.4251 chi2/px(batch) 1.055 chi2/px(input noise) 1.353 noise-floor [0.199381, 0.2] gauge-shift [23.52, -25.73] mas dil 1 Mref 619e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3150 t 18155.0s prog 0.420 loss 0.8077 chi2/px(batch) 1.042 chi2/px(input noise) 3.283 noise-floor [0.193934, 0.2] gauge-shift [23.55, -25.72] mas dil 1 Mref 669e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3175 t 18309.0s prog 0.424 loss 0.4979 chi2/px(batch) 1.156 chi2/px(input noise) 3.013 noise-floor [0.198104, 0.2] gauge-shift [23.53, -25.69] mas dil 1 Mref 695e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3200 t 18464.2s prog 0.427 loss 0.3431 chi2/px(batch) 1.013 chi2/px(input noise) 1.563 noise-floor [0.198824, 0.2] gauge-shift [23.57, -25.71] mas dil 1 Mref 702e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3225 t 18617.9s prog 0.431 loss 0.6835 chi2/px(batch) 1.038 chi2/px(input noise) 2.383 noise-floor [0.193437, 0.2] gauge-shift [23.53, -25.70] mas dil 1 Mref 607e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3250 t 18770.6s prog 0.434 loss 0.3838 chi2/px(batch) 1.198 chi2/px(input noise) 1.612 noise-floor [0.188787, 0.2] gauge-shift [23.54, -25.70] mas dil 1 Mref 641e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3275 t 18923.9s prog 0.438 loss 0.5263 chi2/px(batch) 2.037 chi2/px(input noise) 4.189 noise-floor [0.185279, 0.2] gauge-shift [23.53, -25.68] mas dil 1 Mref 618e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3300 t 19074.5s prog 0.441 loss 0.6367 chi2/px(batch) 1.016 chi2/px(input noise) 4.786 noise-floor [0.183579, 0.2] gauge-shift [23.54, -25.68] mas dil 1 Mref 667e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3325 t 19226.2s prog 0.445 loss 0.7017 chi2/px(batch) 0.971 chi2/px(input noise) 1.386 noise-floor [0.179617, 0.2] gauge-shift [23.54, -25.67] mas dil 1 Mref 681e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3350 t 19379.2s prog 0.448 loss 0.2192 chi2/px(batch) 0.871 chi2/px(input noise) 1.741 noise-floor [0.178515, 0.2] gauge-shift [23.57, -25.67] mas dil 1 Mref 651e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3375 t 19531.3s prog 0.452 loss 0.8096 chi2/px(batch) 1.868 chi2/px(input noise) 2.030 noise-floor [0.176267, 0.2] gauge-shift [23.55, -25.63] mas dil 1 Mref 722e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3400 t 19683.9s prog 0.455 loss 0.8615 chi2/px(batch) 1.067 chi2/px(input noise) 13.487 noise-floor [0.172745, 0.2] gauge-shift [23.56, -25.66] mas dil 1 Mref 578e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3425 t 19837.3s prog 0.459 loss 0.2912 chi2/px(batch) 1.839 chi2/px(input noise) 2.518 noise-floor [0.172037, 0.2] gauge-shift [23.54, -25.71] mas dil 1 Mref 597e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3450 t 19991.2s prog 0.463 loss 0.2387 chi2/px(batch) 0.981 chi2/px(input noise) 1.853 noise-floor [0.170371, 0.2] gauge-shift [23.50, -25.74] mas dil 1 Mref 598e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3475 t 20143.8s prog 0.466 loss 0.5850 chi2/px(batch) 1.057 chi2/px(input noise) 3.548 noise-floor [0.169132, 0.2] gauge-shift [23.50, -25.73] mas dil 1 Mref 620e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3500 t 20298.5s prog 0.470 loss 0.4505 chi2/px(batch) 1.523 chi2/px(input noise) 1.749 noise-floor [0.168933, 0.2] gauge-shift [23.53, -25.73] mas dil 1 Mref 662e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3525 t 20452.2s prog 0.473 loss 0.3007 chi2/px(batch) 3.052 chi2/px(input noise) 3.687 noise-floor [0.169926, 0.2] gauge-shift [23.51, -25.74] mas dil 1 Mref 652e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3550 t 20603.8s prog 0.477 loss 0.7206 chi2/px(batch) 1.011 chi2/px(input noise) 1.272 noise-floor [0.171968, 0.2] gauge-shift [23.53, -25.73] mas dil 1 Mref 635e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3575 t 20756.3s prog 0.480 loss 0.2805 chi2/px(batch) 0.970 chi2/px(input noise) 1.628 noise-floor [0.173721, 0.2] gauge-shift [23.55, -25.75] mas dil 1 Mref 592e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02956, 'g_exp': 0.00158}
+step   3600 t 20911.1s prog 0.484 loss 0.2228 chi2/px(batch) 0.994 chi2/px(input noise) 1.770 noise-floor [0.171119, 0.2] gauge-shift [23.54, -25.78] mas dil 1 Mref 627e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3625 t 21064.8s prog 0.487 loss 0.7869 chi2/px(batch) 1.866 chi2/px(input noise) 4.086 noise-floor [0.170714, 0.2] gauge-shift [23.53, -25.77] mas dil 1 Mref 578e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3650 t 21217.9s prog 0.491 loss 0.3484 chi2/px(batch) 1.176 chi2/px(input noise) 1.669 noise-floor [0.173185, 0.2] gauge-shift [23.54, -25.73] mas dil 1 Mref 621e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3675 t 21369.7s prog 0.495 loss 0.3901 chi2/px(batch) 6.357 chi2/px(input noise) 7.168 noise-floor [0.175071, 0.2] gauge-shift [23.49, -25.70] mas dil 1 Mref 654e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3700 t 21522.6s prog 0.498 loss 0.3899 chi2/px(batch) 2.470 chi2/px(input noise) 3.384 noise-floor [0.170558, 0.2] gauge-shift [23.48, -25.68] mas dil 1 Mref 545e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3725 t 21676.1s prog 0.502 loss 0.5767 chi2/px(batch) 1.196 chi2/px(input noise) 2.272 noise-floor [0.165918, 0.2] gauge-shift [23.49, -25.71] mas dil 1 Mref 555e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3750 t 21832.3s prog 0.505 loss 0.3948 chi2/px(batch) 1.040 chi2/px(input noise) 1.744 noise-floor [0.166433, 0.2] gauge-shift [23.49, -25.70] mas dil 1 Mref 741e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3775 t 21985.9s prog 0.509 loss 0.4727 chi2/px(batch) 2.064 chi2/px(input noise) 4.189 noise-floor [0.163692, 0.2] gauge-shift [23.48, -25.69] mas dil 1 Mref 637e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3800 t 22136.9s prog 0.512 loss 0.8287 chi2/px(batch) 1.393 chi2/px(input noise) 1.866 noise-floor [0.159624, 0.2] gauge-shift [23.50, -25.67] mas dil 1 Mref 687e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3825 t 22289.7s prog 0.516 loss 0.3633 chi2/px(batch) 1.079 chi2/px(input noise) 2.574 noise-floor [0.158238, 0.2] gauge-shift [23.48, -25.69] mas dil 1 Mref 608e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3850 t 22441.5s prog 0.519 loss 0.5310 chi2/px(batch) 1.058 chi2/px(input noise) 1.567 noise-floor [0.156045, 0.2] gauge-shift [23.51, -25.70] mas dil 1 Mref 631e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3875 t 22595.2s prog 0.523 loss 0.8154 chi2/px(batch) 1.404 chi2/px(input noise) 3.211 noise-floor [0.157239, 0.2] gauge-shift [23.50, -25.71] mas dil 1 Mref 626e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3900 t 22751.2s prog 0.527 loss 0.7519 chi2/px(batch) 1.612 chi2/px(input noise) 6.963 noise-floor [0.160305, 0.2] gauge-shift [23.51, -25.72] mas dil 1 Mref 629e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3925 t 22902.9s prog 0.530 loss 0.3992 chi2/px(batch) 1.014 chi2/px(input noise) 1.591 noise-floor [0.161158, 0.2] gauge-shift [23.55, -25.70] mas dil 1 Mref 664e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3950 t 23056.0s prog 0.534 loss 0.6966 chi2/px(batch) 1.396 chi2/px(input noise) 1.660 noise-floor [0.159169, 0.2] gauge-shift [23.54, -25.76] mas dil 1 Mref 549e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   3975 t 23216.1s prog 0.537 loss 0.5284 chi2/px(batch) 0.976 chi2/px(input noise) 1.644 noise-floor [0.158452, 0.2] gauge-shift [23.53, -25.74] mas dil 1 Mref 622e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   4000 t 23370.6s prog 0.541 loss 0.2768 chi2/px(batch) 0.961 chi2/px(input noise) 1.839 noise-floor [0.15432, 0.2] gauge-shift [23.54, -25.74] mas dil 1 Mref 616e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   4025 t 23522.1s prog 0.544 loss 0.5111 chi2/px(batch) 2.141 chi2/px(input noise) 2.239 noise-floor [0.150047, 0.2] gauge-shift [23.55, -25.73] mas dil 1 Mref 576e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   4050 t 23672.8s prog 0.548 loss 0.5915 chi2/px(batch) 1.042 chi2/px(input noise) 1.618 noise-floor [0.147818, 0.2] gauge-shift [23.51, -25.73] mas dil 1 Mref 664e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4075 t 23823.5s prog 0.551 loss 0.3179 chi2/px(batch) 1.056 chi2/px(input noise) 2.686 noise-floor [0.146619, 0.2] gauge-shift [23.55, -25.77] mas dil 1 Mref 680e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4100 t 23975.9s prog 0.555 loss 0.5380 chi2/px(batch) 1.029 chi2/px(input noise) 1.353 noise-floor [0.155063, 0.2] gauge-shift [23.53, -25.73] mas dil 1 Mref 704e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4125 t 24126.1s prog 0.558 loss 0.3775 chi2/px(batch) 1.175 chi2/px(input noise) 1.369 noise-floor [0.157876, 0.2] gauge-shift [23.52, -25.72] mas dil 1 Mref 623e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4150 t 24276.0s prog 0.562 loss 0.4218 chi2/px(batch) 0.993 chi2/px(input noise) 1.318 noise-floor [0.156221, 0.2] gauge-shift [23.53, -25.73] mas dil 1 Mref 576e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4175 t 24433.4s prog 0.565 loss 0.4716 chi2/px(batch) 1.012 chi2/px(input noise) 1.356 noise-floor [0.153821, 0.2] gauge-shift [23.52, -25.72] mas dil 1 Mref 541e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4200 t 24584.3s prog 0.569 loss 0.4932 chi2/px(batch) 3.739 chi2/px(input noise) 3.456 noise-floor [0.150694, 0.2] gauge-shift [23.51, -25.67] mas dil 1 Mref 618e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4225 t 24734.0s prog 0.572 loss 0.2052 chi2/px(batch) 0.987 chi2/px(input noise) 1.310 noise-floor [0.150036, 0.2] gauge-shift [23.54, -25.65] mas dil 1 Mref 639e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4250 t 24885.5s prog 0.576 loss 0.3809 chi2/px(batch) 1.215 chi2/px(input noise) 4.155 noise-floor [0.150336, 0.2] gauge-shift [23.54, -25.67] mas dil 1 Mref 632e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4275 t 25038.7s prog 0.579 loss 0.7228 chi2/px(batch) 1.330 chi2/px(input noise) 1.375 noise-floor [0.154792, 0.2] gauge-shift [23.52, -25.65] mas dil 1 Mref 665e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4300 t 25191.9s prog 0.583 loss 0.7555 chi2/px(batch) 1.018 chi2/px(input noise) 2.162 noise-floor [0.153128, 0.2] gauge-shift [23.52, -25.61] mas dil 1 Mref 698e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4325 t 25347.0s prog 0.587 loss 0.1869 chi2/px(batch) 0.859 chi2/px(input noise) 3.880 noise-floor [0.149848, 0.2] gauge-shift [23.48, -25.63] mas dil 1 Mref 631e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4350 t 25485.6s prog 0.590 loss 0.3509 chi2/px(batch) 2.778 chi2/px(input noise) 4.996 noise-floor [0.146365, 0.2] gauge-shift [23.46, -25.66] mas dil 1 Mref 563e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4375 t 25622.6s prog 0.593 loss 0.7577 chi2/px(batch) 1.000 chi2/px(input noise) 2.492 noise-floor [0.142212, 0.2] gauge-shift [23.45, -25.66] mas dil 1 Mref 654e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4400 t 25761.2s prog 0.596 loss 0.4093 chi2/px(batch) 0.980 chi2/px(input noise) 1.279 noise-floor [0.140173, 0.2] gauge-shift [23.45, -25.64] mas dil 1 Mref 695e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4425 t 25900.3s prog 0.599 loss 0.5404 chi2/px(batch) 1.007 chi2/px(input noise) 1.590 noise-floor [0.137048, 0.2] gauge-shift [23.44, -25.62] mas dil 1 Mref 683e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   4450 t 26038.3s prog 0.603 loss 0.4826 chi2/px(batch) 0.963 chi2/px(input noise) 1.223 noise-floor [0.137153, 0.2] gauge-shift [23.47, -25.64] mas dil 1 Mref 566e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4475 t 26177.5s prog 0.606 loss 0.3679 chi2/px(batch) 1.008 chi2/px(input noise) 1.619 noise-floor [0.139292, 0.2] gauge-shift [23.47, -25.62] mas dil 1 Mref 591e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4500 t 26322.3s prog 0.609 loss 1.2051 chi2/px(batch) 15.151 chi2/px(input noise) 15.621 noise-floor [0.140287, 0.2] gauge-shift [23.46, -25.63] mas dil 1 Mref 639e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4525 t 26464.7s prog 0.612 loss 0.5207 chi2/px(batch) 0.967 chi2/px(input noise) 1.364 noise-floor [0.138672, 0.2] gauge-shift [23.45, -25.62] mas dil 1 Mref 637e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4550 t 26603.7s prog 0.616 loss 0.4720 chi2/px(batch) 0.943 chi2/px(input noise) 1.471 noise-floor [0.137104, 0.2] gauge-shift [23.45, -25.64] mas dil 1 Mref 648e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4575 t 26743.5s prog 0.619 loss 0.4933 chi2/px(batch) 2.731 chi2/px(input noise) 2.681 noise-floor [0.136363, 0.199971] gauge-shift [23.46, -25.67] mas dil 1 Mref 670e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4600 t 26881.8s prog 0.622 loss 0.4835 chi2/px(batch) 1.473 chi2/px(input noise) 1.573 noise-floor [0.134001, 0.1997] gauge-shift [23.46, -25.65] mas dil 1 Mref 664e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4625 t 27028.5s prog 0.626 loss 0.6998 chi2/px(batch) 1.049 chi2/px(input noise) 1.881 noise-floor [0.133502, 0.2] gauge-shift [23.45, -25.63] mas dil 1 Mref 534e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4650 t 27185.1s prog 0.629 loss 0.8101 chi2/px(batch) 1.113 chi2/px(input noise) 3.358 noise-floor [0.133883, 0.2] gauge-shift [23.44, -25.67] mas dil 1 Mref 723e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4675 t 27330.8s prog 0.633 loss 0.9792 chi2/px(batch) 1.208 chi2/px(input noise) 3.912 noise-floor [0.132184, 0.2] gauge-shift [23.43, -25.65] mas dil 1 Mref 628e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4700 t 27468.6s prog 0.636 loss 0.6656 chi2/px(batch) 0.919 chi2/px(input noise) 1.140 noise-floor [0.129883, 0.199984] gauge-shift [23.44, -25.64] mas dil 1 Mref 591e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4725 t 27607.1s prog 0.639 loss 0.4639 chi2/px(batch) 0.931 chi2/px(input noise) 1.127 noise-floor [0.129201, 0.199245] gauge-shift [23.46, -25.61] mas dil 1 Mref 607e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4750 t 27746.3s prog 0.642 loss 0.6221 chi2/px(batch) 2.008 chi2/px(input noise) 2.738 noise-floor [0.12949, 0.199672] gauge-shift [23.47, -25.63] mas dil 1 Mref 641e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4775 t 27885.5s prog 0.645 loss 0.4166 chi2/px(batch) 2.242 chi2/px(input noise) 2.447 noise-floor [0.130023, 0.2] gauge-shift [23.47, -25.62] mas dil 1 Mref 624e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4800 t 28033.1s prog 0.649 loss 0.8612 chi2/px(batch) 1.050 chi2/px(input noise) 2.803 noise-floor [0.126091, 0.199284] gauge-shift [23.48, -25.63] mas dil 1 Mref 633e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4825 t 28193.6s prog 0.652 loss 0.5847 chi2/px(batch) 1.683 chi2/px(input noise) 2.074 noise-floor [0.123304, 0.198681] gauge-shift [23.49, -25.63] mas dil 1 Mref 780e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4850 t 28346.0s prog 0.656 loss 0.3523 chi2/px(batch) 0.969 chi2/px(input noise) 1.171 noise-floor [0.126081, 0.199666] gauge-shift [23.49, -25.64] mas dil 1 Mref 720e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4875 t 28501.4s prog 0.660 loss 0.5257 chi2/px(batch) 0.994 chi2/px(input noise) 1.674 noise-floor [0.124612, 0.199105] gauge-shift [23.48, -25.67] mas dil 1 Mref 684e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4900 t 28652.4s prog 0.663 loss 0.6480 chi2/px(batch) 1.956 chi2/px(input noise) 1.887 noise-floor [0.123036, 0.198461] gauge-shift [23.47, -25.65] mas dil 1 Mref 645e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4925 t 28795.1s prog 0.666 loss 0.5945 chi2/px(batch) 1.495 chi2/px(input noise) 2.409 noise-floor [0.121405, 0.197044] gauge-shift [23.49, -25.64] mas dil 1 Mref 637e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4950 t 28935.0s prog 0.670 loss 0.3819 chi2/px(batch) 0.984 chi2/px(input noise) 1.252 noise-floor [0.120957, 0.197032] gauge-shift [23.50, -25.65] mas dil 1 Mref 641e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   4975 t 29078.1s prog 0.673 loss 0.1731 chi2/px(batch) 1.005 chi2/px(input noise) 1.741 noise-floor [0.11967, 0.195581] gauge-shift [23.50, -25.65] mas dil 1 Mref 632e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5000 t 29230.2s prog 0.676 loss 0.2178 chi2/px(batch) 0.971 chi2/px(input noise) 2.843 noise-floor [0.11901, 0.193798] gauge-shift [23.51, -25.65] mas dil 1 Mref 627e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5025 t 29384.7s prog 0.680 loss 0.3867 chi2/px(batch) 0.977 chi2/px(input noise) 1.847 noise-floor [0.11838, 0.193884] gauge-shift [23.52, -25.65] mas dil 1 Mref 626e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5050 t 29548.5s prog 0.684 loss 0.1646 chi2/px(batch) 1.894 chi2/px(input noise) 1.966 noise-floor [0.11781, 0.192855] gauge-shift [23.49, -25.67] mas dil 1 Mref 628e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5075 t 29701.7s prog 0.687 loss 0.4464 chi2/px(batch) 2.202 chi2/px(input noise) 2.474 noise-floor [0.116923, 0.192572] gauge-shift [23.46, -25.66] mas dil 1 Mref 647e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5100 t 29854.2s prog 0.691 loss 0.6039 chi2/px(batch) 1.406 chi2/px(input noise) 2.231 noise-floor [0.116303, 0.192527] gauge-shift [23.49, -25.67] mas dil 1 Mref 669e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5125 t 30005.7s prog 0.694 loss 0.6517 chi2/px(batch) 1.029 chi2/px(input noise) 1.245 noise-floor [0.116359, 0.193731] gauge-shift [23.49, -25.69] mas dil 1 Mref 640e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5150 t 30160.0s prog 0.698 loss 0.4171 chi2/px(batch) 1.245 chi2/px(input noise) 1.207 noise-floor [0.11468, 0.194344] gauge-shift [23.48, -25.70] mas dil 1 Mref 668e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5175 t 30316.7s prog 0.702 loss 0.5574 chi2/px(batch) 1.157 chi2/px(input noise) 1.567 noise-floor [0.114092, 0.195651] gauge-shift [23.47, -25.70] mas dil 1 Mref 583e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5200 t 30455.7s prog 0.705 loss 0.5012 chi2/px(batch) 1.022 chi2/px(input noise) 2.021 noise-floor [0.113938, 0.195907] gauge-shift [23.45, -25.70] mas dil 1 Mref 621e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5225 t 30593.2s prog 0.708 loss 0.5807 chi2/px(batch) 1.002 chi2/px(input noise) 1.074 noise-floor [0.114757, 0.194878] gauge-shift [23.46, -25.68] mas dil 1 Mref 612e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5250 t 30733.0s prog 0.711 loss 0.2474 chi2/px(batch) 1.268 chi2/px(input noise) 1.746 noise-floor [0.114021, 0.195102] gauge-shift [23.46, -25.70] mas dil 1 Mref 647e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5275 t 30872.2s prog 0.715 loss 0.8009 chi2/px(batch) 1.075 chi2/px(input noise) 1.426 noise-floor [0.113542, 0.195946] gauge-shift [23.46, -25.68] mas dil 1 Mref 634e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5300 t 31010.7s prog 0.718 loss 0.6224 chi2/px(batch) 1.056 chi2/px(input noise) 1.027 noise-floor [0.112892, 0.195198] gauge-shift [23.47, -25.67] mas dil 1 Mref 554e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5325 t 31150.4s prog 0.721 loss 0.7177 chi2/px(batch) 1.390 chi2/px(input noise) 1.454 noise-floor [0.112907, 0.194867] gauge-shift [23.47, -25.67] mas dil 1 Mref 628e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5350 t 31290.1s prog 0.724 loss 0.2724 chi2/px(batch) 1.077 chi2/px(input noise) 1.403 noise-floor [0.11191, 0.194731] gauge-shift [23.47, -25.67] mas dil 1 Mref 602e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5375 t 31429.0s prog 0.727 loss 0.6042 chi2/px(batch) 1.302 chi2/px(input noise) 2.583 noise-floor [0.111332, 0.193946] gauge-shift [23.48, -25.67] mas dil 1 Mref 621e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5400 t 31569.2s prog 0.731 loss 0.3642 chi2/px(batch) 0.971 chi2/px(input noise) 1.227 noise-floor [0.11077, 0.193248] gauge-shift [23.47, -25.67] mas dil 1 Mref 626e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5425 t 31709.3s prog 0.734 loss 0.5865 chi2/px(batch) 1.003 chi2/px(input noise) 1.021 noise-floor [0.110761, 0.19238] gauge-shift [23.49, -25.69] mas dil 1 Mref 630e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5450 t 31847.5s prog 0.737 loss 0.1695 chi2/px(batch) 0.980 chi2/px(input noise) 1.053 noise-floor [0.109566, 0.191372] gauge-shift [23.49, -25.70] mas dil 1 Mref 593e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5475 t 31986.9s prog 0.740 loss 0.6379 chi2/px(batch) 1.484 chi2/px(input noise) 1.292 noise-floor [0.110164, 0.19042] gauge-shift [23.48, -25.69] mas dil 1 Mref 630e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5500 t 32123.7s prog 0.743 loss 0.5313 chi2/px(batch) 1.377 chi2/px(input noise) 1.372 noise-floor [0.109552, 0.189567] gauge-shift [23.50, -25.68] mas dil 1 Mref 589e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5525 t 32262.0s prog 0.747 loss 0.4574 chi2/px(batch) 2.673 chi2/px(input noise) 2.875 noise-floor [0.109255, 0.189393] gauge-shift [23.51, -25.67] mas dil 1 Mref 606e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5550 t 32399.3s prog 0.750 loss 0.3796 chi2/px(batch) 1.465 chi2/px(input noise) 1.446 noise-floor [0.109981, 0.187997] gauge-shift [23.50, -25.66] mas dil 1 Mref 608e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5575 t 32538.9s prog 0.753 loss 0.4278 chi2/px(batch) 0.974 chi2/px(input noise) 0.896 noise-floor [0.110207, 0.187905] gauge-shift [23.49, -25.66] mas dil 1 Mref 629e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5600 t 32677.9s prog 0.756 loss 0.3894 chi2/px(batch) 1.140 chi2/px(input noise) 1.366 noise-floor [0.109603, 0.188177] gauge-shift [23.49, -25.65] mas dil 1 Mref 608e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   5625 t 32831.9s prog 0.760 loss 0.5828 chi2/px(batch) 0.997 chi2/px(input noise) 1.214 noise-floor [0.109, 0.188406] gauge-shift [23.48, -25.65] mas dil 1 Mref 594e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   5650 t 32992.8s prog 0.764 loss 0.3645 chi2/px(batch) 1.654 chi2/px(input noise) 1.605 noise-floor [0.108221, 0.190152] gauge-shift [23.48, -25.65] mas dil 1 Mref 610e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   5675 t 33146.1s prog 0.767 loss 0.3318 chi2/px(batch) 1.010 chi2/px(input noise) 1.168 noise-floor [0.107684, 0.191319] gauge-shift [23.47, -25.64] mas dil 1 Mref 636e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   5700 t 33296.5s prog 0.771 loss 0.8949 chi2/px(batch) 1.091 chi2/px(input noise) 3.823 noise-floor [0.107665, 0.190764] gauge-shift [23.47, -25.64] mas dil 1 Mref 658e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5725 t 33446.0s prog 0.774 loss 0.5409 chi2/px(batch) 4.203 chi2/px(input noise) 4.211 noise-floor [0.108498, 0.190912] gauge-shift [23.49, -25.64] mas dil 1 Mref 660e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5750 t 33596.0s prog 0.778 loss 0.6416 chi2/px(batch) 1.501 chi2/px(input noise) 1.535 noise-floor [0.107765, 0.190141] gauge-shift [23.48, -25.64] mas dil 1 Mref 629e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5775 t 33745.1s prog 0.781 loss 0.6309 chi2/px(batch) 1.209 chi2/px(input noise) 4.872 noise-floor [0.107459, 0.188998] gauge-shift [23.49, -25.66] mas dil 1 Mref 614e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02953, 'g_exp': 0.00158}
+step   5800 t 33898.1s prog 0.785 loss 0.3545 chi2/px(batch) 0.971 chi2/px(input noise) 0.988 noise-floor [0.107475, 0.188768] gauge-shift [23.49, -25.67] mas dil 1 Mref 617e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   5825 t 34052.4s prog 0.788 loss 0.5216 chi2/px(batch) 2.345 chi2/px(input noise) 2.029 noise-floor [0.106732, 0.187379] gauge-shift [23.49, -25.67] mas dil 1 Mref 603e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   5850 t 34207.7s prog 0.792 loss 0.4399 chi2/px(batch) 1.356 chi2/px(input noise) 1.317 noise-floor [0.106698, 0.18593] gauge-shift [23.49, -25.67] mas dil 1 Mref 639e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   5875 t 34363.7s prog 0.795 loss 0.3452 chi2/px(batch) 0.958 chi2/px(input noise) 0.917 noise-floor [0.106468, 0.184424] gauge-shift [23.48, -25.68] mas dil 1 Mref 623e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   5900 t 34521.4s prog 0.799 loss 0.4052 chi2/px(batch) 1.031 chi2/px(input noise) 1.104 noise-floor [0.105768, 0.182866] gauge-shift [23.47, -25.69] mas dil 1 Mref 625e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   5925 t 34679.8s prog 0.803 loss 0.3320 chi2/px(batch) 1.122 chi2/px(input noise) 1.087 noise-floor [0.105795, 0.182147] gauge-shift [23.48, -25.69] mas dil 1 Mref 619e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   5950 t 34830.9s prog 0.806 loss 0.4323 chi2/px(batch) 0.948 chi2/px(input noise) 1.395 noise-floor [0.105286, 0.181435] gauge-shift [23.48, -25.69] mas dil 1 Mref 618e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   5975 t 34982.8s prog 0.810 loss 0.3896 chi2/px(batch) 2.144 chi2/px(input noise) 1.957 noise-floor [0.10458, 0.179827] gauge-shift [23.48, -25.69] mas dil 1 Mref 633e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6000 t 35134.6s prog 0.813 loss 0.2838 chi2/px(batch) 1.010 chi2/px(input noise) 1.462 noise-floor [0.103773, 0.179894] gauge-shift [23.48, -25.69] mas dil 1 Mref 585e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6025 t 35299.5s prog 0.817 loss 0.4278 chi2/px(batch) 5.469 chi2/px(input noise) 5.130 noise-floor [0.103521, 0.179374] gauge-shift [23.47, -25.70] mas dil 1 Mref 642e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6050 t 35440.8s prog 0.820 loss 0.5550 chi2/px(batch) 1.101 chi2/px(input noise) 1.253 noise-floor [0.102952, 0.178737] gauge-shift [23.47, -25.70] mas dil 1 Mref 626e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6075 t 35580.5s prog 0.823 loss 0.7077 chi2/px(batch) 1.052 chi2/px(input noise) 1.062 noise-floor [0.102292, 0.177665] gauge-shift [23.47, -25.71] mas dil 1 Mref 627e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6100 t 35718.8s prog 0.827 loss 0.5474 chi2/px(batch) 1.225 chi2/px(input noise) 1.171 noise-floor [0.102227, 0.176812] gauge-shift [23.47, -25.71] mas dil 1 Mref 631e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6125 t 35855.8s prog 0.830 loss 0.6127 chi2/px(batch) 1.552 chi2/px(input noise) 1.363 noise-floor [0.10224, 0.175974] gauge-shift [23.47, -25.70] mas dil 1 Mref 631e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6150 t 35992.9s prog 0.833 loss 0.6682 chi2/px(batch) 1.312 chi2/px(input noise) 1.621 noise-floor [0.10179, 0.175745] gauge-shift [23.48, -25.70] mas dil 1 Mref 596e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6175 t 36131.3s prog 0.836 loss 0.3794 chi2/px(batch) 1.182 chi2/px(input noise) 1.244 noise-floor [0.102177, 0.17537] gauge-shift [23.48, -25.69] mas dil 1 Mref 615e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6200 t 36270.1s prog 0.839 loss 0.2718 chi2/px(batch) 1.434 chi2/px(input noise) 2.136 noise-floor [0.101604, 0.175497] gauge-shift [23.47, -25.68] mas dil 1 Mref 623e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6225 t 36409.6s prog 0.843 loss 0.1701 chi2/px(batch) 1.001 chi2/px(input noise) 1.033 noise-floor [0.100755, 0.175748] gauge-shift [23.47, -25.68] mas dil 1 Mref 642e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6250 t 36545.5s prog 0.846 loss 0.4578 chi2/px(batch) 0.944 chi2/px(input noise) 0.888 noise-floor [0.101309, 0.175053] gauge-shift [23.46, -25.68] mas dil 1 Mref 612e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6275 t 36684.4s prog 0.849 loss 0.5145 chi2/px(batch) 1.074 chi2/px(input noise) 1.067 noise-floor [0.100778, 0.175143] gauge-shift [23.47, -25.68] mas dil 1 Mref 572e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6300 t 36823.8s prog 0.852 loss 0.6672 chi2/px(batch) 0.929 chi2/px(input noise) 1.438 noise-floor [0.099958, 0.174277] gauge-shift [23.47, -25.69] mas dil 1 Mref 594e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6325 t 36960.3s prog 0.855 loss 0.3938 chi2/px(batch) 0.986 chi2/px(input noise) 2.041 noise-floor [0.099536, 0.173277] gauge-shift [23.48, -25.69] mas dil 1 Mref 609e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6350 t 37098.0s prog 0.859 loss 0.2779 chi2/px(batch) 0.981 chi2/px(input noise) 1.011 noise-floor [0.099427, 0.17258] gauge-shift [23.48, -25.69] mas dil 1 Mref 605e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6375 t 37235.2s prog 0.862 loss 0.7486 chi2/px(batch) 4.224 chi2/px(input noise) 3.852 noise-floor [0.099197, 0.172143] gauge-shift [23.49, -25.69] mas dil 1 Mref 586e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6400 t 37374.8s prog 0.865 loss 0.5995 chi2/px(batch) 0.989 chi2/px(input noise) 1.050 noise-floor [0.099454, 0.171455] gauge-shift [23.49, -25.69] mas dil 1 Mref 609e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6425 t 37512.0s prog 0.868 loss 0.3110 chi2/px(batch) 1.026 chi2/px(input noise) 1.480 noise-floor [0.099299, 0.170795] gauge-shift [23.48, -25.68] mas dil 1 Mref 639e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6450 t 37650.2s prog 0.871 loss 0.4509 chi2/px(batch) 0.973 chi2/px(input noise) 0.935 noise-floor [0.099001, 0.170653] gauge-shift [23.49, -25.68] mas dil 1 Mref 634e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6475 t 37786.9s prog 0.875 loss 0.5243 chi2/px(batch) 1.013 chi2/px(input noise) 1.024 noise-floor [0.098814, 0.17076] gauge-shift [23.49, -25.68] mas dil 1 Mref 625e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6500 t 37928.1s prog 0.878 loss 0.7968 chi2/px(batch) 1.033 chi2/px(input noise) 1.226 noise-floor [0.098467, 0.170276] gauge-shift [23.48, -25.68] mas dil 1 Mref 610e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6525 t 38065.1s prog 0.881 loss 0.2896 chi2/px(batch) 0.932 chi2/px(input noise) 0.943 noise-floor [0.097789, 0.169844] gauge-shift [23.48, -25.68] mas dil 1 Mref 627e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6550 t 38204.7s prog 0.884 loss 0.6607 chi2/px(batch) 5.628 chi2/px(input noise) 5.531 noise-floor [0.097407, 0.16921] gauge-shift [23.49, -25.68] mas dil 1 Mref 606e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6575 t 38360.1s prog 0.888 loss 0.5717 chi2/px(batch) 0.931 chi2/px(input noise) 0.980 noise-floor [0.097306, 0.168637] gauge-shift [23.48, -25.68] mas dil 1 Mref 614e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6600 t 38510.3s prog 0.891 loss 0.5216 chi2/px(batch) 0.994 chi2/px(input noise) 0.976 noise-floor [0.097106, 0.167996] gauge-shift [23.49, -25.68] mas dil 1 Mref 614e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6625 t 38659.2s prog 0.895 loss 0.2195 chi2/px(batch) 1.023 chi2/px(input noise) 1.079 noise-floor [0.096746, 0.168302] gauge-shift [23.49, -25.68] mas dil 1 Mref 594e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6650 t 38809.7s prog 0.898 loss 0.4303 chi2/px(batch) 2.086 chi2/px(input noise) 2.854 noise-floor [0.09645, 0.167315] gauge-shift [23.48, -25.68] mas dil 1 Mref 590e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6675 t 38962.9s prog 0.902 loss 0.5385 chi2/px(batch) 0.990 chi2/px(input noise) 1.084 noise-floor [0.096132, 0.166851] gauge-shift [23.49, -25.68] mas dil 1 Mref 608e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6700 t 39114.3s prog 0.905 loss 0.5357 chi2/px(batch) 1.037 chi2/px(input noise) 1.092 noise-floor [0.095976, 0.1663] gauge-shift [23.48, -25.68] mas dil 1 Mref 616e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6725 t 39265.9s prog 0.909 loss 0.3810 chi2/px(batch) 0.941 chi2/px(input noise) 1.420 noise-floor [0.095495, 0.165821] gauge-shift [23.48, -25.68] mas dil 1 Mref 605e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6750 t 39415.8s prog 0.912 loss 0.4498 chi2/px(batch) 0.932 chi2/px(input noise) 0.861 noise-floor [0.095119, 0.165256] gauge-shift [23.48, -25.68] mas dil 1 Mref 607e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6775 t 39570.1s prog 0.916 loss 0.4575 chi2/px(batch) 1.012 chi2/px(input noise) 0.905 noise-floor [0.095134, 0.165583] gauge-shift [23.48, -25.68] mas dil 1 Mref 620e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6800 t 39724.0s prog 0.919 loss 0.4215 chi2/px(batch) 1.038 chi2/px(input noise) 1.033 noise-floor [0.095484, 0.165232] gauge-shift [23.49, -25.68] mas dil 1 Mref 609e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6825 t 39883.4s prog 0.923 loss 0.3126 chi2/px(batch) 0.945 chi2/px(input noise) 1.058 noise-floor [0.095784, 0.165144] gauge-shift [23.49, -25.69] mas dil 1 Mref 613e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6850 t 40039.1s prog 0.927 loss 0.2034 chi2/px(batch) 0.948 chi2/px(input noise) 1.048 noise-floor [0.095636, 0.164786] gauge-shift [23.49, -25.69] mas dil 1 Mref 604e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02954, 'g_exp': 0.00158}
+step   6875 t 40190.8s prog 0.930 loss 0.7140 chi2/px(batch) 0.973 chi2/px(input noise) 1.087 noise-floor [0.095498, 0.164558] gauge-shift [23.49, -25.69] mas dil 1 Mref 608e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   6900 t 40343.5s prog 0.934 loss 0.4324 chi2/px(batch) 1.026 chi2/px(input noise) 0.879 noise-floor [0.095212, 0.164094] gauge-shift [23.49, -25.69] mas dil 1 Mref 601e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   6925 t 40495.4s prog 0.937 loss 0.5187 chi2/px(batch) 1.439 chi2/px(input noise) 2.767 noise-floor [0.094932, 0.163746] gauge-shift [23.49, -25.70] mas dil 1 Mref 601e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   6950 t 40647.1s prog 0.941 loss 0.4111 chi2/px(batch) 0.977 chi2/px(input noise) 0.887 noise-floor [0.094499, 0.163618] gauge-shift [23.49, -25.70] mas dil 1 Mref 617e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   6975 t 40799.7s prog 0.944 loss 0.5083 chi2/px(batch) 1.120 chi2/px(input noise) 1.034 noise-floor [0.094103, 0.163752] gauge-shift [23.50, -25.69] mas dil 1 Mref 612e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7000 t 40952.9s prog 0.948 loss 0.3187 chi2/px(batch) 0.988 chi2/px(input noise) 1.168 noise-floor [0.094283, 0.163858] gauge-shift [23.49, -25.69] mas dil 1 Mref 618e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7025 t 41106.1s prog 0.951 loss 0.6639 chi2/px(batch) 0.978 chi2/px(input noise) 1.448 noise-floor [0.094372, 0.16364] gauge-shift [23.49, -25.69] mas dil 1 Mref 625e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7050 t 41258.4s prog 0.955 loss 0.5402 chi2/px(batch) 1.958 chi2/px(input noise) 1.670 noise-floor [0.094364, 0.163165] gauge-shift [23.49, -25.69] mas dil 1 Mref 615e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7075 t 41396.5s prog 0.958 loss 0.3480 chi2/px(batch) 1.591 chi2/px(input noise) 1.488 noise-floor [0.094075, 0.163149] gauge-shift [23.50, -25.69] mas dil 1 Mref 621e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7100 t 41536.9s prog 0.961 loss 0.7945 chi2/px(batch) 1.008 chi2/px(input noise) 1.287 noise-floor [0.093826, 0.163022] gauge-shift [23.49, -25.69] mas dil 1 Mref 619e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7125 t 41675.4s prog 0.965 loss 0.3700 chi2/px(batch) 2.155 chi2/px(input noise) 2.178 noise-floor [0.093851, 0.162676] gauge-shift [23.49, -25.69] mas dil 1 Mref 587e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7150 t 41815.1s prog 0.968 loss 0.7791 chi2/px(batch) 1.559 chi2/px(input noise) 2.539 noise-floor [0.093647, 0.162471] gauge-shift [23.50, -25.69] mas dil 1 Mref 577e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7175 t 41955.0s prog 0.971 loss 0.6537 chi2/px(batch) 1.364 chi2/px(input noise) 1.272 noise-floor [0.093667, 0.162103] gauge-shift [23.50, -25.69] mas dil 1 Mref 594e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7200 t 42094.3s prog 0.974 loss 0.5492 chi2/px(batch) 0.949 chi2/px(input noise) 0.896 noise-floor [0.093598, 0.162085] gauge-shift [23.50, -25.69] mas dil 1 Mref 587e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7225 t 42230.4s prog 0.977 loss 0.4704 chi2/px(batch) 0.971 chi2/px(input noise) 1.616 noise-floor [0.093624, 0.161553] gauge-shift [23.50, -25.69] mas dil 1 Mref 604e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7250 t 42379.5s prog 0.981 loss 0.5656 chi2/px(batch) 2.689 chi2/px(input noise) 3.019 noise-floor [0.093806, 0.161345] gauge-shift [23.49, -25.69] mas dil 1 Mref 612e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7275 t 42533.5s prog 0.984 loss 0.3580 chi2/px(batch) 0.932 chi2/px(input noise) 1.974 noise-floor [0.093758, 0.161392] gauge-shift [23.49, -25.69] mas dil 1 Mref 611e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7300 t 42685.6s prog 0.988 loss 0.3651 chi2/px(batch) 1.018 chi2/px(input noise) 2.158 noise-floor [0.093877, 0.161001] gauge-shift [23.49, -25.69] mas dil 1 Mref 599e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7325 t 42835.6s prog 0.991 loss 0.3673 chi2/px(batch) 1.119 chi2/px(input noise) 0.995 noise-floor [0.093817, 0.160821] gauge-shift [23.49, -25.69] mas dil 1 Mref 609e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7350 t 42987.2s prog 0.995 loss 0.4809 chi2/px(batch) 1.006 chi2/px(input noise) 0.946 noise-floor [0.093757, 0.160285] gauge-shift [23.49, -25.69] mas dil 1 Mref 613e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+step   7375 t 43137.8s prog 0.998 loss 0.3841 chi2/px(batch) 1.018 chi2/px(input noise) 1.167 noise-floor [0.093671, 0.159882] gauge-shift [23.49, -25.70] mas dil 1 Mref 625e-6 floor 533e-6 cuda peak 5.66 GB tau {'k_exp': 0.02955, 'g_exp': 0.00158}
+fit done: 7387 steps in 43204.2 s (5.849 s/step); tau {'k_exp': {'mode': 'learned', 'init': 0.3, 'value': 0.029554275795817375}, 'g_exp': {'mode': 'learned', 'init': 0.02, 'value': 0.001583841978572309}}
+held-out nuisance fit on pixel half 0 only: 20 cuts of 20 exposures, 150 steps (137.4 s)
+held-out nuisance fit on pixel half 1 only: 20 cuts of 20 exposures, 150 steps (142.6 s)
+held-out nuisance fit: 20 cuts of 20 exposures, 150 steps (142.3 s)
+fit done in 732.6 min: 7387 steps, 5.848686846402328 s/step, dilation max 1.3412069082260132, noise floor [0.0937, 0.159803]
+items: 60000; larger width below 2 sky pitches: 35829 (60%); smaller width quantiles [arcsec] 5/50/95%: [0.016, 0.0195, 0.4723]
+response NIRCAM/F090W: mean log-throughput against the published curve +0.0013 (flux factor 1.001); kernel radius of half the light inside 0.5 arcsec 15.8 mas; rms radius per axis inside 0.15 arcsec 30.9 mas
+response NIRCAM/F150W: mean log-throughput against the published curve +0.0002 (flux factor 1.000); kernel radius of half the light inside 0.5 arcsec 25.0 mas; rms radius per axis inside 0.15 arcsec 32.3 mas
+response NIRCAM/F200W: mean log-throughput against the published curve +0.0006 (flux factor 1.001); kernel radius of half the light inside 0.5 arcsec 35.4 mas; rms radius per axis inside 0.15 arcsec 40.2 mas
+response NIRCAM/F277W: mean log-throughput against the published curve +0.0009 (flux factor 1.001); kernel radius of half the light inside 0.5 arcsec 58.5 mas; rms radius per axis inside 0.15 arcsec 46.1 mas
+response NIRCAM/F356W: mean log-throughput against the published curve -0.0084 (flux factor 0.992); kernel radius of half the light inside 0.5 arcsec 69.6 mas; rms radius per axis inside 0.15 arcsec 48.6 mas
+response NIRCAM/F444W: mean log-throughput against the published curve +0.0144 (flux factor 1.015); kernel radius of half the light inside 0.5 arcsec 80.6 mas; rms radius per axis inside 0.15 arcsec 55.2 mas
+held-out jw01476001001_02101_00003_nrcblong F277W: chi2/N (pipeline error, own mask) 3.337930202484131
+held-out jw01476001002_02101_00005_nrcblong F277W: chi2/N (pipeline error, own mask) 2.7638890743255615
+held-out jw01476001004_02101_00002_nrcb3 F090W: chi2/N (pipeline error, own mask) 1.4001719951629639
+held-out jw01476001004_02101_00002_nrcblong F356W: chi2/N (pipeline error, own mask) 2.718226194381714
+held-out jw01476001004_02101_00003_nrcb1 F090W: chi2/N (pipeline error, own mask) 1.7547742128372192
+held-out jw01476001004_02101_00006_nrcblong F356W: chi2/N (pipeline error, own mask) 5.2052435874938965
+held-out jw01476001006_02101_00002_nrcblong F444W: chi2/N (pipeline error, own mask) 2.705057382583618
+held-out jw01476001006_02101_00003_nrcblong F444W: chi2/N (pipeline error, own mask) 2.187772035598755
+held-out jw01476001008_02101_00001_nrcb4 F150W: chi2/N (pipeline error, own mask) 1.671852707862854
+held-out jw01476001008_02101_00003_nrcb1 F150W: chi2/N (pipeline error, own mask) 1.419096827507019
+held-out jw01476001011_02101_00001_nrcb1 F200W: chi2/N (pipeline error, own mask) 1.448543667793274
+held-out jw01476001011_02101_00001_nrcb2 F200W: chi2/N (pipeline error, own mask) 1.3337846994400024
+held-out jw01476001011_02101_00002_nrcb1 F200W: chi2/N (pipeline error, own mask) 1.6462007761001587
+held-out jw01476001012_02101_00001_nrcb4 F200W: chi2/N (pipeline error, own mask) 1.5191218852996826
+held-out jw01476003001_05101_00002_nrcblong F277W: chi2/N (pipeline error, own mask) 1.7988312244415283
+held-out jw01476004001_04101_00001_nrca1 F150W: chi2/N (pipeline error, own mask) 1.0570013523101807
+held-out jw01476004001_04101_00001_nrca2 F150W: chi2/N (pipeline error, own mask) 1.049474835395813
+held-out jw01476004001_04101_00001_nrca4 F150W: chi2/N (pipeline error, own mask) 1.0446906089782715
+held-out jw01476104001_02105_00001_nrca4 F090W: chi2/N (pipeline error, own mask) 1.3496206998825073
+held-out jw04447002002_04101_00002_nrcalong F277W: chi2/N (pipeline error, own mask) 1.5701707601547241
+predicted 20 held-out exposures in 7.0 min -> /arc/projects/ots/adass2026/protocol/v1/pred/LMC/os4_lmc_ctrl/dither
+all done in 744.0 min

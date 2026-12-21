@@ -1,0 +1,57 @@
+181 stamps in 15 held-out WFC3/IR exposures; reference = control, seed 0
+share of an exposure's chi2 inside its stamps: median 0.26 (range 0.04 to 0.44); pixels in stamps per exposure: median 958
+
+Share of the stamps' chi2 removed by one pattern alone, and by the three together (sum over all stamps):
+| Fit | chi2/N in stamps | scale alone | shift alone | width alone | all three |
+| control, seed 0 | 9.7 | 0.12 | 0.33 | 0.06 | 0.50 |
+| control, seed 1 | 11.3 | 0.11 | 0.35 | 0.08 | 0.50 |
+| latents + state, seed 0 | 8.9 | 0.06 | 0.33 | 0.05 | 0.45 |
+| latents + state, seed 1 | 13.5 | 0.17 | 0.37 | 0.08 | 0.57 |
+
+Coefficients over stamps (median, and 16 to 84%):
+| Fit | scale a | |shift| [mas] | shift significance | width c [pixel^2] |
+| control, seed 0 | -0.002 (-0.022 to +0.010) | 7.3 (3.3 to 15.3) | 5.0 | +0.008 (-0.010 to +0.027) |
+| control, seed 1 | -0.001 (-0.021 to +0.012) | 7.8 (3.4 to 17.6) | 4.6 | -0.000 (-0.015 to +0.024) |
+| latents + state, seed 0 | +0.002 (-0.014 to +0.014) | 6.4 (2.8 to 14.7) | 4.0 | +0.006 (-0.011 to +0.023) |
+| latents + state, seed 1 | -0.003 (-0.038 to +0.010) | 8.0 (3.7 to 18.8) | 5.3 | -0.002 (-0.024 to +0.018) |
+
+Shift of the data against the model, in the frame of the base exposure [mas]: rms of each part
+| Fit | common to an exposure | common to a source | rest | measurement error (median) |
+| control, seed 0 | 3.9 | 5.3 (mean -1.6, -0.9) | 10.4 | 1.7 |
+| control, seed 1 | 5.8 | 5.6 (mean -0.6, -1.5) | 10.8 | 1.8 |
+| latents + state, seed 0 | 3.5 | 4.0 (mean +0.2, -1.0) | 10.7 | 1.8 |
+| latents + state, seed 1 | 7.1 | 6.8 (mean -1.0, -1.3) | 11.4 | 1.8 |
+
+Per source (control, seed 0): exposures, peak signal-to-noise, size r2 [pixel^2], shift common to the source [mas], scale a per band, width c
+  source  0: 15 exp, peak s    195, r2 1.68, shift (  -4.4,   +2.1) |  4.9|, F105W -0.031, F125W +0.035, F140W -0.046, F160W -0.081, c +0.001, chi2 share 0.32
+  source  1: 13 exp, peak s    126, r2 1.80, shift (  +1.7,   -1.7) |  2.5|, F105W -0.014, F125W -0.048, F140W -0.045, F160W -0.053, c +0.022, chi2 share 0.34
+  source  2: 15 exp, peak s    106, r2 8.12, shift (  +2.1,   -4.3) |  4.7|, F105W -0.010, F125W -0.027, F140W -0.005, F160W -0.019, c +0.018, chi2 share 0.19
+  source  3: 15 exp, peak s    106, r2 4.76, shift (  +0.9,   -5.7) |  5.8|, F105W +0.005, F125W -0.017, F140W -0.005, F160W +0.012, c +0.013, chi2 share 0.03
+  source  4: 15 exp, peak s     86, r2 4.69, shift (  -0.2,   -1.9) |  1.9|, F105W +0.006, F125W -0.010, F140W -0.007, F160W -0.000, c +0.005, chi2 share 0.01
+  source  5: 15 exp, peak s     92, r2 3.88, shift (  -3.7,   -0.1) |  3.7|, F105W +0.011, F125W -0.015, F140W -0.015, F160W +0.005, c +0.013, chi2 share 0.02
+  source  6: 14 exp, peak s     70, r2 5.39, shift (  +2.2,   -5.3) |  5.7|, F105W +0.008, F125W -0.007, F140W +0.006, F160W +0.014, c -0.001, chi2 share 0.01
+  source  7: 12 exp, peak s     68, r2 1.83, shift (  +1.6,   +0.6) |  1.6|, F105W -0.012, F125W -0.056, F140W -0.020, F160W -0.023, c +0.005, chi2 share 0.02
+  source  8: 14 exp, peak s     61, r2 4.38, shift (  -3.1,   +2.1) |  3.8|, F105W -0.002, F125W -0.010, F140W -0.021, F160W -0.005, c +0.007, chi2 share 0.01
+  source  9: 14 exp, peak s     47, r2 7.90, shift (  -2.1,   +0.2) |  2.1|, F105W -0.000, F125W -0.011, F140W -0.001, F160W +0.002, c -0.007, chi2 share 0.01
+  source 10:  9 exp, peak s     25, r2 10.11, shift (  -0.1,   +1.1) |  1.1|, F105W +0.005, F125W +0.004, F140W +0.008, F160W +0.003, c -0.008, chi2 share 0.00
+  source 11:  5 exp, peak s     26, r2 2.24, shift ( -10.8,   -7.3) | 13.1|, F125W -0.010, F140W +0.004, F160W +0.010, c -0.014, chi2 share 0.00
+  source 12:  7 exp, peak s     24, r2 6.35, shift (  -3.7,   -3.5) |  5.0|, F105W +0.003, F125W +0.003, F140W -0.001, F160W -0.001, c +0.019, chi2 share 0.00
+  source 13:  6 exp, peak s     24, r2 3.81, shift (  +2.2,   -3.3) |  4.0|, F125W -0.012, F140W +0.006, F160W +0.012, c +0.024, chi2 share 0.00
+  source 14:  3 exp, peak s     23, r2 5.91, shift (  -5.8,   +0.4) |  5.9|, F125W -0.009, F140W -0.001, F160W +0.005, c -0.006, chi2 share 0.00
+  source 15:  2 exp, peak s     21, r2 7.17, shift (  -2.1,   +7.0) |  7.3|, F125W -0.011, F160W +0.006, c +0.051, chi2 share 0.00
+  source 16:  1 exp, peak s     20, r2 7.60, shift (  -2.3,   +4.6) |  5.1|, F125W -0.004, c +0.013, chi2 share 0.00
+
+Change of the model between two fits, inside the stamps: share of its squared norm (in units of the error) that one pattern holds
+| Pair | squared change per pixel | scale | shift | width | all three |
+| control, seed 1 minus control, seed 0 | 3.86 | 0.21 | 0.32 | 0.10 | 0.60 |
+    per stamp: |shift| median 6.6 mas (84%: 10.5), |scale| median 0.007 (84%: 0.024), |width c| median 0.010 (84%: 0.019)
+| latents + state, seed 0 minus control, seed 0 | 2.49 | 0.39 | 0.25 | 0.07 | 0.68 |
+    per stamp: |shift| median 5.1 mas (84%: 8.3), |scale| median 0.009 (84%: 0.028), |width c| median 0.008 (84%: 0.021)
+| latents + state, seed 1 minus control, seed 0 | 5.77 | 0.17 | 0.36 | 0.09 | 0.61 |
+    per stamp: |shift| median 7.8 mas (84%: 13.2), |scale| median 0.007 (84%: 0.020), |width c| median 0.014 (84%: 0.031)
+
+Scale a per band (median over stamps):
+  control, seed 0: F105W +0.002 (N 61), F125W -0.010 (N 17), F140W -0.005 (N 49), F160W -0.000 (N 54)
+  control, seed 1: F105W +0.008 (N 61), F125W -0.014 (N 17), F140W -0.005 (N 49), F160W +0.000 (N 54)
+  latents + state, seed 0: F105W +0.008 (N 61), F125W -0.007 (N 17), F140W +0.001 (N 49), F160W +0.000 (N 54)
+  latents + state, seed 1: F105W +0.000 (N 61), F125W -0.006 (N 17), F140W -0.002 (N 49), F160W -0.003 (N 54)

@@ -1,0 +1,30 @@
+start 2026-11-28T05:59:52Z host=os3-t2-lmc suite=lmc_f277w
+GPU 0: NVIDIA H100 NVL (UUID: GPU-f3fb4eac-ac5e-e962-e805-b76de99c33d6)
+  MIG 1g.12gb     Device  0: (UUID: MIG-3d6888b0-25d4-5438-8667-139d81287c10)
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvT2/bin/python3 -m pip install --upgrade pip
+versions: 2.14.0+cu126 torchfits: 1.3.3 cuda: 12.6 gpu: NVIDIA H100 NVL MIG 1g.12gb
+=== RUN TEST 2 SUITE: lmc_f277w ===
+[lmc_f277w] Loading 25 train + 12 tune exposures (ra0=80.52051, dec0=-69.51416)
+[lmc_f277w] Registered 25/37 exposures in 495.4s (max shift = 5.196 arcsec)
+/scratch/job/run_test2_detector.py:188: RuntimeWarning: All-NaN slice encountered
+  coadd = np.nanmedian(stack, axis=0)
+=== [lmc_f277w] Arm 2a Seed 1 (empty start, fixed official PSF) ===
+[stage1 r= 1] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=18.5s
+[stage1 r= 2] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=19.5s
+=== [lmc_f277w] Arm 2a Seed 2 (perturbed start, fixed official PSF) ===
+[stage1 r= 1] atoms=0 (pts=0) +0/-64 excess=-inf minL=inf 2nll=nan kkt=nan dt=227.7s
+[stage1 r= 2] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=19.2s
+=== [lmc_f277w] Arm 2a Gain births (birth_mode='gain') ===
+[stage1 r= 1] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=18.3s
+[stage1 r= 2] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=19.2s
+=== [lmc_f277w] Arm 2b Seed 1 (free kernel from official start) ===
+[stage1 r= 1] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=18.4s
+[stage1 r= 2] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=19.2s
+=== [lmc_f277w] Arm 2b Seed 2 (perturbed start + free kernel) ===
+[stage1 r= 1] atoms=0 (pts=0) +0/-64 excess=-inf minL=inf 2nll=nan kkt=nan dt=227.2s
+[stage1 r= 2] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=19.3s
+=== [lmc_f277w] Fold-A (6 exp) -> Fold-B (6 exp) confirmation ===
+[stage1 r= 1] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=5.0s
+=== [lmc_f277w] Protocol v2 scoring on 12 held-out tune exposures ===
