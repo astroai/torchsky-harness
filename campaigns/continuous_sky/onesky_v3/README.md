@@ -36,6 +36,8 @@ Checks made here: the comparator's renderer against a separately written dense s
 - `gate.py`: the diversity gate. From the two scripts above, each run with an instrument's alone fit as reference, it says per class
   whether each joint fit is worse, level or better on that instrument, and passes a joint fit when no instrument is worse in the
   headline. With the runs' `fit.log` it also reports how many patch draws each instrument got in the joint fit relative to its alone fit.
+- `run_gate_job.sh`: the two scorers, the gate and optionally `diag_sources.py` for one round, as a CANFAR CPU job (env: run and
+  prediction folders as `label:path`; see its header). Outputs `gate_jwst`, `gate_hst`, `gate` and `diag_sources` (`.json`, `.md`).
 - Runs: `x_hst_*` (HST alone), `x_joint_*` (both), `x_h2j_*` (HST sky, JWST response fitted), `x_j2h_*` (JWST sky, HST response fitted),
   `lat_*` (latent variants of the JWST fits); `_base` = reference renderer, `_direct` = compact items at exact positions.
 - Comparator on arc: `ssf_v3.py` (22 Nov, 23:30 UTC) bounds the (pixel, component) pairs per piece (`--max-pairs`); `ssf_v2.py` ran out of GPU

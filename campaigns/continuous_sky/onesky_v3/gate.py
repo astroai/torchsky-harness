@@ -56,7 +56,7 @@ def read_log(path):
 def gate(scores, logs=None):
     """scores: {instrument: score JSON}; logs: {label: (patches, steps)} with one label per instrument (its alone fit) and one per
     joint run. Returns {"classes": rows, "share": rows, "pass": {run: bool}}."""
-    rows, passed = [], {}
+    rows, passed, seen = [], {}, set()
     for inst, s in scores.items():
         ref = s["reference"]
         for cls, rec in s["all"].items():
@@ -67,6 +67,7 @@ def gate(scores, logs=None):
                 v = verdict(d)
                 rows.append({"instrument": inst, "class": cls, "run": run, "alone": rec[ref]["value"], "joint": rec[run]["value"],
                              "diff": d["value"], "lo": d.get("lo"), "hi": d.get("hi"), "n": rec.get("n"), "verdict": v})
+                seen.add((run, inst))
                 if cls == HEADLINE:
                     passed[run] = passed.get(run, True) and v != "worse"
     share = []
@@ -77,6 +78,8 @@ def gate(scores, logs=None):
                 continue
             pj, sj = logs[run]
             for inst in insts:
+                if (run, inst) not in seen:  # a run that does not predict this instrument (e.g. a second fit of one instrument)
+                    continue
                 pa, sa = logs[inst]
                 if None in (pj, sj, pa, sa) or not pj or not sa:
                     continue
@@ -103,17 +106,17 @@ def main():
         k, p = tok.split("=", 1)
         logs[k] = read_log(p)
     g = gate(scores, logs)
-    print("| Instrument | Class | Joint run | Alone | Joint | Joint minus alone [68%] | Verdict |")
+    print("| Instrument | Class | Run | Alone | Run | Run minus alone [68%] | Verdict |")
     print("|---|---|---|---|---|---|---|")
     for r in g["classes"]:
         print(f"| {r['instrument']} | {r['class']} | {r['run']} | {fmt(r['alone'])} | {fmt(r['joint'])} | "
               f"{r['diff']:+.3f} [{fmt(r['lo'], 2)}, {fmt(r['hi'], 2)}] | {r['verdict']} |")
     if g["share"]:
-        print("\n| Joint run | Instrument | Share of patches | Draws relative to alone |")
+        print("\n| Run | Instrument | Share of patches | Draws relative to alone |")
         print("|---|---|---|---|")
         for r in g["share"]:
             print(f"| {r['run']} | {r['instrument']} | {r['patch_fraction']:.2f} | {r['draws_vs_alone']:.2f} |")
-    print("\nGate (headline, no instrument worse): " + ", ".join(f"{k} {'PASS' if v else 'FAIL'}" for k, v in g["pass"].items()))
+    print("\nGate (headline, no instrument worse than alone): " + ", ".join(f"{k} {'PASS' if v else 'FAIL'}" for k, v in g["pass"].items()))
     if a.out:
         json.dump(g, open(a.out, "w"), indent=1)
 
