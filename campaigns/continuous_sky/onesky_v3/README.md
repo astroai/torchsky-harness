@@ -78,3 +78,5 @@ cannot be scored. torchsky's `fit_sky` now fits observations cut for several box
   Side files: `xpred/<root>.npz` for box 0 (paired with one-box runs), `xpred/<root>__b<id>.npz` for the others, each holding only the pixels
   its box owns.
 - `run_job_v5.sh`: `run_job_v4.sh` with the protocol root as a choice (env `PR`), for a grid protocol root.
+- `run_grid_protocol.sh`: a CPU job that writes a grid protocol root (`protocol/v1g<n>`: grid splits, held-out masks with v1's aligned WCS,
+  reference mosaics and noise factors, and the zero method's scores). It writes only that new folder.

@@ -2,6 +2,8 @@
 
     python make_grid_splits.py splits_SMACS_cross.json splits_SMACS_grid3.json --grid 3 [--remap OLD=NEW ...] [--workers 8]
 
+--remap OLD=NEW swaps a path prefix of the base's files, for reading them and in the written list (the data moved on 28 Nov 2026).
+
 Why: protocol v1 scores one 20.48" box, a third of a NIRCam detector. The response (kernel across the detector, throughput, noise) then
 sees little of each detector, and a fit of more sky cannot be scored. Here the same held-out units are scored on more boxes, so box 0's
 pixels and scores stay comparable with every v1 run, and the outer boxes add area.
@@ -103,7 +105,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--grid", type=int, default=3)
     ap.add_argument("--size", type=float, default=None, help="box side [arcsec] (default the base box's)")
-    ap.add_argument("--remap", action="append", default=[], help="OLD=NEW path prefix for reading the files (the written paths are the base's)")
+    ap.add_argument("--remap", action="append", default=[], help="OLD=NEW path prefix of the base's files (read and written)")
     ap.add_argument("--min-train-dithers", type=int, default=3)
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
@@ -128,6 +130,7 @@ def main():
         if c:
             e2 = dict(e)
             e2["boxes"] = c
+            e2["path"] = local(e["path"])
             keep.append(e2)
     roots = {e["rootname"] for e in keep}
     by_root = {e["rootname"]: e for e in ex}
