@@ -5,9 +5,9 @@
 # Launch (no GPU):
 #   canfar create headless images.canfar.net/astroai/base:latest -n os3-gate -c 4 -m 32 -e OUT=... -e SCRIPTS=... -e MASKS=... \
 #     -e KEPT=... -e "JWST=alone:PRED joint:PRED" -e "HST=alone:RUN joint:RUN" -e "LOGS=jwst:RUN hst:RUN joint:RUN" \
-#     -- bash /arc/projects/ots/adass2026/scripts/onesky_v3/run_gate_job_v1.sh
+#     -- bash /arc/projects/astroai/torchsky/onesky/scripts/legacy_adass2026/onesky_v3/run_gate_job_v1.sh
 # env (the launcher drops a value that contains "=": write label:path, the script turns it into label=path):
-#   OUT      new output folder, e.g. /arc/projects/ots/adass2026/onesky_v3/gate_6907bc9
+#   OUT      new output folder, e.g. /arc/projects/astroai/torchsky/onesky/archive/onesky_v3/gate_6907bc9
 #   SCRIPTS  folder on arc with score_common.py, score_cross.py, gate.py and diag_sources.py from the harness (one round's copies)
 #   MASKS    the protocol's held-out masks of the JWST split (MASKS/<rootname>.npz: valid, sigma, snr_ref)
 #   KEPT     the xpred folder of any JWST library run of the split (pixels the loader kept)
@@ -16,10 +16,10 @@
 #   LOGS     "label:RUNDIR ..." run folders whose fit.log gives patches and steps: label jwst and hst for the alone fits, and the joint
 #            runs' labels as in JWST and HST
 #   DIAG     optional "label:RUNDIR ..." for diag_sources.py (the first is the reference), with CAL (folder of the cal files, for the WCS),
-#            GAIA and EPOCHS (CSV files, optional) and TSKY_SRC (torchsky tarball in scripts/onesky_v3/; diag_sources.py reads the WCS
+#            GAIA and EPOCHS (CSV files, optional) and TSKY_SRC (torchsky tarball in scripts/legacy_adass2026/onesky_v3/; diag_sources.py reads the WCS
 #            with torchsky and torchfits)
 set -uo pipefail
-A=/arc/projects/ots/adass2026
+A=/arc/projects/astroai/torchsky/onesky  # moved from /arc/projects/ots/adass2026 on 28 Nov (migrate_arc_to_astroai.sh)
 OUT=${OUT:?}
 mkdir -p "$OUT"
 exec > >(tee -a "$OUT/gate.log") 2>&1
@@ -54,7 +54,7 @@ if [ ${#SC[@]} -gt 0 ]; then
   $PY -u /scratch/gate/gate.py "${SC[@]}" "${LG[@]}" --out "$OUT/gate.json" | tee "$OUT/gate.md" || rc=7
 fi
 if [ -n "${DIAG:-}" ]; then
-  D=$A/scripts/onesky_v3
+  D=$A/scripts/legacy_adass2026/onesky_v3
   cp "${SCRIPTS}/diag_sources.py" /scratch/gate/ || exit 3
   /scratch/venvS/bin/pip install -q "torch==2.14.0" --index-url https://download.pytorch.org/whl/cpu || exit 4
   /scratch/venvS/bin/pip install -q scikit-build-core nanobind cmake ninja "torchfits>=1.3.3" || exit 4
