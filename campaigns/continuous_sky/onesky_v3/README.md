@@ -33,6 +33,11 @@ Checks made here: the comparator's renderer against a separately written dense s
   loader dropped), with bootstrap intervals and paired differences. Use it, not the protocol's table, to compare library fits with anything.
 - `score_cross.py`: paired scores of held-out exposures from the `xpred` side files (HST has no protocol mask); classes from a reference
   method's own prediction, one noise factor per exposure from blank sky.
+- `gate.py`: the diversity gate. From the two scripts above, each run with an instrument's alone fit as reference, it says per class
+  whether each joint fit is worse, level or better on that instrument, and passes a joint fit when no instrument is worse in the
+  headline. With the runs' `fit.log` it also reports how many patch draws each instrument got in the joint fit relative to its alone fit.
+- `run_gate_job.sh`: the two scorers, the gate and optionally `diag_sources.py` for one round, as a CANFAR CPU job (env: run and
+  prediction folders as `label:path`; see its header). Outputs `gate_jwst`, `gate_hst`, `gate` and `diag_sources` (`.json`, `.md`).
 - Runs: `x_hst_*` (HST alone), `x_joint_*` (both), `x_h2j_*` (HST sky, JWST response fitted), `x_j2h_*` (JWST sky, HST response fitted),
   `lat_*` (latent variants of the JWST fits); `_base` = reference renderer, `_direct` = compact items at exact positions.
 - Comparator on arc: `ssf_v3.py` (22 Nov, 23:30 UTC) bounds the (pixel, component) pairs per piece (`--max-pairs`); `ssf_v2.py` ran out of GPU
@@ -57,3 +62,36 @@ Checks made here: the comparator's renderer against a separately written dense s
   (`--budget-min 1 --no-predict`, `SCORE=0`) logs every visit's offset in about ten minutes. Runs `lmc3_*` (radius 1.5) left 70 of 220
   exposures unplaced and are invalid; `lmc4_*` place all 220.
 - `diagnostics/`: the analysis scripts behind the recorded numbers (see its README).
+
+## Past the 20.48" box: a grid of boxes (21 Dec 2026)
+
+Protocol v1 scores one 20.48" box, about a third of a NIRCam detector, so the response sees little of each detector and a fit of more sky
+cannot be scored. torchsky's `fit_sky` now fits observations cut for several boxes (one sky per box under one response; torchsky PR 12).
+
+- `make_grid_splits.py`: the v1 splits widened to an n x n grid of boxes centred on box 0 (box 0 unchanged, so its pixels and scores stay
+  comparable with every v1 run). Held-out units are the base's (NIRCam dither positions, HST exposures), with every image of them that
+  overlaps a box; cover fractions by the header WCS on 21 x 21 points per box, as v1. Prints and stores, per (filter, box), the training and
+  held-out units that cover it. Only the base's images are considered (SMACS v1 lists every module-B NIRCam image; an HST image that misses
+  box 0 is not in it).
+- `run_library_fit.py --boxes all|ids`: loads every selected box (`load_exposures` once per box), fits them together, predicts each held-out
+  cut from its own box's sky, and merges an exposure's cuts into one protocol file (a pixel takes the box whose square holds its centre).
+  Side files: `xpred/<root>.npz` for box 0 (paired with one-box runs), `xpred/<root>__b<id>.npz` for the others, each holding only the pixels
+  its box owns.
+- `run_job_v5.sh`: `run_job_v4.sh` with the protocol root as a choice (env `PR`), for a grid protocol root.
+- `run_grid_protocol.sh`: a CPU job that writes a grid protocol root (`protocol/v1g<n>`: grid splits, reference mosaics that cover the grid,
+  held-out masks with v1's aligned WCS and noise factors, and the zero method's scores). It writes only that new folder. v1's mosaics are
+  36.5" cut-outs about box 0, so the job makes new ones with `protocol/official_align.py --wcs-from v1/align_SMACS --cutout-arcsec <n x 20.48>`:
+  v1's alignment (no new tweakreg), v1's jwst version when v1's pip freeze names it, and a pixel lattice that contains box 0's, so box 0's
+  reference S/N is drizzled onto the same pixels as v1's. `box0_vs_v1.json` checks that box 0's valid pixels and box ids equal v1's and how
+  far its `snr_ref` moved.
+- First grid root, `protocol/v1g3` (21 Dec, job jccm9npn): 9 boxes, 209 images (dither: 164 training, 45 held-out, of which 30 NIRCam with
+  masks), 58 masks. Box 0's pixels are the same as v1's for all 50 common exposures, but `valid` differs in all 50 and `snr_ref` moves
+  (median per-exposure p99 of |change|/S/N 0.13). Cause: v1's masks (9 Nov) and mosaics were made from `_cal` files downloaded before
+  13 Nov; the files on arc now (and read by the grid and by every torchsky run since) are a full re-download from MAST on 13 Nov
+  (`jwst_cal/fetch_cal.log`), and the earlier files are gone. On three exposures checked: short wave, about 1% of box 0's pixels change
+  validity in both directions (faint pixels, v1 S/N 3 to 5) and `snr_ref` away from the cores moves by 5% (p99 11%); long wave, 0.4%, and
+  the pixels v1 kept and v1g3 drops are brighter (median S/N 36). So v1 and v1g3 scores are not comparable, and v1's sigma (old ERR) was
+  paired with the new data in every run since 13 Nov (the same for every method, so paired differences stand). Noise factors are still
+  v1's. One-box runs are compared with grid runs inside v1g3, e.g. `score_common.py --heldout v1g3/heldout/SMACS --kept <grid run>/xpred
+  --methods onebox=v1/pred/SMACS/<one-box run>/dither grid=v1g3/pred/SMACS/<grid run>/dither --boxes 0` (`--boxes all` scores every box
+  of the grid run and adds a headline per box). Zero method on v1g3: dither 101 [90, 112] over 30 exposures, filter_F200W 67.8.
