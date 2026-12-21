@@ -66,7 +66,7 @@ Checks made here: the comparator's renderer against a separately written dense s
 ## Past the 20.48" box: a grid of boxes (21 Dec 2026)
 
 Protocol v1 scores one 20.48" box, about a third of a NIRCam detector, so the response sees little of each detector and a fit of more sky
-cannot be scored. torchsky's `fit_sky` now fits observations cut for several boxes (one sky per box under one response; PR 11).
+cannot be scored. torchsky's `fit_sky` now fits observations cut for several boxes (one sky per box under one response; torchsky PR 12).
 
 - `make_grid_splits.py`: the v1 splits widened to an n x n grid of boxes centred on box 0 (box 0 unchanged, so its pixels and scores stay
   comparable with every v1 run). Held-out units are the base's (NIRCam dither positions, HST exposures), with every image of them that
@@ -78,5 +78,9 @@ cannot be scored. torchsky's `fit_sky` now fits observations cut for several box
   Side files: `xpred/<root>.npz` for box 0 (paired with one-box runs), `xpred/<root>__b<id>.npz` for the others, each holding only the pixels
   its box owns.
 - `run_job_v5.sh`: `run_job_v4.sh` with the protocol root as a choice (env `PR`), for a grid protocol root.
-- `run_grid_protocol.sh`: a CPU job that writes a grid protocol root (`protocol/v1g<n>`: grid splits, held-out masks with v1's aligned WCS,
-  reference mosaics and noise factors, and the zero method's scores). It writes only that new folder.
+- `run_grid_protocol.sh`: a CPU job that writes a grid protocol root (`protocol/v1g<n>`: grid splits, reference mosaics that cover the grid,
+  held-out masks with v1's aligned WCS and noise factors, and the zero method's scores). It writes only that new folder. v1's mosaics are
+  36.5" cut-outs about box 0, so the job makes new ones with `protocol/official_align.py --wcs-from v1/align_SMACS --cutout-arcsec <n x 20.48>`:
+  v1's alignment (no new tweakreg), v1's jwst version when v1's pip freeze names it, and a pixel lattice that contains box 0's, so box 0's
+  reference S/N is drizzled onto the same pixels as v1's. `box0_vs_v1.json` checks that box 0's valid pixels and box ids equal v1's and how
+  far its `snr_ref` moved.

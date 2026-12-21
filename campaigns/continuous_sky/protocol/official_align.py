@@ -33,6 +33,12 @@ APPROXIMATIONS (stated, not hidden)
       keeps the absolute sky in the i2d).  The reference mosaic is only used for a source S/N, so it must be sky free; the global sky is the
       pipeline's clipped 'mode' of the pixel values and is biased in crowded or diffuse regions (LMC star fields, cluster light in SMACS).
   P6  Pipeline parameters not listed here are the CRDS 'pars-*' reference values of the installed jwst.
+  P8  --cutout-arcsec S widens the cut-out to S" (+ margin) about box 0 (a grid of boxes centred on box 0).  Its pixel count is rounded
+      up to the parity of box 0's own cut-out, so the wider mosaic's pixel lattice contains box 0's lattice and box 0's pixels are drizzled
+      onto the same grid as before.
+  P9  --wcs-from DIR skips tweakreg and puts the aligned WCS saved by an earlier run (DIR/<rootname>.asdf) on every exposure; skymatch,
+      outlier_detection and resample then run as usual.  Mosaics made this way use exactly that run's alignment.  Only NIRCam exposures
+      of a splits file are aligned (records with another 'instrument' are left out and counted).
 """
 import argparse
 import datetime
@@ -53,6 +59,13 @@ PROTO = f"{ARC}/protocol/v1"
 SCALE = {"SW": 0.031, "LW": 0.063}
 CFG = dict(sr1=4.0, asr=6.0, margin=8.0, brightest=500)
 __doc__ = __doc__.format(sr1=CFG["sr1"], asr=CFG["asr"], margin=CFG["margin"], brightest=CFG["brightest"])
+
+
+def cutout_pixels(box_arcsec, size_arcsec, scale):
+    """Pixels per side of a cut-out of size_arcsec (+ margin): rounded up to the parity of box 0's own cut-out (P8)."""
+    n0 = int(math.ceil((box_arcsec + 2 * CFG["margin"]) / scale))
+    n = max(int(math.ceil((size_arcsec + 2 * CFG["margin"]) / scale)), n0)
+    return n + (n - n0) % 2
 
 
 def is_lw(detector):
@@ -158,7 +171,6 @@ def process_unit(job):
         from jwst.outlier_detection import OutlierDetectionStep
         from jwst.resample import ResampleStep
         from stdatamodels.jwst import datamodels
-        import asdf
         import jwst
         res["jwst_version"] = jwst.__version__
         by_root = {r["rootname"]: r for r in recs}
@@ -173,7 +185,9 @@ def process_unit(job):
         # ---- tweakreg
         asn_all = write_asn(os.path.join(work, "asn_all.json"), f"{field}_{unit}", recs)
         mode, lib = "none", None
-        if job["preset"] == "default":
+        if job.get("wcs_from"):
+            mode = "wcs_from"
+        elif job["preset"] == "default":
             lib = TweakRegStep.call(asn_all, **tweak_kwargs("default", 1, False))
             st = lib_status(lib)
             mode = "relative_only_pipeline_defaults" if "COMPLETE" in st else "none"
@@ -215,25 +229,12 @@ def process_unit(job):
         aligned_dir = os.path.join(work, "aligned")
         os.makedirs(aligned_dir, exist_ok=True)
         per_exp = {}
-        with lib:
-            for i, m in enumerate(lib):
-                fn = os.path.basename(m.meta.filename)
-                root = fn.split("_cal")[0].split("_tweakreg")[0]
-                r = by_root[root]
-                ra0, dec0 = orig[root]
-                ra1, dec1 = centre_radec(m.meta.wcs, m.data.shape)
-                dxi = (ra1 - ra0) * math.cos(math.radians(dec0)) * 3600.0
-                deta = (dec1 - dec0) * 3600.0
-                per_exp[root] = dict(group_id=str(m.meta.group_id), filter=r["filter"], detector=r["detector"],
-                                     tweakreg=str(getattr(m.meta.cal_step, "tweakreg", None)),
-                                     ra_header=ra0, dec_header=dec0, ra_aligned=ra1, dec_aligned=dec1,
-                                     d_east_arcsec=dxi, d_north_arcsec=deta, d_arcsec=math.hypot(dxi, deta))
-                asdf.AsdfFile({"wcs": m.meta.wcs, "rootname": root, "group_id": str(m.meta.group_id), "mode": mode,
-                               "tweakreg_status": per_exp[root]["tweakreg"], "jwst_version": jwst.__version__,
-                               "d_east_arcsec": dxi, "d_north_arcsec": deta}).write_to(os.path.join(out, f"{root}.asdf"))
-                if job["stage"] == "all":
-                    m.save(os.path.join(aligned_dir, f"{root}_tweakreg.fits"))
-                lib.shelve(m, i, modify=False)
+        if job.get("wcs_from"):
+            res["wcs_from"] = job["wcs_from"]
+            per_exp = put_saved_wcs(recs, orig, job["wcs_from"], aligned_dir)
+            lib = None
+        else:
+            per_exp = save_aligned(lib, by_root, orig, out, aligned_dir, mode, job["stage"], jwst.__version__)
         res["exposures"] = per_exp
         res["t_wcs_saved_s"] = round(time.time() - t0, 1)
         del lib
@@ -251,7 +252,7 @@ def process_unit(job):
                               key=lambda r: os.path.join(aligned_dir, f'{r["rootname"]}_tweakreg.fits'))
             lw = is_lw(frecs[0]["detector"])
             scale = SCALE["LW" if lw else "SW"]
-            n = int(math.ceil((box["size_arcsec"] + 2 * CFG["margin"]) / scale))
+            n = cutout_pixels(box["size_arcsec"], job.get("cutout_arcsec") or box["size_arcsec"], scale)
             rs = dict(output_shape=[n, n], crpix=[(n - 1) / 2.0, (n - 1) / 2.0], crval=[box["ra"], box["dec"]], rotation=0.0,
                       pixel_scale=scale) if job["grid"] == "cutout" else {}
             lib = SkyMatchStep.call(asn_f, skymethod="global+match", subtract=True, in_memory=False)
@@ -260,7 +261,7 @@ def process_unit(job):
             pth = job["ref_path"](filt)
             i2d.save(pth)
             sh = i2d.data.shape
-            res["mosaics"][filt] = dict(path=pth, shape=list(sh), pixel_scale_arcsec=scale, n_exposures=len(frecs),
+            res["mosaics"][filt] = dict(path=pth, shape=list(sh), pixel_scale_arcsec=scale, n_exposures=len(frecs), cutout_pixels=n,
                                         finite_frac=float(np.isfinite(i2d.data).mean()), seconds=round(time.time() - tf, 1))
             log.info("mosaic %s done %s", filt, res["mosaics"][filt])
             del lib, i2d
@@ -270,6 +271,55 @@ def process_unit(job):
         res["traceback"] = traceback.format_exc()
         log.error("FAILED: %s", res["traceback"])
     return finish(res, out, t0)
+
+
+def save_aligned(lib, by_root, orig, out, aligned_dir, mode, stage, jwst_version):
+    """Writes the aligned WCS of every model of a tweakreg library (<out>/<root>.asdf) and, for stage 'all', the aligned model."""
+    import asdf
+    per_exp = {}
+    with lib:
+        for i, m in enumerate(lib):
+            fn = os.path.basename(m.meta.filename)
+            root = fn.split("_cal")[0].split("_tweakreg")[0]
+            r = by_root[root]
+            ra0, dec0 = orig[root]
+            ra1, dec1 = centre_radec(m.meta.wcs, m.data.shape)
+            dxi = (ra1 - ra0) * math.cos(math.radians(dec0)) * 3600.0
+            deta = (dec1 - dec0) * 3600.0
+            per_exp[root] = dict(group_id=str(m.meta.group_id), filter=r["filter"], detector=r["detector"],
+                                 tweakreg=str(getattr(m.meta.cal_step, "tweakreg", None)),
+                                 ra_header=ra0, dec_header=dec0, ra_aligned=ra1, dec_aligned=dec1,
+                                 d_east_arcsec=dxi, d_north_arcsec=deta, d_arcsec=math.hypot(dxi, deta))
+            asdf.AsdfFile({"wcs": m.meta.wcs, "rootname": root, "group_id": str(m.meta.group_id), "mode": mode,
+                           "tweakreg_status": per_exp[root]["tweakreg"], "jwst_version": jwst_version,
+                           "d_east_arcsec": dxi, "d_north_arcsec": deta}).write_to(os.path.join(out, f"{root}.asdf"))
+            if stage == "all":
+                m.save(os.path.join(aligned_dir, f"{root}_tweakreg.fits"))
+            lib.shelve(m, i, modify=False)
+    return per_exp
+
+
+def put_saved_wcs(recs, orig, wcs_dir, aligned_dir):
+    """--wcs-from: every exposure's _cal with the aligned WCS of an earlier run (<wcs_dir>/<root>.asdf) put in, saved for skymatch."""
+    import asdf
+    from stdatamodels.jwst import datamodels
+    per_exp = {}
+    for r in recs:
+        root = r["rootname"]
+        with asdf.open(os.path.join(wcs_dir, f"{root}.asdf"), lazy_load=False, memmap=False) as af:
+            w, saved_mode, status = af["wcs"], str(af.tree.get("mode")), str(af.tree.get("tweakreg_status"))
+        with datamodels.ImageModel(r["path"]) as m:
+            m.meta.wcs = w
+            m.meta.cal_step.tweakreg = status
+            ra0, dec0 = orig[root]
+            ra1, dec1 = centre_radec(w, m.data.shape)
+            m.save(os.path.join(aligned_dir, f"{root}_tweakreg.fits"))
+        dxi = (ra1 - ra0) * math.cos(math.radians(dec0)) * 3600.0
+        deta = (dec1 - dec0) * 3600.0
+        per_exp[root] = dict(filter=r["filter"], detector=r["detector"], tweakreg=status, saved_mode=saved_mode,
+                             ra_header=ra0, dec_header=dec0, ra_aligned=ra1, dec_aligned=dec1,
+                             d_east_arcsec=dxi, d_north_arcsec=deta, d_arcsec=math.hypot(dxi, deta))
+    return per_exp
 
 
 def finish(res, out, t0):
@@ -352,11 +402,19 @@ def main():
     ap.add_argument("--tag", default="", help="suffix of the output directory name (cross-check runs)")
     ap.add_argument("--xcorr", default=f"{ARC}/p1/register_xcorr_v2_r3/register_xcorr.json")
     ap.add_argument("--max-files", type=int, default=0, help="debug: only the first N exposures of each unit")
+    ap.add_argument("--cutout-arcsec", type=float, default=0.0, help="SMACS: cut-out side about box 0 (P8); default box 0's size")
+    ap.add_argument("--wcs-from", default="", help="directory of an earlier run's <rootname>.asdf: skip tweakreg and use them (P9)")
     a = ap.parse_args()
     os.environ.setdefault("CRDS_SERVER_URL", "https://jwst-crds.stsci.edu")
     os.environ.setdefault("CRDS_PATH", f"{ARC}/crds_cache")
     sp = json.load(open(os.path.join(a.out, f"splits_{a.field}.json")))
-    exps = sp["exposures"]
+    exps = [e for e in sp["exposures"] if e.get("instrument", "NIRCAM") == "NIRCAM"]
+    if len(exps) < len(sp["exposures"]):
+        print(f"{len(sp['exposures']) - len(exps)} non-NIRCam exposures left out", flush=True)
+    if a.wcs_from and a.stage != "all":
+        ap.error("--wcs-from makes mosaics: it needs --stage all")
+    if a.cutout_arcsec and (a.field != "SMACS" or a.grid != "cutout"):
+        ap.error("--cutout-arcsec is for the SMACS cut-out")
     if a.filters:
         keep = set(a.filters.split(","))
         exps = [e for e in exps if e["filter"] in keep]
@@ -374,6 +432,7 @@ def main():
         name.replace("tile", "")
         jobs.append(dict(field=a.field, unit=name, recs=recs, box=box, out=adir if a.field == "SMACS" else os.path.join(adir, name),
                          work=os.path.join(a.work, a.field + (a.tag or ""), name), preset=a.preset, stage=a.stage, grid=a.grid, ref_path=None,
+                         cutout_arcsec=a.cutout_arcsec, wcs_from=a.wcs_from,
                          _ref=(a.out, a.field)))
     for j in jobs:                                           # picklable path builder
         out_root, F = j.pop("_ref")
