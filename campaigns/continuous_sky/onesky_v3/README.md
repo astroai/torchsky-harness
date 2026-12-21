@@ -62,3 +62,19 @@ Checks made here: the comparator's renderer against a separately written dense s
   (`--budget-min 1 --no-predict`, `SCORE=0`) logs every visit's offset in about ten minutes. Runs `lmc3_*` (radius 1.5) left 70 of 220
   exposures unplaced and are invalid; `lmc4_*` place all 220.
 - `diagnostics/`: the analysis scripts behind the recorded numbers (see its README).
+
+## Past the 20.48" box: a grid of boxes (21 Dec 2026)
+
+Protocol v1 scores one 20.48" box, about a third of a NIRCam detector, so the response sees little of each detector and a fit of more sky
+cannot be scored. torchsky's `fit_sky` now fits observations cut for several boxes (one sky per box under one response; PR 11).
+
+- `make_grid_splits.py`: the v1 splits widened to an n x n grid of boxes centred on box 0 (box 0 unchanged, so its pixels and scores stay
+  comparable with every v1 run). Held-out units are the base's (NIRCam dither positions, HST exposures), with every image of them that
+  overlaps a box; cover fractions by the header WCS on 21 x 21 points per box, as v1. Prints and stores, per (filter, box), the training and
+  held-out units that cover it. Only the base's images are considered (SMACS v1 lists every module-B NIRCam image; an HST image that misses
+  box 0 is not in it).
+- `run_library_fit.py --boxes all|ids`: loads every selected box (`load_exposures` once per box), fits them together, predicts each held-out
+  cut from its own box's sky, and merges an exposure's cuts into one protocol file (a pixel takes the box whose square holds its centre).
+  Side files: `xpred/<root>.npz` for box 0 (paired with one-box runs), `xpred/<root>__b<id>.npz` for the others, each holding only the pixels
+  its box owns.
+- `run_job_v5.sh`: `run_job_v4.sh` with the protocol root as a choice (env `PR`), for a grid protocol root.

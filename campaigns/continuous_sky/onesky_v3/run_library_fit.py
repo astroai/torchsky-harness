@@ -23,7 +23,14 @@ The item's total coefficient sum is kept exactly. Shortcuts: the held-out exposu
 weights are the items' coefficient sums (bright items count more); nothing is refitted after compression, so this is a lower bound on what
 a fit made with the bottleneck in place would reach.
 
-Shortcuts, stated: one box (--box-id); a held-out exposure's own terms are fitted by predict_exposure with cross-fitting (each pixel is
+Several boxes (21 Dec 2026): --boxes all (or a comma list of box ids of the splits file, e.g. one written by make_grid_splits.py) fits
+every selected box under one response (torchsky's fit_sky with observations cut per box: one sky per box, one set of terms per exposure).
+Each held-out exposure is predicted cut by cut, each cut from its own box's sky; a detector pixel takes the prediction of the box whose square
+(on that box's tangent plane, header WCS) holds its centre, and the protocol file is the merge over the exposure's cuts. The xpred side file
+of box 0 keeps the name <rootname>.npz (paired with one-box runs); other boxes write <rootname>__b<id>.npz. Side files hold only the pixels
+their box owns, so no pixel is scored twice.
+
+Shortcuts, stated: one box unless --boxes; a held-out exposure's own terms are fitted by predict_exposure with cross-fitting (each pixel is
 predicted by terms fitted on the other half of the 4 x 4 pixel blocks); the kernel widths are read from the band-averaged stamp inside
 0.5 arcsec, without the per-exposure code.
 """
@@ -56,6 +63,7 @@ def main():
     ap.add_argument("--split", default="dither")
     ap.add_argument("--splits", default="", help="splits file (default <protocol-root>/splits_<FIELD>.json)")
     ap.add_argument("--box-id", type=int, default=0)
+    ap.add_argument("--boxes", default="", help="several sky boxes under one response: 'all' or a comma list of box ids ('' = --box-id only)")
     ap.add_argument("--method-name", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--protocol-root", required=True)
@@ -125,11 +133,19 @@ def main():
     log(f"torchsky {torchsky.__version__} torch {torch.__version__} cuda {torch.version.cuda}; private settings changed: {internal}")
 
     sp = json.load(open(a.splits or os.path.join(a.protocol_root, f"splits_{a.field}.json")))
-    box = next(b for b in sp["boxes"] if int(b["id"]) == a.box_id)
+    if a.boxes:
+        want = sorted(int(b["id"]) for b in sp["boxes"]) if a.boxes == "all" else [int(x) for x in a.boxes.split(",") if x.strip()]
+    else:
+        want = [a.box_id]
+    boxes = [next(b for b in sp["boxes"] if int(b["id"]) == k) for k in want]
+    box = boxes[0]
     half = box["size_arcsec"] / 2 + 1.0  # the prototype's data margin
+    if any(b["size_arcsec"] != box["size_arcsec"] for b in boxes):
+        raise SystemExit("--boxes: the boxes must share one size")
     split = sp["splits"][a.split]
     held, train = set(split["heldout"]), set(split["train"])
-    ex = [e for e in sp["exposures"] if e["rootname"] in held | train and str(a.box_id) in {str(k) for k in e.get("boxes", {})}]
+    wanted = {str(k) for k in want}
+    ex = [e for e in sp["exposures"] if e["rootname"] in held | train and wanted & {str(k) for k in e.get("boxes", {})}]
     keep_inst = [s.strip().upper() for s in a.instruments.split(",") if s.strip()]
     if keep_inst:
         ex = [e for e in ex if e.get("instrument", "NIRCAM") in keep_inst]
@@ -158,11 +174,21 @@ def main():
             lam = torch.as_tensor(np.asarray(spec["transmission_wavelength"], np.float64) / 1e4)
             curves[f] = (lam, torch.as_tensor(np.asarray(spec["transmission_throughput"], np.float64)))
         descs.append(instrument_description(key).with_filter_curves(curves))
-    log(f"{a.field} box {box}: {len(ex)} exposure files ({sum(e['rootname'] in train for e in ex)} train, {sum(e['rootname'] in held for e in ex)} "
-        f"held-out), instruments {insts}, filters {sorted({e['filter'] for e in ex})}")
+    log(f"{a.field} box(es) {boxes if len(boxes) > 1 else box}: {len(ex)} exposure files ({sum(e['rootname'] in train for e in ex)} train, "
+        f"{sum(e['rootname'] in held for e in ex)} held-out), instruments {insts}, filters {sorted({e['filter'] for e in ex})}")
 
     t0 = time.perf_counter()
-    obs = load_exposures([e["path"] for e in ex], descs, (box["ra"], box["dec"], half))
+    if len(boxes) == 1:
+        obs = load_exposures([e["path"] for e in ex], descs, (box["ra"], box["dec"], half))
+    else:
+        obs = []
+        for b in boxes:
+            paths = [e["path"] for e in ex if str(b["id"]) in {str(k) for k in e.get("boxes", {})}]
+            got = load_exposures(paths, descs, (b["ra"], b["dec"], half))
+            for o in got:
+                o.header["TSBOXID"] = int(b["id"])
+            obs += got
+            log(f"box {b['id']}: {len(got)} cuts from {len(paths)} files")
     if a.flat_noise:
         flat = []
         for o in obs:
@@ -273,6 +299,27 @@ def main():
     except Exception as err:  # a read-out only: never lose the predictions of a finished fit to it
         log(f"response summary failed: {err!r}")
 
+    multi = len(boxes) > 1
+    box_by_id = {int(b["id"]): b for b in boxes}
+
+    def owned(o):
+        """Pixels of a cut whose centre lies in its own box's square (tangent plane at the box centre, header WCS); all True for one box."""
+        if not multi:
+            return np.ones(tuple(o.image.shape), bool)
+        from torchsky.wcs import WCS
+
+        b = box_by_id[int(o.header["TSBOXID"])]
+        ny, nx = o.image.shape
+        yy, xx = torch.meshgrid(torch.arange(ny, dtype=torch.float64), torch.arange(nx, dtype=torch.float64), indexing="ij")
+        ra, dec = WCS(header=o.header).pixel_to_world(xx.reshape(-1), yy.reshape(-1), origin=0)
+        ra, dec = np.radians(np.asarray(ra, np.float64)), np.radians(np.asarray(dec, np.float64))
+        a0, d0 = np.radians(b["ra"]), np.radians(b["dec"])
+        cosc = np.sin(d0) * np.sin(dec) + np.cos(d0) * np.cos(dec) * np.cos(ra - a0)
+        xi = np.cos(dec) * np.sin(ra - a0) / cosc
+        eta = (np.cos(d0) * np.sin(dec) - np.sin(d0) * np.cos(dec) * np.cos(ra - a0)) / cosc
+        h = np.radians(b["size_arcsec"] / 2 / 3600.0)
+        return ((np.abs(xi) <= h) & (np.abs(eta) <= h)).reshape(ny, nx)
+
     def predict_all(method):
         recs = {}
         xdir = os.path.join(a.out, "xpred" if method == a.method_name else "xpred_" + method)
@@ -280,30 +327,38 @@ def main():
         pdir = os.path.join(a.protocol_root, "pred", a.field, method, a.split)
         os.makedirs(pdir, exist_ok=True)
         t0 = time.perf_counter()
+        merged = {}  # rootname -> [model, model_valid, sigma, meta] over the exposure's cuts (protocol file, NIRCam)
         for o in obs:
             if o.header.get("TSSPLIT") != "held":
                 continue
             p = predict_exposure(fit, o, cross_fit=True)
             m = p.model.detach().float().cpu().numpy()
+            sg = p.sigma.detach().float().cpu().numpy()
+            own = owned(o)
             ny, nx = int(o.header["TSDETNY"]), int(o.header["TSDETNX"])
             y0, x0 = int(round(o.detector_y0_pix)), int(round(o.detector_x0_pix))
-            full = np.full((ny, nx), np.nan, np.float32)
-            sig = np.full((ny, nx), np.nan, np.float32)  # the model's own noise at each pixel: what calibrated intervals are built from
-            val = np.zeros((ny, nx), bool)
-            full[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] = m
-            sig[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] = p.sigma.detach().float().cpu().numpy()
-            val[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] = np.isfinite(m)
+            root = str(o.header["TSROOT"])
+            bid = int(o.header.get("TSBOXID", a.box_id))
+            if root not in merged:
+                merged[root] = [np.full((ny, nx), np.nan, np.float32), np.zeros((ny, nx), bool), np.full((ny, nx), np.nan, np.float32), {}, o]
+            full, val, sig, chi, _ = merged[root]
+            sl = (slice(y0, y0 + m.shape[0]), slice(x0, x0 + m.shape[1]))
+            take = own & np.isfinite(m) & ~val[sl]  # a pixel owned by two boxes (an edge) keeps the first
+            full[sl][take], sig[sl][take], val[sl][take] = m[take], sg[take], True
+            chi[str(bid)] = {k: (float(v) if isinstance(v, (int, float)) else v) for k, v in p.chi2.items() if isinstance(v, (int, float, str))}
+            xname = root if (not multi or bid == 0) else f"{root}__b{bid}"
+            np.savez_compressed(os.path.join(xdir, f"{xname}.npz"), data=o.image.detach().float().cpu().numpy(),
+                                err=o.err.detach().float().cpu().numpy(), valid=o.mask.detach().cpu().numpy().astype(bool) & own, model=m,
+                                sigma=sg, band=str(o.band_name), instrument=str(o.header["TSINST"]),
+                                group=str(o.header.get("TSGROUP", "")), y0=y0, x0=x0, box=bid)
+            log(f"held-out {root} {o.band_name} box {bid}: chi2/N (pipeline error, own mask) {chi[str(bid)].get('chi2')}")
+        for root, (full, val, sig, chi, o) in merged.items():
             meta = {"method": method, "fitted_on_heldout": ["background", "affine", "gain", "kernel_code", "stripes"], "cross_fit": True,
-                    "chi2": {k: (float(v) if isinstance(v, (int, float)) else v) for k, v in p.chi2.items() if isinstance(v, (int, float, str))}}
+                    "chi2": chi[next(iter(chi))] if not multi else {"by_box": chi}}
             if str(o.header["TSINST"]) == "NIRCAM":  # the protocol's exposures; other instruments have no protocol mask and are scored from xpred
-                np.savez_compressed(os.path.join(pdir, f"{o.header['TSROOT']}.npz"), model=full, model_valid=val, sigma=sig, meta=json.dumps(meta))
-            np.savez_compressed(os.path.join(xdir, f"{o.header['TSROOT']}.npz"), data=o.image.detach().float().cpu().numpy(),
-                                err=o.err.detach().float().cpu().numpy(), valid=o.mask.detach().cpu().numpy().astype(bool), model=m,
-                                sigma=p.sigma.detach().float().cpu().numpy(), band=str(o.band_name), instrument=str(o.header["TSINST"]),
-                                group=str(o.header.get("TSGROUP", "")), y0=y0, x0=x0)
-            recs[str(o.header["TSROOT"])] = meta["chi2"] | {"band": o.band_name}
-            log(f"held-out {o.header['TSROOT']} {o.band_name}: chi2/N (pipeline error, own mask) {meta['chi2'].get('chi2')}")
-        log(f"predicted {len(recs)} held-out exposures in {(time.perf_counter() - t0) / 60:.1f} min -> {pdir}")
+                np.savez_compressed(os.path.join(pdir, f"{root}.npz"), model=full, model_valid=val, sigma=sig, meta=json.dumps(meta))
+            recs[root] = meta["chi2"] | {"band": o.band_name}
+        log(f"predicted {len(recs)} held-out exposures ({sum(len(v[3]) for v in merged.values())} cuts) in {(time.perf_counter() - t0) / 60:.1f} min -> {pdir}")
         return recs
 
     recs = {} if a.no_predict else predict_all(a.method_name)
