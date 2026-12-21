@@ -1023,3 +1023,28 @@ Next, in order:
    magnitudes, at 1 thread per fold (about 80 minutes per fold fit, `--folds` and `--checkpoint`).
 5. Real data: carry the dust zero point into track A (5.12, 5.14-5.15), whose anchored arm on SPHEREx alone
    has the same template-colour freedom, once item 1 has a fix that needs no known dust.
+
+### 6.4 Tracks A and B merged into this line (21 Dec 2026)
+
+Lab #13 (track A) and #15 (track B) are merged here, so one branch holds sections 5.9-5.16 and 6.
+- Renderer (`test1_f6/candidate_b_freeform.py`): track A's edge handling (off-grid stencil points dropped,
+  never wrapped; stencils wider than the grid clipped and normalised by the lattice sum; exact edge-atom
+  gradients; atoms crossing the padded grid placed on the finest grid) with the Mac's per-atom stencil
+  square, so an atom's placement no longer depends on which atoms share its radius bucket, and the Mac's
+  `TiledFreeFormFFTF6`. Interior atoms keep the square's own sum as their normaliser, so flux is conserved
+  to rounding (the F6 gates); normalising every atom by the lattice sum instead fails those gates at 4e-8.
+- Tiling with the pyramid: a tile's padded grid is not the full frame's, so an atom near a tile's edge can
+  cross it and be placed on the finest grid there while the full frame keeps it coarse. Against the exact
+  one-level render the tiled and full renders then differ from it by the coarse levels' own accuracy
+  (here up to 1.6e-6 of 1.6 in the coordinate gradients, 3.7e-6 of the scale in the covariance gradients,
+  2.4e-6 of 4.9 in the kernel gradient, the same as before the merge), but no longer by the same amount,
+  so `test_tiled_support.py` now checks both against that exact render and that tiling adds at most 1e-6
+  of the scale. A level rule that does not depend on the grid (wrap on coarse levels wherever the wrapped
+  points stay farther than the compact PSF from the image, drop and go fine only otherwise) would make
+  tiles equal the full frame again; not done.
+- Population fit (`test3_spectra/learned_rest_frame.py`): track A's `tau_max` box with known dust held
+  after every projection, even beyond `tau_max`.
+- Bounded tests after the merge (`test1_f6`, `test2_solver`, `test3_spectra`, `stage_s2_union`, Linux CPU):
+  all pass but `test_stage1_solver.py::test_sip_tangent_wcs_matches_astropy_on_real_smacs_header`, which
+  reads an inventory on seb's Mac (`/Users/...`); three end-to-end runner tests ran out of memory at four
+  workers and pass one at a time.

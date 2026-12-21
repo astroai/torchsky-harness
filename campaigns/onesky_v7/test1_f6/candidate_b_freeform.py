@@ -971,7 +971,11 @@ class TiledFreeFormFFTF6:
     the Gaussian placement stencil and the deconvolved kernel both have finite
     support. Coarse Fourier interpolation has noncompact tails. With the
     pyramid enabled, the selection drops those tails outside the halo and the
-    interpolant can depend weakly on the tile FFT dimensions.
+    interpolant can depend weakly on the tile FFT dimensions; an atom whose
+    stencil crosses a tile's padded grid is also placed on the finest grid in
+    that tile (`FreeFormFFTF6._assign_pyramid_levels`), so a tile and the full
+    frame may place it on different levels. Both match the exact one-level
+    render to the coarse levels' accuracy (`test_tiled_support.py`).
     """
 
     def __init__(
