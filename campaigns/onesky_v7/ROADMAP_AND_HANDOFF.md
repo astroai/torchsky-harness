@@ -408,14 +408,392 @@ v5 (`run_stage_s2_spherex_learned_v5.sh`, scripts `onesky/scripts/v7/s2_learned_
 Gauss-Newton shape iterations, no floor, deblended start; frozen / learned / anchored on the v4 atoms setup.
 Submitted 9 Dec 20:2xZ on seb's "launch v5" (3bc9322e): session b4j9x4xm, torchsky-s2-learned-v5, queued.
 
+### 5.9 v5 on real SMACS (job w72zmn26, 13 Dec 2026): stopped by the support check; ghost sources since v1
+
+b4j9x4xm (9 Dec) vanished from the queue unrun; astroai/base:26.11 was then removed, so v5 was resubmitted on
+astroai/base:latest (digest ec8ff5f29799) on seb's word (12 Dec). It started 14:26Z on an H100 MIG 3g.47gb
+slice and stopped at 14:50Z, rc=1 (torch 2.14.0, torchfits 1.4.0, torchsky 0.6.0, xmatcher 0.7.3). Stage One:
+12 rounds at the 64-birth cap, not converged, 467 atoms, median broadband reduced chi2 381. Then the first
+shape-mode normal equations failed closed: `jw02736001001_02101_00002_nrcb1_cal.fits[0:943,0:1170]: atom 27
+has 7.45e-01 of its render energy outside its support`.
+
+Cause: `FreeFormFFTF6` places atoms on a periodic grid padded by pad_nat native pixels (default 24). The
+scored box plus its 8" margin is wider than one NIRCam detector's cutout, so many atoms lie outside a given
+exposure (other exposures see them). An atom more than about two paddings outside a cutout wrapped back into
+it as a ghost on the opposite side, at full flux (a 60x80 test: an atom 60 px left of the image appears whole
+at x ~ 68). Every renderer call did this: Stage One's fits and births, `normal_eq_torch` and the shape-mode
+builder, in every real run v1-v4. Simulations never showed it because every simulated exposure covers the
+whole field. It is a candidate for part of the real JWST misfit (rchi2 ~350) and Stage One never converging.
+
+Fix (renderer, `test1_f6/candidate_b_freeform.py`): placement points off the padded grid are dropped instead
+of wrapped (`_on_grid`; exact, since a point off the grid is more than pad_nat from the image and the compact
+PSF kernel reaches at most compact_half_nat <= pad_nat, now checked at construction); an atom whose stencil
+straddles the grid edge stays on the finest pyramid level, where that cut is exact (a coarse level's spectral
+embedding rings, 6e-4 of flux); the stencil radius is no longer capped at half the grid (the cap truncated an
+atom larger than the cutout, by 10 % in a test), with a fail-closed bound of 64M stencil points.
+Tests: `test1_f6/test_f6_edges.py` (off-cutout atoms render nothing; edge atoms match a 200-px padding to
+1e-4 of the peak; adjoint and coordinate gradients; padding check) and
+`stage_s2_union/test_shape_mode_normal_eqs.py::test_atoms_outside_the_cutout_get_no_column`, which reproduces
+the v5 error on the old renderer.
+
+v5.1 (`run_stage_s2_spherex_learned_v5_1.sh`, scripts `onesky/scripts/v7/s2_learned_v5_1`): v5's settings on
+the fixed renderer.
+
+### 5.10 v5.1 on real SMACS (job zr7qwza9, 15 Dec 2026): stopped in Stage One; two faults of the 5.9 fix
+
+zr7qwza9 waited about 17 h for a GPU (the account's slices were held by other runs), started 14:31Z on an
+H100 MIG 3g.47gb slice and stopped at 14:39Z, rc=1 (torch 2.14.0, torchfits 1.4.1, torchsky 0.6.0, xmatcher
+0.7.3; 15 broadband training exposures, 3 unseen F200W, 96 SPHEREx training and 24 tune). Stage One, v5.1
+against v5 per round (atoms; births/removals; broadband excess; 2nll):
+
+| round | v5.1 | v5 |
+| --- | --- | --- |
+| 1 | 62; +64/-11; +11250; 2.959e9 | 62; +64/-12; +11250; 3.309e9 |
+| 2 | 124; +64/-14; +1166; 2.489e9 | 123; +68/-19; +3027; 2.075e9 |
+| 3 | 188; +64/-13; +426; 2.518e9 | 180; +71/-27; +1409; 1.581e9 |
+| 4 | 247; +64/-23; +199; 2.516e9 | 235; +83/-50; +1371; 1.560e9 |
+
+Without ghosts the broadband excess falls much faster, but 2nll stalls near 2.5e9. Round 5's slide then
+failed in `_render_exposure`: `placement stencil radius 4660 cells exceeds 64000000 points`, an atom with
+sigma ~300 native pixels on the finest grid (O = 3).
+
+Two faults, both from 5.9:
+1. Wrong slide gradients for every atom across a cutout edge. Z normalises the whole stencil, but the
+   normalisation term of the position and covariance gradients (`transpose_with_coords`) took its moments
+   over the points left on the grid only. Against central differences of `forward`, an edge atom's position
+   gradient was off by up to 12 % and a size gradient changed sign. The slide moves every atom with one step
+   length, so such moves ride along whenever the total 2nll falls; a likely cause of the stall and of the
+   atom that grew to sigma ~300 px.
+2. The fail-closed stencil bound stopped the run on a legitimate (if implausible) input. Since 5.9 a straddling
+   atom stays on the finest grid, where a large atom's square stencil can far exceed the grid.
+
+Fix (`test1_f6/candidate_b_freeform.py`, `_placement`): the gradients' normalisation term adds the moments of
+the dropped points (zero for an atom inside the grid, so those are unchanged to the bit). A stencil wider than
+the grid on an axis is evaluated on that axis's grid cells only, kept to the atom's own 5.2-sigma square, and
+normalised by the Gaussian's sum over the whole lattice in closed form (Poisson summation with harmonics
+|k| <= 2, `_lattice_norm`; it differs from the square's sum by the square's tail, < 1e-6). Its cost is one grid
+of points however large the atom; the 64M-point bound is gone. Tests (`test1_f6/test_f6_edges.py`): position
+and covariance gradients match central differences to 1e-6 (measured ~1e-10) inside, across and larger than
+the grid (6 of the 8 cases fail on the 5.9 renderer, as do both large-atom cases); an atom of sigma 1000 px, centred inside or 500 px
+outside the cutout, renders the analytic Gaussian to 1e-6 of its peak (measured 9e-8); two more edge cases
+against a wide padding.
+
+v5.2 (`run_stage_s2_spherex_learned_v5_2.sh`, scripts `onesky/scripts/v7/s2_learned_v5_2`): v5's settings on
+the corrected renderer. Open: Stage One's slide still has no bound on atom size and one step length for all
+atoms; if v5.2 again grows cutout-sized atoms, a per-atom line search is the next fix, not a size cap.
+
+### 5.11 v5.2 on real SMACS (job j5eecb4c, 15 Dec 2026): Stage One done; stopped by a mis-scaled support check
+
+j5eecb4c was scheduled at once and ran 22:20-22:53Z (same versions as v5.1). Stage One got past v5.1's round 5
+and ran all 12 rounds (about 30 min, 47-281 s per round), every round at the 64-birth cap, not converged:
+
+| round | atoms | births/removals | excess | 2nll |
+| --- | --- | --- | --- | --- |
+| 1-3 | 62 / 124 / 188 | as v5.1 | as v5.1 | as v5.1 |
+| 4 | 247 | +64/-21 | +202 | 2.516e9 |
+| 5 | 304 | +67/-40 | +128 | 2.443e9 |
+| 6 | 356 | +71/-49 | +179 | 2.069e9 |
+| 7 | 414 | +74/-45 | +515 | 1.917e9 |
+| 8 | 454 | +70/-65 | +55 | 1.842e9 |
+| 9 | 496 | +66/-88 | +574 | 1.722e9 |
+| 10 | 542 | +69/-82 | +701 | 1.645e9 |
+| 11 | 598 | +76/-42 | +8690 | 1.641e9 |
+| 12 | 653 | +69/-28 | +95 | 1.633e9 |
+
+Median broadband reduced chi2 after Stage One 337.5 (v5, with ghosts: 380.9 with 467 atoms and 2nll 1.30e9 at
+round 12). Then the first training shape-mode normal equations failed closed on the same F090W exposure as v5:
+`atom 256 has 5.20e-02 of its render energy outside its support`.
+
+Cause: the check divides the energy left on the cutout outside an atom's support box by the atom's own energy
+on the cutout. An atom just outside the cutout, in the renderer's padding (and not off the grid), keeps only
+round-off tails on it, and the support box clipped to the cutout may be empty, so that ratio of two round-off
+numbers can be anything: up to ~5 in a 48x48 test for atoms 10-22 px outside, rendered on the finest or a
+coarse level. Fix (`stage_s2_union/shape_mode_normal_eqs.py`): the scale is the larger of that energy and
+the atom's energy rendered at the cutout centre (`_centred_energy`, one more render per atom and exposure;
+a centred Gaussian keeps the most energy of any position). The same atoms then leak < 5e-15, and atoms of
+sigma 8-300 px anywhere from inside to 400 px outside leak 0 (their boxes cover the cutout). Test:
+`test_shape_mode_normal_eqs.py::test_atoms_just_outside_the_cutout_pass_the_support_check` (fails on the old
+check with the v5.2 error).
+
+v5.3 (`run_stage_s2_spherex_learned_v5_3.sh`, scripts `onesky/scripts/v7/s2_learned_v5_3`): v5's settings.
+The shape-mode builder renders each atom 14 times per broadband exposure (653 atoms x 18 exposures), so the
+normal equations may take an hour or more before the spectral fits start.
+
+### 5.12 Change of course (16 Dec 2026): two separate tracks
+
+seb, after v5.2: stop the joint JWST + SPHEREx shape-mode line (v5.3 not launched) and split the question:
+A, learned against frozen spectra on SPHEREx alone; B, separately, JWST + HST + the other imaging. Reason: since
+v3 the JWST scene model misses its pixels at reduced chi2 ~340, so every joint run tested the image model
+before it could test the spectra, and v5-v5.2 each stopped on a new image-model fault.
+
+Track A (`run_stage_s2_spherex_learned.py --fit-data spherex`, launcher `run_stage_s2_spherex_only_a1.sh`):
+JWST Stage One fixes the atoms (positions and shapes, as v5.2); every arm trains on the SPHEREx training
+exposures alone; every JWST exposure, training filters included, is held out. Scoreboard per arm (`scoreboard`
+in the JSON, `[scoreboard]` lines in the log): held-out SPHEREx pixel chi2 against its constant-background null,
+held-out ln(model / free flux) median and NMAD per JWST filter, spec-z (galaxies and cluster; the anchored arm
+cross-fitted). `--stage1-cache` saves Stage One (atoms, every broadband exposure's sky shift, its summary and the
+arguments it depends on) and reloads it, failing closed on other arguments or exposures, so a rerun after a
+later failure skips the 30 min of Stage One. `test_spherex_learned_runner.py` now runs the runner's whole
+`main()` on synthetic inputs (loaders and Stage One stubbed) in both modes with all three arms and the cache;
+it found one crash before any GPU run (a float count in the scoreboard format).
+
+Expect SPHEREx alone to be degenerate for close atoms (653 atoms over ~60 SPHEREx pixels of the fitted area):
+their split comes from the spectral model and the deblended start, the same for every arm.
+
+Track B (JWST + HST + other imaging) is separate; `data/smacs0723/union/hst` on arc was empty on 15 Dec.
+
+### 5.14 Track A: A1 on real SMACS (job nsam2ora, 16 Dec 2026) and run A2
+
+(5.13 is track B's.) A1 ran end to end (00:33-01:17 UTC, rc 0). Stage One: 12 rounds at the 64-birth cap, not
+converged, 616 atoms, median broadband reduced chi2 338.2 (v5.2: 653 and 337.5; Stage One on the GPU is not
+bit-reproducible: rounds agree at first and drift, track B's B1 got 607), cached in
+`onesky/v7/stage_s2_spherex_only_a1/stage1.npz`. SPHEREx alone, 96 training and 24 held-out exposures:
+
+| arm | held-out SPHEREx chi2 (null 9.39) | train | galaxies n / bias / NMAD / outl. | cluster |
+|---|---|---|---|---|
+| frozen | 2.68 | 1.19 | 37 / +0.242 / 0.522 / 0.76 | 19 / +0.311 / 0.685 / 0.68 |
+| learned | 4.21 | 0.71 | 37 / +0.201 / 0.636 / 0.78 | 19 / +0.245 / 0.532 / 0.74 |
+| learned_anchored | 4.19 | 0.76 | 37 / +0.177 / 0.459 / 0.68 | 19 / +0.389 / 0.772 / 0.68 |
+
+JWST predicted from the SPHEREx fits (median ln(model / free), F090W-F1000W): frozen +0.25 to +1.44 (NMAD ~2),
+learned -1.7 to -5.3 (NMAD ~5). Learned spectra overfit (train better, held-out worse) and no arm gets
+redshifts. The test was ill-posed: the 96 exposures give 2010 whitened rows (~21 per exposure: the box is ~5 x 5
+SPHEREx pixels) for 616 atoms with a redshift, extinction and four template weights each. 19 of the 43 spec-z
+atoms got zero SPHEREx flux, so their redshifts were noise and dominated the outlier fractions; among the
+brighter matched atoms frozen got 3 cluster members (0.335, 0.39, 0.226) and the star right and missed four.
+Lesson: count whitened rows against per-source unknowns before any launch.
+
+Run A2 (`run_stage_s2_spherex_sources.py`, launcher `run_stage_s2_spherex_sources_a2.sh`, module
+`spherex_sources.py`) keeps A1's Stage One (reads its cache; fails closed without it) and changes three things:
+
+- sources: only atoms SPHEREx measures. Their SPHEREx fluxes are predicted from their JWST free fluxes
+  (all JWST filters merged per filter, interpolated linearly in ln(lambda) at each atom's LVF wavelength, flat
+  beyond F090W / F1000W); greedy forward selection in decreasing isolated S/N keeps an atom when every kept
+  atom has predicted S/N >= 5 over the training exposures with all kept neighbours free (a blend SPHEREx
+  cannot split keeps its brighter atom). The selection reads the noise model and JWST, never SPHEREx pixels.
+  Every other atom's light is one faint-light image per SPHEREx exposure (their predicted fluxes as relative
+  weights) with a free amplitude, profiled exactly with the background (`reduce_to_atoms`); in JWST, which
+  resolves them, they keep their own free fluxes.
+- data: every SPHEREx exposure in the splits (416 train, 139 tune; A1 used 96 and 24).
+- redshifts: each kept atom's likelihood over the z grid with its (tau, w) profiled and the neighbours held
+  (`learned_rest_frame.redshift_profiles`); the scoreboard adds the share of spec-z inside the 68% and 95%
+  intervals and the median interval half-width (`specz_xmatch.redshift_interval_scores`). The intervals are
+  conditional on the neighbours, so blends get intervals too narrow; the coverage shows by how much.
+
+Held-out SPHEREx pixel chi2 now comes from the normal equations (`spherex_sources.pixel_chi2`; exact for a single
+exposure: chi2_free + |L f - y|^2 over the unmasked pixels, `ExposureNormalEq.n_pix`), its null is background +
+faint light. `test_spherex_sources.py` checks the profiling against brute-force least squares, the interpolation,
+the selection on a blend, the profiles on a synthetic scene, and the runner's whole `main()`.
+
+### 5.15 Track A: A2 on real SMACS (job fgjav1qh, 16 Dec 2026) and run A2b
+
+A2 ran end to end (03:32-03:51 UTC, rc 0): 359 SPHEREx training and 120 held-out exposures (the loader kept
+these of 416 / 139); 43 atoms with isolated predicted S/N >= 5, 14 kept (S/N 5.1 to 130, median 15.6); 5025
+whitened rows for 84 unknowns; 8 of the 14 have a spec-z (5 cluster members, stars, no field galaxy).
+
+| arm | held-out SPHEREx chi2/px (null 4.23) | train (null 5.42) | cluster n=5 bias / NMAD / outl. | JWST F150W / F200W ln(model/free) |
+|---|---|---|---|---|
+| frozen | 7.11 | 6.79 | +0.933 / 0.681 / 0.80 | -4.24 / -1.23 |
+| learned | 2.15 | 2.11 | +0.916 / 0.060 / 0.80 | ~0 (NMAD 0.54 / 0.61) |
+| learned_anchored | 2.24 | 2.34 | +0.009 / 0.051 / 0.40 | |
+
+Learned beats frozen on the median held-out exposure and on unseen JWST, and the cross-fitted anchors fix the
+cluster bias (3 of 5 members within 0.05). Not yet trustworthy, for four reasons found on the saved outputs:
+
+- one corrupt training exposure, `level2_2026W07_2A_0498_1D6` (D6, 4.99 um, metadata flags clean), has
+  free-flux reduced chi2 184,011 with 7 dof (every kept atom free in it; the next worst exposure 65.8, the
+  99th percentile 28.5, the median 1.91). It held 98.6 % of the training null chi2, so every arm drove its
+  5 um flux up and over-predicted the held-out D6 4.9-5.0 um exposures by 50-4700x per pixel (six of them
+  carry ~90 % of learned's held-out chi2 total). Summed held-out chi2 was worse than the null for every arm
+  (frozen 9.5e4, learned 7.3e4, null 2.0e4) although the medians were better.
+- attenuation tau was bounded below only; the polish took it to 3-16, as a spare spectral-shape mode, while
+  the redshift profiles search tau <= 1.2: 9 of 14 frozen redshifts fell outside their own 95 % interval.
+- intervals were too narrow (median sigma ~0.01, coverage 0.2-0.4): pixel noise alone, with the free fit at
+  reduced chi2 1.9 in the median exposure (sky variance only, no source photon noise).
+- stars: anchors are all z = 0.39 cluster members, so the anchored arm drags stars (atoms 2 and 86) to z ~0.40;
+  two kept atoms (225, 580) were fitted at zero flux. Stars need their own class for a full-sky product.
+
+Run A2b (`run_stage_s2_spherex_sources_a2b.sh`; same Stage One cache, sources and splits) adds three options to
+the A2 runner, all off by default so A2 reproduces:
+
+- `--exposure-weights moderated`: each SPHEREx exposure's variances are scaled by its free-flux reduced chi2,
+  shrunk to the population by empirical Bayes (`spherex_sources.moderated_variance_scales`, Smyth 2004:
+  scaled-inverse-chi2 prior fitted by moments of log s2; posterior (d0 s0^2 + chi2_e) / (d0 + dof_e), floored at
+  1). The corrupt exposure gets ~1e5 and leaves the fit, without a threshold; the rest move towards s0^2 ~2,
+  which also tempers the redshift intervals. Held-out exposures take the training prior. The free-flux fit is
+  model-independent, so every arm sees the same weights. `WhitenedSystem.from_normal_eqs(var_scale=...)`.
+- `--bound-tau`: `PopulationFitConfig.tau_max = max(tau_grid)` (1.2) in the polish.
+- `--profile-dz 0.002`: profiles on a 10x finer z grid, each atom's fitted tau a candidate
+  (`redshift_profiles(include_fit_tau=True)`), so the fitted redshift lies inside its interval.
+
+The scoreboard adds the summed held-out chi2 change against the null, each exposure divided by its scale
+(negative: the fit explains light the null leaves), and the number of kept atoms fitted at zero flux.
+`test_spherex_sources.py` checks that the moderated scales recover a simulated prior and put a corrupt
+exposure out, the explicit scales against the group discrepancy path, and the runner end to end with a
+3,000-sigma hot pixel in one training exposure (its scale > 100x every other; tau <= 1.2; every fitted
+redshift inside its interval).
+
+A2b ran end to end (job sg2k5c0g, 07:12-07:29 UTC, rc 0). The moderated prior came out d0 3.32, s0^2 1.82
+(train scales: median 1.87, 95th percentile 7.8; the corrupt exposure 1.25e5, the next 43; held-out at most
+21). With that one exposure out, learned and frozen tie:
+
+| arm | held-out SPHEREx chi2/px (null 4.23) | summed weighted dchi2 vs null (2600 px) | train chi2 (weighted) | JWST F150W / F444W / F1000W ln(model/free) | cluster n=5 bias / NMAD / outl. |
+|---|---|---|---|---|---|
+| frozen | 1.79 | -5559 | 6640 | +0.16 / -0.38 / -0.12 | -0.249 / 0.091 / 0.60 |
+| learned | 1.78 | -5556 | 6235 | +0.14 / -0.63 / -1.35 | -0.248 / 0.062 / 0.60 |
+| learned_anchored | 1.84 | -5551 | 6205 | +0.12 / -0.07 / -0.49 | +0.018 / 0.258 / 0.60 |
+
+A2's learned lead (held-out and JWST) was the corrupt exposure. Every arm fits held-out SPHEREx at about the
+free-flux floor (median chi2/px 1.8 against free-fit scales ~1.87), so held-out pixels of 14 sources cannot
+separate the spectral models; learned spectra fit training better (6235 vs 6640) and gain nothing held out.
+Redshifts fail in every arm, hand templates included: frozen and learned put cluster members 3, 6 and 169
+(z_spec 0.390, 0.387, 0.377) at z = -0.05 to 0.045 and 48 at 0.52, with 95 % intervals ~0.02 wide that
+exclude 0.39 (coverage 0 at 68 %); tau sits at its 1.2 bound for many atoms; the star 103 has a flat profile.
+Three kept atoms (225, 444, 580) were fitted at zero flux. The SMACS box is too small to answer the question:
+the test needs many spec-z galaxies over a range of redshifts (the coming full-sky zensus release).
+
+Run A2c (`run_stage_s2_spherex_sources_a2c.sh`, awaits seb's typed go): A2b plus `--diag`
+(`spherex_diag.source_diagnostics`): per kept source its SPHEREx free-flux spectrum (every kept atom free in
+each exposure, binned in ln lambda with weights 1 / (sigma^2 s_e)) against JWST's interpolated prediction, the
+fit and the best fit at its spec-z (`learned_rest_frame.conditional_atom_fit`, factored out of
+`redshift_profiles`), the chi2 between those two fits, and its JWST free fluxes; plots per arm. It separates
+data faults (SPHEREx far from JWST: blending at 6", calibration, wavelength maps) from model faults
+(agreement, but a large chi2 for the wrong z) from weak signal (small chi2). Profiles now start at the polish's
+lower z bound (-0.05).
+
+A2c ran (job hfanggji, 16:31-16:53 UTC, rc 0; scores as A2b). Per source, SPHEREx free-flux spectrum against
+JWST's interpolated prediction (ratio, chi2 per bin) and the chi2 of the best fit at the spec-z over the fit:
+
+| atom | z_spec | SPHEREx / JWST | measured S/N | frozen z_hat, dchi2(z_spec) | learned | reading |
+|---|---|---|---|---|---|---|
+| 48 | 0.391 | 0.96 (chi2/bin 1.9) | 22.9 | 0.519, +87 | 0.523, +271 | clean; templates narrower than its SED (blue end and 2.8-3.5 um) |
+| 3 | 0.390 | 1.62, much bluer below 1.5 um | 7.0 | 0.044, +36 | 0.045, +70 | a neighbour's light in the 6" pixels |
+| 6 | 0.387 | 0.09 | 0.5 | -0.023, +16 | -0.015, +25 | not detected (predicted S/N 11) |
+| 169 | 0.377 | 0.04, sigma 4-12 per bin | 0.15 | -0.050, +30 | -0.017, +43 | not detected (predicted 7.3): the faint-light fit takes it |
+| 163 | 0.384 | 1.06 | 8.8 | 0.241, +4.6 | 0.226, +22 | clean, weak; anchored gets 0.389 |
+| 2 (star) | 0 | 0.69, chi2/bin 16.6 | 36 | 0.091, +70 | 0.113, +338 | dips like H2O bands SPHEREx resolves; no stellar templates |
+
+Four of the six kept atoms without spec-z (121, 225, 444, 580; 193 too) were kept on one spurious JWST band
+(F090W, F150W or F200W with a large error); SPHEREx sees nothing there. 171 gets 1.8x its JWST flux. So the
+SMACS redshift failures are mostly the data: a selection that credits atoms with S/N the fit cannot give
+them, JWST single-band artefacts, and blending at 6". The spectral model is at fault for the one clean bright
+galaxy.
+
+Run A2d (`run_stage_s2_spherex_sources_a2d.sh`, awaits seb's typed go) adds to A2c:
+
+- `--selection a2d`: `select_measurable(faint=True)` profiles the faint-light image (every atom not kept,
+  predicted fluxes, one free amplitude per exposure) in each atom's predicted S/N, exactly as
+  `reduce_to_atoms` does for the fit; then SPHEREx must detect each kept atom: matched-filter S/N
+  (`measured_snr`: the predicted spectrum as the filter, free fluxes and marginal sigma from the fit's own
+  equations, exposure scales) >= 5 on the training exposures. Atoms that fail join the faint light and the
+  selection reruns until it settles. This selection reads the training SPHEREx pixels (both arms see it; the
+  held-out exposures stay out).
+- `--geometry-check` (`spherex_geometry.geometry_check`): per SPHEREx exposure (train and held out),
+  Gauss-Newton on a global shift and a PSF broadening of the whole scene (kept atoms' amplitudes, the faint
+  light and the background free at each step; broadening rendered and kept >= 0, a last linear correction
+  may go negative), with covariance (times the exposure scale) and the chi2 gained over the free fit;
+  `[geometry]` lines give the variance-weighted mean shift and broadening overall and per detector, the chi2
+  of the shifts about zero and about the mean, and the chi2 gained against 3 per exposure. On synthetic
+  exposures it recovers a 0.3 / -0.2 pixel shift to ~0.02 px and a broadening of 0.11 px^2, and finds
+  nothing where there is nothing.
+
+A2d ran (job ct8eye3g, 18:53-19:18 UTC, rc 0; a duplicate submission, o3mmi6ct, was deleted ~7 minutes in,
+before writing outputs; session.log holds its early lines). The selection settled in five passes on 11 atoms
+SPHEREx detects (measured S/N 8-87; 14 excluded, among them member 169 and the single-band artefacts):
+
+| arm | held-out SPHEREx chi2/px (null 5.69) | cluster z (n=4): bias, NMAD, outliers | JWST F090W/F150W/F200W ln(model/free) |
+|---|---|---|---|
+| frozen | 1.64 | -0.125, 0.024, 1 | +0.30 / +0.47 / +0.44 |
+| learned | 1.68 | -0.149, 0.040, 3 | +0.35 / +0.49 / +0.47 |
+| learned, anchored | 1.68 | +0.003, 0.197, 2 | +0.35 / +0.55 / +0.45 |
+
+Summed held-out chi2 change against the null is -11,620 in every arm; no interval holds any spec-z. Light
+assignment flipped: with the neighbours of 3 and 6 in the faint light (one amplitude per exposure), SPHEREx
+gives 3 4.9x and 6 2.6x their JWST flux (A2c: 1.6x and 0.09x), 86/317/5 1.5-1.75x, the bright star 240 8.1x
+(its JWST flux is likely saturated): in 6" pixels a blended atom's flux follows which neighbours are free,
+which is also why every arm over-predicts JWST at 0.9-2 um. The anchored arm fits clean member 48 at 0.390
+(z_spec 0.391; frozen 0.640, learned 0.648) and 163 at 0.396 (0.384), but its anchors are the other members
+at the same redshift, so this is not yet evidence for learned shapes.
+
+Geometry, per detector (variance-weighted means over 475 exposures, detector frame; WITHDRAWN 17 Dec, see
+the correction below: both headline numbers are weight artefacts): D1 shift (+0.81,
++1.23)" +- 0.06; D6 PSF broader than the model by +14.6 +- 0.4 arcsec^2 per axis (D1-D5 within ~0.5,
+D4/D5 slightly negative); per-exposure shifts scatter far beyond their errors everywhere (median |shift|
+1.4"; chi2 12,544 on 950 dof), partly the blending above; freeing shift and broadening gains chi2 2,047
+against 1,425 expected, a small part of the training excess.
+
+Conclusion: the 32" SMACS box (11 measurable sources in ~25 SPHEREx pixels, four spec-z at one redshift)
+cannot separate learned from frozen spectra. Scouting job 1 (`run_track_a_scout1.sh`, CPU): `zensus_field_counts.py`
+counts the zensus spec-z (release 20261019, which seb chose on 16 Dec over 20261129; `wspec >= 0.9` good) around SMACS, the SPHEREx deep fields (NEP, SEP), the Euclid
+deep fields, COSMOS and XMM-LSS, by class and redshift, with the SPHEREx L2 images at each centre (IRSA
+TAP metadata); `spherex_psf_audit.py` reports the PSF the loader takes for every SMACS SPHEREx exposure
+(QR2 cube, QR3 table or the 6.2" Gaussian fallback; size per detector and L2 version), to see whether the D6
+mismatch is ours. Next model changes, for any field: per-detector PSF and offset, and every neighbour
+marginalised with a Gaussian prior on its flux from the reference photometry (replacing the hard
+kept / faint-light split), with predictions interpolated over the filters that cover each atom only.
+
+Correction (17 Dec): the A2d geometry numbers were inverse-variance means that two D6 exposures carried
+(2025W28_2A_0107_2D6, eps +1.53 +- 0.021 px^2, and 2026W29_2A_0415_1D6, +0.12 +- 0.018: 55 % of the D6
+weight). Their quoted errors are far too small for ~20-pixel fits gaining dchi2 4-6. Robust per-detector
+medians: every shift within 0.4" (D1 +0.22 / +0.24 +- 0.2", D3 +0.41 +- 0.08 / +0.17"; MAD scatter
+0.6-2.2"), D6 broadening -1.5 arcsec^2 (v20-v25 PSFs) and -0.25 +- 1.4 (v27). So SPHEREx positions and PSFs
+agree with the JWST scene; no per-detector PSF or offset is needed. `summarise_geometry` now reports
+medians with MAD errors and DerSimonian-Laird random-effects means, and the `[geometry]` lines print those.
+
+Scouting job 1 (ghcox7mw, 17 Dec 07:24-07:37 UTC, rc 0; out `onesky/v7/track_a_scout1`). Good galaxy spec-z
+(`wspec >= 0.9`, `prob_str < 0.5`) within 1 deg, and SPHEREx L2 images covering each centre:
+
+| field | galaxies, r < 1 deg | SPHEREx L2 images | notes |
+|---|---|---|---|
+| NEP deep | 12,905 (90,745 within 5 deg) | 32,236 | DESI DR1 10,351, HETDEX 1,040, MMT NEP; z 5-95 % 0.09-1.55, median 0.69 |
+| Euclid EDF-North | 12,861 | 32,161 | the same patch as NEP |
+| SEP deep | 577 | 7,528 | mostly z ~ 0 |
+| COSMOS | 89,203 | 287 | |
+| XMM-LSS | 47,935 | 377 | |
+| Euclid EDF-Fornax | 29,241 | 334 | |
+| Euclid EDF-South | 221 | 426 | |
+| SMACS 0723 | 365 | 608 | |
+
+PSF audit: the QR3 v27 ePSF tables are broader than the QR2 v20-v25 cubes in every detector (second moment
+per axis D6 18.7 vs ~12.6 arcsec^2, D1 13.9 vs ~9.8), but the fitted broadening is not positive for either
+format (medians -1.5 and -0.25 arcsec^2), so the version mix explains nothing.
+
+Next field: NEP deep (= EDF-North), with ~50x the SMACS SPHEREx depth and ~13,000 spec-z over z 0.1-1.5,
+held out by cross-fitting. It needs SPHEREx cutouts fetched from IRSA to CANFAR and a reference catalogue
+for positions and flux priors in place of the JWST Stage One (candidates: Euclid Q1 EDF-N with unWISE, or
+Legacy Surveys DR10 with unWISE), so a catalogue-seeded scene.
+
+Neighbour priors (code, commit 9feda78e; no launcher yet): `--neighbours prior` replaces the kept /
+faint-light split. Each atom not kept is marginalised exactly with a Gaussian prior on its SPHEREx flux,
+interpolated over only the filters that see it, with an interpolation-error fraction delta fitted by
+leave-one-filter-out cross-validation (Student-t, nu = 4); atoms no filter sees are profiled out
+(`reduce_with_priors`). The greedy selection uses the same marginal.
+
+Scouting job 2 (`run_track_a_scout2.sh`, CPU, awaits seb's typed go). seb (17 Dec): whole frames, not
+cutouts ("2TB is nothing"); the reference catalogues are on `/arc/projects/hats` (~37 HATS catalogues:
+Gaia, Legacy Surveys, Euclid, UNIONS, CatWISE, PS1, HSC, 2MASS, AllWISE ...; no SPHEREx). IRSA metadata
+(17 Dec, from seb's Mac): a whole Level-2 frame is ~66 MB (66,087,360 bytes); 32,236 files hold the NEP
+centre (DR1 deep 20,854, QR3 deep 10,647, DR1 439, QR3 296), 2.13 TB; the whole archive to 30 Nov 2026 is
+1.78 M files, ~117 TB (DR1 62 + 15 deep, QR3 32 + 8 deep; the releases cover separate dates), growing
+~6 TB a month. `spherex.obscore`'s `access_url` is a datalink document and `access_estsize` is empty, so the
+file URLs and sizes come from `spherex.artifact` x `spherex.plane`; IRSA also serves the files from the
+public S3 bucket `nasa-irsa-spherex` (us-east-1, same key below `/ibe/data/spherex/`). The job first lists
+the HATS catalogues on arc with their columns and rows near NEP (`reference_catalog_inventory.py`), then
+(`spherex_field_inventory.py --full`) checks two whole frames with the track A loader and fetches every
+distinct NEP exposure to `data/nep/spherex_l2` from S3 (IBE as fallback): a subset of 600 spread over
+detectors and time first, then the rest round-robin, refused above 2.5 TB, resumable, with a manifest.
+The fit itself will need windows of whole frames with the PSF zone of each window (the loader now takes
+the zone at the cutout centre), and a scene seeded from the HATS catalogues (Gaia stars for per-frame
+calibration; galaxies with positions, shapes and flux priors).
+
 ## 6. Identifiability, coverage and the anchored redshift bias (20 Dec 2026)
 
 Base: lab PR #17's branch (`onesky` plus the 16 Dec torchsky sync). The Dec 13-15 working-tree files from the
 Mac checkout (`psf_handoff_20261214/`, `TORCHSKY_MERGE_ROADMAP.md`, `test2_solver/{torchsky_bridge,fit_response,
-fit_geometry}.py` and tests, `TiledFreeFormFFTF6`) are committed unchanged first. The v5 SMACS job (b4j9x4xm,
-section 5.8) could not be harvested from the cloud session (no CANFAR access): its results are still to read
-from `/arc/projects/astroai/torchsky/onesky/v7/`. Everything below is CPU simulation (pixi `test` env, torch
-2.14.1, Linux, 4 cores).
+fit_geometry}.py` and tests, `TiledFreeFormFFTF6`) are committed unchanged first. The real-SMACS line after
+v4 is sections 5.9-5.15 (v5 resubmitted as w72zmn26, then v5.1, v5.2 and the split into tracks A and B);
+this section ran in parallel without CANFAR access. Everything below is CPU simulation (pixi `test` env,
+torch 2.14.1, Linux, 4 cores), on the joint simulated SMACS-like system of section 5.8.
 
 ### 6.1 The two-camera null table (`CROSS_INSTRUMENT_OPERATOR.md` section 5)
 
@@ -555,4 +933,5 @@ Next, in order:
    start loses the optimum, so warm-started refits would score the templates more fairly.
 4. Seeds. Everything in 6.3 is seed 0; repeat the base and the winner on two more seeds before quoting
    magnitudes, at 1 thread per fold (about 80 minutes per fold fit, `--folds` and `--checkpoint`).
-5. Real SMACS: harvest v5 (section 5.8) on CANFAR, then rerun with the dust zero point fixed.
+5. Real data: carry the dust zero point into track A (5.12, 5.14-5.15), whose anchored arm on SPHEREx alone
+   has the same template-colour freedom, once item 1 has a fix that needs no known dust.

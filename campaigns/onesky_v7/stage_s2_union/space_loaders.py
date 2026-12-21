@@ -720,8 +720,14 @@ def load_spherex_exposure(
     unit_key: str = "",
     model_err_frac: float = 0.015,
     store_dtype: str = "float64",
+    window: tuple[int, int, int, int] | None = None,
 ) -> SpherexExposureBundle:
-    """Load one SPHEREx Level-2 LVF cutout with bundled ePSF and per-pixel `WCS-WAVE` maps."""
+    """Load one SPHEREx Level-2 LVF cutout with bundled ePSF and per-pixel `WCS-WAVE` maps.
+
+    `window = (x0, y0, nx, ny)` (0-based origin, size in pixels) loads that window of the file as if it
+    were an IRSA cutout of the same pixels: the sky statistics are the window's, the celestial and
+    wavelength WCS map window pixel (i, j) to file pixel (i + x0, j + y0), and the ePSF zone is the one
+    nearest the window centre on the detector. A window must lie inside the file."""
     import torchfits
 
     h1 = read_header_upper(path, 1)
@@ -733,6 +739,26 @@ def load_spherex_exposure(
     flg = np.asarray(torchfits.read_tensor(path, 2), dtype=np.int64)
     var = np.asarray(torchfits.read_tensor(path, 3), dtype=np.float64)
     zodi = np.asarray(torchfits.read_tensor(path, 4), dtype=np.float64)
+    x0 = y0 = 0
+    h1_psf = h1
+    if window is not None:
+        x0, y0, nx, ny = (int(v) for v in window)
+        Hf, Wf = img.shape
+        if not (
+            0 <= x0
+            and 0 <= y0
+            and nx > 0
+            and ny > 0
+            and x0 + nx <= Wf
+            and y0 + ny <= Hf
+        ):
+            raise ValueError(f"window {window} outside the {Wf}x{Hf} image of {path}")
+        sl = (slice(y0, y0 + ny), slice(x0, x0 + nx))
+        img, flg, var, zodi = img[sl], flg[sl], var[sl], zodi[sl]
+        # detector coordinates of the window centre for the ePSF zone: shift the alternate WCS 'A'
+        h1_psf = dict(h1)
+        h1_psf["CRPIX1A"] = float(h1.get("CRPIX1A", 0.0)) - x0
+        h1_psf["CRPIX2A"] = float(h1.get("CRPIX2A", 0.0)) - y0
 
     y = (img - np.where(np.isfinite(zodi), zodi, 0.0)) if subtract_zodi else img
     # Mask ONLY fatal bits — explicitly preserve MP_SOURCE (bit 21)!
@@ -762,8 +788,15 @@ def load_spherex_exposure(
         )
 
     H, W = y.shape
-    wcs = TorchskyTangentWCS(h1, ra0_deg=ra0_deg, dec0_deg=dec0_deg, shape_hw=(H, W))
-    basis, psf_fmt = _load_spherex_bundled_psf(path, h1, H, W)
+    wcs = TorchskyTangentWCS(
+        h1,
+        ra0_deg=ra0_deg,
+        dec0_deg=dec0_deg,
+        shape_hw=(H, W),
+        x_offset=float(x0),
+        y_offset=float(y0),
+    )
+    basis, psf_fmt = _load_spherex_bundled_psf(path, h1_psf, H, W)
 
     # Evaluate exact per-pixel (lam_um, bw_um) from WCS-WAVE table
     n_hdus = int(torchfits.read_num_hdus(path))
@@ -778,14 +811,14 @@ def load_spherex_exposure(
     if isinstance(wt, tuple):
         wt = wt[0]
     yy, xx = np.mgrid[0:H, 0:W]
-    lam_map, bw_map = eval_spherex_wcs_wave(h1, wt, xx, yy)
+    lam_map, bw_map = eval_spherex_wcs_wave(h1, wt, xx + x0, yy + y0)
 
     mjd = float(h1.get("MJD-AVG") or h1.get("MJD-OBS") or 61200.0)
     epoch_yr = (mjd - 51544.5) / 365.25
     obsid = str(h1.get("OBSID") or Path(path).stem)
     y_c, v_c, ok = _sanitize_spec_arrays(y, var0, mask, store_dtype)
     exp = ExposureSpec(
-        name=os.path.basename(path),
+        name=os.path.basename(path) + (f"@{x0},{y0}" if window is not None else ""),
         y=y_c,
         mask=ok,
         var0=v_c,

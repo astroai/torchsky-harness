@@ -27,7 +27,11 @@ from psf_models import make_gaussian_optical_psf  # noqa: E402
 from run_stage_s2_spherex_learned import (  # noqa: E402
     build_normal_eqs,
     heldout_pixel_chi2,
+    load_stage1,
     normal_eq_torch,
+    save_stage1,
+    scoreboard_lines,
+    scoreboard_row,
 )
 from smacs_templates import make_smacs_four_latent_spectral_model  # noqa: E402
 from space_loaders import SpherexExposureBundle, TorchskyTangentWCS  # noqa: E402
@@ -53,7 +57,8 @@ def _atoms() -> SkyAtoms:
     )
 
 
-def test_runner_pieces_on_synthetic_exposures():
+def _scene():
+    """Four atoms with known spectra, and builders of synthetic broadband and SPHEREx exposures of them."""
     rng = np.random.default_rng(7)
     atoms = _atoms()
     ln_lam, d_ln = make_shared_ln_lambda_grid(
@@ -127,6 +132,12 @@ def test_runner_pieces_on_synthetic_exposures():
         )
         e.y = mu + 0.2 + rng.normal(0, 0.1, mu.shape)
         return b
+
+    return atoms, ln_lam, d_ln, ref_rest, bb, spx
+
+
+def test_runner_pieces_on_synthetic_exposures():
+    atoms, ln_lam, d_ln, ref_rest, bb, spx = _scene()
 
     bb_train = [(bb(f, 0), f) for f in ("F090W", "F150W", "F277W", "F444W")]
     spx_train = [spx(i) for i in range(10)]
@@ -364,3 +375,178 @@ def test_measured_filter_curves():
         build_broadband_bandpass_set(
             ["F182M"], ln_lam=ln, d_ln_lam=d, curve_dir=FILTER_CURVE_DIR
         )
+
+
+def test_spherex_only_fit_scores_every_broadband_filter_as_held_out():
+    """--fit-data spherex: the arms train on SPHEREx alone and every JWST exposure is held out; the held-out
+    scores and the scoreboard come per filter."""
+    from learned_rest_frame import heldout_flux_ratios
+
+    atoms, ln_lam, d_ln, ref_rest, bb, spx = _scene()
+    filters = ("F090W", "F150W", "F200W", "F444W")
+    bb_held = [(bb(f, 0), f) for f in filters]
+    spx_train = [spx(i) for i in range(10)]
+    spx_tune = [spx(i) for i in (10, 11)]
+    tr_eqs = build_normal_eqs(atoms, [], spx_train, ln_lam, d_ln, "cpu")
+    assert {eq.kind for eq in tr_eqs} == {"spherex_lvf"}
+    tr = WhitenedSystem.from_normal_eqs(tr_eqs, d_ln)
+    kw = dict(ln_lam=ln_lam, d_ln_lam=d_ln, ref_rest=ref_rest)
+    cfg = PopulationFitConfig(
+        rounds=1,
+        polish_steps=20,
+        verbose=False,
+        z_grid=np.linspace(0, 2, 41),
+        start="deblended",
+    )
+    model = make_smacs_four_latent_spectral_model()
+    fit = fit_population(model, tr, cfg=cfg, **kw)
+    assert torch.isfinite(fit["z"]).all()
+    ho_eqs = build_normal_eqs(atoms, bb_held, spx_tune, ln_lam, d_ln, "cpu")
+    ho = WhitenedSystem.from_normal_eqs(ho_eqs, d_ln)
+    hp = heldout_pixel_chi2(
+        model,
+        atoms,
+        fit,
+        [(b, None) for b in spx_tune] + bb_held,
+        ln_lam,
+        d_ln,
+        ref_rest,
+        "cpu",
+    )
+    assert sorted(hp["broadband_by_filter"]) == sorted(filters)
+    assert hp["f200w_median_chi2"] == hp["broadband_by_filter"]["F200W"]["median_chi2"]
+    ratio = heldout_flux_ratios(model, ho, ho_eqs, fit, **kw)
+    assert set(ratio) == set(filters)
+    rec = {
+        "heldout_pixels": hp,
+        "heldout_flux_ratio": ratio,
+        "train_chi2_whitened": fit["chi2_train_total"],
+        "specz": redshift_scores(
+            {i: float(fit["z"][i]) for i in range(atoms.n_atoms)},
+            {0: {"z_spec": 0.39}, 1: {"z_spec": 0.39}, 2: {"z_spec": 1.2}},
+        ),
+    }
+    row = scoreboard_row(rec)
+    assert row["specz"]["galaxies"]["n"] == 3 and row["specz"]["cluster"]["n"] == 2
+    lines = scoreboard_lines({"frozen": row})
+    assert len(lines) == 1 + len(filters) and lines[0].startswith("frozen: SPHEREx")
+
+
+def test_stage1_cache_round_trip(tmp_path):
+    """--stage1-cache: the atoms and every exposure's sky shift come back; other arguments or exposures fail."""
+    atoms = _atoms()
+    atoms.cov_sky[1] = np.diag([0.04, 0.02])
+
+    class _E:
+        def __init__(self, name, shift):
+            self.name = name
+            self.wcs = LinearTangentWCS(H=4, W=4, pix_scale_arcsec=0.3)
+            self.wcs.extra_shift_sky = shift
+
+    exps = [_E("a", (0.01, -0.02)), _E("b", (0.0, 0.03))]
+    key = {"splits": "s.json", "half_arcsec": 16.0, "s1_rounds": 12}
+    path = str(tmp_path / "s1.npz")
+    s1 = {
+        "converged": False,
+        "rounds": 12,
+        "exposures": [{"name": "a", "chi2_model": 3.0}],
+    }
+    save_stage1(path, atoms, exps, [{"name": "a", "ok": True}], s1, 653, key)
+    fresh = [_E("a", (0.0, 0.0)), _E("b", (0.0, 0.0))]
+    got, reg, s1_got, n = load_stage1(path, fresh, key)
+    assert n == 653 and s1_got == s1 and reg == [{"name": "a", "ok": True}]
+    assert np.array_equal(got.pos_sky, atoms.pos_sky) and np.array_equal(
+        got.cov_sky, atoms.cov_sky
+    )
+    assert [e.wcs.extra_shift_sky for e in fresh] == [(0.01, -0.02), (0.0, 0.03)]
+    with pytest.raises(SystemExit):
+        load_stage1(path, fresh, {**key, "s1_rounds": 3})
+    with pytest.raises(SystemExit):
+        load_stage1(path, fresh[:1], key)
+
+
+@pytest.mark.parametrize("fit_data", ["spherex", "all"])
+def test_main_end_to_end_on_synthetic_inputs(tmp_path, monkeypatch, fit_data):
+    """The runner's whole main() on synthetic inputs (Stage One and the loaders stubbed): every arm, the
+    scoreboard, and a second run that reloads Stage One from its cache."""
+    import json
+    import types
+
+    import run_stage_s2_spherex_learned as runner
+
+    atoms, ln_lam, d_ln, ref_rest, bb, spx = _scene()
+    bb_train = [(bb(f, 0), f) for f in ("F090W", "F150W", "F277W", "F444W")]
+    stage1_exps = [e for e, _ in bb_train]
+    f200 = [bb("F200W", 1)]
+    spx_train = [spx(i) for i in range(10)]
+    spx_tune = [spx(i) for i in (10, 11)]
+    calls = {"stage1": 0}
+
+    def fake_inputs(*_a, **_k):
+        return bb_train, stage1_exps, f200, spx_train, spx_tune
+
+    def fake_stage1(exps, held, **_k):
+        calls["stage1"] += 1
+        for e in exps + held:
+            e.wcs.extra_shift_sky = (0.001, -0.002)
+        res = types.SimpleNamespace(
+            stopping_certificate={"stop_reason": "max_rounds"},
+            converged=False,
+            rounds=2,
+            wall_s=1.0,
+            models=[np.zeros_like(e.y) for e in exps],
+            atoms=atoms,
+        )
+        return [{"name": e.name, "ok": True} for e in exps + held], res, atoms.copy()
+
+    def fake_matches(*_a, **_k):
+        return {i: {"z_spec": z} for i, z in enumerate((0.39, 0.39, 1.2, 0.8))}
+
+    monkeypatch.setattr(runner, "load_s2_spherex_inputs", fake_inputs)
+    monkeypatch.setattr(runner, "register_and_pin", fake_stage1)
+    monkeypatch.setattr(runner, "match_atoms_to_specz", fake_matches)
+    splits = tmp_path / "splits.json"
+    splits.write_text("{}")
+    truth = tmp_path / "truth.json"
+    truth.write_text("[]")
+    cache = tmp_path / "s1.npz"
+    for run in range(2):
+        out = tmp_path / f"out{run}.json"
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            [
+                "runner",
+                "--splits",
+                str(splits),
+                "--truth",
+                str(truth),
+                "--psflib-dir",
+                str(tmp_path / "none"),
+                "--device",
+                "cpu",
+                "--rounds",
+                "1",
+                "--steps",
+                "10",
+                "--start",
+                "deblended",
+                "--fit-data",
+                fit_data,
+                "--stage1-cache",
+                str(cache),
+                "--out",
+                str(out),
+            ],
+        )
+        runner.main()
+        res = json.loads(out.read_text())
+        assert set(res["scoreboard"]) == {"frozen", "learned", "learned_anchored"}
+        held = set(res["arms"]["frozen"]["heldout_flux_ratio"])
+        if fit_data == "spherex":
+            assert held == {"F090W", "F150W", "F200W", "F277W", "F444W"}
+            assert all("F" not in n for n in res["train_exposures"])
+        else:
+            assert held == {"F200W"}
+        assert "specz_refit" in res["scoreboard"]["learned_anchored"]
+    assert calls["stage1"] == 1 and cache.exists()

@@ -23,6 +23,7 @@ from dataclasses import replace
 
 import numpy as np
 import torch
+
 from psf_models import OpticalPSFBasis
 
 
@@ -231,6 +232,12 @@ class FreeFormFFTF6:
             min(self.H_nat, self.W_nat) // 2 - 2,
             int(math.ceil((basis.modes.shape[1] - 1) / (2.0 * basis.oversample))) + 5,
         )
+        if self.compact_half_nat > self.pad_nat:
+            # the off-grid stencil points are dropped as unable to reach the image (`_on_grid`): a point
+            # off the grid reaches less than compact_half_nat native pixels in, and the image starts pad_nat in
+            raise ValueError(
+                f"pad_native {self.pad_nat} is below the compact PSF half-width {self.compact_half_nat}"
+            )
         self.M_k = 2 * self.compact_half_nat * self.O + 1
         self.c_k = self.M_k // 2
         H_tilde_np, h_k_np = _build_deconvolved_transfer_functions(
@@ -249,8 +256,15 @@ class FreeFormFFTF6:
         )
         self.h_k = torch.as_tensor(h_k_np, device=self.device, dtype=self.dtype)
 
-    def _assign_pyramid_levels(self, cov_2x2: torch.Tensor) -> torch.Tensor:
-        """Assign each atom to the coarsest stride s where lambda_min(C_n + sigma_p^2 I) >= (s * sigma_p)^2."""
+    def _assign_pyramid_levels(
+        self, cov_2x2: torch.Tensor, pos_xy: torch.Tensor | None = None
+    ) -> torch.Tensor:
+        """Assign each atom to the coarsest stride s where lambda_min(C_n + sigma_p^2 I) >= (s * sigma_p)^2.
+
+        With `pos_xy`, an atom whose placement stencil crosses the edge of the padded grid stays on the
+        finest grid: its off-grid points are dropped (`_on_grid`), and only on the finest grid is that cut
+        exact (the compact PSF kernel spreads each point over compact_half_nat < pad_nat pixels; a coarse
+        grid's spectral embedding would ring across the image)."""
         C00 = cov_2x2[:, 0, 0]
         C11 = cov_2x2[:, 1, 1]
         C01 = cov_2x2[:, 0, 1]
@@ -265,6 +279,26 @@ class FreeFormFFTF6:
             levels = torch.where(
                 eff_min_var >= thresh, torch.full_like(levels, idx), levels
             )
+        if pos_xy is not None and levels.numel() > 0:
+            # stencil half-extent in native pixels: 5.2 sigma along the major axis (as `_radius_for_batch`)
+            # plus the rounding of radius and centre on the coarsest grid (up to 1.5 of its cells), so an
+            # atom called off-grid has no coarse stencil point on the grid: crossing [0, W_nat) x [0, H_nat)
+            lmax = 0.5 * (
+                tr + torch.sqrt((diff * diff + 4.0 * C01 * C01).clamp(min=0.0))
+            )
+            ext = (
+                5.2 * torch.sqrt(lmax + self.sigma_p * self.sigma_p)
+                + 2.0 * float(self.strides[-1]) / float(self.O)
+                + 1.0
+            )
+            cx = pos_xy[:, 0] + float(self.pad_nat)
+            cy = pos_xy[:, 1] + float(self.pad_nat)
+            off_x = (cx + ext < 0) | (cx - ext >= self.W_nat)
+            off_y = (cy + ext < 0) | (cy - ext >= self.H_nat)
+            cross_x = (cx - ext < 0) | (cx + ext >= self.W_nat)
+            cross_y = (cy - ext < 0) | (cy + ext >= self.H_nat)
+            straddle = (cross_x | cross_y) & ~(off_x | off_y)
+            levels = torch.where(straddle, torch.zeros_like(levels), levels)
         return levels
 
     def _stencil_for_stride(
@@ -273,10 +307,31 @@ class FreeFormFFTF6:
         cov_2x2: torch.Tensor,  # (B, 2, 2) native pixels^2
         stride: int,
         radius: int,
-        atom_radii: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """Compute normalized discrete Gaussian placement weights (B, P) and wrapped flat indices (B, P)
         on the stride-s grid of shape (H_f // s, W_f // s)."""
+        w, flat, _ = self._placement(pos_xy, cov_2x2, stride, radius, derivs=False)
+        return w, flat
+
+    def _placement(
+        self,
+        pos_xy: torch.Tensor,  # (B, 2) native pixels
+        cov_2x2: torch.Tensor,  # (B, 2, 2) native pixels^2
+        stride: int,
+        radius: int,
+        derivs: bool,
+    ) -> tuple[torch.Tensor, torch.Tensor, tuple[torch.Tensor, ...] | None]:
+        """Placement weights w (B, P) and flat indices (B, P) on the stride-s grid; with `derivs`, also
+        (vx, vy, off): v = Sigma^-1 (x_grid - c) in grid cells, and off (B, 5) the moments
+        (vx, vy, vx^2, vy^2, vx vy) of the normalised Gaussian's dropped part, which the coordinate
+        gradients' normalisation term needs (`transpose_with_coords`).
+
+        The stencil is the atom's own (2 r_n + 1)^2 square of cells around its rounded centre (r_n from
+        `_stencil_radii`, at most the bucket's r), normalised by its sum Z, less the points off the padded
+        grid (`_on_grid`): those are the dropped part. A square
+        wider than the grid on an axis is evaluated on that axis's grid cells only, so its cost is bounded
+        by the grid however large the atom; its Z is then the Gaussian's sum over the infinite lattice
+        (`_lattice_norm`), which the square's sum equals to its 5.2-sigma tail (< 1e-6)."""
         Hc = self.H_f // stride
         Wc = self.W_f // stride
         scale = float(self.O) / float(stride)  # coarse grid cells per native pixel
@@ -293,37 +348,144 @@ class FreeFormFFTF6:
         inv11 = (C00 / det)[:, None, None]
         inv01 = (-C01 / det)[:, None, None]
 
+        B = pos_xy.shape[0]
+        D = 2 * radius + 1
+        clip_x = D > Wc
+        clip_y = D > Hc
         ix0 = torch.round(cx).long()
         iy0 = torch.round(cy).long()
         offs = torch.arange(-radius, radius + 1, device=self.device, dtype=torch.long)
-        xs = ix0[:, None] + offs[None, :]  # (B, D)
-        ys = iy0[:, None] + offs[None, :]  # (B, D)
-        dx = xs.to(self.dtype) - cx[:, None]  # (B, D)
-        dy = ys.to(self.dtype) - cy[:, None]  # (B, D)
-        quad = (
-            inv00 * (dx[:, None, :] * dx[:, None, :])
-            + 2.0 * inv01 * (dx[:, None, :] * dy[:, :, None])
-            + inv11 * (dy[:, :, None] * dy[:, :, None])
-        )
-        w = self._placement_weights(quad, offs, atom_radii)
+        if clip_x:
+            xs = torch.arange(Wc, device=self.device, dtype=torch.long)[None, :].expand(
+                B, Wc
+            )
+        else:
+            xs = ix0[:, None] + offs[None, :]  # (B, Dx)
+        if clip_y:
+            ys = torch.arange(Hc, device=self.device, dtype=torch.long)[None, :].expand(
+                B, Hc
+            )
+        else:
+            ys = iy0[:, None] + offs[None, :]  # (B, Dy)
 
-        # Periodic wrap on padded grid (padding guarantees atoms stay away from wrap seam)
+        dx = (xs.to(self.dtype) - cx[:, None])[:, None, :]  # (B, 1, Dx)
+        dy = (ys.to(self.dtype) - cy[:, None])[:, :, None]  # (B, Dy, 1)
+        quad = inv00 * (dx * dx) + 2.0 * inv01 * (dx * dy) + inv11 * (dy * dy)
+        # each atom's own (2 r_n + 1)^2 square (`_stencil_radii`), whatever the bucket's radius, so its
+        # placement does not depend on which other atoms share the bucket
+        r_n = self._stencil_radii(cov_2x2, stride)[:, None]
+        in_x = (xs - ix0[:, None]).abs() <= r_n
+        in_y = (ys - iy0[:, None]).abs() <= r_n
+        own = (in_y[:, :, None] & in_x[:, None, :]).reshape(B, -1).to(self.dtype)
+        e = torch.exp(-0.5 * quad).reshape(B, -1) * own
+        keep = self._on_grid(xs, ys, Hc, Wc)
+        moments = None
+        if clip_x or clip_y:
+            # the own square on the grid; Z and its moments over the lattice in closed form
+            keep = keep * own
+            Z, moments = self._lattice_norm(cx, cy, C00, C11, C01, det)
+            w_full = e / Z[:, None]
+        else:
+            w_full = e / e.sum(dim=1, keepdim=True).clamp(min=1e-30)
+        w = w_full * keep
+
         wx = torch.remainder(xs, Wc)
         wy = torch.remainder(ys, Hc)
-        flat = (wy[:, :, None] * Wc + wx[:, None, :]).flatten(1)
-        return w, flat
+        flat = (wy[:, :, None] * Wc + wx[:, None, :]).reshape(B, -1)
+        if not derivs:
+            return w, flat, None
 
-    @staticmethod
-    def _placement_weights(
-        quad: torch.Tensor, offsets: torch.Tensor, atom_radii: torch.Tensor | None
-    ) -> torch.Tensor:
-        if atom_radii is not None:
-            inside = offsets.abs() <= atom_radii[:, None]
-            quad = quad.masked_fill(
-                ~(inside[:, :, None] & inside[:, None, :]), torch.inf
+        vx = (inv00 * dx + inv01 * dy).reshape(B, -1)
+        vy = (inv01 * dx + inv11 * dy).reshape(B, -1)
+        if moments is not None:
+            kept = torch.stack(
+                [
+                    (w * vx).sum(dim=1),
+                    (w * vy).sum(dim=1),
+                    (w * vx * vx).sum(dim=1),
+                    (w * vy * vy).sum(dim=1),
+                    (w * vx * vy).sum(dim=1),
+                ],
+                dim=1,
             )
-        w = torch.exp(-0.5 * quad).flatten(1)
-        return w / w.sum(dim=1, keepdim=True).clamp(min=1e-30)
+            off = moments - kept
+        elif bool((keep < 1.0).any()):
+            wo = w_full - w
+            off = torch.stack(
+                [
+                    (wo * vx).sum(dim=1),
+                    (wo * vy).sum(dim=1),
+                    (wo * vx * vx).sum(dim=1),
+                    (wo * vy * vy).sum(dim=1),
+                    (wo * vx * vy).sum(dim=1),
+                ],
+                dim=1,
+            )
+        else:
+            off = torch.zeros((B, 5), device=self.device, dtype=self.dtype)
+        return w, flat, (vx, vy, off)
+
+    _ALIAS_K = 2  # Poisson-sum harmonics |k| <= 2 per axis: the next ones are < exp(-18 pi^2 sigma_g^2)
+
+    def _lattice_norm(
+        self,
+        cx: torch.Tensor,
+        cy: torch.Tensor,
+        C00: torch.Tensor,
+        C11: torch.Tensor,
+        C01: torch.Tensor,
+        det: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Sum Z over the integer lattice of exp(-(x-c)^T C^-1 (x-c) / 2) (grid cells), and the moments
+        (B, 5) of v = C^-1 (x - c) under it: (vx, vy, vx^2, vy^2, vx vy) = (dlnZ/dc, 2 dlnZ/dC).
+
+        Poisson summation: Z = 2 pi sqrt(det C) sum_k exp(-2 pi^2 k^T C k) cos(2 pi k.c). The placement
+        covariance is at least sigma_g^2 cells^2 on the finest grid (sigma_p sets it), so the harmonics
+        beyond |k| = 2 are below exp(-18 pi^2 sigma_g^2) ~ 1e-70 for sigma_g = 0.95."""
+        r = torch.arange(
+            -self._ALIAS_K, self._ALIAS_K + 1, device=self.device, dtype=self.dtype
+        )
+        kx = r[None, :].expand(r.numel(), -1).reshape(1, -1)
+        ky = r[:, None].expand(-1, r.numel()).reshape(1, -1)
+        kCk = (
+            C00[:, None] * kx * kx
+            + 2.0 * C01[:, None] * kx * ky
+            + C11[:, None] * ky * ky
+        )
+        g = torch.exp(-2.0 * math.pi**2 * kCk)
+        ph = 2.0 * math.pi * (kx * cx[:, None] + ky * cy[:, None])
+        a = g * torch.cos(ph)
+        b = g * torch.sin(ph)
+        A = a.sum(dim=1)
+        Z = 2.0 * math.pi * torch.sqrt(det) * A
+        two_pi = 2.0 * math.pi
+        four_pi2 = 4.0 * math.pi**2
+        mx = -two_pi * (b * kx).sum(dim=1) / A
+        my = -two_pi * (b * ky).sum(dim=1) / A
+        mxx = C11 / det - four_pi2 * (a * kx * kx).sum(dim=1) / A
+        myy = C00 / det - four_pi2 * (a * ky * ky).sum(dim=1) / A
+        mxy = -C01 / det - four_pi2 * (a * kx * ky).sum(dim=1) / A
+        return Z, torch.stack([mx, my, mxx, myy, mxy], dim=1)
+
+    def _stencil_points(self, radius: int, stride: int) -> int:
+        """Points per atom of a radius-r stencil on the stride-s grid (`_placement` clips it to the grid)."""
+        D = 2 * radius + 1
+        return min(D, self.W_f // stride) * min(D, self.H_f // stride)
+
+    def _on_grid(
+        self, xs: torch.Tensor, ys: torch.Tensor, Hc: int, Wc: int
+    ) -> torch.Tensor:
+        """(B, D*D) mask of the stencil points on the padded grid. A point off it lies more than pad_nat
+        native pixels outside the image, so none of its PSF-convolved light (compact_half_nat <= pad_nat)
+        reaches the image: dropping it is exact. Wrapping it periodically would put that light back into the
+        image as a ghost on the opposite side (an atom outside one exposure's cutout, seen in another)."""
+        ok_x = (xs >= 0) & (xs < Wc)
+        ok_y = (ys >= 0) & (ys < Hc)
+        return (
+            (ok_y[:, :, None] & ok_x[:, None, :])
+            .reshape(xs.shape[0], -1)
+            .to(self.dtype)
+        )
 
     def _radius_for_batch(self, cov_2x2: torch.Tensor, stride: int) -> int:
         scale = float(self.O) / float(stride)
@@ -334,59 +496,13 @@ class FreeFormFFTF6:
         diff = C00 - C11
         lmax = 0.5 * (tr + torch.sqrt((diff * diff + 4.0 * C01 * C01).clamp(min=0.0)))
         max_sig = float(torch.sqrt(lmax.max().clamp(min=0.0)).item())
-        Hc = self.H_f // stride
-        Wc = self.W_f // stride
-        return max(
-            self.base_radius,
-            min(min(Hc, Wc) // 2 - 1, int(math.ceil(5.2 * max_sig))),
-        )
-
-    def _radius_buckets_for_level(
-        self, cov_2x2: torch.Tensor, stride: int
-    ) -> list[tuple[torch.Tensor, int, torch.Tensor | None]]:
-        """Partition atoms on one pyramid level into dyadic stencil-radius buckets.
-
-        Eliminates the O(N * rad_max^2) blowup where a single elongated anisotropic atom
-        forces hundreds of point/compact atoms on the same level to evaluate huge stencils.
-        Each atom is normalized over its own radius so the placement is
-        independent of which other atoms share the bucket.
-        """
-        n_l = cov_2x2.shape[0]
-        if n_l == 0:
-            return []
-        Hc = self.H_f // stride
-        Wc = self.W_f // stride
-        max_cap = max(self.base_radius, min(Hc, Wc) // 2 - 1)
-        rads = self._stencil_radii(cov_2x2, stride).clamp(max=max_cap)
-        r_max_all = int(rads.max().item())
-        if r_max_all <= self.base_radius:
-            return [
-                (
-                    torch.arange(n_l, device=self.device, dtype=torch.long),
-                    self.base_radius,
-                    None,
-                )
-            ]
-
-        edges = [self.base_radius]
-        cur = self.base_radius
-        while cur < r_max_all:
-            cur = min(max_cap, max(cur + 4, cur * 2))
-            edges.append(cur)
-            if cur >= max_cap:
-                break
-        buckets = []
-        lo = -1
-        for hi in edges:
-            sub = torch.nonzero((rads > lo) & (rads <= hi), as_tuple=False).squeeze(-1)
-            if sub.numel() > 0:
-                atom_radii = rads[sub]
-                buckets.append((sub, int(atom_radii.max().item()), atom_radii))
-            lo = hi
-        return buckets
+        # no cap at half the grid: off-grid stencil points are dropped (`_on_grid`), never wrapped, so a
+        # stencil wider than the grid is exact (an atom larger than the cutout); a cap would truncate it
+        return max(self.base_radius, int(math.ceil(5.2 * max_sig)))
 
     def _stencil_radii(self, cov_2x2: torch.Tensor, stride: int) -> torch.Tensor:
-        """Unclipped placement stencil radii in grid cells for one pyramid level."""
+        """Each atom's placement stencil radius in grid cells on one pyramid level, uncapped: 5.2 sigma
+        along the major axis of its placement covariance, at least `base_radius`."""
         scale = float(self.O) / float(stride)
         s2 = scale * scale
         C00 = (cov_2x2[:, 0, 0] + self.sigma_p * self.sigma_p) * s2
@@ -400,6 +516,49 @@ class FreeFormFFTF6:
             .long()
             .clamp_min(self.base_radius)
         )
+
+    def _radius_buckets_for_level(
+        self, cov_2x2: torch.Tensor, stride: int
+    ) -> list[tuple[torch.Tensor, int]]:
+        """Partition atoms on one pyramid level into dyadic stencil-radius buckets.
+
+        Eliminates the O(N * rad_max^2) blowup where a single elongated anisotropic atom
+        forces hundreds of point/compact atoms on the same level to evaluate huge stencils.
+        Each atom is placed on its own square (`_placement`), so the bucketing changes the cost
+        only; forward & transpose use identical buckets.
+        """
+        n_l = cov_2x2.shape[0]
+        if n_l == 0:
+            return []
+        # every radius whose square is wider than the grid on both axes is the same stencil (the whole
+        # grid, `_placement`): one bucket
+        r_full = max(self.H_f // stride, self.W_f // stride) // 2 + 1
+        rads = self._stencil_radii(cov_2x2, stride).clamp(max=r_full)
+        r_max_all = int(rads.max().item())
+        max_cap = r_max_all
+        if r_max_all <= self.base_radius:
+            return [
+                (
+                    torch.arange(n_l, device=self.device, dtype=torch.long),
+                    self.base_radius,
+                )
+            ]
+
+        edges = [self.base_radius]
+        cur = self.base_radius
+        while cur < r_max_all:
+            cur = min(max_cap, max(cur + 4, cur * 2))
+            edges.append(cur)
+            if cur >= max_cap:
+                break
+        buckets: list[tuple[torch.Tensor, int]] = []
+        lo = -1
+        for hi in edges:
+            sub = torch.nonzero((rads > lo) & (rads <= hi), as_tuple=False).squeeze(-1)
+            if sub.numel() > 0:
+                buckets.append((sub, int(rads[sub].max().item())))
+            lo = hi
+        return buckets
 
     def _embed_coarse_fft_into_fine_2d(
         self, F_fine: torch.Tensor, F_coarse: torch.Tensor, stride: int
@@ -447,7 +606,7 @@ class FreeFormFFTF6:
         Computes each atom's placement stencil ONCE across all Q+1 modes, then streams
         2D rfft2 mode-by-mode into a single F_sum buffer to minimize cuFFT peak memory.
         """
-        levels = self._assign_pyramid_levels(cov_2x2)
+        levels = self._assign_pyramid_levels(cov_2x2, pos_xy)
         F_sum = torch.zeros(
             (self.H_f, self.W_f // 2 + 1),
             device=self.device,
@@ -464,21 +623,17 @@ class FreeFormFFTF6:
             pos_l = pos_xy[idx]
             cov_l = cov_2x2[idx]
             S_l = S_nq[idx]
-            for sub, rad, atom_radii in self._radius_buckets_for_level(cov_l, stride):
+            for sub, rad in self._radius_buckets_for_level(cov_l, stride):
                 pos_b = pos_l[sub]
                 cov_b = cov_l[sub]
                 S_b = S_l[sub]
-                P = (2 * rad + 1) ** 2
+                P = self._stencil_points(rad, stride)
                 step = max(1, min(chunk_atoms, 4_000_000 // max(P, 1)))
                 n_b = sub.numel()
                 for i0 in range(0, n_b, step):
                     i1 = min(n_b, i0 + step)
                     w, flat = self._stencil_for_stride(
-                        pos_b[i0:i1],
-                        cov_b[i0:i1],
-                        stride,
-                        rad,
-                        None if atom_radii is None else atom_radii[i0:i1],
+                        pos_b[i0:i1], cov_b[i0:i1], stride, rad
                     )
                     flat_1d = flat.reshape(-1)
                     for q in range(self.Q1):
@@ -533,7 +688,7 @@ class FreeFormFFTF6:
         F_R = torch.fft.rfft2(R_fine)
         del R_fine
 
-        levels = self._assign_pyramid_levels(cov_2x2)
+        levels = self._assign_pyramid_levels(cov_2x2, pos_xy)
         grad_S = torch.zeros(
             (pos_xy.shape[0], self.Q1), device=self.device, dtype=self.dtype
         )
@@ -556,21 +711,17 @@ class FreeFormFFTF6:
             g_lvl = torch.empty(
                 (idx.numel(), self.Q1), device=self.device, dtype=self.dtype
             )
-            for sub, rad, atom_radii in self._radius_buckets_for_level(cov_l, stride):
+            for sub, rad in self._radius_buckets_for_level(cov_l, stride):
                 pos_b = pos_l[sub]
                 cov_b = cov_l[sub]
-                P = (2 * rad + 1) ** 2
+                P = self._stencil_points(rad, stride)
                 step = max(1, min(chunk_atoms, 4_000_000 // max(P, 1)))
                 n_b = sub.numel()
                 g_b = torch.empty((n_b, self.Q1), device=self.device, dtype=self.dtype)
                 for i0 in range(0, n_b, step):
                     i1 = min(n_b, i0 + step)
                     w, flat = self._stencil_for_stride(
-                        pos_b[i0:i1],
-                        cov_b[i0:i1],
-                        stride,
-                        rad,
-                        None if atom_radii is None else atom_radii[i0:i1],
+                        pos_b[i0:i1], cov_b[i0:i1], stride, rad
                     )
                     for q in range(self.Q1):
                         vals = adj_grid[q][flat]
@@ -579,50 +730,6 @@ class FreeFormFFTF6:
             grad_S[idx] = g_lvl
             del adj_grid
         return grad_S
-
-    def _stencil_with_derivs(
-        self,
-        pos_xy: torch.Tensor,
-        cov_2x2: torch.Tensor,
-        stride: int,
-        radius: int,
-        atom_radii: torch.Tensor | None = None,
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Return (w, flat, vx, vy) where v = Sigma^-1 (x_grid - c) in coarse-grid cell units."""
-        Hc = self.H_f // stride
-        Wc = self.W_f // stride
-        scale = float(self.O) / float(stride)
-        cx = (pos_xy[:, 0] + float(self.pad_nat)) * scale
-        cy = (pos_xy[:, 1] + float(self.pad_nat)) * scale
-
-        s2 = scale * scale
-        C00 = (cov_2x2[:, 0, 0] + self.sigma_p * self.sigma_p) * s2
-        C11 = (cov_2x2[:, 1, 1] + self.sigma_p * self.sigma_p) * s2
-        C01 = cov_2x2[:, 0, 1] * s2
-        det = (C00 * C11 - C01 * C01).clamp(min=1e-30)
-        inv00 = (C11 / det)[:, None, None]
-        inv11 = (C00 / det)[:, None, None]
-        inv01 = (-C01 / det)[:, None, None]
-
-        ix0 = torch.round(cx).long()
-        iy0 = torch.round(cy).long()
-        offs = torch.arange(-radius, radius + 1, device=self.device, dtype=torch.long)
-        xs = ix0[:, None] + offs[None, :]
-        ys = iy0[:, None] + offs[None, :]
-        D = 2 * radius + 1
-        B = pos_xy.shape[0]
-
-        dx = (xs.to(self.dtype) - cx[:, None])[:, None, :]  # (B, 1, D)
-        dy = (ys.to(self.dtype) - cy[:, None])[:, :, None]  # (B, D, 1)
-        vx = (inv00 * dx + inv01 * dy).reshape(B, D * D)
-        vy = (inv01 * dx + inv11 * dy).reshape(B, D * D)
-        quad = inv00 * dx * dx + 2.0 * inv01 * dx * dy + inv11 * dy * dy
-        w = self._placement_weights(quad, offs, atom_radii)
-
-        wx = torch.remainder(xs, Wc)
-        wy = torch.remainder(ys, Hc)
-        flat = (wy[:, :, None] * Wc + wx[:, None, :]).reshape(B, D * D)
-        return w, flat, vx, vy
 
     def transpose_with_coords(
         self,
@@ -652,7 +759,7 @@ class FreeFormFFTF6:
         del R_fine
 
         N = pos_xy.shape[0]
-        levels = self._assign_pyramid_levels(cov_2x2)
+        levels = self._assign_pyramid_levels(cov_2x2, pos_xy)
         grad_S = torch.zeros((N, self.Q1), device=self.device, dtype=self.dtype)
         grad_pos = torch.zeros((N, 2), device=self.device, dtype=self.dtype)
         grad_cov = torch.zeros((N, 2, 2), device=self.device, dtype=self.dtype)
@@ -681,11 +788,11 @@ class FreeFormFFTF6:
             gS_l = torch.empty((n_l, self.Q1), device=self.device, dtype=self.dtype)
             gp_l = torch.empty((n_l, 2), device=self.device, dtype=self.dtype)
             gc_l = torch.empty((n_l, 2, 2), device=self.device, dtype=self.dtype)
-            for sub, rad, atom_radii in self._radius_buckets_for_level(cov_l, stride):
+            for sub, rad in self._radius_buckets_for_level(cov_l, stride):
                 pos_b = pos_l[sub]
                 cov_b = cov_l[sub]
                 S_b = S_l[sub]
-                P = (2 * rad + 1) ** 2
+                P = self._stencil_points(rad, stride)
                 step = max(1, min(chunk_atoms, 2_000_000 // max(P, 1)))
                 n_b = sub.numel()
                 gS_b = torch.empty((n_b, self.Q1), device=self.device, dtype=self.dtype)
@@ -693,27 +800,30 @@ class FreeFormFFTF6:
                 gc_b = torch.empty((n_b, 2, 2), device=self.device, dtype=self.dtype)
                 for i0 in range(0, n_b, step):
                     i1 = min(n_b, i0 + step)
-                    w, flat, vx, vy = self._stencil_with_derivs(
-                        pos_b[i0:i1],
-                        cov_b[i0:i1],
-                        stride,
-                        rad,
-                        None if atom_radii is None else atom_radii[i0:i1],
+                    w, flat, dv = self._placement(
+                        pos_b[i0:i1], cov_b[i0:i1], stride, rad, derivs=True
                     )
+                    assert dv is not None
+                    vx, vy, off = dv
                     A_tot = torch.zeros_like(w)
                     for q in range(self.Q1):
                         vals = adj_grid[q][flat]
                         gS_b[i0:i1, q] = (vals * w).sum(dim=1)
                         A_tot.add_(vals * S_b[i0:i1, q : q + 1])
                     phi = (A_tot * w).sum(dim=1, keepdim=True)
-                    wd = w * (
-                        A_tot - phi
-                    )  # exact derivative including Z normalization!
-                    gp_b[i0:i1, 0] = scale * (wd * vx).sum(dim=1)
-                    gp_b[i0:i1, 1] = scale * (wd * vy).sum(dim=1)
-                    gc_b[i0:i1, 0, 0] = (0.5 * s2) * (wd * vx * vx).sum(dim=1)
-                    gc_b[i0:i1, 1, 1] = (0.5 * s2) * (wd * vy * vy).sum(dim=1)
-                    c01 = (0.5 * s2) * (wd * vx * vy).sum(dim=1)
+                    # exact derivative including Z normalization: Z sums the whole stencil, so its
+                    # term also takes the moments of the points dropped off the grid (`off`)
+                    wd = w * (A_tot - phi)
+                    ph = phi[:, 0]
+                    gp_b[i0:i1, 0] = scale * ((wd * vx).sum(dim=1) - ph * off[:, 0])
+                    gp_b[i0:i1, 1] = scale * ((wd * vy).sum(dim=1) - ph * off[:, 1])
+                    gc_b[i0:i1, 0, 0] = (0.5 * s2) * (
+                        (wd * vx * vx).sum(dim=1) - ph * off[:, 2]
+                    )
+                    gc_b[i0:i1, 1, 1] = (0.5 * s2) * (
+                        (wd * vy * vy).sum(dim=1) - ph * off[:, 3]
+                    )
+                    c01 = (0.5 * s2) * ((wd * vx * vy).sum(dim=1) - ph * off[:, 4])
                     gc_b[i0:i1, 0, 1] = c01
                     gc_b[i0:i1, 1, 0] = c01
                 gS_l[sub] = gS_b
@@ -738,7 +848,7 @@ class FreeFormFFTF6:
         Enables Arm 2b (free kernel learning starting from official psflib/v1) in ONE FFT pair!
         """
         # Build F_0 = rfft2(placed atoms for q=0)
-        levels = self._assign_pyramid_levels(cov_2x2)
+        levels = self._assign_pyramid_levels(cov_2x2, pos_xy)
         F_0 = torch.zeros(
             (self.H_f, self.W_f // 2 + 1), device=self.device, dtype=self.cdtype
         )
@@ -752,21 +862,17 @@ class FreeFormFFTF6:
             pos_l = pos_xy[idx]
             cov_l = cov_2x2[idx]
             s0_l = S_n0[idx]
-            for sub, rad, atom_radii in self._radius_buckets_for_level(cov_l, stride):
+            for sub, rad in self._radius_buckets_for_level(cov_l, stride):
                 pos_b = pos_l[sub]
                 cov_b = cov_l[sub]
                 s0_b = s0_l[sub]
-                P = (2 * rad + 1) ** 2
+                P = self._stencil_points(rad, stride)
                 step = max(1, min(chunk_atoms, 4_000_000 // max(P, 1)))
                 n_b = sub.numel()
                 for i0 in range(0, n_b, step):
                     i1 = min(n_b, i0 + step)
                     w, flat = self._stencil_for_stride(
-                        pos_b[i0:i1],
-                        cov_b[i0:i1],
-                        stride,
-                        rad,
-                        None if atom_radii is None else atom_radii[i0:i1],
+                        pos_b[i0:i1], cov_b[i0:i1], stride, rad
                     )
                     grid.scatter_add_(
                         0, flat.reshape(-1), (w * s0_b[i0:i1, None]).reshape(-1)

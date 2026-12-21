@@ -145,3 +145,48 @@ def redshift_scores(
             {"atom": i, "z_hat": float(z_hat[i]), **matches[i]} for i in sorted(ids)
         ],
     }
+
+
+def redshift_interval_scores(
+    quantiles: dict[int, tuple[float, float, float, float, float]],
+    matches: dict[int, dict[str, float]],
+    *,
+    z_cluster: float = 0.39,
+) -> dict[str, Any]:
+    """How honest each atom's redshift interval is against spec-z, over matched galaxies and cluster members
+    (as `redshift_scores`). `quantiles[i]` is atom i's posterior (2.5, 16, 50, 84, 97.5)% points.
+
+    coverage_68 / coverage_95: share of spec-z inside the 16-84% / 2.5-97.5% interval (0.68 / 0.95 when the
+    intervals are right); median_sigma: median half-width of the 16-84% interval over (1 + z_spec);
+    pull_nmad: NMAD of (median - z_spec) / half-width (about 1 when right)."""
+
+    def stats(ids: list[int]) -> dict[str, Any]:
+        if not ids:
+            return {"n": 0}
+        q = np.array([quantiles[i] for i in ids], np.float64)
+        zs = np.array([matches[i]["z_spec"] for i in ids], np.float64)
+        sig = 0.5 * (q[:, 3] - q[:, 1])
+        pull = (q[:, 2] - zs) / np.maximum(sig, 1e-6)
+        return {
+            "n": int(zs.size),
+            "coverage_68": float(np.mean((q[:, 1] <= zs) & (zs <= q[:, 3]))),
+            "coverage_95": float(np.mean((q[:, 0] <= zs) & (zs <= q[:, 4]))),
+            "median_sigma": float(np.median(sig / (1.0 + zs))),
+            "pull_nmad": float(1.4826 * np.median(np.abs(pull - np.median(pull)))),
+        }
+
+    ids = [i for i in matches if i in quantiles]
+    gal = [i for i in ids if matches[i]["z_spec"] > 0.05]
+    clu = [i for i in gal if abs(matches[i]["z_spec"] - z_cluster) < 0.02]
+    return {
+        "galaxies": stats(gal),
+        "cluster": stats(clu),
+        "per_atom": [
+            {
+                "atom": i,
+                "z_spec": float(matches[i]["z_spec"]),
+                "q": [float(v) for v in quantiles[i]],
+            }
+            for i in sorted(ids)
+        ],
+    }

@@ -56,6 +56,20 @@ def _support_half_native(op, C: torch.Tensor) -> int:
     return int(math.ceil(rad * stride / op.O)) + int(op.compact_half_nat) + 1
 
 
+def _centred_energy(op, C: np.ndarray, f_fac: float) -> float:
+    """Energy (sum of squares) of an atom's flux column rendered at the cutout centre: its column's scale
+    when it lies inside the cutout. A centred Gaussian keeps the most energy of any position on the cutout,
+    so this bounds the in-cutout energy of the same atom anywhere."""
+    dev, dt = op.device, op.dtype
+    p = torch.tensor([[0.5 * (op.W - 1), 0.5 * (op.H - 1)]], device=dev, dtype=dt)
+    S1 = torch.zeros((1, op.Q1), device=dev, dtype=dt)
+    S1[0, 0] = 1.0
+    img = op.forward(p, torch.as_tensor(C, device=dev, dtype=dt)[None], S1) * float(
+        f_fac
+    )
+    return float((img.to(torch.float64) ** 2).sum())
+
+
 def atom_mode_columns(
     op, p_xy: np.ndarray, C: np.ndarray, f_fac: float, modes: tuple[str, ...]
 ) -> tuple[torch.Tensor, list[torch.Tensor]]:
@@ -114,8 +128,9 @@ def normal_eq_shape_modes(
     exposure alone (`G`, `b`, whitened factor, free-flux chi2 and dof), and the raw blocks in `nuisance`.
 
     With `modes=()` it is `normal_eq_torch` computed from the atoms' supports (the parity test). A column
-    with more than `leak_tol` (relative to its atom's flux column energy; default max(1e-9, 1e3 eps)) of its
-    energy outside its support fails closed."""
+    with more than `leak_tol` (relative to its atom's flux column energy, default max(1e-9, 1e3 eps); that
+    energy as if the atom were inside the cutout, `_centred_energy`) of its energy outside its support fails
+    closed."""
     from candidate_b_freeform import FreeFormFFTF6
     from learned_rest_frame import NuisanceBlock
     from spherex_joint_operator import ExposureNormalEq
@@ -174,10 +189,12 @@ def normal_eq_shape_modes(
             crop = stack[:, y0:y1, x0:x1]
             inside = (crop.to(f64) ** 2).sum((1, 2))
             # energy on the cutout outside the (clipped) support, relative to the flux column's: renderer
-            # round-off only (a mode is a difference of renders, so its own energy is no scale for it)
-            leak = float(
-                ((tot - inside).clamp(min=0.0) / tot[0].clamp(min=1e-300)).max()
-            )
+            # round-off only (a mode is a difference of renders, so its own energy is no scale for it). The
+            # scale is the column's energy as if the atom lay inside the cutout: an atom just outside it (in
+            # the renderer's padding) keeps only round-off tails on the cutout, which are no scale either
+            # (real v5.2, 15 Dec: 5e-2 "leak" of such tails stopped the run)
+            scale = max(float(tot[0]), _centred_energy(op, C_det[n], float(f_fac[n])))
+            leak = float(((tot - inside).clamp(min=0.0) / max(scale, 1e-300)).max())
             leak_max = max(leak_max, leak)
             if leak > leak_tol:
                 raise ValueError(
