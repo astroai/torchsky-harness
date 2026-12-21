@@ -84,3 +84,10 @@ cannot be scored. torchsky's `fit_sky` now fits observations cut for several box
   v1's alignment (no new tweakreg), v1's jwst version when v1's pip freeze names it, and a pixel lattice that contains box 0's, so box 0's
   reference S/N is drizzled onto the same pixels as v1's. `box0_vs_v1.json` checks that box 0's valid pixels and box ids equal v1's and how
   far its `snr_ref` moved.
+- First grid root, `protocol/v1g3` (21 Dec, job jccm9npn): 9 boxes, 209 images (dither: 164 training, 45 held-out, of which 30 NIRCam with
+  masks), 58 masks. Box 0's pixels are the same as v1's for all 50 common exposures, but `valid` differs in all 50 and `snr_ref` moves
+  (median per-exposure p99 of |change|/S/N 0.13). v1's masks and mosaics were made from the older `_cal` files; the files the grid read
+  (and the torchsky loader reads) flag the brightest cores as saturated (see `score_common.py`). So v1 and v1g3 scores are not comparable:
+  one-box runs are compared with grid runs inside v1g3, e.g. `score_common.py --heldout v1g3/heldout/SMACS --kept <grid run>/xpred
+  --methods onebox=v1/pred/SMACS/<one-box run>/dither grid=v1g3/pred/SMACS/<grid run>/dither --boxes 0` (`--boxes all` scores every box
+  of the grid run and adds a headline per box). Zero method on v1g3: dither 101 [90, 112] over 30 exposures, filter_F200W 67.8.

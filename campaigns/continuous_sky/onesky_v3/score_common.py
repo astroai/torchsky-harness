@@ -17,12 +17,17 @@ Reported: chi2 / N per class of the official mosaic's signal-to-noise (no offset
 difference from the reference (method - reference; negative = better), each with a 68% interval from a bootstrap over dither groups, then
 the headline (signal-to-noise 5 and above) per filter.
 
+Several boxes (21 Dec 2026, grid protocols of make_grid_splits.py): a multi-box run writes RUN/xpred/<rootname>.npz for box 0 and
+<rootname>__b<id>.npz for box <id>. --boxes picks the boxes scored (default 0, so a one-box and a multi-box run are paired on box 0's pixels);
+a cut of box k is scored only on mask pixels with box_id == k. With more than one box the headline is also given per box.
+
 Stated limits: the data values are the loader's (same files as the protocol's for kept pixels); sigma is the protocol's.
 """
 
 import argparse
 import json
 import os
+import re
 
 import numpy as np
 
@@ -46,20 +51,30 @@ def main():
     ap.add_argument("--methods", nargs="+", required=True, help="label=folder of protocol predictions")
     ap.add_argument("--reference", default="")
     ap.add_argument("--bands", default="", help="comma-separated filters: only their exposures are scored (default all)")
+    ap.add_argument("--boxes", default="0", help="comma list of box ids, or 'all' (multi-box runs: xpred/<root>__b<id>.npz)")
     ap.add_argument("--out", default="")
     a = ap.parse_args()
     labs = [t.split("=", 1) for t in a.methods]
     ref = a.reference or labs[0][0]
     if ref not in [lab for lab, _ in labs]:
         raise SystemExit(f"reference {ref} is not one of the methods")
-    roots = sorted(f[:-4] for f in os.listdir(a.kept) if f.endswith(".npz") and os.path.exists(os.path.join(a.heldout, f)))
-    roots = [r for r in roots if all(os.path.exists(os.path.join(p, r + ".npz")) for _, p in labs)]
+    want = None if a.boxes == "all" else {int(b) for b in a.boxes.split(",") if b.strip()}
+    cuts = []
+    for f in sorted(os.listdir(a.kept)):
+        mt = re.fullmatch(r"(.+?)(?:__b(\d+))?\.npz", f)
+        if not mt:
+            continue
+        r, k = mt.group(1), int(mt.group(2) or 0)
+        if (want is None or k in want) and os.path.exists(os.path.join(a.heldout, r + ".npz")) and all(
+                os.path.exists(os.path.join(p, r + ".npz")) for _, p in labs):
+            cuts.append((r, k, f))
+    roots = sorted({r for r, _, _ in cuts})
     if not roots:
         raise SystemExit("no held-out exposure common to the masks, the kept folder and every method")
     rows = []
     n_protocol = n_kept = 0
-    for r in roots:
-        x, m = np.load(os.path.join(a.kept, r + ".npz")), np.load(os.path.join(a.heldout, r + ".npz"))
+    for r, k, f in cuts:
+        x, m = np.load(os.path.join(a.kept, f)), np.load(os.path.join(a.heldout, r + ".npz"))
         if a.bands and str(x["band"]) not in a.bands.split(","):
             continue
         y0, x0 = int(x["y0"]), int(x["x0"])
@@ -67,6 +82,8 @@ def main():
         sl = (slice(y0, y0 + ny), slice(x0, x0 + nx))
         d, sig, snr = x["data"].astype(np.float64), m["sigma"][sl].astype(np.float64), m["snr_ref"][sl]
         prot = m["valid"][sl] & (sig > 0) & np.isfinite(snr)
+        if "box_id" in m.files:
+            prot &= m["box_id"][sl] == k
         ok = prot & x["valid"].astype(bool) & np.isfinite(d)
         models = {}
         for lab, p in labs:
@@ -77,8 +94,10 @@ def main():
                 ok &= z["model_valid"][sl]
         n_protocol += int((prot & (snr >= 5)).sum())
         n_kept += int((ok & (snr >= 5)).sum())
-        rows.append({"group": str(x["group"]), "band": str(x["band"]), "s": snr[ok], "r2": {lab: (((d - models[lab]) / np.where(sig > 0, sig, 1)) ** 2)[ok] for lab, _ in labs}})
-    print(f"{len(rows)} held-out exposures in {len({x['group'] for x in rows})} dither groups; headline pixels: {n_protocol} scored by the protocol on the cut, "
+        rows.append({"group": str(x["group"]), "band": str(x["band"]), "box": k, "s": snr[ok],
+                     "r2": {lab: (((d - models[lab]) / np.where(sig > 0, sig, 1)) ** 2)[ok] for lab, _ in labs}})
+    print(f"{len({r for r, _, _ in cuts})} held-out exposures ({len(rows)} cuts, boxes {sorted({x['box'] for x in rows})}) in "
+          f"{len({x['group'] for x in rows})} dither groups; headline pixels: {n_protocol} scored by the protocol on the cut, "
           f"{n_kept} common here ({100 * (1 - n_kept / max(n_protocol, 1)):.2f}% dropped)\n")
 
     def table(sel, title):
@@ -117,13 +136,23 @@ def main():
         print()
         return out
 
-    result = {"reference": ref, "exposures": roots, "headline_pixels_protocol": n_protocol, "headline_pixels_common": n_kept, "all": table(rows, "All filters"), "bands": {}}
-    bands = sorted({x["band"] for x in rows})
-    print("**Headline (signal-to-noise 5 and above) per filter**\n")
-    print("| Filter | pixels | " + " | ".join(lab for lab, _ in labs) + " |")
+    result = {"reference": ref, "exposures": roots, "boxes": sorted({x["box"] for x in rows}), "headline_pixels_protocol": n_protocol,
+              "headline_pixels_common": n_kept, "all": table(rows, "All filters"), "bands": {}}
+    groups = [("band", "Filter", "bands")] + ([("box", "Box", "per_box")] if len(result["boxes"]) > 1 else [])
+    for key, col, out_key in groups:
+        result.setdefault(out_key, {})
+        headline_by(rows, labs, key, col, result[out_key])
+    if a.out:
+        json.dump(result, open(a.out, "w"), indent=1)
+
+
+def headline_by(rows, labs, key, col, out):
+    """Headline (signal-to-noise 5 and above) per value of rows[key] (filter or box), with a 68% interval over dither groups."""
+    print(f"**Headline (signal-to-noise 5 and above) per {col.lower()}**\n")
+    print(f"| {col} | pixels | " + " | ".join(lab for lab, _ in labs) + " |")
     print("|---|---|" + "---|" * len(labs))
-    for b in bands:
-        sel = [x for x in rows if x["band"] == b]
+    for b in sorted({x[key] for x in rows}):
+        sel = [x for x in rows if x[key] == b]
         gl = sorted({x["group"] for x in sel})
         cells, rec, n = [], {}, 0
         for lab, _ in labs:
@@ -136,9 +165,8 @@ def main():
             cells.append(f"{v:.3f}" + (f" [{lo_:.2f}, {hi_:.2f}]" if lo_ is not None else ""))
             rec[lab] = {"value": float(v), "lo": lo_, "hi": hi_}
         print(f"| {b} | {n} | " + " | ".join(cells) + " |")
-        result["bands"][b] = rec
-    if a.out:
-        json.dump(result, open(a.out, "w"), indent=1)
+        out[str(b)] = rec
+    print()
 
 
 if __name__ == "__main__":
