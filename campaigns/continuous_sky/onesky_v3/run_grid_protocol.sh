@@ -30,7 +30,7 @@ $PY -c "import jwst, torchfits" 2>/dev/null || { echo "install with $JWST failed
 /scratch/venvM/bin/pip freeze > "$G/code/pip-freeze.txt"
 ALIGN_PY=${ALIGN_PY:-$S/official_align.py}
 cp "$S/make_grid_splits.py" "$S/$(basename "$0")" "$ALIGN_PY" "$G/code/"
-for f in score.py make_heldout_masks.py make_zero_pred.py; do [ -f "$V1/code/$f" ] && cp "$V1/code/$f" "$G/code/"; done
+for f in score.py make_heldout_masks.py; do [ -f "$V1/code/$f" ] && cp "$V1/code/$f" "$G/code/"; done
 MASKS_PY=${MASKS_PY:-$G/code/make_heldout_masks.py}
 $PY -u "$S/make_grid_splits.py" "$BASE" "$G/splits_$FIELD.json" --grid "$GRID" --workers "${WORKERS:-8}" \
   --remap /arc/projects/ots/torchsky-data/jwst_smacs0723=$T/data/smacs0723/jwst_cal \
@@ -42,7 +42,9 @@ echo "reference mosaics: cut-out $SIZE arcsec about box 0, v1's aligned WCS"
 $PY -u "$G/code/$(basename "$ALIGN_PY")" --field "$FIELD" --out "$G" --tag grid --wcs-from "$G/align_$FIELD" --cutout-arcsec "$SIZE" \
   --work /scratch/align_work || { echo "reference mosaics failed"; exit 7; }
 sha256sum "$BASE" "$G/splits_$FIELD.json" "$G/code/"* > "$G/code/sha256.txt"
-$PY -u "$MASKS_PY" --field "$FIELD" --root "$G" --stage masks --workers "${WORKERS:-8}" || { echo "masks failed"; exit 5; }
+# protocol masks are for NIRCam: HST held-out exposures have none (score_cross.py scores them from the runner's side files)
+ONLY=$($PY -c "import json;sp=json.load(open('$G/splits_$FIELD.json'));ex={e['rootname']:e for e in sp['exposures']};print(','.join(sorted({r for s in sp['splits'].values() for r in s['heldout'] if ex[r].get('instrument','NIRCAM')=='NIRCAM'})))")
+$PY -u "$MASKS_PY" --field "$FIELD" --root "$G" --stage masks --workers "${WORKERS:-8}" --only "$ONLY" || { echo "masks failed"; exit 5; }
 # box 0 against v1: same valid pixels and box ids, and snr_ref equal up to the mosaics' rounding (P8, P9 of official_align.py)
 $PY - "$V1/heldout/$FIELD" "$G/heldout/$FIELD" "$G/box0_vs_v1.json" <<'PYEOF'
 import glob, json, os, sys
@@ -64,10 +66,29 @@ summ = dict(n_common=len(rows), all_same_box0=all(r["same_box0"] for r in rows),
 json.dump(summ, open(out, "w"), indent=1)
 print("box 0 against v1:", json.dumps({k: v for k, v in summ.items() if k != "exposures"}), flush=True)
 PYEOF
-if [ -f "$G/code/make_zero_pred.py" ]; then
-  $PY -u "$G/code/make_zero_pred.py" --field "$FIELD" --root "$G" || exit 6
-  for S in $($PY -c "import json;print(' '.join(json.load(open('$G/splits_$FIELD.json'))['splits']))"); do
-    $PY -u "$G/code/score.py" score --field "$FIELD" --method zero --split "$S" --root "$G"
+if [ -f "$G/code/score.py" ]; then
+  # the zero method (v1's make_zero_pred.py) for every held-out exposure that has a mask
+  $PY - "$G" "$FIELD" <<'PYEOF' || exit 6
+import json, os, sys
+import numpy as np
+g, field = sys.argv[1:3]
+sp = json.load(open(os.path.join(g, f"splits_{field}.json")))
+for s, v in sp["splits"].items():
+    d = os.path.join(g, "pred", field, "zero", s)
+    os.makedirs(d, exist_ok=True)
+    n = 0
+    for r in v["heldout"]:
+        m = os.path.join(g, "heldout", field, r + ".npz")
+        if not os.path.exists(m):
+            continue
+        shape = np.load(m)["valid"].shape
+        np.savez_compressed(os.path.join(d, r + ".npz"), model=np.zeros(shape, np.float32), model_valid=np.ones(shape, bool),
+                            meta=json.dumps(dict(method="zero", fitted_on_heldout="nothing")))
+        n += 1
+    print(f"{field}/zero/{s}: {n} predictions of {len(v['heldout'])} held-out exposures", flush=True)
+PYEOF
+  for SPL in $($PY -c "import json;print(' '.join(json.load(open('$G/splits_$FIELD.json'))['splits']))"); do
+    $PY -u "$G/code/score.py" score --field "$FIELD" --method zero --split "$SPL" --root "$G"
   done
 fi
 echo "done $(date -u +%FT%TZ)"
