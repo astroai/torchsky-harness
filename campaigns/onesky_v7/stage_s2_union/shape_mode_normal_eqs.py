@@ -128,9 +128,12 @@ def normal_eq_shape_modes(
     exposure alone (`G`, `b`, whitened factor, free-flux chi2 and dof), and the raw blocks in `nuisance`.
 
     With `modes=()` it is `normal_eq_torch` computed from the atoms' supports (the parity test). A column
-    with more than `leak_tol` (relative to its atom's flux column energy, default max(1e-9, 1e3 eps); that
-    energy as if the atom were inside the cutout, `_centred_energy`) of its energy outside its support fails
-    closed."""
+    with more than `leak_tol` (relative to its atom's flux column energy, as if the atom were inside the
+    cutout, `_centred_energy`) of its energy outside its support fails closed. The default, 1e-6, sits above
+    the renderer's own accuracy on coarse pyramid levels, whose spectral embedding rings at ~1e-4 of the
+    column's amplitude outside the support (energy up to 4.4e-8 for a 0.25" atom under a sharp HST ACS PSF;
+    real B1, 16 Dec, stopped on 1.8e-9 against the former 1e-9), and four decades below the ghost and wrap
+    leaks the check exists for (5e-2 to 0.75 in v5 and v5.2)."""
     from candidate_b_freeform import FreeFormFFTF6
     from learned_rest_frame import NuisanceBlock
     from spherex_joint_operator import ExposureNormalEq
@@ -145,7 +148,7 @@ def normal_eq_shape_modes(
     dev = op.device
     f64 = torch.float64
     if leak_tol is None:
-        leak_tol = max(1e-9, 1e3 * float(torch.finfo(op.dtype).eps))
+        leak_tol = 1e-6
     p_xy, C_det, J_det, f_fac = _atoms_to_detector(atoms, exp, 0.0)
 
     # supports: the render with the largest covariance a mode uses (C + 2 h I), one pixel more for shifts

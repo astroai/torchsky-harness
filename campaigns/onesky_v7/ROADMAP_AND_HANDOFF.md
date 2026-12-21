@@ -542,6 +542,52 @@ their split comes from the spectral model and the deblended start, the same for 
 
 Track B (JWST + HST + other imaging) is separate; `data/smacs0723/union/hst` on arc was empty on 15 Dec.
 
+### 5.13 Track B: learned against frozen spectra on JWST + HST imaging (16 Dec 2026)
+
+Question: do rest-frame spectra learned from the imaging alone predict whole filters the fit never saw better
+than the four frozen hand-typed templates? No SPHEREx.
+
+Data: HST is on arc, not under `data/smacs0723/union/hst` (empty) but under `data/smacs0723/hst/raw`, read by
+the S2 audit and already in `splits_s2_SMACS_UNION.json` (RELICS WFC3/IR F105W F125W F140W F160W, programme
+14096 among others, also in the frozen `protocol_v2/splits_v2_SMACS.json`; ACS/WFC and WFC3/UVIS rows per the
+audit tests). The handoff's roadmap item 3 notes the WFC3/UVIS training rows are uncalibrated `COUNTS`; the
+loader refuses them (no PHOTFLAM) and the runner records them as skipped.
+
+Runner `stage_s2_union/run_stage_s2_imaging_learned.py`: JWST inputs and Stage One exactly as track A
+(`load_s2_spherex_inputs` with no SPHEREx, same `_STAGE1_KEYS`, so `--stage1-cache` files are interchangeable);
+HST bands by `--train-bands` / `--heldout-bands` (`INSTRUMENT:FILTER`), up to `--max-per-band` cutouts each,
+registered to Stage One's reference exposure by cross-correlation (an exposure that does not register is
+dropped and recorded); held-out bands are drawn from tune, then untouched, then train (a filter never trained
+on is unseen in any split). JWST groups keep bare filter names, HST groups are instrument-qualified
+(`ACS_WFC_F606W`), and `find_filter_curve` now also tries `<name>.par`, so `filter_curves/` gains the ACS,
+WFC3/IR and WFC3/UVIS system throughputs (sedpy copies). Wavelength grid 0.35-11.5 um. Arms as in track A
+(frozen, learned blind, learned anchored cross-fitted), no flux floor. Scoreboard: per held-out filter
+ln(model / free flux) median and NMAD, and pixel chi2 against its constant-background null; spec-z.
+`test_imaging_learned_runner.py` runs the whole `main()` on synthetic inputs (loaders, Stage One,
+registration stubbed; one exposure fails registration), checks that no SPHEREx is loaded, that no held-out
+filter enters training, the cache, and the HST curves.
+
+b1 (`run_stage_s2_imaging_learned_b1.sh`, scripts `onesky/scripts/v7/s2_imaging_b1`): train JWST (track A's
+15 exposures) + ACS F435W F814W + WFC3/IR F105W F140W F160W; held out NIRCam F200W, ACS F606W (the cluster's
+4000 A break at z = 0.39), WFC3/IR F125W. Per-filter shape modes (shift cov size2, 3 Gauss-Newton refits),
+deblended start: the scene fix validated in the 9 Dec simulation, here first run on real data past Stage One.
+Reuses track A's `stage1.npz` when present. Known risks: ACS PSFs are Gaussian diffraction stand-ins (no
+psflib entry; the shape modes absorb part of the width error) and single ACS `_flc` exposures may keep cosmic
+rays the DQ does not flag; both show in the per-filter free-flux reduced chi2 the runner prints.
+
+b1 (job w9dems43, 16 Dec 00:33-01:04Z, base:latest, same versions as v5.2): every band loaded 3 cutouts, none
+skipped (ACS F435W F606W F814W exist on arc). Stage One 12 rounds, ~27 min: 607 atoms, median broadband reduced
+chi2 336.6 (v5.2: 653, 337.5; both not converged at the 64-birth cap). Two ACS SCI,1 chips failed registration
+and were dropped (jczgz1ngq, jczgz1nhq); 28 training and 9 held-out exposures. Then the first shape-mode normal
+equations failed closed on the SCI,2 chip of jczgz1ngq: "atom 0 has 1.77e-09 of its render energy outside its
+support". Not a ghost: under the sharp ACS stand-in PSF (FWHM 0.065", 0.05"/px), atoms of 0.1-0.25" rendered on
+a coarse pyramid level ring at ~1e-4 of their amplitude outside the support box (energy up to 4.4e-8 in a scan
+of sizes and positions, inside the cutout too), the renderer's documented coarse-level accuracy. The check's
+energy tolerance was 1e-9; it is now 1e-6, four decades below the ghost and wrap leaks it exists for (5e-2 to
+0.75). Test: `test_shape_mode_normal_eqs.py::test_coarse_level_ringing_of_a_sharp_hst_psf_passes_the_support_check`.
+b1.1 (`run_stage_s2_imaging_learned_b1_1.sh`, scripts `onesky/scripts/v7/s2_imaging_b1_1`): b1's settings,
+Stage One reused from b1's `stage1.npz`. Its results, the diagnostic and b2 are in section 5.16.
+
 ### 5.14 Track A: A1 on real SMACS (job nsam2ora, 16 Dec 2026) and run A2
 
 (5.13 is track B's.) A1 ran end to end (00:33-01:17 UTC, rc 0). Stage One: 12 rounds at the 64-birth cap, not
@@ -786,12 +832,54 @@ The fit itself will need windows of whole frames with the PSF zone of each windo
 the zone at the cutout centre), and a scene seeded from the HATS catalogues (Gaia stars for per-frame
 calibration; galaxies with positions, shapes and flux priors).
 
+### 5.16 Track B: b1.1 on real SMACS (job vs7yzyuh, 16 Dec 2026), diagnostic diag1 and run b2
+
+b1.1 (job vs7yzyuh, 16 Dec 01:14-02:36Z; Stage One from b1): ran to the end (normal equations 4104 s, max
+support leak 7.0e-7; 42 atoms with a spec-z). Free-flux reduced chi2 per filter after the shape refits (the refits
+barely move it; most steps undone): F435W 2.41, F606W 3.07e3, F814W 792, F090W 103, F1000W 5.31, F150W 341,
+F200W 334, F277W 681, F444W 319, WFC3/IR F105W 3.6e5, F125W 4.6e5, F140W 1.1e5, F160W 1.3e6.
+Scoreboard (held out; ln(model/free) median/NMAD, pixel chi2 against its null):
+
+| arm | F200W | ACS F606W | WFC3/IR F125W | galaxies NMAD / outliers / bias | cluster bias |
+|---|---|---|---|---|---|
+| frozen | -0.39/0.99, 1.05e3 (null 1.17e3) | -2.25/4.03, 5.1e3 (4.9e3) | -2.87/2.34, 4.25e5 (4.25e5) | 0.554 / 0.81 / +0.09 | +0.47 |
+| learned | -0.82/2.32, 3.0e3 | -2.58/5.63, 7.4e4 | -4.56/6.9, 4.25e5 | 0.494 / 0.92 / +0.42 | +0.79 |
+| learned_anchored | -0.58/2.84, 4.4e4 | -3.04/4.46, 1.5e4 | -7.18/8.8, 4.25e5 | 0.468 / 0.87 / +0.39 | +0.66 |
+
+Negative, but not a verdict on learned spectra: the training likelihood is dominated by faults upstream of the
+spectra. Every WFC3/IR exposure's background-only (null) reduced chi2 is ~4e5, so its variance or pixels are wrong
+(suspects: bad pixels whose DQ bits the HST loader's mask omits, e.g. 2, 8, 128, 1024, 16384; or the variance
+law), and those four filters carry most of the training chi2. ACS F606W's null is 4.9e3 and F814W's free fit 792,
+against 2.4 in F435W: single `_flc` exposures likely keep unflagged cosmic rays. Learned spectra lower the train
+chi2 13 % by bending to these and predict every held-out filter worse. Diagnostic `diag_imaging_bands.py` (CPU):
+per cutout the variance against the empirical sky variance, null chi2, the chi2 share and DQ bits of the worst
+0.1 % of pixels, PSF basis, registration, and the free-flux chi2 with its PSF and a Gaussian.
+
+Diagnostic diag1 (CPU job hmrot4oz, 16 Dec 03:31-03:37Z; `onesky/v7/diag/imaging_bands_diag1.txt`), one cutout
+per band against b1's Stage One: in WFC3/IR F105W/F125W/F160W the sky variance is right (empirical / var0
+0.9-1.8), registration is fine (peak 0.87), and 0.1 % of the pixels (136), DQ-clean, at S/N 250 to 4.3e5, hold
+100 % of the background-only chi2; free fluxes leave it unchanged (null / free 1.00, with the psflib PSF or a
+Gaussian), so no atom explains them: most likely the bright star saturated (masked, so without an atom) in JWST
+and recovered in HST. ACS F606W shows the same (310 px hold 99 %, null / free 1.01); F814W behaves (null 194,
+free 26). The registration failure of jczgz1ngq SCI,1 is real (peak 0.11). Separately, the spectral normal
+equations weigh every pixel by the constant sky variance, without the source photon noise and model error of the
+variance law Stage One uses (`stage1_solver.model_variance`).
+
+Fix (`robust_variance`, `--huber-k`): before the normal equations, every broadband exposure's variance becomes
+its variance law at an iteratively reweighted free-flux fit (atom fluxes and a constant background, shapes fixed;
+until the weights move by < 1e-3) over Huber weights min(1, k / |pull|), k = 1.345 (95 % Gaussian efficiency),
+then frozen for every fit and score. Iterated because one least-squares pass lets an unmodelled star bias the
+background and every pull (a synthetic test: one pass down-weighted 99 % of the pixels). Test:
+`test_imaging_learned_runner.py::test_robust_variance_bounds_unmodelled_pixels`.
+b2 (`run_stage_s2_imaging_learned_b2.sh`, scripts `onesky/scripts/v7/s2_imaging_b2`): b1.1 plus `--huber-k 1.345`,
+Stage One from b1.
+
 ## 6. Identifiability, coverage and the anchored redshift bias (20 Dec 2026)
 
 Base: lab PR #17's branch (`onesky` plus the 16 Dec torchsky sync). The Dec 13-15 working-tree files from the
 Mac checkout (`psf_handoff_20261214/`, `TORCHSKY_MERGE_ROADMAP.md`, `test2_solver/{torchsky_bridge,fit_response,
 fit_geometry}.py` and tests, `TiledFreeFormFFTF6`) are committed unchanged first. The real-SMACS line after
-v4 is sections 5.9-5.15 (v5 resubmitted as w72zmn26, then v5.1, v5.2 and the split into tracks A and B);
+v4 is sections 5.9-5.16 (v5 resubmitted as w72zmn26, then v5.1, v5.2 and the split into tracks A and B);
 this section ran in parallel without CANFAR access. Everything below is CPU simulation (pixi `test` env,
 torch 2.14.1, Linux, 4 cores), on the joint simulated SMACS-like system of section 5.8.
 

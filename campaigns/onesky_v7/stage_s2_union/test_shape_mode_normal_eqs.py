@@ -289,3 +289,41 @@ def test_atoms_just_outside_the_cutout_pass_the_support_check():
     inside = np.abs(np.diag(G)[: len(POS)]).min()
     assert np.abs(G[len(POS) :]).max() < 1e-12 * inside
     assert np.isfinite(m.chi2_free) and np.all(np.isfinite(m.G))
+
+
+def test_coarse_level_ringing_of_a_sharp_hst_psf_passes_the_support_check():
+    """Under a sharp HST ACS stand-in PSF (FWHM 0.065", 0.05"/px), atoms of 0.1-0.25" rendered on a coarse
+    pyramid level ring at ~1e-4 of their amplitude outside the support box (energy up to ~4e-8): the renderer's
+    own accuracy, not a ghost. Real B1 (16 Dec) stopped on such a 1.8e-9 "leak" against the former 1e-9."""
+    from space_loaders import _diffraction_psf_basis
+
+    H, W, pix = 200, 300, 0.05
+    basis = _diffraction_psf_basis(
+        "acs", fwhm_arcsec=0.065, pix_scale_arcsec=pix, oversample=4, half_native=14
+    )
+    rng = np.random.default_rng(0)
+    e = ExposureSpec(
+        name="acs",
+        y=rng.normal(0, 1, (H, W)),
+        mask=np.ones((H, W), bool),
+        var0=np.ones((H, W)),
+        basis=basis,
+        wcs=LinearTangentWCS(H=H, W=W, pix_scale_arcsec=pix),
+        surface_brightness=False,
+    )
+    sig = 0.25
+    atoms = SkyAtoms(
+        pos_sky=np.array([[0.0, (-(H / 2) + 10) * pix]]),
+        vel_sky=np.zeros((1, 2)),
+        cov_sky=np.diag([sig**2, (0.7 * sig) ** 2])[None],
+        is_point=np.array([False]),
+        weights=np.ones((1, 1)),
+        birth_order=np.zeros(1, np.int64),
+    )
+    t = torch.ones((1, 8), dtype=torch.float64)
+    m = normal_eq_shape_modes(atoms, e, t, kind="broadband", device="cpu")
+    assert 1e-9 < m.support_leak_max < 1e-6
+    with pytest.raises(ValueError, match="outside its support"):
+        normal_eq_shape_modes(
+            atoms, e, t, kind="broadband", device="cpu", leak_tol=1e-9
+        )

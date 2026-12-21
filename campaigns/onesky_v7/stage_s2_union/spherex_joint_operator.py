@@ -122,11 +122,13 @@ FILTER_CURVE_DIR = (
 
 
 def find_filter_curve(name: str, curve_dir: str | Path) -> Path:
-    """The throughput file of filter `name` in `curve_dir` (`jwst_f200w.par`, `F200W.txt`, ...); fails
-    closed when there is none, so a fit never mixes measured curves with top-hat stand-ins silently."""
+    """The throughput file of filter `name` in `curve_dir` (`jwst_f200w.par`, `F200W.txt`, ...; an
+    instrument-qualified name such as `WFC3_IR_F105W` finds `wfc3_ir_f105w.par`); fails closed when there is
+    none, so a fit never mixes measured curves with top-hat stand-ins silently."""
     d = Path(curve_dir)
     for cand in (
         f"jwst_{name.lower()}.par",
+        f"{name.lower()}.par",
         f"{name.upper()}.txt",
         f"{name.lower()}.txt",
         f"{name.upper()}.dat",
