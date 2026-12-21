@@ -86,8 +86,12 @@ cannot be scored. torchsky's `fit_sky` now fits observations cut for several box
   far its `snr_ref` moved.
 - First grid root, `protocol/v1g3` (21 Dec, job jccm9npn): 9 boxes, 209 images (dither: 164 training, 45 held-out, of which 30 NIRCam with
   masks), 58 masks. Box 0's pixels are the same as v1's for all 50 common exposures, but `valid` differs in all 50 and `snr_ref` moves
-  (median per-exposure p99 of |change|/S/N 0.13). v1's masks and mosaics were made from the older `_cal` files; the files the grid read
-  (and the torchsky loader reads) flag the brightest cores as saturated (see `score_common.py`). So v1 and v1g3 scores are not comparable:
-  one-box runs are compared with grid runs inside v1g3, e.g. `score_common.py --heldout v1g3/heldout/SMACS --kept <grid run>/xpred
+  (median per-exposure p99 of |change|/S/N 0.13). Cause: v1's masks (9 Nov) and mosaics were made from `_cal` files downloaded before
+  13 Nov; the files on arc now (and read by the grid and by every torchsky run since) are a full re-download from MAST on 13 Nov
+  (`jwst_cal/fetch_cal.log`), and the earlier files are gone. On three exposures checked: short wave, about 1% of box 0's pixels change
+  validity in both directions (faint pixels, v1 S/N 3 to 5) and `snr_ref` away from the cores moves by 5% (p99 11%); long wave, 0.4%, and
+  the pixels v1 kept and v1g3 drops are brighter (median S/N 36). So v1 and v1g3 scores are not comparable, and v1's sigma (old ERR) was
+  paired with the new data in every run since 13 Nov (the same for every method, so paired differences stand). Noise factors are still
+  v1's. One-box runs are compared with grid runs inside v1g3, e.g. `score_common.py --heldout v1g3/heldout/SMACS --kept <grid run>/xpred
   --methods onebox=v1/pred/SMACS/<one-box run>/dither grid=v1g3/pred/SMACS/<grid run>/dither --boxes 0` (`--boxes all` scores every box
   of the grid run and adds a headline per box). Zero method on v1g3: dither 101 [90, 112] over 30 exposures, filter_F200W 67.8.
