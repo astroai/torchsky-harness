@@ -3,7 +3,7 @@
     python run_library_fit.py --field SMACS --split dither --method-name lib_base_s0 --out /arc/.../onesky_v3/lib_base_s0 \
         --protocol-root /arc/projects/ots/adass2026/protocol/v1 --svo-cache /arc/projects/ots/adass2026/svo_cache --budget-min 200
 
-It uses only the installed torchsky (public names, plus torchsky.map.exposure_fit.experimental for the arms that are not public yet: --internal
+It uses only the installed torchsky (public names, plus torchsky.experimental.exposure_fit, before Dec 2026 torchsky.map.exposure_fit.experimental, for the arms that are not public yet: --internal
 key=value replaces entries of the private settings for this process, through experimental.internal_settings).
 What it writes: <out>/fit (SkyFit.save), <out>/metrics.json, and one protocol prediction per held-out exposure.
 
@@ -98,7 +98,10 @@ def main():
     from torchsky.filter_profiles import bandpass_from_svo
     from torchsky.instrument import instrument_description
     from torchsky.map.exposure_fit import SkyFit, SkyFitConfig, fit_sky, load_exposures, predict_exposure
-    from torchsky.map.exposure_fit import experimental
+    try:  # torchsky after the experimental namespace moved (Dec 2026); the old location before
+        from torchsky.experimental import exposure_fit as experimental
+    except ImportError:
+        from torchsky.map.exposure_fit import experimental
     import torchsky
 
     t_all = time.perf_counter()
