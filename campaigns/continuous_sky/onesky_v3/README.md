@@ -33,6 +33,9 @@ Checks made here: the comparator's renderer against a separately written dense s
   loader dropped), with bootstrap intervals and paired differences. Use it, not the protocol's table, to compare library fits with anything.
 - `score_cross.py`: paired scores of held-out exposures from the `xpred` side files (HST has no protocol mask); classes from a reference
   method's own prediction, one noise factor per exposure from blank sky.
+- `gate.py`: the diversity gate. From the two scripts above, each run with an instrument's alone fit as reference, it says per class
+  whether each joint fit is worse, level or better on that instrument, and passes a joint fit when no instrument is worse in the
+  headline. With the runs' `fit.log` it also reports how many patch draws each instrument got in the joint fit relative to its alone fit.
 - Runs: `x_hst_*` (HST alone), `x_joint_*` (both), `x_h2j_*` (HST sky, JWST response fitted), `x_j2h_*` (JWST sky, HST response fitted),
   `lat_*` (latent variants of the JWST fits); `_base` = reference renderer, `_direct` = compact items at exact positions.
 - Comparator on arc: `ssf_v3.py` (22 Nov, 23:30 UTC) bounds the (pixel, component) pairs per piece (`--max-pairs`); `ssf_v2.py` ran out of GPU
