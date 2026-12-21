@@ -23,6 +23,10 @@ The item's total coefficient sum is kept exactly. Shortcuts: the held-out exposu
 weights are the items' coefficient sums (bright items count more); nothing is refitted after compression, so this is a lower bound on what
 a fit made with the bottleneck in place would reach.
 
+Checkpoints (22 Dec 2026): --checkpoint FILE passes torchsky's fit_sky(checkpoint=FILE): the fit saves its state every 30 minutes and at the
+end of the main fit, and a run that finds FILE (same exposures and settings) resumes from it. run_job_v6.sh sets it and relaunches with
+RESUME=1.
+
 Several boxes (21 Dec 2026): --boxes all (or a comma list of box ids of the splits file, e.g. one written by make_grid_splits.py) fits
 every selected box under one response (torchsky's fit_sky with observations cut per box: one sky per box, one set of terms per exposure).
 Each held-out exposure is predicted cut by cut, each cut from its own box's sky; a detector pixel takes the prediction of the box whose square
@@ -101,6 +105,8 @@ def main():
                     "fit). Each exposure starts at the translation that fit found for it, moved into the frame of the given sky; no search is made")
     ap.add_argument("--sky-from", default="", help="directory written by SkyFit.save: its sky is held fixed and only the response of these exposures is fitted")
     ap.add_argument("--train-filters", default="", help="comma list: training exposures of these filters only (held-out exposures of every filter stay)")
+    ap.add_argument("--checkpoint", default="", help="file where torchsky's fit_sky saves the fit every 30 min (private setting checkpoint_every_min) "
+                    "and resumes from when it exists (same exposures and settings); needs a torchsky with fit_sky(checkpoint=)")
     a = ap.parse_args()
 
     from torchsky.filter_profiles import bandpass_from_svo
@@ -216,6 +222,16 @@ def main():
     cfg = SkyFitConfig(sky_pitch=a.sky_pitch, item_count=a.items, item_width_floor=a.item_floor, budget_minutes=a.budget_min, steps=a.steps,
                        seed=a.seed, device=a.device, reference_instrument=a.reference_instrument, **({"spectral_k": a.spectral_k} if a.spectral_k else {}),
                        **({"noise_floor_max": a.noise_floor_max} if a.noise_floor_max > 0 else {}))
+    ck = {}
+    if a.checkpoint:
+        import inspect
+
+        if "checkpoint" not in inspect.signature(fit_sky).parameters:
+            raise SystemExit(f"--checkpoint: torchsky {torchsky.__version__} has no fit_sky(checkpoint=); install a torchsky with checkpoints")
+        if a.load_fit or a.sky_from:
+            raise SystemExit("--checkpoint is for fit_sky (and --kernel-start): not with --load-fit or --sky-from")
+        ck = {"checkpoint": a.checkpoint}
+        log(f"checkpoint {a.checkpoint}" + (" (exists: the fit resumes from it)" if os.path.exists(a.checkpoint) else ""))
     t0 = time.perf_counter()
     if a.load_fit:
         fit = SkyFit.load(a.load_fit, device=a.device)
@@ -271,10 +287,10 @@ def main():
             m = np.mean(st, 0)
             ks[("NIRCAM", band)] = (torch.tensor(m / m.sum(), dtype=torch.float32), 1.0 / a.kernel_start_oversample)
         log(f"kernel start from {a.kernel_start}: NIRCam {sorted(b for i, b in ks if i == 'NIRCAM')} (mean over wavelength nodes and detectors)")
-        fit = experimental.fit_sky_with_kernel_start(obs, cfg, ks, internal=internal, log=log)
+        fit = experimental.fit_sky_with_kernel_start(obs, cfg, ks, internal=internal, log=log, **ck)
         fit.save(os.path.join(a.out, "fit"))
     else:
-        fit = fit_sky(obs, cfg, log=log)
+        fit = fit_sky(obs, cfg, log=log, **ck)
         fit.save(os.path.join(a.out, "fit"))
     fit_s = time.perf_counter() - t0
     rep = fit.report

@@ -95,3 +95,14 @@ cannot be scored. torchsky's `fit_sky` now fits observations cut for several box
   v1's. One-box runs are compared with grid runs inside v1g3, e.g. `score_common.py --heldout v1g3/heldout/SMACS --kept <grid run>/xpred
   --methods onebox=v1/pred/SMACS/<one-box run>/dither grid=v1g3/pred/SMACS/<grid run>/dither --boxes 0` (`--boxes all` scores every box
   of the grid run and adds a headline per box). Zero method on v1g3: dither 101 [90, 112] over 30 exposures, filter_F200W 67.8.
+
+## Checkpoints and resuming (22 Dec 2026)
+
+A CANFAR outage at 23:40 UTC on 21 Dec killed every GPU session, among them the six gate fits and the first 3 x 3 grid fit, 20 to 30% into
+their 400-minute budgets, with nothing saved. torchsky's `fit_sky(..., checkpoint=path)` (sfabbro/torchsky PR 16) now saves the main fit's
+state every 30 minutes and at its end, and a run of the same fit resumes from it (bit for bit on the CPU).
+
+- `run_library_fit.py --checkpoint FILE`: passes it to `fit_sky` (and to the kernel-start variant); refuses a torchsky without it.
+- `run_job_v6.sh`: v5 with `--checkpoint $OUT/checkpoint/fit.pt` added (CKPT=0 leaves it out) and `RESUME=1` to relaunch a run whose folder
+  exists, with the same RUN and env: the fit resumes from the checkpoint, the logs are appended, and the launch's provenance goes to
+  `$OUT/provenance_resume_<UTC time>`. Without `RESUME=1` an existing run folder is refused, as before.
