@@ -1,0 +1,4397 @@
+{
+ "field": "SMACS",
+ "method": "onesky_minimal_seed1",
+ "split": "dither",
+ "protocol": "v1",
+ "n_heldout_listed": 24,
+ "n_scored_exposures": 24,
+ "missing_prediction_files": [],
+ "missing_mask_files": [],
+ "n_bootstrap": 500,
+ "bins": [
+  "<1",
+  "1-5",
+  "5-20",
+  "20-50",
+  "50-200",
+  ">200"
+ ],
+ "per_exposure": {
+  "jw02736001001_02101_00003_nrcb1": {
+   "n_mask_valid": 196871,
+   "n_scored": 196871,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset": -0.01660599559545517,
+   "n_offset_pixels": 1706,
+   "model_valid_provided": true,
+   "filter": "F090W",
+   "detector": "NRCB1",
+   "dither_group": "jw02736001001_02101_00003|F090W"
+  },
+  "jw02736001001_02101_00003_nrcb2": {
+   "n_mask_valid": 16922,
+   "n_scored": 16922,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset": -0.016620658338069916,
+   "n_offset_pixels": 312,
+   "model_valid_provided": true,
+   "filter": "F090W",
+   "detector": "NRCB2",
+   "dither_group": "jw02736001001_02101_00003|F090W"
+  },
+  "jw02736001001_02101_00003_nrcb3": {
+   "n_mask_valid": 40443,
+   "n_scored": 40443,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset": -0.008278146386146545,
+   "n_offset_pixels": 2485,
+   "model_valid_provided": true,
+   "filter": "F090W",
+   "detector": "NRCB3",
+   "dither_group": "jw02736001001_02101_00003|F090W"
+  },
+  "jw02736001001_02101_00004_nrcblong": {
+   "n_mask_valid": 91334,
+   "n_scored": 91334,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 0 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 6.91)",
+   "offset": -0.0022513791918754578,
+   "n_offset_pixels": 1997,
+   "model_valid_provided": true,
+   "filter": "F277W",
+   "detector": "NRCBLONG",
+   "dither_group": "jw02736001001_02101_00004|F277W"
+  },
+  "jw02736001001_02101_00007_nrcblong": {
+   "n_mask_valid": 91294,
+   "n_scored": 91294,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 0 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 6.88)",
+   "offset": -0.002174224704504013,
+   "n_offset_pixels": 1994,
+   "model_valid_provided": true,
+   "filter": "F277W",
+   "detector": "NRCBLONG",
+   "dither_group": "jw02736001001_02101_00007|F277W"
+  },
+  "jw02736001001_02101_00009_nrcb1": {
+   "n_mask_valid": 21486,
+   "n_scored": 21486,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 60 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 1.91)",
+   "offset": -0.008877590298652649,
+   "n_offset_pixels": 1993,
+   "model_valid_provided": true,
+   "filter": "F090W",
+   "detector": "NRCB1",
+   "dither_group": "jw02736001001_02101_00009|F090W"
+  },
+  "jw02736001001_02101_00009_nrcb3": {
+   "n_mask_valid": 213742,
+   "n_scored": 213742,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset": -0.009679988026618958,
+   "n_offset_pixels": 5661,
+   "model_valid_provided": true,
+   "filter": "F090W",
+   "detector": "NRCB3",
+   "dither_group": "jw02736001001_02101_00009|F090W"
+  },
+  "jw02736001001_02101_00009_nrcb4": {
+   "n_mask_valid": 27641,
+   "n_scored": 27641,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset": -0.0134306401014328,
+   "n_offset_pixels": 433,
+   "model_valid_provided": true,
+   "filter": "F090W",
+   "detector": "NRCB4",
+   "dither_group": "jw02736001001_02101_00009|F090W"
+  },
+  "jw02736001001_02103_00003_nrcblong": {
+   "n_mask_valid": 91932,
+   "n_scored": 91932,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 0 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 4.34)",
+   "offset": -0.0013857260346412659,
+   "n_offset_pixels": 1996,
+   "model_valid_provided": true,
+   "filter": "F356W",
+   "detector": "NRCBLONG",
+   "dither_group": "jw02736001001_02103_00003|F356W"
+  },
+  "jw02736001001_02103_00005_nrcblong": {
+   "n_mask_valid": 91558,
+   "n_scored": 91558,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 0 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 4.37)",
+   "offset": -0.0010889247059822083,
+   "n_offset_pixels": 1995,
+   "model_valid_provided": true,
+   "filter": "F356W",
+   "detector": "NRCBLONG",
+   "dither_group": "jw02736001001_02103_00005|F356W"
+  },
+  "jw02736001001_02103_00007_nrcb2": {
+   "n_mask_valid": 29159,
+   "n_scored": 29159,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 12 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 2.42)",
+   "offset": -0.007007032632827759,
+   "n_offset_pixels": 1991,
+   "model_valid_provided": true,
+   "filter": "F150W",
+   "detector": "NRCB2",
+   "dither_group": "jw02736001001_02103_00007|F150W"
+  },
+  "jw02736001001_02103_00007_nrcb3": {
+   "n_mask_valid": 37402,
+   "n_scored": 37402,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 1 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 3.13)",
+   "offset": -0.004016771912574768,
+   "n_offset_pixels": 1997,
+   "model_valid_provided": true,
+   "filter": "F150W",
+   "detector": "NRCB3",
+   "dither_group": "jw02736001001_02103_00007|F150W"
+  },
+  "jw02736001001_02103_00007_nrcb4": {
+   "n_mask_valid": 191714,
+   "n_scored": 191714,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 1 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 2.47)",
+   "offset": -0.009384319186210632,
+   "n_offset_pixels": 1991,
+   "model_valid_provided": true,
+   "filter": "F150W",
+   "detector": "NRCB4",
+   "dither_group": "jw02736001001_02103_00007|F150W"
+  },
+  "jw02736001001_02103_00009_nrcb1": {
+   "n_mask_valid": 21766,
+   "n_scored": 21766,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 2 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 2.74)",
+   "offset": -0.006494887173175812,
+   "n_offset_pixels": 1994,
+   "model_valid_provided": true,
+   "filter": "F150W",
+   "detector": "NRCB1",
+   "dither_group": "jw02736001001_02103_00009|F150W"
+  },
+  "jw02736001001_02103_00009_nrcb3": {
+   "n_mask_valid": 213129,
+   "n_scored": 213129,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 16 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 2.21)",
+   "offset": -0.00922296941280365,
+   "n_offset_pixels": 1993,
+   "model_valid_provided": true,
+   "filter": "F150W",
+   "detector": "NRCB3",
+   "dither_group": "jw02736001001_02103_00009|F150W"
+  },
+  "jw02736001001_02103_00009_nrcb4": {
+   "n_mask_valid": 28004,
+   "n_scored": 28004,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 0 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 3.00)",
+   "offset": -0.005436792969703674,
+   "n_offset_pixels": 1991,
+   "model_valid_provided": true,
+   "filter": "F150W",
+   "detector": "NRCB4",
+   "dither_group": "jw02736001001_02103_00009|F150W"
+  },
+  "jw02736001001_02105_00002_nrcblong": {
+   "n_mask_valid": 92400,
+   "n_scored": 92400,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset": -0.0041923969984054565,
+   "n_offset_pixels": 290,
+   "model_valid_provided": true,
+   "filter": "F444W",
+   "detector": "NRCBLONG",
+   "dither_group": "jw02736001001_02105_00002|F444W"
+  },
+  "jw02736001001_02105_00003_nrcblong": {
+   "n_mask_valid": 93391,
+   "n_scored": 93391,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset": -0.005393706262111664,
+   "n_offset_pixels": 292,
+   "model_valid_provided": true,
+   "filter": "F444W",
+   "detector": "NRCBLONG",
+   "dither_group": "jw02736001001_02105_00003|F444W"
+  },
+  "jw02736001001_02105_00007_nrcb2": {
+   "n_mask_valid": 28828,
+   "n_scored": 28828,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 0 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 3.68)",
+   "offset": -0.004489794373512268,
+   "n_offset_pixels": 1993,
+   "model_valid_provided": true,
+   "filter": "F200W",
+   "detector": "NRCB2",
+   "dither_group": "jw02736001001_02105_00007|F200W"
+  },
+  "jw02736001001_02105_00007_nrcb3": {
+   "n_mask_valid": 37372,
+   "n_scored": 37372,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 0 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 4.43)",
+   "offset": -0.002434641122817993,
+   "n_offset_pixels": 1995,
+   "model_valid_provided": true,
+   "filter": "F200W",
+   "detector": "NRCB3",
+   "dither_group": "jw02736001001_02105_00007|F200W"
+  },
+  "jw02736001001_02105_00007_nrcb4": {
+   "n_mask_valid": 190016,
+   "n_scored": 190016,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 0 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 3.97)",
+   "offset": -0.00857168436050415,
+   "n_offset_pixels": 1993,
+   "model_valid_provided": true,
+   "filter": "F200W",
+   "detector": "NRCB4",
+   "dither_group": "jw02736001001_02105_00007|F200W"
+  },
+  "jw02736001001_02105_00009_nrcb1": {
+   "n_mask_valid": 21006,
+   "n_scored": 21006,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 0 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 4.12)",
+   "offset": -0.004100590944290161,
+   "n_offset_pixels": 1995,
+   "model_valid_provided": true,
+   "filter": "F200W",
+   "detector": "NRCB1",
+   "dither_group": "jw02736001001_02105_00009|F200W"
+  },
+  "jw02736001001_02105_00009_nrcb3": {
+   "n_mask_valid": 216150,
+   "n_scored": 216150,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 0 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 3.47)",
+   "offset": -0.00768008828163147,
+   "n_offset_pixels": 1998,
+   "model_valid_provided": true,
+   "filter": "F200W",
+   "detector": "NRCB3",
+   "dither_group": "jw02736001001_02105_00009|F200W"
+  },
+  "jw02736001001_02105_00009_nrcb4": {
+   "n_mask_valid": 28039,
+   "n_scored": 28039,
+   "n_missing": 0,
+   "n_no_snr_ref": 0,
+   "offset_flag": "only 0 pixels with snr_ref<1: offset fitted on the 2000 lowest-snr_ref pixels (snr_ref <= 4.39)",
+   "offset": -0.004037432372570038,
+   "n_offset_pixels": 1992,
+   "model_valid_provided": true,
+   "filter": "F200W",
+   "detector": "NRCB4",
+   "dither_group": "jw02736001001_02105_00009|F200W"
+  }
+ },
+ "method_meta": {
+  "jw02736001001_02101_00003_nrcb1": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      0.00014351542631629854,
+      -0.00023941523977555335,
+      -0.00017576162645127624,
+      0.00023831604630686343,
+      0.002494129119440913,
+      -0.001804602099582553
+     ],
+     "u": 0.04885613173246384,
+     "bkg": [
+      0.21718743443489075,
+      0.005636022891849279,
+      0.00764963636174798,
+      0.0018882915610447526,
+      -0.003872866043820977,
+      -0.002668267348781228
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      -9.727727046993095e-06,
+      2.436624072288396e-06,
+      9.917247371049598e-05,
+      -0.00026797232567332685,
+      0.0017834973987191916,
+      0.001562558813020587
+     ],
+     "u": 0.053483590483665466,
+     "bkg": [
+      0.21743720769882202,
+      0.00523963151499629,
+      0.007572945673018694,
+      0.0005256133154034615,
+      -0.0037898949813097715,
+      -0.0031792011577636003
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    2.6618545234669e-05,
+    -3.975402796640992e-05,
+    -0.00016428019443992525,
+    0.0002748951956164092,
+    0.001892348169349134,
+    0.0009668779675848782
+   ],
+   "u": 0.06713389605283737,
+   "bkg": [
+    0.21737413108348846,
+    0.005520876031368971,
+    0.007535664830356836,
+    0.001825631596148014,
+    -0.003879861906170845,
+    -0.0027933905366808176
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02101_00003_nrcb2": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      0.00022526223619934171,
+      9.377430978929624e-05,
+      -0.00026368818362243474,
+      -0.00023811891151126474,
+      0.0033108650241047144,
+      -0.0023185615427792072
+     ],
+     "u": -0.02493372932076454,
+     "bkg": [
+      0.2018374800682068,
+      0.0019528482807800174,
+      -0.001681024907156825,
+      3.9742328226566315e-05,
+      0.0018895914545282722,
+      -0.0015457847621291876
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      -0.00019981143123004586,
+      -0.0002023328561335802,
+      -0.00018246429681312293,
+      -0.00015738155343569815,
+      -0.0017196679254993796,
+      -0.0026572211645543575
+     ],
+     "u": -0.025913000106811523,
+     "bkg": [
+      0.20157572627067566,
+      0.0021455001551657915,
+      -0.0019151708111166954,
+      -0.0024827742017805576,
+      0.0020491695031523705,
+      0.0007875526789575815
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    1.0078872946905904e-05,
+    -5.2297658839961514e-05,
+    -0.00025109006674028933,
+    -0.00022842393082100898,
+    0.0008394806645810604,
+    -0.0026497715152800083
+   ],
+   "u": -0.025280220434069633,
+   "bkg": [
+    0.2019130140542984,
+    0.0015888430643826723,
+    -0.0016629338497295976,
+    -0.0013905784580856562,
+    0.0015841652639210224,
+    -0.0016499533085152507
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02101_00003_nrcb3": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      4.932259616907686e-05,
+      -3.100447793258354e-05,
+      -9.313318150816485e-05,
+      9.022924496093765e-05,
+      0.0020825208630412817,
+      0.00168347149156034
+     ],
+     "u": 0.046480778604745865,
+     "bkg": [
+      0.21383889019489288,
+      -0.0019997998606413603,
+      0.001312689040787518,
+      -0.00012378417886793613,
+      0.0004603347333613783,
+      0.003202708438038826
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      -1.7586637113709003e-05,
+      8.448326298093889e-06,
+      -0.00012745165440719575,
+      0.00015288981376215816,
+      0.0017389812273904681,
+      7.889533299021423e-05
+     ],
+     "u": 0.04829137772321701,
+     "bkg": [
+      0.21358183026313782,
+      -0.0022252071648836136,
+      0.0015461763832718134,
+      -0.00028016764554195106,
+      0.0006587438401766121,
+      0.003332431660965085
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    1.75664115431573e-06,
+    1.0015033694799058e-05,
+    5.582412541116355e-06,
+    8.037069346755743e-05,
+    0.00208921916782856,
+    0.0005845719715580344
+   ],
+   "u": 0.04552624747157097,
+   "bkg": [
+    0.21369889378547668,
+    -0.0021317857317626476,
+    0.0014284345088526607,
+    -0.0002357620105613023,
+    0.0005650389939546585,
+    0.0033223172649741173
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02101_00004_nrcblong": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      -0.00012273174070287496,
+      0.00010843972268048674,
+      4.3904048652620986e-05,
+      -0.00025049896794371307,
+      0.0054932390339672565,
+      -0.0009722646209411323
+     ],
+     "u": 0.08016596734523773,
+     "bkg": [
+      0.12458357214927673,
+      -0.00217853719368577,
+      -0.004376124124974012,
+      0.01429102011024952,
+      0.0052794963121414185,
+      0.014296041801571846
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      -5.13662671437487e-05,
+      0.00016196967044379562,
+      8.635385711386334e-06,
+      -0.0001869991101557389,
+      0.005405491683632135,
+      0.00040145660750567913
+     ],
+     "u": 0.13193900883197784,
+     "bkg": [
+      0.12461495399475098,
+      -0.0016673720674589276,
+      -0.004521377384662628,
+      0.014268584549427032,
+      0.005298158619552851,
+      0.014246076345443726
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    -0.0001029036138788797,
+    0.00011087959137512371,
+    2.558298729127273e-05,
+    -0.0002365461696172133,
+    0.00556010939180851,
+    -0.00043725388241000473
+   ],
+   "u": 0.10524631291627884,
+   "bkg": [
+    0.12456627935171127,
+    -0.0019585846457630396,
+    -0.0045118024572730064,
+    0.01432511955499649,
+    0.005353197921067476,
+    0.01429357286542654
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02101_00007_nrcblong": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      -6.332919292617589e-05,
+      -4.8590700316708535e-05,
+      0.0001731706433929503,
+      -0.00032141353585757315,
+      0.002851801458746195,
+      -0.0013851902913302183
+     ],
+     "u": 0.18640178442001343,
+     "bkg": [
+      0.1256597489118576,
+      0.010572456754744053,
+      0.009891234338283539,
+      0.013487319462001324,
+      -0.004781228024512529,
+      0.014093822799623013
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      2.5643545086495578e-05,
+      -0.00021863734582439065,
+      0.0001010848063742742,
+      -0.00031327627948485315,
+      0.0009548191446810961,
+      -0.0031336708925664425
+     ],
+     "u": 0.1369543820619583,
+     "bkg": [
+      0.1256767213344574,
+      0.010524584911763668,
+      0.01062953844666481,
+      0.01360018365085125,
+      -0.005469269584864378,
+      0.014009167440235615
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    5.14728662892594e-06,
+    -0.00016816603601910174,
+    0.00017711057444103062,
+    -0.00029231878579594195,
+    0.0017741866176947951,
+    -0.002601700136438012
+   ],
+   "u": 0.17091356217861176,
+   "bkg": [
+    0.12558408081531525,
+    0.010472200810909271,
+    0.010403292253613472,
+    0.01365700550377369,
+    -0.0051839398220181465,
+    0.014124591834843159
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02101_00009_nrcb1": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      -1.397049618390156e-05,
+      -0.00010977534839184955,
+      -0.00010937891784124076,
+      -1.8606484445626847e-05,
+      0.0003031051892321557,
+      0.0024660537019371986
+     ],
+     "u": -0.09145945310592651,
+     "bkg": [
+      0.22226674854755402,
+      0.0009049964137375355,
+      0.0018928424688056111,
+      -0.0007432525744661689,
+      -0.0018418701365590096,
+      -0.00374550255946815
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      4.575881121127168e-06,
+      -0.0002632257528603077,
+      -3.306588769191876e-05,
+      6.769243918824941e-05,
+      0.003281024284660816,
+      0.004858844913542271
+     ],
+     "u": -0.06790322810411453,
+     "bkg": [
+      0.2224077433347702,
+      0.0008477132068946958,
+      0.0016845394857227802,
+      -0.0008565752068534493,
+      -0.0017108278116211295,
+      -0.0033703253138810396
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    6.667085108347237e-05,
+    -0.0001732802193146199,
+    -0.00019905409135390073,
+    0.00013633751950692385,
+    0.00239201239310205,
+    0.002980300458148122
+   ],
+   "u": -0.08835668861865997,
+   "bkg": [
+    0.2223343551158905,
+    0.0008731323177926242,
+    0.0017765983939170837,
+    -0.0007574302144348621,
+    -0.0017624034080654383,
+    -0.0034642345272004604
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02101_00009_nrcb3": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      0.000380763754947111,
+      4.873054058407433e-05,
+      -0.0002247508818982169,
+      0.0001522182865301147,
+      -0.0012759828241541982,
+      0.0025545863900333643
+     ],
+     "u": 0.03332953527569771,
+     "bkg": [
+      0.21263223886489868,
+      -0.0077480897307395935,
+      0.011309970170259476,
+      0.00025182441459037364,
+      0.008806724101305008,
+      -0.0015308483270928264
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      0.0004555071936920285,
+      7.659090624656528e-05,
+      2.6739311579149216e-05,
+      -4.705765604740009e-05,
+      -0.002507670084014535,
+      0.002104497514665127
+     ],
+     "u": 0.03754720464348793,
+     "bkg": [
+      0.21257415413856506,
+      -0.00787268579006195,
+      0.01136158499866724,
+      6.820628186687827e-06,
+      0.008919896557927132,
+      -0.001729450887069106
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    0.00040637474739924073,
+    5.818839053972624e-05,
+    -0.00010271317296428606,
+    6.818421388743445e-05,
+    -0.00174400070682168,
+    0.0022355024702847004
+   ],
+   "u": 0.03156229481101036,
+   "bkg": [
+    0.21262569725513458,
+    -0.007727392949163914,
+    0.011323174461722374,
+    0.00034395104739814997,
+    0.008800685405731201,
+    -0.0016753015806898475
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02101_00009_nrcb4": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      0.00011740036279661581,
+      6.801108975196257e-05,
+      -0.0001465085952077061,
+      -0.0001505788677604869,
+      -0.007411431986838579,
+      0.007251857314258814
+     ],
+     "u": -0.06136590242385864,
+     "bkg": [
+      0.20743705332279205,
+      -0.0016928870463743806,
+      -0.00191068509593606,
+      -0.0008443872211501002,
+      -0.0014800007920712233,
+      -0.0014505725121125579
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      -2.605099871288985e-05,
+      -0.00010217670205747709,
+      -5.089954356662929e-05,
+      -5.1956962124677375e-05,
+      0.0006005876930430532,
+      -0.004105973523110151
+     ],
+     "u": 0.02752564288675785,
+     "bkg": [
+      0.2072681486606598,
+      -0.0014500862453132868,
+      -0.002025615656748414,
+      0.0007057950715534389,
+      -0.0011985811870545149,
+      -0.0014549093320965767
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    -1.5255129255820066e-05,
+    -0.00011429940059315413,
+    -4.2490257328609005e-05,
+    -5.9753863752121106e-05,
+    -0.002622268395498395,
+    0.0006795533699914813
+   ],
+   "u": -0.029431605711579323,
+   "bkg": [
+    0.20765982568264008,
+    -0.0015754848718643188,
+    -0.00165923114400357,
+    -0.0008336913888342679,
+    -0.0013391243992373347,
+    -0.0011275792494416237
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02103_00003_nrcblong": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      -7.854768045945093e-05,
+      -7.618667495989939e-06,
+      4.1646163140285353e-07,
+      -0.00017651027883403003,
+      0.005750080104917288,
+      -0.001119842636398971
+     ],
+     "u": 0.08298821747303009,
+     "bkg": [
+      0.12671932578086853,
+      -0.0002948613837361336,
+      -0.005739548243582249,
+      0.00957248080521822,
+      0.0025125376414507627,
+      0.009917886927723885
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      -6.335948273772374e-05,
+      0.00011340997298248112,
+      3.256569470977411e-05,
+      -0.0002551560173742473,
+      0.006718005519360304,
+      -0.0011516489321365952
+     ],
+     "u": 0.06253097206354141,
+     "bkg": [
+      0.12668903172016144,
+      -0.0003372412465978414,
+      -0.004384491592645645,
+      0.009553301148116589,
+      0.002041068859398365,
+      0.010125836357474327
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    -0.00011720149632310495,
+    -6.0462887631729245e-05,
+    0.00010729963833000511,
+    -0.00023973319912329316,
+    0.006332581862807274,
+    -0.000547978503163904
+   ],
+   "u": 0.06545309722423553,
+   "bkg": [
+    0.12678423523902893,
+    -0.0007674030493944883,
+    -0.0049098520539700985,
+    0.00950655248016119,
+    0.0021530918311327696,
+    0.009797186590731144
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02103_00005_nrcblong": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      -8.888330194167793e-05,
+      -7.181180262705311e-05,
+      -2.779862188617699e-05,
+      -0.00011402284144423902,
+      0.007969293743371964,
+      -0.003058345289900899
+     ],
+     "u": 0.09257703274488449,
+     "bkg": [
+      0.12696200609207153,
+      -0.0025110060814768076,
+      0.005772048141807318,
+      0.010100278072059155,
+      0.005428750533610582,
+      0.010724855586886406
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      -9.641082215239294e-06,
+      -6.773881614208221e-05,
+      3.7227302527753636e-05,
+      -0.0005930977058596909,
+      0.008238147012889385,
+      -0.0036829602904617786
+     ],
+     "u": 0.09898306429386139,
+     "bkg": [
+      0.12711410224437714,
+      -0.0028653384651988745,
+      0.0057904962450265884,
+      0.009897151030600071,
+      0.005877761635929346,
+      0.010585815645754337
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    -4.259743946022354e-05,
+    -2.005522583203856e-05,
+    1.8252647350891493e-05,
+    -0.0003575069713406265,
+    0.007995487190783024,
+    -0.0033259321935474873
+   ],
+   "u": 0.10700832307338715,
+   "bkg": [
+    0.1270318329334259,
+    -0.0026464539114385843,
+    0.005832785740494728,
+    0.010005662217736244,
+    0.005549449007958174,
+    0.010647669434547424
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02103_00007_nrcb2": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      1.237453761859797e-05,
+      -2.7639829568215646e-05,
+      4.831271508010104e-05,
+      -2.1335368728614412e-05,
+      -0.004516754765063524,
+      -0.000750293955206871
+     ],
+     "u": 0.01828564703464508,
+     "bkg": [
+      0.22012421488761902,
+      0.0021183171775192022,
+      -0.0013165896525606513,
+      -0.0017629206413403153,
+      0.0011786320246756077,
+      0.001308812526986003
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      6.85172199155204e-05,
+      6.651893636444584e-05,
+      1.0990569535351824e-05,
+      -2.5539458874845877e-05,
+      -0.004259644076228142,
+      -0.0008093117503449321
+     ],
+     "u": 0.025701718404889107,
+     "bkg": [
+      0.22015561163425446,
+      0.0020920292008668184,
+      -0.0013203683774918318,
+      -0.0017557756509631872,
+      0.0011877670185640454,
+      0.0012101848842576146
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    -3.42508647008799e-05,
+    -1.983361926249927e-06,
+    1.821882869990077e-05,
+    -3.166151509503834e-05,
+    -0.004929989110678434,
+    -0.0011109698098152876
+   ],
+   "u": 0.022133411839604378,
+   "bkg": [
+    0.2201494574546814,
+    0.002096337266266346,
+    -0.0013097558403387666,
+    -0.0017521638656035066,
+    0.0011752136051654816,
+    0.0012662879889830947
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02103_00007_nrcb3": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      9.516437421552837e-05,
+      6.602190114790574e-05,
+      4.646856177714653e-05,
+      9.3799018941354e-05,
+      -0.003642991418018937,
+      0.003355784108862281
+     ],
+     "u": 0.07077986001968384,
+     "bkg": [
+      0.22275781631469727,
+      -0.002580054569989443,
+      0.003686782903969288,
+      0.00021584273781627417,
+      0.0027065128087997437,
+      -0.0039231362752616405
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      0.0001384002243867144,
+      0.0001333838445134461,
+      8.803888340480626e-05,
+      4.5582470193039626e-05,
+      -0.0046737114898860455,
+      0.0014532748609781265
+     ],
+     "u": 0.06384291499853134,
+     "bkg": [
+      0.22278091311454773,
+      -0.002591353142634034,
+      0.003669948084279895,
+      0.00014034679043106735,
+      0.0027224745135754347,
+      -0.0039060176350176334
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    0.00014038410154171288,
+    0.00010799887968460098,
+    8.556149259675294e-05,
+    9.498839062871411e-05,
+    -0.004354862961918116,
+    0.0022989611607044935
+   ],
+   "u": 0.0659928172826767,
+   "bkg": [
+    0.22277823090553284,
+    -0.0025775886606425047,
+    0.003675897605717182,
+    0.00019012007396668196,
+    0.0027134076226502657,
+    -0.003932815510779619
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02103_00007_nrcb4": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      -0.00011002978135365993,
+      -0.0002627502253744751,
+      -4.061612344230525e-05,
+      0.00014690679381601512,
+      -0.002854276215657592,
+      0.0005427126307040453
+     ],
+     "u": -0.12252442538738251,
+     "bkg": [
+      0.23678970336914062,
+      -0.012665440328419209,
+      -0.011933653615415096,
+      -0.003186627058312297,
+      -0.010275610722601414,
+      -0.006808578036725521
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      -0.00015531292592640966,
+      -0.00032354448921978474,
+      -8.632669050712138e-05,
+      0.0002727470127865672,
+      -0.002774088643491268,
+      0.0003466554044280201
+     ],
+     "u": -0.12387047708034515,
+     "bkg": [
+      0.2367914468050003,
+      -0.012688247486948967,
+      -0.011743424460291862,
+      -0.003867347491905093,
+      -0.010105643421411514,
+      -0.006286949850618839
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    -0.00014522646961268038,
+    -0.0003230832517147064,
+    -7.28071026969701e-05,
+    0.00023421768855769187,
+    -0.0028358541894704103,
+    0.0006363106658682227
+   ],
+   "u": -0.1257668435573578,
+   "bkg": [
+    0.23680990934371948,
+    -0.012612441554665565,
+    -0.011915715411305428,
+    -0.0032764135394245386,
+    -0.010254896245896816,
+    -0.006856214255094528
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02103_00009_nrcb1": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      8.601893568993546e-06,
+      3.366657256265171e-05,
+      -4.3743169953813776e-05,
+      5.590599903371185e-05,
+      -0.0021274073515087366,
+      -0.0009138683672063053
+     ],
+     "u": 0.06853777915239334,
+     "bkg": [
+      0.22479355335235596,
+      0.0011467745061963797,
+      0.001939582172781229,
+      -0.0002634543925523758,
+      -0.0015628121327608824,
+      -0.002947589149698615
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      8.272879495052621e-05,
+      -0.00010080376523546875,
+      4.2005744035122916e-05,
+      -5.188568320591003e-05,
+      -0.002676684409379959,
+      -2.3549157049274072e-05
+     ],
+     "u": 0.06644998490810394,
+     "bkg": [
+      0.224949911236763,
+      0.0010083733359351754,
+      0.0017850642325356603,
+      -0.0001671363424975425,
+      -0.0014250087551772594,
+      -0.0028017666190862656
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    4.7055182221811265e-05,
+    -5.193047400098294e-05,
+    -8.345530659426004e-05,
+    9.291034075431526e-05,
+    -0.002440487267449498,
+    -0.002110104775056243
+   ],
+   "u": 0.06855228543281555,
+   "bkg": [
+    0.22486190497875214,
+    0.0010920504573732615,
+    0.001871604355983436,
+    -0.0002400148950982839,
+    -0.0015077281277626753,
+    -0.0028832892421633005
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02103_00009_nrcb3": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      4.2966374167008325e-05,
+      1.169256393040996e-05,
+      -0.0001576068316353485,
+      0.00016341794980689883,
+      -0.005831453483551741,
+      -0.00040771966450847685
+     ],
+     "u": 0.13979670405387878,
+     "bkg": [
+      0.24038200080394745,
+      -0.01287613995373249,
+      0.016059231013059616,
+      0.01075521670281887,
+      0.010766200721263885,
+      -0.005738813895732164
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      2.3948659872985445e-05,
+      6.395544187398627e-05,
+      -0.0002698423631954938,
+      0.00010053049481939524,
+      -0.003478641388937831,
+      -0.00035773051786236465
+     ],
+     "u": 0.14363105595111847,
+     "bkg": [
+      0.2402459681034088,
+      -0.013079481199383736,
+      0.016131123527884483,
+      0.010578668676316738,
+      0.010855844244360924,
+      -0.005476664286106825
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    6.309031596174464e-05,
+    9.753894846653566e-05,
+    -0.00021430269407574087,
+    0.00011985105811618268,
+    -0.004520601127296686,
+    -0.00030645777587778866
+   ],
+   "u": 0.14072884619235992,
+   "bkg": [
+    0.2403251677751541,
+    -0.012960347346961498,
+    0.016097361221909523,
+    0.010654343292117119,
+    0.010810073465108871,
+    -0.005703783594071865
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02103_00009_nrcb4": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      -0.00012940444867126644,
+      -0.00021413969807326794,
+      5.838993729412323e-06,
+      -2.965265935017669e-07,
+      -0.006483067292720079,
+      -0.0013357711723074317
+     ],
+     "u": 0.009214130230247974,
+     "bkg": [
+      0.22576461732387543,
+      -0.0020929877646267414,
+      -0.002050296636298299,
+      -0.002162493299692869,
+      -0.002079386031255126,
+      -0.0020187520422041416
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      -9.871074871625751e-05,
+      -0.0002615897683426738,
+      -1.9356048142071813e-06,
+      -4.920668652630411e-05,
+      -0.004678025841712952,
+      -0.000649351510219276
+     ],
+     "u": 0.017495442181825638,
+     "bkg": [
+      0.22575390338897705,
+      -0.0021361801773309708,
+      -0.002075512195006013,
+      -0.0023100776597857475,
+      -0.002136649563908577,
+      -0.0020766614470630884
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    -0.0001478796184528619,
+    -0.00024006105377338827,
+    1.997703657252714e-05,
+    -2.685709114302881e-05,
+    -0.005943501368165016,
+    -0.001247856649570167
+   ],
+   "u": 0.013293776661157608,
+   "bkg": [
+    0.225769504904747,
+    -0.0021011733915656805,
+    -0.0020523411221802235,
+    -0.002213322324678302,
+    -0.002094206865876913,
+    -0.0020365463569760323
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02105_00002_nrcblong": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      -0.00020493657211773098,
+      -0.00011861122766276821,
+      -0.00022091943537816405,
+      2.2663691197521985e-05,
+      0.009772172197699547,
+      -0.0020820258650928736
+     ],
+     "u": -0.022621437907218933,
+     "bkg": [
+      0.2490253895521164,
+      -0.0024607612285763025,
+      -0.0020745787769556046,
+      0.007970236241817474,
+      0.00026444310788065195,
+      0.008800043724477291
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      9.796112135518342e-05,
+      -0.00016995586338452995,
+      -0.00012398553371895105,
+      -0.0002767716068774462,
+      0.009488050825893879,
+      -0.002716383198276162
+     ],
+     "u": -0.025392644107341766,
+     "bkg": [
+      0.24908728897571564,
+      -0.00245203310623765,
+      -0.0020585989113897085,
+      0.007877074182033539,
+      0.0002559277054388076,
+      0.008797625079751015
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    -3.4352808143012226e-05,
+    -0.00015662310761399567,
+    -0.00016174750635400414,
+    -0.0001605154830031097,
+    0.009836925193667412,
+    -0.0024401480332016945
+   ],
+   "u": -0.04643455892801285,
+   "bkg": [
+    0.24901866912841797,
+    -0.002141899662092328,
+    -0.002089516492560506,
+    0.007962300442159176,
+    7.206488953670487e-05,
+    0.008834886364638805
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02105_00003_nrcblong": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      0.00013904589286539704,
+      -0.0002773826417978853,
+      -0.00021867039322387427,
+      -2.2606021957471967e-05,
+      0.009605379775166512,
+      -0.0037262560799717903
+     ],
+     "u": 0.07902288436889648,
+     "bkg": [
+      0.24713116884231567,
+      -0.0017167242476716638,
+      -0.0022720538545399904,
+      0.008153577335178852,
+      0.008092743344604969,
+      0.008679433725774288
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      -0.00012891381629742682,
+      -5.9469100960996e-05,
+      -4.251509380992502e-05,
+      -0.0004943052190355957,
+      0.010372619144618511,
+      -0.005775148514658213
+     ],
+     "u": 0.05760648101568222,
+     "bkg": [
+      0.24736279249191284,
+      -0.002232226775959134,
+      -0.0024783487897366285,
+      0.007956101559102535,
+      0.006999406963586807,
+      0.008378910832107067
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    -3.892412678396795e-06,
+    -0.00021111748355906457,
+    -7.978952635312453e-05,
+    -0.0002300418564118445,
+    0.0096235740929842,
+    -0.004767271224409342
+   ],
+   "u": 0.05167205259203911,
+   "bkg": [
+    0.2471262812614441,
+    -0.0018403703579679132,
+    -0.002922570798546076,
+    0.008199512958526611,
+    0.007312101311981678,
+    0.00863081868737936
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02105_00007_nrcb2": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      -7.920630014268681e-05,
+      5.984117524349131e-05,
+      -3.9135564293246716e-05,
+      -3.878943607560359e-05,
+      -0.003664066782221198,
+      -0.00029831044957973063
+     ],
+     "u": 0.020181231200695038,
+     "bkg": [
+      0.18323591351509094,
+      0.002429950749501586,
+      -0.0020720367319881916,
+      -0.0015547788934782147,
+      0.0017101580742746592,
+      -0.00023589166812598705
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      5.7802449191513006e-06,
+      -8.48926865728572e-05,
+      0.00012411917850840837,
+      -0.00016022427007555962,
+      0.0005632289685308933,
+      -0.0017461813986301422
+     ],
+     "u": 0.019902367144823074,
+     "bkg": [
+      0.18330581486225128,
+      0.0023675018455833197,
+      -0.0019662147387862206,
+      -0.001510053058154881,
+      0.0016124825924634933,
+      -6.51975060463883e-05
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    6.296599167399108e-05,
+    -0.0001221281272592023,
+    -3.1800245778867975e-05,
+    2.278402644151356e-05,
+    -0.00029114214703440666,
+    -0.003259229240939021
+   ],
+   "u": 0.02012392319738865,
+   "bkg": [
+    0.18330487608909607,
+    0.002365721855312586,
+    -0.0019881511107087135,
+    -0.0015022126026451588,
+    0.0016315079992637038,
+    -0.00013083865633234382
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02105_00007_nrcb3": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      0.00020370827405713499,
+      3.9984690374694765e-05,
+      0.00015609594993293285,
+      0.00010385951463831589,
+      -0.001879726885817945,
+      -0.001276295748539269
+     ],
+     "u": 0.07633645832538605,
+     "bkg": [
+      0.1908220797777176,
+      -0.0045336149632930756,
+      0.005372295621782541,
+      -0.002098544966429472,
+      0.004488554783165455,
+      -0.005287149455398321
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      0.00015238947526086122,
+      5.7366833061678335e-05,
+      2.361643964832183e-05,
+      5.1251049626444e-06,
+      -0.0013788265641778708,
+      -0.0016538087511435151
+     ],
+     "u": 0.0677228569984436,
+     "bkg": [
+      0.19085998833179474,
+      -0.004518640227615833,
+      0.005330746062099934,
+      -0.002162317978218198,
+      0.004470160696655512,
+      -0.0052356780506670475
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    0.00021452676446642727,
+    0.00010109479626407847,
+    8.806268306216225e-05,
+    5.0375187129247934e-05,
+    -0.0005791442235931754,
+    -0.0015510757220909
+   ],
+   "u": 0.07143200933933258,
+   "bkg": [
+    0.1908336877822876,
+    -0.004534423816949129,
+    0.005362663418054581,
+    -0.00214073876850307,
+    0.004492093808948994,
+    -0.005281898658722639
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02105_00007_nrcb4": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      -0.00022756731777917594,
+      -6.621239299420267e-05,
+      0.00020761833002325147,
+      0.00012353714555501938,
+      -0.0009459347347728908,
+      -0.0013214610517024994
+     ],
+     "u": -0.017231367528438568,
+     "bkg": [
+      0.2087026685476303,
+      -0.013629250228404999,
+      -0.013927371241152287,
+      -0.008464433252811432,
+      -0.013202826492488384,
+      -0.007905343547463417
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      -0.00015848140174057335,
+      0.0002188374928664416,
+      9.058676369022578e-05,
+      -0.00019049426191486418,
+      -0.001256613526493311,
+      -0.0005944009171798825
+     ],
+     "u": -0.014082849025726318,
+     "bkg": [
+      0.20861607789993286,
+      -0.013734503649175167,
+      -0.013895025476813316,
+      -0.008191115222871304,
+      -0.013207265175879002,
+      -0.007626594044268131
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    -0.00016700975538697094,
+    0.00015835254453122616,
+    0.00018498484860174358,
+    -0.00015616061864420772,
+    -0.0012636169558390975,
+    -0.0009750582976266742
+   ],
+   "u": -0.015341865830123425,
+   "bkg": [
+    0.20875100791454315,
+    -0.013604028150439262,
+    -0.01386365294456482,
+    -0.008323244750499725,
+    -0.013171359896659851,
+    -0.007813956588506699
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02105_00009_nrcb1": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      8.567568147554994e-05,
+      -9.599619079381227e-05,
+      -0.00012799841351807117,
+      -8.512765634804964e-05,
+      -0.00888302642852068,
+      -0.0033321180380880833
+     ],
+     "u": 0.03394624590873718,
+     "bkg": [
+      0.18770569562911987,
+      0.0009167190291918814,
+      0.0016703883884474635,
+      -0.000405743281589821,
+      -0.0014211740344762802,
+      -0.003044172888621688
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      6.709414446959272e-05,
+      -3.0259059712989256e-05,
+      -9.995969594456255e-05,
+      5.992957085254602e-05,
+      -0.006207834463566542,
+      -0.0032567093148827553
+     ],
+     "u": 0.0325993187725544,
+     "bkg": [
+      0.18795612454414368,
+      0.0006850621430203319,
+      0.0014502588892355561,
+      -0.0002238064189441502,
+      -0.001215360825881362,
+      -0.0029400873463600874
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    7.70532205933705e-05,
+    -6.534568092320114e-05,
+    -0.0001450629933970049,
+    0.00010012534039560705,
+    -0.007538065779954195,
+    -0.002784593030810356
+   ],
+   "u": 0.033162955194711685,
+   "bkg": [
+    0.18784257769584656,
+    0.000788299716077745,
+    0.0015475960681214929,
+    -0.00030079163843765855,
+    -0.001304321107454598,
+    -0.0029771095141768456
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02105_00009_nrcb3": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      -2.2946107492316514e-05,
+      5.211009192862548e-05,
+      0.0001304904872085899,
+      -0.00032394041772931814,
+      -0.004208203870803118,
+      0.00014235002163331956
+     ],
+     "u": 0.1179838702082634,
+     "bkg": [
+      0.21584126353263855,
+      -0.01715165376663208,
+      0.016104215756058693,
+      -0.004125676583498716,
+      0.015475573018193245,
+      -0.010543032549321651
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      -2.1544463379541412e-05,
+      9.803353350434918e-06,
+      5.705765215680003e-05,
+      -0.00037636200431734324,
+      -0.004455284681171179,
+      -0.00016407363000325859
+     ],
+     "u": 0.10628001391887665,
+     "bkg": [
+      0.21589387953281403,
+      -0.017118172720074654,
+      0.016049526631832123,
+      -0.004230427090078592,
+      0.015451591461896896,
+      -0.010457457043230534
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    -2.043190397671424e-05,
+    3.097988883382641e-05,
+    9.358251554658636e-05,
+    -0.000350409623933956,
+    -0.004316026344895363,
+    3.8454400055343285e-05
+   ],
+   "u": 0.11283186078071594,
+   "bkg": [
+    0.2158450186252594,
+    -0.0171517264097929,
+    0.01610189862549305,
+    -0.00420331908389926,
+    0.015484609641134739,
+    -0.010511203669011593
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  },
+  "jw02736001001_02105_00009_nrcb4": {
+   "heldout_xfit": 1,
+   "heldout_fold_terms": {
+    "fit_half0": {
+     "affine": [
+      -0.00011797411571023986,
+      -0.00012098887236788869,
+      0.00012736600183416158,
+      0.00012045610492350534,
+      -0.004152387380599976,
+      0.0005246882210485637
+     ],
+     "u": -0.00967438891530037,
+     "bkg": [
+      0.1839219033718109,
+      -0.002703731646761298,
+      -0.001979073276743293,
+      -0.003964543342590332,
+      -0.0024942762684077024,
+      -0.0014215233968570828
+     ]
+    },
+    "fit_half1": {
+     "affine": [
+      -0.00012643644004128873,
+      -3.516958167892881e-05,
+      -3.893280154443346e-05,
+      -1.921429247886408e-05,
+      -0.004612920340150595,
+      0.001106228563003242
+     ],
+     "u": 0.0033303690142929554,
+     "bkg": [
+      0.18395598232746124,
+      -0.0026197899132966995,
+      -0.0019490125123411417,
+      -0.0037230763118714094,
+      -0.002413857728242874,
+      -0.0013923123478889465
+     ]
+    }
+   },
+   "heldout_note": "cross-fitted: the model of each pixel comes from the per-exposure terms (and closed-form stripes) fitted on the other half of the interleaved 4 x 4 pixel blocks; affine / u / bkg below are the all-pixel fit's",
+   "fitted_on_heldout": [
+    "background quadratic",
+    "affine (4 matrix + 2 shift)",
+    "gain u_e",
+    "code z_e (kernel) and zD_e (distortion)",
+    "NIRCam row/column stripes"
+   ],
+   "method": "onesky_minimal_seed1",
+   "affine": [
+    -0.00010608175216475502,
+    -7.981320231920108e-05,
+    5.349191269488074e-05,
+    5.813172901980579e-05,
+    -0.0043397690169513226,
+    0.0010009580291807652
+   ],
+   "u": -0.004220893606543541,
+   "bkg": [
+    0.1839720457792282,
+    -0.0026273075491189957,
+    -0.001930535421706736,
+    -0.0037888232618570328,
+    -0.002419831929728389,
+    -0.001372742815874517
+   ],
+   "units": "cal",
+   "sky_units": "MJy/sr",
+   "units_note": "cal: MJy/sr, as SCI of the _cal file",
+   "pixel_gain": "off"
+  }
+ },
+ "pixels": {
+  "scored": 2111599,
+  "missing_pixels_in_scored_exposures": 0,
+  "missing_fraction": 0.0,
+  "exposures_without_model_valid": [],
+  "exposures_with_unflagged_offset": [
+   "jw02736001001_02101_00004_nrcblong",
+   "jw02736001001_02101_00007_nrcblong",
+   "jw02736001001_02101_00009_nrcb1",
+   "jw02736001001_02103_00003_nrcblong",
+   "jw02736001001_02103_00005_nrcblong",
+   "jw02736001001_02103_00007_nrcb2",
+   "jw02736001001_02103_00007_nrcb3",
+   "jw02736001001_02103_00007_nrcb4",
+   "jw02736001001_02103_00009_nrcb1",
+   "jw02736001001_02103_00009_nrcb3",
+   "jw02736001001_02103_00009_nrcb4",
+   "jw02736001001_02105_00007_nrcb2",
+   "jw02736001001_02105_00007_nrcb3",
+   "jw02736001001_02105_00007_nrcb4",
+   "jw02736001001_02105_00009_nrcb1",
+   "jw02736001001_02105_00009_nrcb3",
+   "jw02736001001_02105_00009_nrcb4"
+  ]
+ },
+ "levels": {
+  "field": {
+   "all": {
+    "n_rows": 24,
+    "n_dither_groups": 12,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 11303,
+       "chi2_per_pixel": 1.1828417210554718,
+       "lo": 1.165899347809922,
+       "hi": 1.2118026263928046
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 667026,
+       "chi2_per_pixel": 0.9779747015952307,
+       "lo": 0.9665814127145833,
+       "hi": 0.9960397178052154
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 1046549,
+       "chi2_per_pixel": 1.0906047829901802,
+       "lo": 1.0430983370520406,
+       "hi": 1.1469258909095537
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 283871,
+       "chi2_per_pixel": 1.1405632787565527,
+       "lo": 1.1090055957118927,
+       "hi": 1.1771465658819567
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 98842,
+       "chi2_per_pixel": 7.6466351816398905,
+       "lo": 6.06266397347093,
+       "hi": 9.925677643374181
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 4008,
+       "chi2_per_pixel": 96.46749869796204,
+       "lo": 68.89200310306371,
+       "hi": 140.99456278905
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.8193324586034545,
+      "lo": 1.6713511291941914,
+      "hi": 1.9976941790166218,
+      "n_pixels": 1433270
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.05273224445496005,
+      "lo": 0.04854173285508634,
+      "hi": 0.05752923092413195,
+      "n_pixels": 102850
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 11303,
+       "chi2_per_pixel": 0.8804990358522731,
+       "lo": 0.8541541588201415,
+       "hi": 0.8995772558220934
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 667026,
+       "chi2_per_pixel": 1.184015615817849,
+       "lo": 1.1252089185945249,
+       "hi": 1.2384675606152267
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 1046549,
+       "chi2_per_pixel": 1.290741996667132,
+       "lo": 1.2450007627154511,
+       "hi": 1.3479849252503597
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 283871,
+       "chi2_per_pixel": 1.2668254248658999,
+       "lo": 1.2244428450999711,
+       "hi": 1.3148865302712716
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 98842,
+       "chi2_per_pixel": 7.642371230771878,
+       "lo": 6.045319203156486,
+       "hi": 9.894759550093331
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 4008,
+       "chi2_per_pixel": 96.331095510304,
+       "lo": 68.80883697995782,
+       "hi": 140.8872122067044
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.9898009684493156,
+      "lo": 1.8324602779159276,
+      "hi": 2.180763071262615,
+      "n_pixels": 1433270
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.05314826663891671,
+      "lo": 0.04887329921241451,
+      "hi": 0.05789380280805167,
+      "n_pixels": 102850
+     }
+    }
+   }
+  },
+  "filter": {
+   "F090W": {
+    "n_rows": 6,
+    "n_dither_groups": 2,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 10689,
+       "chi2_per_pixel": 1.178477301395774,
+       "lo": 1.1583389612177657,
+       "hi": 1.2060364392064054
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 373078,
+       "chi2_per_pixel": 0.9569454355461066,
+       "lo": 0.9542792273376273,
+       "hi": 0.9597324071652829
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 115786,
+       "chi2_per_pixel": 0.9749051990722837,
+       "lo": 0.9673483791730122,
+       "hi": 0.9846927990365733
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 15794,
+       "chi2_per_pixel": 1.4107187639010597,
+       "lo": 1.332001972883409,
+       "hi": 1.4923182845962102
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 1744,
+       "chi2_per_pixel": 53.077966102422714,
+       "lo": 35.02599242071348,
+       "hi": 72.54999969234744
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 14,
+       "chi2_per_pixel": 2328.1522451372884,
+       "lo": 1598.7010140127957,
+       "hi": 2449.727450324704
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.9523569413924313,
+      "lo": 1.4647568792564645,
+      "hi": 2.565727483376248,
+      "n_pixels": 133338
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.15168043245044532,
+      "lo": 0.13333644479181894,
+      "hi": 0.16905428312463314,
+      "n_pixels": 1758
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 10689,
+       "chi2_per_pixel": 0.8804086492323568,
+       "lo": 0.8529858137484647,
+       "hi": 0.9004473889569042
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 373078,
+       "chi2_per_pixel": 1.2193360139055867,
+       "lo": 1.1187707693143676,
+       "hi": 1.3155436246225063
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 115786,
+       "chi2_per_pixel": 1.2389664676806151,
+       "lo": 1.1602474299318233,
+       "hi": 1.3409234365284812
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 15794,
+       "chi2_per_pixel": 1.5207961820268017,
+       "lo": 1.4490537536829944,
+       "hi": 1.5951659281848758
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 1744,
+       "chi2_per_pixel": 52.96130522541906,
+       "lo": 35.048911642898446,
+       "hi": 72.2827786368388
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 14,
+       "chi2_per_pixel": 2327.6404663969893,
+       "lo": 1599.9776149766717,
+       "hi": 2448.917608300376
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 2.19311755964907,
+      "lo": 1.6474062087494035,
+      "hi": 2.879588487486466,
+      "n_pixels": 133338
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.1523474543315267,
+      "lo": 0.13421160630097675,
+      "hi": 0.16955449304410602,
+      "n_pixels": 1758
+     }
+    }
+   },
+   "F150W": {
+    "n_rows": 6,
+    "n_dither_groups": 2,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 32,
+       "chi2_per_pixel": 2.595987814222042,
+       "lo": 1.5105664966434764,
+       "hi": 3.991529508251626
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 171302,
+       "chi2_per_pixel": 0.9821975715300398,
+       "lo": 0.9654899109476703,
+       "hi": 0.9977933869810462
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 285460,
+       "chi2_per_pixel": 1.0211522285769248,
+       "lo": 1.004515171809057,
+       "hi": 1.0391657936166994
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 51310,
+       "chi2_per_pixel": 1.2774482399435005,
+       "lo": 1.2148313948704592,
+       "hi": 1.3416218574078604
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 12910,
+       "chi2_per_pixel": 11.093680582415807,
+       "lo": 5.757771514256307,
+       "hi": 16.271597227006485
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 160,
+       "chi2_per_pixel": 691.2135186235768,
+       "lo": 275.2389060597867,
+       "hi": 1107.188131187367
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.7461055444198212,
+      "lo": 1.3414166720443328,
+      "hi": 2.1758778661351776,
+      "n_pixels": 349840
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.06974267774047825,
+      "lo": 0.06471938589990843,
+      "hi": 0.07429485295594837,
+      "n_pixels": 13070
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 32,
+       "chi2_per_pixel": 1.6705968408795013,
+       "lo": 0.8241159365431984,
+       "hi": 2.7589294321690336
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 171302,
+       "chi2_per_pixel": 1.09385425430317,
+       "lo": 1.0527443418044906,
+       "hi": 1.1322284243657923
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 285460,
+       "chi2_per_pixel": 1.2284997558610036,
+       "lo": 1.1989019065691302,
+       "hi": 1.2605464568307538
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 51310,
+       "chi2_per_pixel": 1.4079396565115028,
+       "lo": 1.2650614893923482,
+       "hi": 1.554370043255167
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 12910,
+       "chi2_per_pixel": 11.048521809736918,
+       "lo": 5.867480042382856,
+       "hi": 16.076156662734043
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 160,
+       "chi2_per_pixel": 690.7112820472406,
+       "lo": 275.06393357434297,
+       "hi": 1106.3586305201384
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.9325381482247581,
+      "lo": 1.535233672403748,
+      "hi": 2.354468373286811,
+      "n_pixels": 349840
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.06995056725168797,
+      "lo": 0.06608740745586564,
+      "hi": 0.07350677005093445,
+      "n_pixels": 13070
+     }
+    }
+   },
+   "F200W": {
+    "n_rows": 6,
+    "n_dither_groups": 2,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 0,
+       "chi2_per_pixel": null,
+       "lo": null,
+       "hi": null
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 63801,
+       "chi2_per_pixel": 0.9877173716118337,
+       "lo": 0.9630966592766561,
+       "hi": 1.0128977520322413
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 359087,
+       "chi2_per_pixel": 1.0211497799285527,
+       "lo": 0.9974005480314933,
+       "hi": 1.0459068611836457
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 74302,
+       "chi2_per_pixel": 1.188240774706708,
+       "lo": 1.1597900650151793,
+       "hi": 1.2178112713471763
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 23861,
+       "chi2_per_pixel": 9.04881855049357,
+       "lo": 5.7665357447882135,
+       "hi": 12.185036812394793
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 360,
+       "chi2_per_pixel": 112.12623098872625,
+       "lo": 92.83917168373313,
+       "hi": 144.2713298303815
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.5542701856531338,
+      "lo": 1.3455420716312894,
+      "hi": 1.7706739171387191,
+      "n_pixels": 457610
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.05860761731456836,
+      "lo": 0.05764164997146584,
+      "hi": 0.059509880536731896,
+      "n_pixels": 24221
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 0,
+       "chi2_per_pixel": null,
+       "lo": null,
+       "hi": null
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 63801,
+       "chi2_per_pixel": 0.9944642598055063,
+       "lo": 0.9589235002858545,
+       "hi": 1.0308129175109295
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 359087,
+       "chi2_per_pixel": 1.2096781634953224,
+       "lo": 1.160251391163959,
+       "hi": 1.261202466432297
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 74302,
+       "chi2_per_pixel": 1.3659907251757097,
+       "lo": 1.3603122777958083,
+       "hi": 1.3714541389245034
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 23861,
+       "chi2_per_pixel": 9.049244554271187,
+       "lo": 5.898461264926868,
+       "hi": 12.059815146835144
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 360,
+       "chi2_per_pixel": 112.02580424527356,
+       "lo": 92.6940514525933,
+       "hi": 144.24539223307397
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.7310130010157418,
+      "lo": 1.5146710969374584,
+      "hi": 1.9553105065943983,
+      "n_pixels": 457610
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.059137565053577854,
+      "lo": 0.059027669452670996,
+      "hi": 0.05925313837731147,
+      "n_pixels": 24221
+     }
+    }
+   },
+   "F277W": {
+    "n_rows": 2,
+    "n_dither_groups": 2,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 0,
+       "chi2_per_pixel": null,
+       "lo": null,
+       "hi": null
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 72,
+       "chi2_per_pixel": 1.657766214866736,
+       "lo": 1.3845939318017084,
+       "hi": 1.8889119928448361
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 81210,
+       "chi2_per_pixel": 1.1851802213381823,
+       "lo": 1.173115431887242,
+       "hi": 1.1974113515269587
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 70483,
+       "chi2_per_pixel": 1.0250121910582333,
+       "lo": 1.0244501121010379,
+       "hi": 1.025573202423929
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 29126,
+       "chi2_per_pixel": 2.027805862662442,
+       "lo": 2.0128092076641355,
+       "hi": 2.042362155802205
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 1737,
+       "chi2_per_pixel": 21.592406002300343,
+       "lo": 17.533127492540572,
+       "hi": 25.693968663203442
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.4519506497684722,
+      "lo": 1.4241152293274482,
+      "hi": 1.4797720459453554,
+      "n_pixels": 182556
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.03973723975967662,
+      "lo": 0.03936178548548766,
+      "hi": 0.04011996091872274,
+      "n_pixels": 30863
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 0,
+       "chi2_per_pixel": null,
+       "lo": null,
+       "hi": null
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 72,
+       "chi2_per_pixel": 1.2231286832960084,
+       "lo": 1.0437000541130095,
+       "hi": 1.3749529079893152
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 81210,
+       "chi2_per_pixel": 1.3134293741640544,
+       "lo": 1.3126134577313546,
+       "hi": 1.314234194308894
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 70483,
+       "chi2_per_pixel": 1.117215801626989,
+       "lo": 1.1139460055006878,
+       "hi": 1.120479387226275
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 29126,
+       "chi2_per_pixel": 2.042115289024219,
+       "lo": 2.028520747332944,
+       "hi": 2.0553106405196884
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 1737,
+       "chi2_per_pixel": 21.562317627132,
+       "lo": 17.502641837224097,
+       "hi": 25.664281706518107
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.5465978464054078,
+      "lo": 1.5135167485082113,
+      "hi": 1.5796622771192952,
+      "n_pixels": 182556
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.04025144331518268,
+      "lo": 0.03986349363387256,
+      "hi": 0.04064682635245884,
+      "n_pixels": 30863
+     }
+    }
+   },
+   "F356W": {
+    "n_rows": 2,
+    "n_dither_groups": 2,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 0,
+       "chi2_per_pixel": null,
+       "lo": null,
+       "hi": null
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 8352,
+       "chi2_per_pixel": 1.006859344925212,
+       "lo": 0.9779424595414311,
+       "hi": 1.034649157528127
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 109402,
+       "chi2_per_pixel": 1.4746333190039487,
+       "lo": 0.9974387120772239,
+       "hi": 1.949808312511351
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 45306,
+       "chi2_per_pixel": 1.0379469338007177,
+       "lo": 1.0368818234069914,
+       "hi": 1.0390123263428925
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 19426,
+       "chi2_per_pixel": 1.9984331236392048,
+       "lo": 1.986649085497575,
+       "hi": 2.0101905010610572
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 1004,
+       "chi2_per_pixel": 48.419865352017865,
+       "lo": 31.49972923860434,
+       "hi": 65.20571467088048
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.68888627723102,
+      "lo": 1.2946177755841075,
+      "hi": 2.0822193957115926,
+      "n_pixels": 175138
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.03883077367907328,
+      "lo": 0.03799109739646623,
+      "hi": 0.039654107655607215,
+      "n_pixels": 20430
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 0,
+       "chi2_per_pixel": null,
+       "lo": null,
+       "hi": null
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 8352,
+       "chi2_per_pixel": 0.9899029437822402,
+       "lo": 0.9649511608656093,
+       "hi": 1.0138821988838531
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 109402,
+       "chi2_per_pixel": 1.5251977165821515,
+       "lo": 1.0359286730098034,
+       "hi": 2.0123960445350972
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 45306,
+       "chi2_per_pixel": 1.071487151972239,
+       "lo": 1.063106475360939,
+       "hi": 1.0798700486303239
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 19426,
+       "chi2_per_pixel": 2.0023310300908084,
+       "lo": 1.9905026153575747,
+       "hi": 2.0141326837047355
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 1004,
+       "chi2_per_pixel": 48.3723638320694,
+       "lo": 31.48715188359989,
+       "hi": 65.12356616190026
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.729308393236856,
+      "lo": 1.3257978514853066,
+      "hi": 2.1318616255238694,
+      "n_pixels": 175138
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.039052479472487245,
+      "lo": 0.03820055671418173,
+      "hi": 0.039887665336892905,
+      "n_pixels": 20430
+     }
+    }
+   },
+   "F444W": {
+    "n_rows": 2,
+    "n_dither_groups": 2,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 582,
+       "chi2_per_pixel": 1.1852998082739965,
+       "lo": 1.1479186632578264,
+       "hi": 1.2229387542902785
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 50421,
+       "chi2_per_pixel": 1.1011453811479113,
+       "lo": 0.961311598069986,
+       "hi": 1.2363158564587864
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 95604,
+       "chi2_per_pixel": 1.1791862821481274,
+       "lo": 1.1656006504664205,
+       "hi": 1.1926699833682985
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 26676,
+       "chi2_per_pixel": 1.064112050830576,
+       "lo": 1.0605893069511556,
+       "hi": 1.0677160107072161
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 11775,
+       "chi2_per_pixel": 17.513718095370557,
+       "lo": 15.392494853723843,
+       "hi": 19.663596712545676
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 733,
+       "chi2_per_pixel": 159.5749565816841,
+       "lo": 156.13561492821103,
+       "hi": 163.00492673201418
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 3.444769950839903,
+      "lo": 3.2564377421163266,
+      "hi": 3.633476994562349,
+      "n_pixels": 134788
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.03922009411744376,
+      "lo": 0.03906228319986939,
+      "hi": 0.0393753282431969,
+      "n_pixels": 12508
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 582,
+       "chi2_per_pixel": 0.8387172709371743,
+       "lo": 0.782846900120594,
+       "hi": 0.894972954655938
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 50421,
+       "chi2_per_pixel": 1.5009378710951562,
+       "lo": 1.2517256719866432,
+       "hi": 1.7418391087309422
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 95604,
+       "chi2_per_pixel": 1.5562032067132379,
+       "lo": 1.4525190544090285,
+       "hi": 1.6591094361540921
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 26676,
+       "chi2_per_pixel": 1.2958764579485835,
+       "lo": 1.2218402907182415,
+       "hi": 1.37161951087876
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 11775,
+       "chi2_per_pixel": 17.502026964500324,
+       "lo": 15.403237693856415,
+       "hi": 19.629168552582826
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 733,
+       "chi2_per_pixel": 159.13420274782766,
+       "lo": 155.6116861571158,
+       "hi": 162.64712120069018
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 3.754635352464595,
+      "lo": 3.6456979703974786,
+      "hi": 3.8637895511015414,
+      "n_pixels": 134788
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.03988790811739133,
+      "lo": 0.039537891592211445,
+      "hi": 0.04023059754497488,
+      "n_pixels": 12508
+     }
+    }
+   }
+  },
+  "detector": {
+   "NRCB1": {
+    "n_rows": 4,
+    "n_dither_groups": 4,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 1775,
+       "chi2_per_pixel": 1.4558303178498837,
+       "lo": 1.2172454338980399,
+       "hi": 1.4634855135867213
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 187137,
+       "chi2_per_pixel": 0.9529095341108973,
+       "lo": 0.9200405789278238,
+       "hi": 0.9581103973927084
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 65509,
+       "chi2_per_pixel": 0.9860226927840933,
+       "lo": 0.9833463776759154,
+       "hi": 0.9953182938506994
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 6094,
+       "chi2_per_pixel": 1.9839423238706122,
+       "lo": 1.74240391795191,
+       "hi": 7.549440686081597
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 590,
+       "chi2_per_pixel": 157.6784253287691,
+       "lo": 115.44970596039872,
+       "hi": 447.64896499157913
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 24,
+       "chi2_per_pixel": 1523.036866774323,
+       "lo": 1201.4691304271114,
+       "hi": 2015.0573352100553
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 2.8562064451558244,
+      "lo": 2.453017999981006,
+      "hi": 4.3964874930520175,
+      "n_pixels": 72217
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.24462821243056473,
+      "lo": 0.2103611354333385,
+      "hi": 0.40619334112616434,
+      "n_pixels": 614
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 1775,
+       "chi2_per_pixel": 0.8707522089997735,
+       "lo": 0.733020486814755,
+       "hi": 0.8749662179733195
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 187137,
+       "chi2_per_pixel": 1.2803101759501117,
+       "lo": 1.0049829340444494,
+       "hi": 1.328749666702691
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 65509,
+       "chi2_per_pixel": 1.2762188060828925,
+       "lo": 1.1113052015993556,
+       "hi": 1.3236994120233645
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 6094,
+       "chi2_per_pixel": 2.1062958281522124,
+       "lo": 1.8671954225880214,
+       "hi": 7.62083591227421
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 590,
+       "chi2_per_pixel": 157.09438720994942,
+       "lo": 114.96862471736894,
+       "hi": 446.3579563256687
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 24,
+       "chi2_per_pixel": 1522.38483825183,
+       "lo": 1201.42812585176,
+       "hi": 2014.0411187792038
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 3.1247837644371526,
+      "lo": 2.7639634720457757,
+      "hi": 4.503207835657315,
+      "n_pixels": 72217
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.2451267939089532,
+      "lo": 0.21082235594664406,
+      "hi": 0.4068360600986904,
+      "n_pixels": 614
+     }
+    }
+   },
+   "NRCB2": {
+    "n_rows": 3,
+    "n_dither_groups": 3,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 324,
+       "chi2_per_pixel": 1.6296816818213529,
+       "lo": 1.5217927218454552,
+       "hi": 4.434794641194697
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 49659,
+       "chi2_per_pixel": 0.9708714152922124,
+       "lo": 0.9637838174753163,
+       "hi": 0.9762022577701545
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 24523,
+       "chi2_per_pixel": 1.055172266041171,
+       "lo": 1.0467422224014833,
+       "hi": 1.0788757802617084
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 297,
+       "chi2_per_pixel": 10.104482953114594,
+       "lo": 7.161541219761016,
+       "hi": 13.990085710432991
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 88,
+       "chi2_per_pixel": 852.2791302563542,
+       "lo": 644.8232735839061,
+       "hi": 1059.7349869288023
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 18,
+       "chi2_per_pixel": 1065.5807162530664,
+       "lo": 549.9076095804706,
+       "hi": 1875.9241695957164
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 4.936934817953824,
+      "lo": 4.303417702443414,
+      "hi": 5.488300471585787,
+      "n_pixels": 24926
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.40834270645004106,
+      "lo": 0.3929364411601375,
+      "hi": 0.4221263877989151,
+      "n_pixels": 106
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 324,
+       "chi2_per_pixel": 0.961965802967351,
+       "lo": 0.8811438257399894,
+       "hi": 3.063337210878751
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 49659,
+       "chi2_per_pixel": 1.1717922846045328,
+       "lo": 1.0740731312839906,
+       "hi": 1.292544393766233
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 24523,
+       "chi2_per_pixel": 1.2109104078068955,
+       "lo": 1.1763274444424083,
+       "hi": 1.2786226028269834
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 297,
+       "chi2_per_pixel": 10.11187965199592,
+       "lo": 7.3430631737015455,
+       "hi": 13.76758265849396
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 88,
+       "chi2_per_pixel": 850.2634257074325,
+       "lo": 643.4422428250826,
+       "hi": 1057.0846085897824
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 18,
+       "chi2_per_pixel": 1064.5819715840553,
+       "lo": 549.1326225698602,
+       "hi": 1874.5738057492188
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 5.082405565997687,
+      "lo": 4.4291249381390845,
+      "hi": 5.621927332458051,
+      "n_pixels": 24926
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.4094087236383506,
+      "lo": 0.39434648145265333,
+      "hi": 0.42289643688017126,
+      "n_pixels": 106
+     }
+    }
+   },
+   "NRCB3": {
+    "n_rows": 6,
+    "n_dither_groups": 6,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 8188,
+       "chi2_per_pixel": 1.093350298999974,
+       "lo": 0.9927571375070715,
+       "hi": 1.1395624468461578
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 251612,
+       "chi2_per_pixel": 0.9512176619232364,
+       "lo": 0.9433524469234583,
+       "hi": 0.9664374840355547
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 400987,
+       "chi2_per_pixel": 0.9877807597354155,
+       "lo": 0.9794756361358767,
+       "hi": 0.9948588056165876
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 76748,
+       "chi2_per_pixel": 1.1717577067110694,
+       "lo": 1.1103593247389725,
+       "hi": 1.2278418891348435
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 20445,
+       "chi2_per_pixel": 4.908295313878743,
+       "lo": 3.6167983904130745,
+       "hi": 8.283858540983806
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 258,
+       "chi2_per_pixel": 151.62584973388144,
+       "lo": 79.94565042440203,
+       "hi": 284.638221042752
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.254894030756641,
+      "lo": 1.1821216745108396,
+      "hi": 1.3653801017296545,
+      "n_pixels": 498438
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.056605629153891106,
+      "lo": 0.05237748466052976,
+      "hi": 0.06605850579912027,
+      "n_pixels": 20703
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 8188,
+       "chi2_per_pixel": 0.878333099042866,
+       "lo": 0.8346131456222267,
+       "hi": 0.897782738937149
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 251612,
+       "chi2_per_pixel": 1.0596556576755094,
+       "lo": 1.0363428792390719,
+       "hi": 1.068278685851285
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 400987,
+       "chi2_per_pixel": 1.1562269804410206,
+       "lo": 1.1264855503316074,
+       "hi": 1.1741408276732002
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 76748,
+       "chi2_per_pixel": 1.3603501367816693,
+       "lo": 1.2813309202870835,
+       "hi": 1.412955622602785
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 20445,
+       "chi2_per_pixel": 5.025942796573705,
+       "lo": 3.7452534889808344,
+       "hi": 8.388169370474479
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 258,
+       "chi2_per_pixel": 151.59885878577487,
+       "lo": 79.97516485797348,
+       "hi": 284.4900228267092
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.4242574734400315,
+      "lo": 1.3512258877585386,
+      "hi": 1.519412123772042,
+      "n_pixels": 498438
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.058109618473254125,
+      "lo": 0.05403966611383246,
+      "hi": 0.06736531353782639,
+      "n_pixels": 20703
+     }
+    }
+   },
+   "NRCB4": {
+    "n_rows": 5,
+    "n_dither_groups": 5,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 434,
+       "chi2_per_pixel": 1.4178515146753126,
+       "lo": 0.17628872448583024,
+       "hi": 1.4207188652300224
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 119773,
+       "chi2_per_pixel": 1.0220178185265418,
+       "lo": 1.0073977572079538,
+       "hi": 1.0414746457736983
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 269314,
+       "chi2_per_pixel": 1.0564007292929838,
+       "lo": 1.0513230197465506,
+       "hi": 1.0616171769448002
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 58267,
+       "chi2_per_pixel": 1.2201450384850514,
+       "lo": 1.1988611894798715,
+       "hi": 1.2698570676011696
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 17392,
+       "chi2_per_pixel": 10.54049658096576,
+       "lo": 9.497641888084168,
+       "hi": 13.838952087533372
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 234,
+       "chi2_per_pixel": 379.0638061587839,
+       "lo": 77.37577999722237,
+       "hi": 1338.0007464580328
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.818094488650378,
+      "lo": 1.5985466923971932,
+      "hi": 1.9892166538063825,
+      "n_pixels": 345207
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.061404889076555356,
+      "lo": 0.05748211435583567,
+      "hi": 0.07397942285992044,
+      "n_pixels": 17626
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 434,
+       "chi2_per_pixel": 0.9564369687875574,
+       "lo": 0.006700732079938415,
+       "hi": 0.9586303550155195
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 119773,
+       "chi2_per_pixel": 1.17997511383499,
+       "lo": 1.1134669560761943,
+       "hi": 1.2343145002661537
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 269314,
+       "chi2_per_pixel": 1.3055067784280001,
+       "lo": 1.2777732680982552,
+       "hi": 1.3197508840815364
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 58267,
+       "chi2_per_pixel": 1.3303162030895734,
+       "lo": 1.27794428278974,
+       "hi": 1.4189793983994636
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 17392,
+       "chi2_per_pixel": 10.387573987708466,
+       "lo": 9.360256590488683,
+       "hi": 13.640428737193716
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 234,
+       "chi2_per_pixel": 378.708735094564,
+       "lo": 77.23432114474282,
+       "hi": 1336.9666937207817
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 2.0230856197508515,
+      "lo": 1.8037913011714743,
+      "hi": 2.1972589773747413,
+      "n_pixels": 345207
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.06067675965638369,
+      "lo": 0.056771631003522845,
+      "hi": 0.07306642453664906,
+      "n_pixels": 17626
+     }
+    }
+   },
+   "NRCBLONG": {
+    "n_rows": 6,
+    "n_dither_groups": 6,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 582,
+       "chi2_per_pixel": 1.1852998082739965,
+       "lo": 1.1479186632578264,
+       "hi": 1.2229387542902785
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 58845,
+       "chi2_per_pixel": 1.0884442124079294,
+       "lo": 0.975179820136398,
+       "hi": 1.1811411040893267
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 286216,
+       "chi2_per_pixel": 1.293817415724604,
+       "lo": 1.1434723537768088,
+       "hi": 1.4333517849904058
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 142465,
+       "chi2_per_pixel": 1.0364469245996506,
+       "lo": 1.031652280950795,
+       "hi": 1.0434861632560006
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 60327,
+       "chi2_per_pixel": 5.040984401490374,
+       "lo": 3.167315848992261,
+       "hi": 7.590489880786977
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 3474,
+       "chi2_per_pixel": 58.459411978640205,
+       "lo": 38.68561750051101,
+       "hi": 83.99465822936334
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 2.0816275920229135,
+      "lo": 1.7336418265238043,
+      "hi": 2.4592148732205263,
+      "n_pixels": 492482
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.039347651970166396,
+      "lo": 0.03901994333142378,
+      "hi": 0.039603140518420274,
+      "n_pixels": 63801
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 582,
+       "chi2_per_pixel": 0.8387172709371743,
+       "lo": 0.782846900120594,
+       "hi": 0.894972954655938
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 58845,
+       "chi2_per_pixel": 1.4280656478911626,
+       "lo": 1.1699538749582354,
+       "hi": 1.5618660219176996
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 286216,
+       "chi2_per_pixel": 1.4754679383402598,
+       "lo": 1.3397210467888578,
+       "hi": 1.6088845667894787
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 142465,
+       "chi2_per_pixel": 1.136126898856321,
+       "lo": 1.1088153697696699,
+       "hi": 1.169008097131744
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 60327,
+       "chi2_per_pixel": 5.046866245721729,
+       "lo": 3.17867171741938,
+       "hi": 7.591308525917413
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 3474,
+       "chi2_per_pixel": 58.33764237762914,
+       "lo": 38.62074329316815,
+       "hi": 83.77040194092815
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 2.215894428042243,
+      "lo": 1.827723488287102,
+      "hi": 2.615603394428533,
+      "n_pixels": 492482
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.03979975323211194,
+      "lo": 0.039451214597610654,
+      "hi": 0.040104280663091296,
+      "n_pixels": 63801
+     }
+    }
+   }
+  },
+  "box": {
+   "0": {
+    "n_rows": 24,
+    "n_dither_groups": 12,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 11303,
+       "chi2_per_pixel": 1.1828417210554718,
+       "lo": 1.165899347809922,
+       "hi": 1.2118026263928046
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 667026,
+       "chi2_per_pixel": 0.9779747015952307,
+       "lo": 0.9665814127145833,
+       "hi": 0.9960397178052154
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 1046549,
+       "chi2_per_pixel": 1.0906047829901802,
+       "lo": 1.0430983370520406,
+       "hi": 1.1469258909095537
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 283871,
+       "chi2_per_pixel": 1.1405632787565527,
+       "lo": 1.1090055957118927,
+       "hi": 1.1771465658819567
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 98842,
+       "chi2_per_pixel": 7.6466351816398905,
+       "lo": 6.06266397347093,
+       "hi": 9.925677643374181
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 4008,
+       "chi2_per_pixel": 96.46749869796204,
+       "lo": 68.89200310306371,
+       "hi": 140.99456278905
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.8193324586034545,
+      "lo": 1.6713511291941914,
+      "hi": 1.9976941790166218,
+      "n_pixels": 1433270
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.05273224445496005,
+      "lo": 0.04854173285508634,
+      "hi": 0.05752923092413195,
+      "n_pixels": 102850
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 11303,
+       "chi2_per_pixel": 0.8804990358522731,
+       "lo": 0.8541541588201415,
+       "hi": 0.8995772558220934
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 667026,
+       "chi2_per_pixel": 1.184015615817849,
+       "lo": 1.1252089185945249,
+       "hi": 1.2384675606152267
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 1046549,
+       "chi2_per_pixel": 1.290741996667132,
+       "lo": 1.2450007627154511,
+       "hi": 1.3479849252503597
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 283871,
+       "chi2_per_pixel": 1.2668254248658999,
+       "lo": 1.2244428450999711,
+       "hi": 1.3148865302712716
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 98842,
+       "chi2_per_pixel": 7.642371230771878,
+       "lo": 6.045319203156486,
+       "hi": 9.894759550093331
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 4008,
+       "chi2_per_pixel": 96.331095510304,
+       "lo": 68.80883697995782,
+       "hi": 140.8872122067044
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.9898009684493156,
+      "lo": 1.8324602779159276,
+      "hi": 2.180763071262615,
+      "n_pixels": 1433270
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.05314826663891671,
+      "lo": 0.04887329921241451,
+      "hi": 0.05789380280805167,
+      "n_pixels": 102850
+     }
+    }
+   }
+  },
+  "filter_box": {
+   "F090W/box0": {
+    "n_rows": 6,
+    "n_dither_groups": 2,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 10689,
+       "chi2_per_pixel": 1.178477301395774,
+       "lo": 1.1583389612177657,
+       "hi": 1.2060364392064054
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 373078,
+       "chi2_per_pixel": 0.9569454355461066,
+       "lo": 0.9542792273376273,
+       "hi": 0.9597324071652829
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 115786,
+       "chi2_per_pixel": 0.9749051990722837,
+       "lo": 0.9673483791730122,
+       "hi": 0.9846927990365733
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 15794,
+       "chi2_per_pixel": 1.4107187639010597,
+       "lo": 1.332001972883409,
+       "hi": 1.4923182845962102
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 1744,
+       "chi2_per_pixel": 53.077966102422714,
+       "lo": 35.02599242071348,
+       "hi": 72.54999969234744
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 14,
+       "chi2_per_pixel": 2328.1522451372884,
+       "lo": 1598.7010140127957,
+       "hi": 2449.727450324704
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.9523569413924313,
+      "lo": 1.4647568792564645,
+      "hi": 2.565727483376248,
+      "n_pixels": 133338
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.15168043245044532,
+      "lo": 0.13333644479181894,
+      "hi": 0.16905428312463314,
+      "n_pixels": 1758
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 10689,
+       "chi2_per_pixel": 0.8804086492323568,
+       "lo": 0.8529858137484647,
+       "hi": 0.9004473889569042
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 373078,
+       "chi2_per_pixel": 1.2193360139055867,
+       "lo": 1.1187707693143676,
+       "hi": 1.3155436246225063
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 115786,
+       "chi2_per_pixel": 1.2389664676806151,
+       "lo": 1.1602474299318233,
+       "hi": 1.3409234365284812
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 15794,
+       "chi2_per_pixel": 1.5207961820268017,
+       "lo": 1.4490537536829944,
+       "hi": 1.5951659281848758
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 1744,
+       "chi2_per_pixel": 52.96130522541906,
+       "lo": 35.048911642898446,
+       "hi": 72.2827786368388
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 14,
+       "chi2_per_pixel": 2327.6404663969893,
+       "lo": 1599.9776149766717,
+       "hi": 2448.917608300376
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 2.19311755964907,
+      "lo": 1.6474062087494035,
+      "hi": 2.879588487486466,
+      "n_pixels": 133338
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.1523474543315267,
+      "lo": 0.13421160630097675,
+      "hi": 0.16955449304410602,
+      "n_pixels": 1758
+     }
+    }
+   },
+   "F150W/box0": {
+    "n_rows": 6,
+    "n_dither_groups": 2,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 32,
+       "chi2_per_pixel": 2.595987814222042,
+       "lo": 1.5105664966434764,
+       "hi": 3.991529508251626
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 171302,
+       "chi2_per_pixel": 0.9821975715300398,
+       "lo": 0.9654899109476703,
+       "hi": 0.9977933869810462
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 285460,
+       "chi2_per_pixel": 1.0211522285769248,
+       "lo": 1.004515171809057,
+       "hi": 1.0391657936166994
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 51310,
+       "chi2_per_pixel": 1.2774482399435005,
+       "lo": 1.2148313948704592,
+       "hi": 1.3416218574078604
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 12910,
+       "chi2_per_pixel": 11.093680582415807,
+       "lo": 5.757771514256307,
+       "hi": 16.271597227006485
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 160,
+       "chi2_per_pixel": 691.2135186235768,
+       "lo": 275.2389060597867,
+       "hi": 1107.188131187367
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.7461055444198212,
+      "lo": 1.3414166720443328,
+      "hi": 2.1758778661351776,
+      "n_pixels": 349840
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.06974267774047825,
+      "lo": 0.06471938589990843,
+      "hi": 0.07429485295594837,
+      "n_pixels": 13070
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 32,
+       "chi2_per_pixel": 1.6705968408795013,
+       "lo": 0.8241159365431984,
+       "hi": 2.7589294321690336
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 171302,
+       "chi2_per_pixel": 1.09385425430317,
+       "lo": 1.0527443418044906,
+       "hi": 1.1322284243657923
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 285460,
+       "chi2_per_pixel": 1.2284997558610036,
+       "lo": 1.1989019065691302,
+       "hi": 1.2605464568307538
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 51310,
+       "chi2_per_pixel": 1.4079396565115028,
+       "lo": 1.2650614893923482,
+       "hi": 1.554370043255167
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 12910,
+       "chi2_per_pixel": 11.048521809736918,
+       "lo": 5.867480042382856,
+       "hi": 16.076156662734043
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 160,
+       "chi2_per_pixel": 690.7112820472406,
+       "lo": 275.06393357434297,
+       "hi": 1106.3586305201384
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.9325381482247581,
+      "lo": 1.535233672403748,
+      "hi": 2.354468373286811,
+      "n_pixels": 349840
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.06995056725168797,
+      "lo": 0.06608740745586564,
+      "hi": 0.07350677005093445,
+      "n_pixels": 13070
+     }
+    }
+   },
+   "F200W/box0": {
+    "n_rows": 6,
+    "n_dither_groups": 2,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 0,
+       "chi2_per_pixel": null,
+       "lo": null,
+       "hi": null
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 63801,
+       "chi2_per_pixel": 0.9877173716118337,
+       "lo": 0.9630966592766561,
+       "hi": 1.0128977520322413
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 359087,
+       "chi2_per_pixel": 1.0211497799285527,
+       "lo": 0.9974005480314933,
+       "hi": 1.0459068611836457
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 74302,
+       "chi2_per_pixel": 1.188240774706708,
+       "lo": 1.1597900650151793,
+       "hi": 1.2178112713471763
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 23861,
+       "chi2_per_pixel": 9.04881855049357,
+       "lo": 5.7665357447882135,
+       "hi": 12.185036812394793
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 360,
+       "chi2_per_pixel": 112.12623098872625,
+       "lo": 92.83917168373313,
+       "hi": 144.2713298303815
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.5542701856531338,
+      "lo": 1.3455420716312894,
+      "hi": 1.7706739171387191,
+      "n_pixels": 457610
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.05860761731456836,
+      "lo": 0.05764164997146584,
+      "hi": 0.059509880536731896,
+      "n_pixels": 24221
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 0,
+       "chi2_per_pixel": null,
+       "lo": null,
+       "hi": null
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 63801,
+       "chi2_per_pixel": 0.9944642598055063,
+       "lo": 0.9589235002858545,
+       "hi": 1.0308129175109295
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 359087,
+       "chi2_per_pixel": 1.2096781634953224,
+       "lo": 1.160251391163959,
+       "hi": 1.261202466432297
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 74302,
+       "chi2_per_pixel": 1.3659907251757097,
+       "lo": 1.3603122777958083,
+       "hi": 1.3714541389245034
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 23861,
+       "chi2_per_pixel": 9.049244554271187,
+       "lo": 5.898461264926868,
+       "hi": 12.059815146835144
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 360,
+       "chi2_per_pixel": 112.02580424527356,
+       "lo": 92.6940514525933,
+       "hi": 144.24539223307397
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.7310130010157418,
+      "lo": 1.5146710969374584,
+      "hi": 1.9553105065943983,
+      "n_pixels": 457610
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.059137565053577854,
+      "lo": 0.059027669452670996,
+      "hi": 0.05925313837731147,
+      "n_pixels": 24221
+     }
+    }
+   },
+   "F277W/box0": {
+    "n_rows": 2,
+    "n_dither_groups": 2,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 0,
+       "chi2_per_pixel": null,
+       "lo": null,
+       "hi": null
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 72,
+       "chi2_per_pixel": 1.657766214866736,
+       "lo": 1.3845939318017084,
+       "hi": 1.8889119928448361
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 81210,
+       "chi2_per_pixel": 1.1851802213381823,
+       "lo": 1.173115431887242,
+       "hi": 1.1974113515269587
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 70483,
+       "chi2_per_pixel": 1.0250121910582333,
+       "lo": 1.0244501121010379,
+       "hi": 1.025573202423929
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 29126,
+       "chi2_per_pixel": 2.027805862662442,
+       "lo": 2.0128092076641355,
+       "hi": 2.042362155802205
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 1737,
+       "chi2_per_pixel": 21.592406002300343,
+       "lo": 17.533127492540572,
+       "hi": 25.693968663203442
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.4519506497684722,
+      "lo": 1.4241152293274482,
+      "hi": 1.4797720459453554,
+      "n_pixels": 182556
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.03973723975967662,
+      "lo": 0.03936178548548766,
+      "hi": 0.04011996091872274,
+      "n_pixels": 30863
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 0,
+       "chi2_per_pixel": null,
+       "lo": null,
+       "hi": null
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 72,
+       "chi2_per_pixel": 1.2231286832960084,
+       "lo": 1.0437000541130095,
+       "hi": 1.3749529079893152
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 81210,
+       "chi2_per_pixel": 1.3134293741640544,
+       "lo": 1.3126134577313546,
+       "hi": 1.314234194308894
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 70483,
+       "chi2_per_pixel": 1.117215801626989,
+       "lo": 1.1139460055006878,
+       "hi": 1.120479387226275
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 29126,
+       "chi2_per_pixel": 2.042115289024219,
+       "lo": 2.028520747332944,
+       "hi": 2.0553106405196884
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 1737,
+       "chi2_per_pixel": 21.562317627132,
+       "lo": 17.502641837224097,
+       "hi": 25.664281706518107
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.5465978464054078,
+      "lo": 1.5135167485082113,
+      "hi": 1.5796622771192952,
+      "n_pixels": 182556
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.04025144331518268,
+      "lo": 0.03986349363387256,
+      "hi": 0.04064682635245884,
+      "n_pixels": 30863
+     }
+    }
+   },
+   "F356W/box0": {
+    "n_rows": 2,
+    "n_dither_groups": 2,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 0,
+       "chi2_per_pixel": null,
+       "lo": null,
+       "hi": null
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 8352,
+       "chi2_per_pixel": 1.006859344925212,
+       "lo": 0.9779424595414311,
+       "hi": 1.034649157528127
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 109402,
+       "chi2_per_pixel": 1.4746333190039487,
+       "lo": 0.9974387120772239,
+       "hi": 1.949808312511351
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 45306,
+       "chi2_per_pixel": 1.0379469338007177,
+       "lo": 1.0368818234069914,
+       "hi": 1.0390123263428925
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 19426,
+       "chi2_per_pixel": 1.9984331236392048,
+       "lo": 1.986649085497575,
+       "hi": 2.0101905010610572
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 1004,
+       "chi2_per_pixel": 48.419865352017865,
+       "lo": 31.49972923860434,
+       "hi": 65.20571467088048
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.68888627723102,
+      "lo": 1.2946177755841075,
+      "hi": 2.0822193957115926,
+      "n_pixels": 175138
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.03883077367907328,
+      "lo": 0.03799109739646623,
+      "hi": 0.039654107655607215,
+      "n_pixels": 20430
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 0,
+       "chi2_per_pixel": null,
+       "lo": null,
+       "hi": null
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 8352,
+       "chi2_per_pixel": 0.9899029437822402,
+       "lo": 0.9649511608656093,
+       "hi": 1.0138821988838531
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 109402,
+       "chi2_per_pixel": 1.5251977165821515,
+       "lo": 1.0359286730098034,
+       "hi": 2.0123960445350972
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 45306,
+       "chi2_per_pixel": 1.071487151972239,
+       "lo": 1.063106475360939,
+       "hi": 1.0798700486303239
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 19426,
+       "chi2_per_pixel": 2.0023310300908084,
+       "lo": 1.9905026153575747,
+       "hi": 2.0141326837047355
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 1004,
+       "chi2_per_pixel": 48.3723638320694,
+       "lo": 31.48715188359989,
+       "hi": 65.12356616190026
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 1.729308393236856,
+      "lo": 1.3257978514853066,
+      "hi": 2.1318616255238694,
+      "n_pixels": 175138
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.039052479472487245,
+      "lo": 0.03820055671418173,
+      "hi": 0.039887665336892905,
+      "n_pixels": 20430
+     }
+    }
+   },
+   "F444W/box0": {
+    "n_rows": 2,
+    "n_dither_groups": 2,
+    "without_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 582,
+       "chi2_per_pixel": 1.1852998082739965,
+       "lo": 1.1479186632578264,
+       "hi": 1.2229387542902785
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 50421,
+       "chi2_per_pixel": 1.1011453811479113,
+       "lo": 0.961311598069986,
+       "hi": 1.2363158564587864
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 95604,
+       "chi2_per_pixel": 1.1791862821481274,
+       "lo": 1.1656006504664205,
+       "hi": 1.1926699833682985
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 26676,
+       "chi2_per_pixel": 1.064112050830576,
+       "lo": 1.0605893069511556,
+       "hi": 1.0677160107072161
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 11775,
+       "chi2_per_pixel": 17.513718095370557,
+       "lo": 15.392494853723843,
+       "hi": 19.663596712545676
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 733,
+       "chi2_per_pixel": 159.5749565816841,
+       "lo": 156.13561492821103,
+       "hi": 163.00492673201418
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 3.444769950839903,
+      "lo": 3.2564377421163266,
+      "hi": 3.633476994562349,
+      "n_pixels": 134788
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.03922009411744376,
+      "lo": 0.03906228319986939,
+      "hi": 0.0393753282431969,
+      "n_pixels": 12508
+     }
+    },
+    "with_offset": {
+     "bins": [
+      {
+       "snr_ref": "<1",
+       "n_pixels": 582,
+       "chi2_per_pixel": 0.8387172709371743,
+       "lo": 0.782846900120594,
+       "hi": 0.894972954655938
+      },
+      {
+       "snr_ref": "1-5",
+       "n_pixels": 50421,
+       "chi2_per_pixel": 1.5009378710951562,
+       "lo": 1.2517256719866432,
+       "hi": 1.7418391087309422
+      },
+      {
+       "snr_ref": "5-20",
+       "n_pixels": 95604,
+       "chi2_per_pixel": 1.5562032067132379,
+       "lo": 1.4525190544090285,
+       "hi": 1.6591094361540921
+      },
+      {
+       "snr_ref": "20-50",
+       "n_pixels": 26676,
+       "chi2_per_pixel": 1.2958764579485835,
+       "lo": 1.2218402907182415,
+       "hi": 1.37161951087876
+      },
+      {
+       "snr_ref": "50-200",
+       "n_pixels": 11775,
+       "chi2_per_pixel": 17.502026964500324,
+       "lo": 15.403237693856415,
+       "hi": 19.629168552582826
+      },
+      {
+       "snr_ref": ">200",
+       "n_pixels": 733,
+       "chi2_per_pixel": 159.13420274782766,
+       "lo": 155.6116861571158,
+       "hi": 162.64712120069018
+      }
+     ],
+     "headline_chi2_snr_ref_ge5": {
+      "value": 3.754635352464595,
+      "lo": 3.6456979703974786,
+      "hi": 3.8637895511015414,
+      "n_pixels": 134788
+     },
+     "frac_resid_rms_snr_ref_gt50": {
+      "value": 0.03988790811739133,
+      "lo": 0.039537891592211445,
+      "hi": 0.04023059754497488,
+      "n_pixels": 12508
+     }
+    }
+   }
+  }
+ }
+}

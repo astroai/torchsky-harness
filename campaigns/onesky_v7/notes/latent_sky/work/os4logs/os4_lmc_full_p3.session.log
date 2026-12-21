@@ -1,0 +1,58 @@
+start 2026-11-25T16:05:16Z host=os4-lmc-full-p3 run=os4_lmc_full_p3 field=LMC split=dither method=os4_lmc_full_p3
+GPU 0: NVIDIA H100 NVL (UUID: GPU-7beb5988-45d3-2072-872e-be6e2047de40)
+  MIG 1g.12gb     Device  0: (UUID: MIG-701404cb-3971-5042-9fc5-b75ca728cea2)
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvC/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvC/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvG/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvG/bin/python3 -m pip install --upgrade pip
+torch 2.14.0+cu126 cuda 12.6 torchfits 1.3.3 torchsky 0.6.0
+fit start 2026-11-25T16:08:08Z
+torchsky 0.6.0 torch 2.14.0+cu126 cuda 12.6; private settings changed: {'coarse_reg_reference': 'visit', 'coarse_reg_radius': 3, 'coarse_reg_refused': 'visit', 'direct_compact': 1, 'warm_kernel_steps': 4000, 'coarse_reg': 'xcorr', 'ckpt_kernel': 1, 'dilation_stop': 5, 'item_latent_fit_steps': 3000, 'item_latents': 4, 'state_dim': 16, 'noise_poisson': 1}
+LMC box {'id': 0, 'ra': 80.4975347788567, 'dec': -69.50100552210364, 'size_arcsec': 20.48}: 232 exposure files (212 train, 20 held-out), instruments ['NIRCAM'], filters ['F090W', 'F150W', 'F200W', 'F277W', 'F356W', 'F444W']
+model noise NIRCAM/F090W: 14 exposures; blank-sky noise 2.034 to 2.856 MJy/sr; photon-noise constant kappa 0.1473 to 0.1713 MJy/sr (median 0.162); 0 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F150W: 51 exposures; blank-sky noise 0.1608 to 1.96 MJy/sr; photon-noise constant kappa 0.01187 to 0.1128 MJy/sr (median 0.01446); 0 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F200W: 52 exposures; blank-sky noise 0.1395 to 1.611 MJy/sr; photon-noise constant kappa 0.01035 to 0.0934 MJy/sr (median 0.01157); 0 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F277W: 44 exposures; blank-sky noise 0.0365 to 0.3586 MJy/sr; photon-noise constant kappa 0.002616 to 0.02691 MJy/sr (median 0.003059); 0 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F356W: 44 exposures; blank-sky noise 0.03215 to 0.3118 MJy/sr; photon-noise constant kappa 0.002378 to 0.02327 MJy/sr (median 0.002683); 0 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F444W: 27 exposures; blank-sky noise 0.03591 to 0.283 MJy/sr; photon-noise constant kappa 0.002393 to 0.02091 MJy/sr (median 0.00259); 0 without one (fewer than 50 bright pixels), given the median
+loaded 232 observations with pixels in the box (20 held-out) in 242 s
+loaded the fit of /arc/projects/ots/adass2026/onesky_v3/os4_lmc_full/fit; no fitting
+fit done in 0.0 min: 7026 steps, 6.1489068416941395 s/step, dilation max 1.2080014944076538, noise floor [0.066697, 0.125231]
+items: 60000; larger width below 2 sky pitches: 33983 (57%); smaller width quantiles [arcsec] 5/50/95%: [0.0161, 0.0224, 0.3813]
+response NIRCAM/F090W: mean log-throughput against the published curve -0.0014 (flux factor 0.999); kernel radius of half the light inside 0.5 arcsec 15.8 mas; rms radius per axis inside 0.15 arcsec 31.4 mas
+response NIRCAM/F150W: mean log-throughput against the published curve +0.0003 (flux factor 1.000); kernel radius of half the light inside 0.5 arcsec 25.0 mas; rms radius per axis inside 0.15 arcsec 32.1 mas
+response NIRCAM/F200W: mean log-throughput against the published curve -0.0001 (flux factor 1.000); kernel radius of half the light inside 0.5 arcsec 35.4 mas; rms radius per axis inside 0.15 arcsec 39.9 mas
+response NIRCAM/F277W: mean log-throughput against the published curve -0.0002 (flux factor 1.000); kernel radius of half the light inside 0.5 arcsec 60.0 mas; rms radius per axis inside 0.15 arcsec 46.3 mas
+response NIRCAM/F356W: mean log-throughput against the published curve -0.0523 (flux factor 0.949); kernel radius of half the light inside 0.5 arcsec 70.7 mas; rms radius per axis inside 0.15 arcsec 48.9 mas
+response NIRCAM/F444W: mean log-throughput against the published curve +0.0833 (flux factor 1.087); kernel radius of half the light inside 0.5 arcsec 81.4 mas; rms radius per axis inside 0.15 arcsec 55.5 mas
+held-out jw01476001001_02101_00003_nrcblong F277W: chi2/N (pipeline error, own mask) 101.75108337402344
+held-out jw01476001002_02101_00005_nrcblong F277W: chi2/N (pipeline error, own mask) 135.28860473632812
+held-out jw01476001004_02101_00002_nrcb3 F090W: chi2/N (pipeline error, own mask) 21.789472579956055
+held-out jw01476001004_02101_00002_nrcblong F356W: chi2/N (pipeline error, own mask) 81.00121307373047
+held-out jw01476001004_02101_00003_nrcb1 F090W: chi2/N (pipeline error, own mask) 48.43526077270508
+held-out jw01476001004_02101_00006_nrcblong F356W: chi2/N (pipeline error, own mask) 442.12567138671875
+held-out jw01476001006_02101_00002_nrcblong F444W: chi2/N (pipeline error, own mask) 73.07343292236328
+held-out jw01476001006_02101_00003_nrcblong F444W: chi2/N (pipeline error, own mask) 48.657894134521484
+held-out jw01476001008_02101_00001_nrcb4 F150W: chi2/N (pipeline error, own mask) 41.727867126464844
+held-out jw01476001008_02101_00003_nrcb1 F150W: chi2/N (pipeline error, own mask) 30.666473388671875
+held-out jw01476001011_02101_00001_nrcb1 F200W: chi2/N (pipeline error, own mask) 28.14078140258789
+held-out jw01476001011_02101_00001_nrcb2 F200W: chi2/N (pipeline error, own mask) 24.22760009765625
+held-out jw01476001011_02101_00002_nrcb1 F200W: chi2/N (pipeline error, own mask) 28.888059616088867
+held-out jw01476001012_02101_00001_nrcb4 F200W: chi2/N (pipeline error, own mask) 133.06497192382812
+held-out jw01476003001_05101_00002_nrcblong F277W: chi2/N (pipeline error, own mask) 8.845221519470215
+held-out jw01476004001_04101_00001_nrca1 F150W: chi2/N (pipeline error, own mask) 3.9296698570251465
+held-out jw01476004001_04101_00001_nrca2 F150W: chi2/N (pipeline error, own mask) 14.835946083068848
+held-out jw01476004001_04101_00001_nrca4 F150W: chi2/N (pipeline error, own mask) 13.153999328613281
+held-out jw01476104001_02105_00001_nrca4 F090W: chi2/N (pipeline error, own mask) 27.071828842163086
+held-out jw04447002002_04101_00002_nrcalong F277W: chi2/N (pipeline error, own mask) 15.804672241210938
+predicted 20 held-out exposures in 8.0 min -> /arc/projects/ots/adass2026/protocol/v1/pred/LMC/os4_lmc_full_p3/dither
+all done in 12.1 min
+fit exit=0 2026-11-25T16:20:16Z

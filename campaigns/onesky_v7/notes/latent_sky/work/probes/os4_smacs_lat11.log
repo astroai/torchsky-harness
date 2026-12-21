@@ -1,0 +1,128 @@
+start 2026-11-24T19:10:49Z host=os4-smacs-lat11 run=os4_smacs_lat11 field=SMACS split=dither method=os4_smacs_lat11
+GPU 0: NVIDIA H100 NVL (UUID: GPU-f7e3bd6b-47c5-9edd-62bb-7a32007c2bec)
+  MIG 1g.12gb     Device  0: (UUID: MIG-0edadb8f-6100-577d-bfc5-31e1fafd0f02)
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvC/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvC/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvG/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvG/bin/python3 -m pip install --upgrade pip
+torch 2.14.0+cu126 cuda 12.6 torchfits 1.3.3 torchsky 0.6.0
+fit start 2026-11-24T19:14:16Z
+torchsky 0.6.0 torch 2.14.0+cu126 cuda 12.6; private settings changed: {'coarse_reg_radius': 1.5, 'direct_compact': 1, 'warm_kernel_steps': 4000, 'coarse_reg': 'xcorr', 'ckpt_kernel': 1, 'dilation_stop': 5, 'item_latent_fit_steps': 3000, 'item_latents': 11}
+SMACS box {'id': 0, 'ra': 110.8268, 'dec': -73.4544, 'size_arcsec': 20.48}: 197 exposure files (158 train, 39 held-out), instruments ['NIRCAM', 'WFC3_IR'], filters ['F090W', 'F105W', 'F125W', 'F140W', 'F150W', 'F160W', 'F200W', 'F277W', 'F356W', 'F444W']
+loaded 197 observations with pixels in the box (39 held-out) in 148 s
+kernel start from /arc/projects/ots/adass2026/psflib/v1/wfc3ir_epsf.npz: WFC3/IR ['F105W', 'F125W', 'F140W', 'F160W'] (mean over 9 positions, central 33 x 33 samples)
+kernel start from /arc/projects/ots/adass2026/psflib/v1/nircam_epsf.npz: NIRCam ['F090W', 'F150W', 'F200W', 'F277W', 'F356W', 'F444W'] (mean over wavelength nodes and detectors)
+spectral domain 0.7000-5.3000 um (union; nodes 0.8159-4.8542 um), K = 12 (fixed, bump spacing 0.184 in ln lambda), filter-curve grid 0.5500-5.6000 um x 48
+kernel warm start: 4000 steps, final log-density mse 0.0118 (235.8 s)
+kernel warm start from given stamps, log-density mse inside each stamp: filter 0: 0.0222, filter 1: 0.0019, filter 2: 0.0017, filter 3: 0.0012, filter 4: 0.0246, filter 5: 0.0020, filter 6: 0.0277, filter 7: 0.0170, filter 8: 0.0171, filter 9: 0.0145
+coarse registration (xcorr): instruments [1] against a sky built from instrument(s) [0] (filters [0, 4, 6, 7, 8, 9]), radius 1.5 arcsec, min peak 0.05, min second-peak ratio 1.5
+coarse registration iczgz2npq: shift (+154.4, +460.6) mas, peak 0.893, ratio 99.00, overlap 29647 px
+coarse registration iczgz2nqq: shift (+153.4, +478.5) mas, peak 0.914, ratio 99.00, overlap 29568 px
+coarse registration iczgz2nsq: shift (+159.0, +485.3) mas, peak 0.906, ratio 99.00, overlap 29568 px
+coarse registration iczgz2nuq: shift (+168.5, +478.2) mas, peak 0.897, ratio 99.00, overlap 29576 px
+coarse registration iczgz2nwq: shift (+171.0, +473.8) mas, peak 0.858, ratio 99.00, overlap 29635 px
+coarse registration iczgz2nxq: shift (+156.2, +458.4) mas, peak 0.917, ratio 99.00, overlap 29635 px
+coarse registration iczgz2nzq: shift (+149.9, +458.7) mas, peak 0.920, ratio 99.00, overlap 29628 px
+coarse registration iczgz2o0q: shift (+171.1, +487.5) mas, peak 0.883, ratio 99.00, overlap 29558 px
+coarse registration iczgz4kbq: shift (+168.6, +483.5) mas, peak 0.893, ratio 99.00, overlap 29566 px
+coarse registration iczgz4kcq: shift (+149.1, +490.1) mas, peak 0.915, ratio 99.00, overlap 29552 px
+coarse registration iczgz4keq: shift (+151.7, +491.9) mas, peak 0.899, ratio 99.00, overlap 29546 px
+coarse registration iczgz4kgq: shift (+164.3, +488.0) mas, peak 0.900, ratio 99.00, overlap 29558 px
+coarse registration iczgz4kiq: shift (+173.8, +492.4) mas, peak 0.862, ratio 99.00, overlap 29576 px
+coarse registration iczgz4kjq: shift (+158.7, +478.4) mas, peak 0.925, ratio 99.00, overlap 29575 px
+coarse registration iczgz4klq: shift (+155.0, +481.7) mas, peak 0.920, ratio 99.00, overlap 29579 px
+coarse registration iczgz4kmq: shift (+169.0, +501.0) mas, peak 0.876, ratio 99.00, overlap 29576 px
+coarse registration iczgz5cdq: shift (-417.9, +479.4) mas, peak 0.897, ratio 99.00, overlap 29378 px
+coarse registration iczgz5ceq: shift (-418.6, +476.4) mas, peak 0.921, ratio 99.00, overlap 29384 px
+coarse registration iczgz5cvq: shift (-451.9, +474.7) mas, peak 0.894, ratio 99.00, overlap 29390 px
+coarse registration iczgz5cxq: shift (-444.6, +479.8) mas, peak 0.875, ratio 99.00, overlap 29377 px
+coarse registration iczgz5czq: shift (-446.3, +473.6) mas, peak 0.878, ratio 99.00, overlap 29383 px
+coarse registration iczgz5d1q: shift (-443.5, +477.3) mas, peak 0.909, ratio 99.00, overlap 29373 px
+coarse registration iczgz5d4q: shift (-415.2, +481.9) mas, peak 0.921, ratio 99.00, overlap 29390 px
+coarse registration iczgz5d5q: shift (-414.0, +481.4) mas, peak 0.900, ratio 99.00, overlap 29402 px
+coarse registration iczgz6iyq: shift (-391.6, +294.8) mas, peak 0.882, ratio 99.00, overlap 29727 px
+coarse registration iczgz6izq: shift (-391.9, +297.3) mas, peak 0.897, ratio 99.00, overlap 29719 px
+coarse registration iczgz6j1q: shift (-396.4, +317.4) mas, peak 0.891, ratio 99.00, overlap 29482 px
+coarse registration iczgz6j3q: shift (-400.1, +294.2) mas, peak 0.863, ratio 99.00, overlap 29706 px
+coarse registration iczgz6j5q: shift (-399.6, +292.5) mas, peak 0.866, ratio 99.00, overlap 29706 px
+coarse registration iczgz6j7q: shift (-397.0, +296.6) mas, peak 0.891, ratio 99.00, overlap 29716 px
+coarse registration iczgz6j9q: shift (-375.0, +299.6) mas, peak 0.906, ratio 99.00, overlap 29715 px
+coarse registration iczgz6jaq: shift (-367.4, +303.0) mas, peak 0.884, ratio 99.00, overlap 29730 px
+coarse registration iczgz7fvq: shift (-395.6, +312.4) mas, peak 0.888, ratio 99.00, overlap 29647 px
+coarse registration iczgz7ghq: shift (-407.8, +307.7) mas, peak 0.901, ratio 99.00, overlap 29636 px
+coarse registration iczgz7gjq: shift (-427.7, +300.3) mas, peak 0.897, ratio 99.00, overlap 29628 px
+coarse registration iczgz7glq: shift (-426.9, +325.1) mas, peak 0.869, ratio 99.00, overlap 29419 px
+coarse registration iczgz7gnq: shift (-426.7, +306.3) mas, peak 0.862, ratio 99.00, overlap 29616 px
+coarse registration iczgz7gpq: shift (-423.2, +309.3) mas, peak 0.894, ratio 99.00, overlap 29628 px
+coarse registration iczgz7grq: shift (-407.1, +316.2) mas, peak 0.921, ratio 99.00, overlap 29636 px
+coarse registration iczgz7gtq: shift (-403.8, +315.0) mas, peak 0.903, ratio 99.00, overlap 29640 px
+coarse registration iczgz7gvq: shift (-399.0, +315.1) mas, peak 0.874, ratio 99.00, overlap 29644 px
+coarse registration iczgz7gwq: shift (-396.5, +316.3) mas, peak 0.907, ratio 99.00, overlap 29635 px
+coarse registration iczgz7gyq: shift (-425.8, +320.8) mas, peak 0.893, ratio 99.00, overlap 29418 px
+coarse registration iczgz7h0q: shift (-428.9, +323.7) mas, peak 0.886, ratio 99.00, overlap 29419 px
+coarse registration iczgz7h2q: shift (-426.4, +306.0) mas, peak 0.870, ratio 99.00, overlap 29625 px
+coarse registration iczgz7h4q: shift (-426.1, +307.7) mas, peak 0.894, ratio 99.00, overlap 29623 px
+coarse registration iczgz7h6q: shift (-411.1, +312.9) mas, peak 0.920, ratio 99.00, overlap 29638 px
+coarse registration iczgz7h7q: shift (-406.6, +312.3) mas, peak 0.908, ratio 99.00, overlap 29639 px
+coarse registration iczgzaj1q: shift (+189.4, +351.5) mas, peak 0.930, ratio 99.00, overlap 29760 px
+coarse registration iczgzaj2q: shift (+191.0, +351.6) mas, peak 0.935, ratio 99.00, overlap 29766 px
+coarse registration iczgzaj4q: shift (+187.3, +347.5) mas, peak 0.930, ratio 99.00, overlap 29779 px
+coarse registration iczgzaj6q: shift (+187.2, +347.0) mas, peak 0.933, ratio 99.00, overlap 29767 px
+coarse registration iczgzbmaq: shift (+244.8, +331.9) mas, peak 0.931, ratio 99.00, overlap 29777 px
+coarse registration iczgzbmbq: shift (+246.4, +329.2) mas, peak 0.942, ratio 99.00, overlap 29791 px
+coarse registration iczgzbmgq: shift (+237.9, +327.0) mas, peak 0.934, ratio 99.00, overlap 29791 px
+coarse registration iczgzbmmq: shift (+234.0, +323.5) mas, peak 0.938, ratio 99.00, overlap 29792 px
+coarse registration iepl79pmq: shift (-39.8, +6.5) mas, peak 0.860, ratio 99.00, overlap 30333 px
+coarse registration iepl79poq: shift (-37.9, +6.5) mas, peak 0.859, ratio 99.00, overlap 30332 px
+coarse registration iepl79pqq: shift (-37.7, +9.5) mas, peak 0.838, ratio 99.00, overlap 30320 px
+coarse registration iepl84jmq: shift (-28.2, -75.6) mas, peak 0.858, ratio 99.00, overlap 30201 px
+coarse registration iepl84joq: shift (-28.4, -78.3) mas, peak 0.860, ratio 99.00, overlap 30172 px
+coarse registration iepl84jqq: shift (-26.8, -77.7) mas, peak 0.745, ratio 99.00, overlap 30164 px
+coarse registration ift801spq: shift (-141.7, -175.5) mas, peak 0.925, ratio 99.00, overlap 29809 px
+coarse registration ift801sqq: shift (-143.9, -176.7) mas, peak 0.926, ratio 99.00, overlap 29807 px
+coarse registration ift801syq: shift (-152.0, -180.2) mas, peak 0.927, ratio 99.00, overlap 29796 px
+coarse registration ift802asq: shift (-113.2, -174.3) mas, peak 0.921, ratio 99.00, overlap 29800 px
+coarse registration ift802auq: shift (-115.3, -174.5) mas, peak 0.925, ratio 99.00, overlap 29799 px
+coarse registration ift802b7q: shift (-118.3, -187.8) mas, peak 0.923, ratio 99.00, overlap 29800 px
+coarse registration ift803a6q: shift (-104.8, -225.0) mas, peak 0.928, ratio 99.00, overlap 29802 px
+coarse registration ift803zkq: shift (-110.5, -211.4) mas, peak 0.926, ratio 99.00, overlap 29808 px
+coarse registration ift803zlq: shift (-106.8, -211.2) mas, peak 0.926, ratio 99.00, overlap 29801 px
+coarse registration ift803ztq: shift (-106.1, -227.8) mas, peak 0.926, ratio 99.00, overlap 29803 px
+coarse registration ift803zvq: shift (-108.7, -211.4) mas, peak 0.926, ratio 99.00, overlap 29811 px
+coarse registration ift803zxq: shift (-104.2, -210.9) mas, peak 0.925, ratio 99.00, overlap 29802 px
+coarse registration visit iczgz2: 8 exposures, mean shift (+160.4, +472.6) mas, scatter (8.5, 11.9) mas
+coarse registration visit iczgz4: 8 exposures, mean shift (+161.3, +488.4) mas, scatter (9.0, 7.2) mas
+coarse registration visit iczgz5: 8 exposures, mean shift (-431.5, +478.0) mas, scatter (16.4, 3.0) mas
+coarse registration visit iczgz6: 8 exposures, mean shift (-389.9, +299.4) mas, scatter (12.1, 8.0) mas
+coarse registration visit iczgz7: 16 exposures, mean shift (-414.9, +312.9) mas, scatter (12.6, 6.7) mas
+coarse registration visit iczgza: 4 exposures, mean shift (+188.7, +349.4) mas, scatter (1.8, 2.5) mas
+coarse registration visit iczgzb: 4 exposures, mean shift (+240.8, +327.9) mas, scatter (5.9, 3.6) mas
+coarse registration visit iepl79: 3 exposures, mean shift (-38.5, +7.5) mas, scatter (1.2, 1.7) mas
+coarse registration visit iepl84: 3 exposures, mean shift (-27.8, -77.2) mas, scatter (0.9, 1.4) mas
+coarse registration visit ift801: 3 exposures, mean shift (-145.8, -177.4) mas, scatter (5.4, 2.4) mas
+coarse registration visit ift802: 3 exposures, mean shift (-115.6, -178.9) mas, scatter (2.5, 7.7) mas
+coarse registration visit ift803: 6 exposures, mean shift (-106.8, -216.3) mas, scatter (2.4, 7.9) mas
+coarse registration: mean translation of the training exposures (-45.7, +102.5) mas removed from every exposure (common-translation gauge)
+coarse registration: 74 of 74 exposures moved, 0 refused (26.1 s); sky warm start rebuilt
+registration pre-pass 0: 150 steps x 1 tile(s), translation rms 263.0 mas (70.5 s); sky warm start rebuilt
+registration pre-pass 1: 150 steps x 1 tile(s), translation rms 263.8 mas (69.9 s); sky warm start rebuilt
+fit: 158 training exposures, 8646 patches (1797 bright in tile 0), mean valid px/patch 1147; tau scales ['k_exp', 'g_exp']
+latent sky: {'latents': 11, 'steps': 3000, 'kl_flux_weighted': 1.3340009900275618e-05, 'rms_log_main_coefficients': 0.0012785898296369936} (fit of latents and decoder to the warm-start spectra)
+random-effect prior weight: 1 / 63384 per pixel (mean valid pixels per training exposure)
+/scratch/venvG/lib/python3.13/site-packages/torchsky/map/exposure_fit/_fit.py:794: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  [step, el, float(loss), chi / max(npx, 1)] + ([k] if ts.multi else [])
+step      0 t     2.6s prog 0.000 loss 0.2738 chi2/px(batch) 4.063 chi2/px(input noise) 5.050 noise-floor [0.01, 0.01, 0.01001] gauge-shift [1.38, 0.71] mas dil 1 Mref 1145e-6 floor 533e-6 cuda peak 2.28 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step     25 t    65.6s prog 0.001 loss 1.7774 chi2/px(batch) 5.493 chi2/px(input noise) 6.720 noise-floor [0.010081, 0.010147, 0.010153] gauge-shift [1.39, 0.71] mas dil 1 Mref 1022e-6 floor 533e-6 cuda peak 3.03 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step     50 t   132.7s prog 0.003 loss 2.4470 chi2/px(batch) 15.463 chi2/px(input noise) 17.487 noise-floor [0.010171, 0.010245, 0.010281] gauge-shift [1.38, 0.70] mas dil 1 Mref 1018e-6 floor 533e-6 cuda peak 3.38 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step     75 t   198.8s prog 0.005 loss 3.2449 chi2/px(batch) 3.651 chi2/px(input noise) 4.743 noise-floor [0.010468, 0.010367, 0.010408] gauge-shift [1.37, 0.70] mas dil 1 Mref 966e-6 floor 533e-6 cuda peak 3.72 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    100 t   266.3s prog 0.006 loss 0.4060 chi2/px(batch) 1.982 chi2/px(input noise) 2.300 noise-floor [0.010883, 0.01066, 0.010573] gauge-shift [1.36, 0.71] mas dil 1 Mref 831e-6 floor 533e-6 cuda peak 3.72 GB tau {'k_exp': 0.3, 'g_exp': 0.02}
+step    125 t   339.4s prog 0.008 loss 1.5041 chi2/px(batch) 4.474 chi2/px(input noise) 5.786 noise-floor [0.011154, 0.010956, 0.010743] gauge-shift [1.36, 0.70] mas dil 1 Mref 804e-6 floor 533e-6 cuda peak 3.72 GB tau {'k_exp': 0.3, 'g_exp': 0.02}

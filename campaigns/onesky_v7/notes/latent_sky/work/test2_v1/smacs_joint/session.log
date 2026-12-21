@@ -1,0 +1,31 @@
+start 2026-11-28T06:00:45Z host=os3-t2-smacs suite=smacs_joint
+GPU 0: NVIDIA H100 NVL (UUID: GPU-cf84eede-8e79-241d-29ce-61fe758bd8cb)
+  MIG 1g.12gb     Device  0: (UUID: MIG-9c43b8e3-f3eb-566b-bdf8-74b3fa005f4d)
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvT2/bin/python3 -m pip install --upgrade pip
+versions: 2.14.0+cu126 torchfits: 1.3.3 cuda: 12.6 gpu: NVIDIA H100 NVL MIG 1g.12gb
+=== RUN TEST 2 SUITE: smacs_joint ===
+[smacs_joint] Loaded 20 train + 5 tune exposures (epoch span = 9.30 yr)
+[smacs_joint] Registered 25/25 exposures (max shift = 0.482")
+/scratch/job/run_test2_detector.py:188: RuntimeWarning: All-NaN slice encountered
+  coadd = np.nanmedian(stack, axis=0)
+=== [smacs_joint] Joint Static Seed 1 ===
+[stage1 r= 1] atoms=0 (pts=0) +483/-483 excess=+886769.23 minL=inf 2nll=nan kkt=nan dt=112.3s
+[stage1 r= 2] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=13.9s
+=== [smacs_joint] Joint Static Seed 2 (perturbed start) ===
+[stage1 r= 1] atoms=0 (pts=0) +483/-547 excess=+886775.63 minL=inf 2nll=nan kkt=nan dt=138.1s
+[stage1 r= 2] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=14.6s
+=== [smacs_joint] Joint Proper Motion (F2) Seed 1 ===
+[stage1 r= 1] atoms=0 (pts=0) +483/-483 excess=+886769.23 minL=inf 2nll=nan kkt=nan dt=120.7s
+[stage1 r= 2] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=15.3s
+=== [smacs_joint] Joint Proper Motion (F2) Seed 2 (perturbed start) ===
+[stage1 r= 1] atoms=0 (pts=0) +484/-548 excess=+886832.91 minL=inf 2nll=nan kkt=nan dt=122.3s
+[stage1 r= 2] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=14.6s
+=== [smacs_joint] Joint Motion + Arm 2b Free Kernel ===
+[stage1 r= 1] atoms=0 (pts=0) +483/-483 excess=+886769.23 minL=inf 2nll=nan kkt=nan dt=112.4s
+[stage1 r= 2] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=14.1s
+[stage1 r= 1] atoms=0 (pts=0) +495/-495 excess=+668563.97 minL=inf 2nll=nan kkt=nan dt=35.3s
+[stage1 r= 2] atoms=0 (pts=0) +0/-0 excess=-inf minL=inf 2nll=nan kkt=0.0e+00 dt=5.3s
+=== SUITE smacs_joint COMPLETE in 3885.6s ===
+rc=0 end=2026-11-28T07:07:10Z

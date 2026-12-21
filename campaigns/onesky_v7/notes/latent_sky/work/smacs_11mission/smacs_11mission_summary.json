@@ -1,0 +1,169 @@
+{
+ "wall_s": 385.88184479193296,
+ "xray_3band": {
+  "experiment": "stage_s3_multiband_xray_poisson_smacs0723",
+  "n_atoms": 7,
+  "n_points": 1,
+  "icm_brightest": {
+   "x_arcsec": -14.994526468152692,
+   "y_arcsec": -0.7002783037281691,
+   "r_core_arcsec": 15.010869851770885,
+   "sigma_arcsec": 11.807992811929415,
+   "is_point": false,
+   "flux_by_band_ph_s_cm2": {
+    "soft_0.5_1.0keV": 3.73613136275966e-05,
+    "med_1.0_2.0keV": 0.00010889761342100842,
+    "hard_2.0_4.5keV": 6.838226661431394e-05
+   },
+   "hardness_ratio_2_4p5_over_0p5_2": 0.46754251514226575
+  },
+  "counts_summary": {
+   "soft_0.5_1.0keV": {
+    "chandra_cts": 565.0,
+    "xmm_mos1_cts": 948.0,
+    "xmm_mos2_cts": 943.0,
+    "xmm_pn_held_cts": 2247.0
+   },
+   "med_1.0_2.0keV": {
+    "chandra_cts": 3031.0,
+    "xmm_mos1_cts": 2147.0,
+    "xmm_mos2_cts": 2313.0,
+    "xmm_pn_held_cts": 3417.0
+   },
+   "hard_2.0_4.5keV": {
+    "chandra_cts": 2144.0,
+    "xmm_mos1_cts": 1388.0,
+    "xmm_mos2_cts": 1344.0,
+    "xmm_pn_held_cts": 1911.0
+   }
+  },
+  "held_out_xmm_epn_by_band": {
+   "soft_0.5_1.0keV": {
+    "counts": 2247.0,
+    "nll_null": 2506.847786419886,
+    "nll_model": 1030.20609316357,
+    "delta_2lnL": 1476.6416932563159,
+    "sigma_equiv": 38.42709582126024,
+    "bg_hat": 0.7199921269381172
+   },
+   "med_1.0_2.0keV": {
+    "counts": 3417.0,
+    "nll_null": 947.5618961843361,
+    "nll_model": -1817.812160928445,
+    "delta_2lnL": 2765.374057112781,
+    "sigma_equiv": 52.586823987694686,
+    "bg_hat": 0.7051123711696358
+   },
+   "hard_2.0_4.5keV": {
+    "counts": 1911.0,
+    "nll_null": 2751.0388140621694,
+    "nll_model": 1394.2686759160974,
+    "delta_2lnL": 1356.770138146072,
+    "sigma_equiv": 36.83436083531343,
+    "bg_hat": 0.38534806762559315
+   }
+  },
+  "total_held_out_delta_2lnL": 5598.785888515169
+ },
+ "galex_uv": {
+  "fuv_photons": 7474.0,
+  "nuv_photons": 26335.0,
+  "n_uv_atoms": 3,
+  "n_points": 3
+ },
+ "joint_6band_opt_nir_mir": {
+  "n_atoms": 121,
+  "n_points": 17,
+  "registration_opt": [
+   {
+    "name": "iepl84jtq_flc.fits[SCI,2][1588:2298,0:542]",
+    "unit_key": "iepl84",
+    "ok": false,
+    "dX_arcsec": -0.010908191727492874,
+    "dY_arcsec": 0.0062955931053238,
+    "peak": 0.7319492101669312,
+    "ratio": 1.2589730795567005,
+    "at_edge": false
+   },
+   {
+    "name": "jczgz3k8q_flc.fits[SCI,2][1816:2390,0:293]",
+    "unit_key": "jczgz3",
+    "ok": false,
+    "dX_arcsec": 0.010121465569684025,
+    "dY_arcsec": 0.011918271815073846,
+    "peak": 0.8429067730903625,
+    "ratio": 1.219646588168652,
+    "at_edge": false
+   },
+   {
+    "name": "jw02736003001_02103_00002_nis_cal.fits[802:1230,806:1234]",
+    "ok": true,
+    "dX_arcsec": 0.0,
+    "dY_arcsec": 0.0,
+    "peak": 1.0,
+    "ratio": 99.0
+   }
+  ],
+  "bcg_sed_uJy": {
+   "HST_UVIS_F606W": {
+    "lambda_um": 0.589,
+    "flux_uJy": 43.82730267641067
+   },
+   "HST_ACS_F814W": {
+    "lambda_um": 0.805,
+    "flux_uJy": 85.80223890093582
+   },
+   "JWST_NIRISS_F115W": {
+    "lambda_um": 1.154,
+    "flux_uJy": 264.331656081845
+   },
+   "SPITZER_IRAC_CH1": {
+    "lambda_um": 3.55,
+    "flux_uJy": 252.90014644455843
+   },
+   "JWST_MIRI_F1000W": {
+    "lambda_um": 10.0,
+    "flux_uJy": 65.73352584297714
+   },
+   "ALLWISE_W4": {
+    "lambda_um": 22.194,
+    "flux_uJy": 0.0
+   }
+  }
+ },
+ "planck_signed_tsz": {
+  "experiment": "stage_s3_planck_pr3_signed_tsz_smacs0723",
+  "target_fwhm_arcmin": 10.0,
+  "y_peak": 1.694302809283539e-05,
+  "y_bg_rms": 1.0586415824579003e-06,
+  "snr_peak": 16.004498948074502,
+  "peak_offset_from_bcg_arcmin": 0.7031651622757814,
+  "peak_xy_arcmin": [
+   -0.7031651622757814,
+   -2.2899994185577884e-12
+  ],
+  "Y_10arcmin_arcmin2": 0.002494468097771061,
+  "leave_one_freq_out": {
+   "143GHz": {
+    "obs_core_tsz_uK": -31.044352638162515,
+    "pred_core_tsz_uK": -38.54922577724568,
+    "mse_cmb_dust_only": 6.773352852373966e-10,
+    "mse_with_signed_tsz": 1.3396891832265176e-10,
+    "mse_reduction_frac": 0.8022118126096184,
+    "sign_correct_decrement": true
+   },
+   "100GHz": {
+    "obs_core_tsz_uK": -66.45859837267638,
+    "pred_core_tsz_uK": -52.59798419436926,
+    "mse_cmb_dust_only": 2.7045043763118634e-09,
+    "mse_with_signed_tsz": 7.710377919398431e-11,
+    "mse_reduction_frac": 0.97149060660825,
+    "sign_correct_decrement": true
+   }
+  }
+ },
+ "figures": [
+  "/Users/fabbros/src/astroai/torchsky/notes/onesky_latent_sky/work/smacs_11mission/smacs_10decade_gallery.png",
+  "/Users/fabbros/src/astroai/torchsky/notes/onesky_latent_sky/work/smacs_11mission/smacs_multiphysics_summary.png"
+ ]
+}
