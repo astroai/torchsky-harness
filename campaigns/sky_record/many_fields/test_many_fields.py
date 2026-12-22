@@ -92,8 +92,11 @@ def field(tmp_path_factory):
             SIZE,
         )
     about = {"name": "made", "kind": "stars", "test": False}
+    seen = {"moved_arcsec": [0.0] * 6, "moved_again_arcsec": {}, "noise": [1.0] * 6}
     torch.save({"about": about, "size": SIZE, "bands": bands}, folder / "made.pt")
-    (folder / "made.json").write_text(json.dumps(about))
+    (folder / "made.json").write_text(
+        json.dumps(about | {"report": dict.fromkeys(bands, seen)})
+    )
     return folder, exposures
 
 

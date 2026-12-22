@@ -1,15 +1,18 @@
-"""Send the campaign to CANFAR: its files to /arc, or a session to the queue.
+"""Send the campaign to CANFAR: a set of fields to /arc, or sessions to the queue.
 
-The account comes from ``CADC_USERNAME`` and ``CADC_PASSWORD``; nothing of it is printed or stored.
+Sessions run the code of this folder and of a torchsky checkout (its last commit) as they are now. Both go to /arc under
+a name made from their content, so that a session never sees its code change. The account comes from ``CADC_USERNAME``
+and ``CADC_PASSWORD``; nothing of it is printed or stored.
 
-usage: submit.py files [--fields SET.json] [--torchsky CHECKOUT]
-       submit.py prepare SET [--sessions 3]
-       submit.py train SET [--name torchsky-many-fields-32] -- ARGS OF train.py
+usage: submit.py fields SET.json
+       submit.py --torchsky CHECKOUT [--sessions 3] prepare SET
+       submit.py --torchsky CHECKOUT [--name torchsky-rule] [--cores 8] [--ram 96] train -- SET NAME [ARGS OF train.py]
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -30,15 +33,6 @@ SESSIONS = "https://ws-uv.canfar.net/skaha/v1/session"
 FOLDER = """<?xml version="1.0" encoding="UTF-8"?>
 <vos:node xmlns:vos="http://www.ivoa.net/xml/VOSpace/v2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
  uri="vos://cadc.nrc.ca~arc{path}" xsi:type="vos:ContainerNode"><vos:properties/><vos:nodes/></vos:node>"""
-CODE = (
-    "batches.py",
-    "canfar.sh",
-    "filters.py",
-    "nircam.py",
-    "one_rule.py",
-    "prepare.py",
-    "train.py",
-)
 
 
 class Canfar:
@@ -47,12 +41,8 @@ class Canfar:
             "username": os.environ["CADC_USERNAME"],
             "password": os.environ["CADC_PASSWORD"],
         }
-        self._token = (
-            urllib.request.urlopen(LOGIN, urlencode(account).encode(), timeout=60)
-            .read()
-            .decode()
-            .strip()
-        )
+        login = urllib.request.urlopen(LOGIN, urlencode(account).encode(), timeout=60)
+        self._token = login.read().decode().strip()
 
     def ask(
         self,
@@ -69,66 +59,74 @@ class Canfar:
         with urllib.request.urlopen(request, timeout=300) as answer:
             return answer.read()
 
-    def folder(self) -> None:
-        """Make the campaign's folder, unless it is there."""
-        node = f"{ARC}/nodes{quote(PATH)}"
+    def exists(self, path: str) -> bool:
         try:
-            self.ask(f"{node}?limit=0")
+            self.ask(f"{ARC}/nodes{quote(path)}?limit=0")
         except urllib.error.HTTPError as error:
             if error.code != 404:
                 raise
-            self.ask(node, "PUT", FOLDER.format(path=PATH).encode(), "text/xml")
+            return False
+        return True
+
+    def folder(self, path: str) -> None:
+        if not self.exists(path):
+            node = f"{ARC}/nodes{quote(path)}"
+            self.ask(node, "PUT", FOLDER.format(path=path).encode(), "text/xml")
 
     def put(self, name: str, data: bytes) -> None:
-        self.ask(
-            f"{ARC}/files{quote(PATH)}/{quote(name)}",
-            "PUT",
-            data,
-            "application/octet-stream",
-        )
+        url = f"{ARC}/files{quote(PATH)}/{quote(name)}"
+        self.ask(url, "PUT", data, "application/octet-stream")
         print(f"{ROOT}/{name}: {len(data)} bytes")
 
     def start(self, name: str, arguments: str, cores: int, ram: int, gpus: int) -> str:
-        params = [
-            ("name", name),
-            ("image", IMAGE),
-            ("cores", cores),
-            ("ram", ram),
-            ("type", "headless"),
-        ]
-        params += [
-            ("cmd", "bash"),
-            ("args", f"{ROOT}/canfar.sh {arguments}"),
-            ("env", f"MANY_FIELDS={ROOT}"),
-        ]
-        params += [("gpus", gpus)] if gpus else []
-        return (
-            self.ask(
-                SESSIONS,
-                "POST",
-                urlencode(params).encode(),
-                "application/x-www-form-urlencoded",
-            )
-            .decode()
-            .strip()
-        )
+        params = {
+            "name": name,
+            "image": IMAGE,
+            "cores": cores,
+            "ram": ram,
+            "type": "headless",
+            "cmd": "bash",
+            "args": arguments,
+            "env": f"MANY_FIELDS={ROOT}",
+        }
+        if gpus:
+            params["gpus"] = gpus
+        form = urlencode(params).encode()
+        kind = "application/x-www-form-urlencoded"
+        return self.ask(SESSIONS, "POST", form, kind).decode().strip()
 
 
-def packed(names: tuple[str, ...]) -> bytes:
-    out = io.BytesIO()
-    with tarfile.open(fileobj=out, mode="w:gz") as bundle:
-        for name in names:
-            bundle.add(HERE / name, name)
+def bundle(torchsky: Path) -> bytes:
+    """This folder's code, and ``torchsky/`` as it was last committed."""
+    git = ["git", "-C", str(torchsky), "archive", "--format=tar", "--prefix=torchsky/"]
+    out = io.BytesIO(subprocess.check_output([*git, "HEAD"]))
+    with tarfile.open(fileobj=out, mode="a") as tar:
+        for path in sorted(HERE.glob("*.py")):
+            entry = tarfile.TarInfo(path.name)  # without dates and owners
+            entry.size = path.stat().st_size
+            with path.open("rb") as file:
+                tar.addfile(entry, file)
     return out.getvalue()
+
+
+def send_code(canfar: Canfar, torchsky: Path) -> str:
+    """Send the code, unless it is there, and return the path of the script that runs it."""
+    code, script = bundle(torchsky), (HERE / "canfar.sh").read_bytes()
+    name = hashlib.sha256(code + script).hexdigest()[:12]
+    for path in (PATH, f"{PATH}/code"):
+        canfar.folder(path)
+    if not canfar.exists(f"{PATH}/code/{name}.sh"):
+        canfar.put(f"code/{name}.tar", code)
+        canfar.put(f"code/{name}.sh", script)
+    return f"{ROOT}/code/{name}.sh"
 
 
 def main() -> None:
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    p.add_argument("what", choices=("files", "prepare", "train"))
-    p.add_argument("rest", nargs="*")
-    p.add_argument("--fields", type=Path)
+    p.add_argument("what", choices=("fields", "prepare", "train"))
+    p.add_argument("rest", nargs="+")
     p.add_argument("--torchsky", type=Path)
     p.add_argument("--sessions", type=int, default=3)
     p.add_argument("--cores", type=int, default=16)
@@ -136,30 +134,17 @@ def main() -> None:
     p.add_argument("--name", default="torchsky-many-fields")
     a = p.parse_args()
     canfar = Canfar()
-    if a.what == "files":
-        canfar.folder()
-        canfar.put("code.tar.gz", packed(CODE))
-        canfar.put("canfar.sh", (HERE / "canfar.sh").read_bytes())
-        if a.fields:
-            canfar.put(
-                a.fields.name, json.dumps(json.loads(a.fields.read_text())).encode()
-            )
-        if a.torchsky:
-            canfar.put(
-                "torchsky.tar.gz",
-                subprocess.check_output(
-                    ["git", "-C", str(a.torchsky), "archive", "--format=tar.gz", "HEAD"]
-                ),
-            )
-    elif a.what == "prepare":
-        for k in range(a.sessions):
-            print(
-                canfar.start(
-                    f"{a.name}-{k + 1}", f"prepare {a.rest[0]}", a.cores, a.ram, 0
-                )
-            )
-    else:
-        print(canfar.start(a.name, " ".join(["train", *a.rest]), a.cores, a.ram, 1))
+    if a.what == "fields":
+        fields = Path(a.rest[0])
+        canfar.folder(PATH)
+        canfar.put(fields.name, json.dumps(json.loads(fields.read_text())).encode())
+        return
+    command = " ".join([send_code(canfar, a.torchsky), a.what, *a.rest])
+    if a.what == "train":
+        print(canfar.start(a.name, command, a.cores, a.ram, 1))
+        return
+    for k in range(a.sessions):
+        print(canfar.start(f"{a.name}-{k + 1}", command, a.cores, a.ram, 0))
 
 
 if __name__ == "__main__":

@@ -8,6 +8,9 @@ The skies: the rule with one filter alone and with all of them, the last solve a
 Gaussian, and the classical fit of a positive sky. The widths and iterations of the last two are chosen afterwards, for
 every class by itself, which favours them.
 
+Every filter is also predicted from the others alone: by the rule; by a power law through the two nearest filters; and by
+the nearest filter times a constant, for constants of 0, 1 and 2, which give the error for any other.
+
 usage: score.py FIELDS_DIR RULE.pt OUT.json SCRATCH_DIR [--given 1 3] [--size 20] [--device cuda]
 """
 
@@ -15,16 +18,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 import torch
-from batches import SIDE, UNUSED
+from batches import SIDE, UNUSED, read_field
 from filters import FILTERS, is_long
 from learned import Learned, lit, load, solve
 from nircam import blur
+from one_rule import FWHM, widen
 from prepare import PIXEL, grid
 from torch import Tensor
 from torchsky.experimental.record import (
@@ -87,7 +92,7 @@ class Filter:
 def open_field(
     path: Path, scratch: Path, device: str
 ) -> tuple[dict, dict[str, Filter]]:
-    d = torch.load(path, weights_only=True)
+    d = read_field(path)
     about, out = d["about"], {}
     header = grid(about["ra"], about["dec"], 1.0, 2.0).header | {
         "CRPIX1": 1.0,
@@ -184,20 +189,19 @@ class Check:
                 )
             )
 
-    def __call__(self, sky: Sky) -> list[list[float]]:
-        """Per class of brightness: the number of pixels of the square, the sum of the squared errors of the sky, and that
-        of its stated variances, in units of the noise."""
+    def __call__(self, sky: Sky) -> dict[str, list[float]]:
+        """Per class of brightness: the pixels of the square, and the sums over them of the squared error of the sky, of
+        its stated variance, and of the squared light, in units of the noise."""
         n, device = self.count**2, sky.mean.device
-        w, r = (torch.zeros(2, n, dtype=torch.float64, device=device) for _ in range(2))
+        w, r, seen = (
+            torch.zeros(2, n, dtype=torch.float64, device=device) for _ in range(3)
+        )
         light, stated = (
             torch.zeros(n, dtype=torch.float64, device=device) for _ in range(2)
         )
-        spread = (
-            sky
-            if sky.variance is None
-            else replace(sky, mean=torch.zeros_like(sky.mean), variance=None)
-        )
+        spread = None
         if sky.variance is not None:
+            spread = replace(sky, mean=torch.zeros_like(sky.mean), variance=None)
             spread.mean[:, 0] = sky.variance
         for half, e, inside, bins, weight, everything in self.parts:
             miss = (e.data - predict(sky, e))[inside]
@@ -205,21 +209,21 @@ class Check:
             bins, weight = bins[ok], weight[ok]
             w[half].index_add_(0, bins, weight)
             r[half].index_add_(0, bins, weight * miss[ok])
+            seen[half].index_add_(0, bins, weight * e.data[inside][ok])
             light.index_add_(0, bins, weight * everything[ok])
-            if sky.variance is not None:
+            if spread is not None:
                 stated.index_add_(0, bins, weight * predict(spread, e)[inside][ok])
         both = (w > 0).all(0)
-        w, r, total = w[:, both], r[:, both], w[:, both].sum(0)
+        w, total = w[:, both], w[:, both].sum(0)
         c = torch.bucketize(light[both] / total / self.unit, CLASSES.to(total))
-        rows = torch.stack(
-            [
-                torch.ones_like(total),
-                (r / w).prod(0) / self.unit**2,
-                stated[both] / total / self.unit**2,
-            ]
-        )
-        sums = torch.zeros(3, len(CLASSES) + 1, dtype=torch.float64, device=device)
-        return sums.index_add_(1, c, rows).tolist()
+        rows = {
+            "pixels": torch.ones_like(total),
+            "error2": (r[:, both] / w).prod(0) / self.unit**2,
+            "stated": stated[both] / total / self.unit**2,
+            "light2": (seen[:, both] / w).prod(0) / self.unit**2,
+        }
+        sums = torch.zeros(len(CLASSES) + 1, dtype=torch.float64, device=device)
+        return {k: sums.index_add(0, c, v).tolist() for k, v in rows.items()}
 
 
 # ------------------------------------------------------------------ the skies
@@ -252,6 +256,42 @@ def empty(e: Exposure) -> Exposure:
     return replace(e, mask=torch.zeros_like(e.keep))
 
 
+def without(record: Record, band: str) -> Record:
+    """The record with nothing of one filter but its blur."""
+    data, weight = record.data.clone(), record.weight.clone()
+    b = record.bands.index(band)
+    data[b] = weight[b] = 0
+    return Record(
+        record.target, record.bands, data, weight, record.kernel, record.count
+    )
+
+
+def laws(
+    sky: Sky, band: str, fwhm: dict[str, float], faint: float
+) -> Iterator[tuple[str, Tensor]]:
+    """Simple guesses ``(H, W)`` of one filter from the others: from the two nearest in wavelength, and from the nearest.
+
+    ``faint`` is the light below which a power law has no meaning."""
+    cell = sky.target.header["CDELT2"] * 3600
+    others = [b for b in sky.bands if b != band]
+
+    def far(b: str) -> float:
+        return math.log(FILTERS[b][0] / FILTERS[band][0])
+
+    def seen(b: str) -> Tensor:
+        """The sky of a filter through the blur of the target, if that is the wider one."""
+        spread = max(0.0, fwhm[band] ** 2 - fwhm[b] ** 2) / (FWHM * cell) ** 2
+        return widen(sky[b][None, :1], sky.mean.new_tensor([[[spread]]]))[0, 0, 0]
+
+    near = sorted(others, key=lambda b: abs(far(b)))
+    for constant in (0, 1, 2):
+        yield f"constant {constant}", constant * seen(near[0])
+    if len(near) > 1:
+        x, y = far(near[0]), far(near[1])
+        p, q = (seen(b).clamp(min=faint).log() for b in near[:2])
+        yield "power law", ((p * y - q * x) / (y - x)).exp()
+
+
 def skies(
     net, field: dict[str, Filter], made: dict[str, list[int]], target: Target
 ) -> Iterator[tuple[str, Sky]]:
@@ -264,6 +304,18 @@ def skies(
     record = gather([*exposures, *blurs], target)
     together = infer(record, rule)
     yield "rule", together
+    for b in made if len(made) > 1 else ():
+        sky = infer(without(record, b), rule)
+        yield "rule, filter not given", only(sky, b)
+        for name, image in laws(
+            sky, b, {k: f.fwhm for k, f in field.items()}, 0.3 * field[b].one
+        ):
+            mean = torch.zeros_like(only(sky, b).mean)
+            mean[0, 0] = image
+            yield (
+                f"{name}, filter not given",
+                replace(only(sky, b), mean=mean, variance=None),
+            )
     for b in made:
         yield "rule, one filter", infer(alone(record, b), rule)
     bright = [lit(e, light[e.band], together) for e in exposures]
@@ -336,21 +388,14 @@ def main() -> None:
                 }
                 for kind, sky in skies(net, {b: field[b] for b in bands}, made, target):
                     for b in sky.bands:
-                        n, error2, stated = checks[b](only(sky, b))
+                        where = {
+                            "field": name,
+                            "kind": about["kind"],
+                            "square": number,
+                            "given": given,
+                        }
                         rows.append(
-                            {
-                                "field": name,
-                                "kind": about["kind"],
-                                "square": number,
-                                "given": given,
-                                "band": b,
-                            }
-                            | {
-                                "sky": kind,
-                                "pixels": n,
-                                "error2": error2,
-                                "stated": stated,
-                            }
+                            where | {"band": b, "sky": kind} | checks[b](only(sky, b))
                         )
         print(
             name,

@@ -11,7 +11,9 @@ The loss has three parts.
    pixel: its expectation is the squared error of the sky, without noise. The loss ``log V + e1 e2 / V`` is least at the
    expected product.
 
-usage: train.py FIELDS_DIR OUT.pt [--steps 60000] [--width 32] [--device cuda]
+The fields may still be coming in: a thread reads those that are ready and adds new ones until ``--all`` of them are there.
+
+usage: train.py FIELDS_DIR OUT.pt [--hours 6] [--width 32] [--device cuda]
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ import torch
 from batches import (
     Blocks,
     Draw,
+    Field,
     Fields,
     Laid,
     add,
@@ -251,6 +254,33 @@ class Coadd(torch.nn.Module):
 
 
 # ------------------------------------------------------------------ the loop
+class Growing(Fields):
+    """The training fields of a folder, read by a thread of their own while the training goes on."""
+
+    def __init__(self, folder: Path, aside: set[str], everything: int) -> None:
+        super().__init__([])
+        self.folder, self.aside, self.everything = folder, aside, everything
+        self.seen: set[str] = set()
+        threading.Thread(target=self._read, daemon=True).start()
+
+    def _read(self) -> None:
+        while len(self.seen) < self.everything:
+            for path in sorted(self.folder.glob("*.pt")):
+                if path.stem in self.seen:
+                    continue
+                self.seen.add(path.stem)
+                about = json.loads(path.with_suffix(".json").read_text())
+                if not about["test"] and path.stem not in self.aside:
+                    field = Field(path)
+                    if field.bands:
+                        self.fields.append(field)
+            time.sleep(30)
+
+    def wait(self, least: int) -> None:
+        while len(self.fields) < least and len(self.seen) < self.everything:
+            time.sleep(1)
+
+
 def feed(fields: Fields, draw: Draw, seed: int, threads: int, pin: bool) -> queue.Queue:
     """Batches made by threads of their own."""
     ready: queue.Queue = queue.Queue(maxsize=2 * threads)
@@ -283,7 +313,8 @@ def main() -> None:
     )
     p.add_argument("fields", type=Path)
     p.add_argument("out", type=Path)
-    p.add_argument("--steps", type=int, default=60000)
+    p.add_argument("--hours", type=float, default=6.0)
+    p.add_argument("--steps", type=int, default=10**9, help="at most, for a trial")
     p.add_argument("--width", type=int, default=32)
     p.add_argument("--rate", type=float, default=2e-3)
     p.add_argument("--cells", type=int, default=Draw.cells)
@@ -296,27 +327,16 @@ def main() -> None:
         help="names of fields kept aside to follow the training, separated by commas",
     )
     p.add_argument("--every", type=int, default=2000)
-    p.add_argument(
-        "--most", type=int, default=0, help="fields to load at most, for a trial"
-    )
+    p.add_argument("--all", type=int, default=0, help="fields to wait for, in all")
+    p.add_argument("--least", type=int, default=30, help="fields to start with")
     a = p.parse_args()
     torch.manual_seed(a.seed)
-    paths = sorted(q for q in a.fields.glob("*.pt"))
-    about = {q.stem: json.loads(q.with_suffix(".json").read_text()) for q in paths}
     aside = set(filter(None, a.dev.split(",")))
-    learn = [q for q in paths if not about[q.stem]["test"] and q.stem not in aside]
     start = time.time()
-    fields = Fields(learn[: a.most or None])
-    dev = Fields([q for q in paths if q.stem in aside]) if aside else fields
-    print(
-        len(fields.fields),
-        "fields to learn from,",
-        len(aside),
-        "to follow it, read in",
-        round(time.time() - start),
-        "s",
-        flush=True,
-    )
+    fields = Growing(a.fields, aside, a.all or len(list(a.fields.glob("*.pt"))))
+    fields.wait(a.least)
+    dev = Fields([a.fields / f"{n}.pt" for n in sorted(aside)]) if aside else fields
+    print(len(fields.fields), "fields in", round(time.time() - start), "s", flush=True)
     draw = Draw(cells=a.cells)
     rng = np.random.default_rng(12345)
     fixed = replace(draw, sizes=(256,), messy=0.0)
@@ -333,12 +353,13 @@ def main() -> None:
         net.parameters(), lr=a.rate, weight_decay=1e-4, betas=(0.9, 0.98)
     )
     mean = {k: v.detach().clone() for k, v in net.state_dict().items()}
-    step, history = 0, []
+    step, spent, history = 0, 0.0, []
     if a.out.exists():  # go on after an interruption
         saved = torch.load(a.out, map_location=a.device, weights_only=True)
         net.load_state_dict(saved["net"])
         opt.load_state_dict(saved["opt"])
         mean, step, history = saved["mean"], saved["step"], saved["history"]
+        spent = saved["seconds"]
         print("going on from step", step, flush=True)
     else:
         base = {}
@@ -360,6 +381,7 @@ def main() -> None:
             "mean": mean,
             "opt": opt.state_dict(),
             "step": step,
+            "seconds": spent + time.time() - start,
             "history": history,
         }
         torch.save(
@@ -368,12 +390,12 @@ def main() -> None:
         part.rename(a.out)
 
     ready = feed(fields, draw, a.seed + 1000 * (step + 1), a.threads, a.device != "cpu")
-    clock, seen, waited, skipped = time.time(), [], 0.0, 0
-    while step < a.steps:
+    start = clock = time.time()
+    seen, waited, skipped, done = [], 0.0, 0, 0.0
+    while done < 1:
         t = time.time()
         b = ready.get()
         waited += time.time() - t
-        done = step / a.steps
         for group in opt.param_groups:
             group["lr"] = (
                 a.rate
@@ -385,6 +407,7 @@ def main() -> None:
         loss.backward()
         size = torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
         step += 1
+        done = max(step / a.steps, (spent + time.time() - start) / 3600 / a.hours)
         if bool(torch.isfinite(size)):
             opt.step()
         else:
@@ -402,11 +425,11 @@ def main() -> None:
             r = torch.stack(seen).median(0).values.tolist()
             pace = len(seen) / (time.time() - clock)
             print(
-                f"{step} fit {r[0]:.3f} levels {r[1]:.3f} errors {r[2]:.3f} gradient {r[3]:.2f}; {pace:.2f} steps/s, waited {waited / len(seen) * 1000:.0f} ms, skipped {skipped}",
+                f"{step} fit {r[0]:.3f} levels {r[1]:.3f} errors {r[2]:.3f} gradient {r[3]:.2f}; {pace:.2f} steps/s, waited {waited / len(seen) * 1000:.0f} ms, skipped {skipped}, {len(fields.fields)} fields",
                 flush=True,
             )
             clock, seen, waited = time.time(), [], 0.0
-        if step % a.every == 0 or step == a.steps:
+        if step % a.every == 0 or done >= 1:
             held = {k: v.detach().clone() for k, v in net.state_dict().items()}
             net.load_state_dict(mean)
             history.append({"step": step, "rule": check(net, sets, a.device)})

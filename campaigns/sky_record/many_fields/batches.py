@@ -11,6 +11,7 @@ on the CPU. ``lay`` puts them on the sky, on any device.
 
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass, fields
 from pathlib import Path
@@ -24,6 +25,35 @@ from torch.nn import functional as F
 
 SIDE = 32  # pixels of a block
 UNUSED = 128  # added to a weight that the cleaning refused
+NOISY = 1.35  # measured over stated noise; more than this is not noise
+FAR = 0.5  # arcsec; a visit moved by more must be confirmed by the sky of all exposures
+FEW, LOOSE = (
+    16,
+    0.045,
+)  # tiles, and arcsec of scatter between them, that put a filter on the frame of another
+
+
+def read_field(path: Path) -> dict:
+    """What ``prepare.py`` wrote of a field, without the filters whose exposures do not lie on each other.
+
+    The noise of an exposure was measured where its field is calmest. In the blank fields it is 0.9 to 1.3 times the stated
+    one. Where it seems to be more, light covers the whole field and what was measured is not noise: there the stated
+    noise is taken."""
+    d = torch.load(path, weights_only=True)
+    report, bands = json.loads(path.with_suffix(".json").read_text())["report"], {}
+    for name, band in d["bands"].items():
+        r = report[name]
+        lost = max(r["moved_arcsec"]) > FAR and not r["moved_again_arcsec"]
+        frame = r.get("frame", {"tiles": math.inf, "scatter_arcsec": 0.0})
+        if lost or frame["tiles"] < FEW or frame["scatter_arcsec"] > LOOSE:
+            continue
+        seen = torch.tensor(r["noise"])
+        more = torch.where(seen > NOISY, seen**2, 1.0)
+        bands[name] = band | {
+            "scale": band["scale"] * more,
+            "light": band["light"] * more,
+        }
+    return d | {"bands": bands}
 
 
 class Band:
@@ -78,7 +108,7 @@ class Band:
 
 class Field:
     def __init__(self, path: Path) -> None:
-        d = torch.load(path, weights_only=True)
+        d = read_field(path)
         self.name, self.kind, self.size = (
             d["about"]["name"],
             d["about"]["kind"],
