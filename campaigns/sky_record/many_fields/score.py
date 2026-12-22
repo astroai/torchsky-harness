@@ -395,6 +395,9 @@ def main() -> None:
         start = time.time()
         about, field = open_field(a.fields / f"{name}.pt", a.scratch, a.device)
         bands = choose(field, a.bands, max(a.given) + 2)
+        if not bands:
+            print(name, "has no filter with enough exposures", flush=True)
+            continue
         cell = min(field[b].fwhm for b in bands) / SHARP
         step = a.size * 0.75
         for number in range(a.squares):

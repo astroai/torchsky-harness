@@ -14,6 +14,7 @@ design" (21 December 2026), and it keeps every number of the proposal checkable.
 | `rule.py`, `test_rule.py` | The first rule, trained on one to three fields, and its checks |
 | `rule_scripts/` | The scripts that prepared the data, trained the first rule and scored it, as they ran. Only the paths were changed: they read `$SKY_RECORD_DATA` |
 | `rule_scripts/fields/` | The same steps on two other fields, each described by one small file (`deep.json`, `group.json`) |
+| `rule_scripts/errors/`, `rule_scripts/colour/` | Two later networks for the first rule: one states the error of the final sky, one predicts a band with no exposure |
 | `results/` | The scores and timings behind the proposal's tables and chart |
 
 ## The model in three steps
@@ -181,6 +182,36 @@ signal. The baseline is the other band's sky times one flux ratio per class, pic
   F444W, which comes from one visit, first lay 0.35 arcseconds away from F277W. `align_bands.py` ties them to 0.5
   milliarcseconds.
 
+**The stated error of the final sky.** A small network of 4,609 weights corrects the variance that the last solve leaves by
+formula. It learns from the product of what the final sky leaves in two halves of the exposures that it was not given, in the
+training regions of all three fields. The table gives the stated variance over the squared error, both summed over a class,
+on the parts that no training read (`final_sky_stated_error.json`, which also has 68% intervals and a network trained on the
+cluster field alone):
+
+| Field | Sky | Exposures | Formula: 1 to 3, 3 to 10, 10 to 50 | Network: 1 to 3, 3 to 10, 10 to 50 |
+| --- | --- | --- | --- | --- |
+| NGDEEP | F277W | 4 | 0.16, 0.51, 0.61 | 0.72, 0.95, 0.91 |
+| NGDEEP | F277W | 1 | 0.05, 0.20, 0.48 | 0.69, 0.94, 1.00 |
+| NGDEEP | F277W | 4, with 4 of F444W | 0.16, 0.57, 0.62 | 1.07, 1.44, 1.26 |
+| NGDEEP | F444W | 4, with 4 of F277W | 0.28, 0.46, 0.49 | 0.93, 0.95, 1.01 |
+| Cluster strip | F277W | 4 | 0.27, 0.56, 0.67 | 1.09, 1.15, 1.42 |
+| Cluster strip | F277W | 1 | 0.08, 0.12, 0.11 | 1.38, 0.83, 0.47 |
+| Cluster strip | F277W | 4, with 4 of F444W and 5 of F160W | 0.26, 0.55, 0.68 | 1.10, 1.23, 1.67 |
+| Cluster strip | F444W | 4, with 4 of F277W and 5 of F160W | 0.29, 0.51, 0.52 | 1.04, 1.14, 1.48 |
+| Stephan's Quintet | F277W | 3 | 0.13, 0.47, 0.43 | 0.75, 1.51, 1.93 |
+| Stephan's Quintet | F277W | 1 | 0.08, 0.37, 0.44 | 0.83, 0.93, 1.38 |
+| Stephan's Quintet | F277W | 3, with 3 of F444W | 0.09, 0.38, 0.40 | 0.62, 1.41, 1.68 |
+| Stephan's Quintet | F444W | 3, with 3 of F277W | 0.19, 0.55, 0.52 | 0.73, 1.07, 1.21 |
+
+35 of the 36 values lie within a factor of two of one. The sky itself does not change.
+
+**A band with no exposure.** A network of colours starts from a random walk of the log of the brightness along the log of the
+wavelength, which is a power law between two bands, and learns the departures. With three fields to learn from it does no better
+than the simple laws (`missing_band_colours.json`): the root of the squared error over the root of the squared signal is 0.21 to
+0.28 for F356W from its two neighbours on the cluster strip, against 0.16 to 0.18 for a power law. In F444W from F277W alone, on
+NGDEEP, it is 0.36, 0.44, 0.29, 0.22 and 0.28 from the second class to the last, against 0.36, 0.44, 0.30, 0.22 and 0.29 for one
+flux ratio per class, picked afterwards.
+
 **What changed in a year.** Two visits of the NGDEEP parallel field, 2 February 2023 and 1 February 2024, each gathered into
 one record per filter, and subtracted with `Record.change`. Six exposures per visit and filter, a square of 76 arcseconds. The
 archive positions of the visits differ by 0.69 arcseconds in F277W, which `calibrate` solves. The list of known transients
@@ -234,6 +265,8 @@ point-spread tables.
 | Pictures of the box, and the test of the blur | `box_picture.py`, `box_picture_one_exposure.py`, `box_blur_test.py` |
 | Speed on one core | `speed_one_core.py` |
 | Two other fields | In `rule_scripts/fields/`, with `SKY_FIELD` a folder that holds `field.json` (copied from `deep.json` or `group.json`) and the public `_cal.fits` files of programs 2079 and 2732: `prep.py`, `register.py`, `register_epochs.py` (two visits), `clean.py`, `maps.py` per band, then `align_bands.py` for the second band, `clean.py` and `maps.py` again, `train_fields.py`, `score.py`, `score_pair.py`, `score_missing_band.py`, `score_solve_width.py`. For the cluster strip after more training: `rule_scripts/score_pair_strip.py` |
+| The stated error of the final sky | In `rule_scripts/errors/`: `collect_final.py`, `train_final.py`, `eval_final.py`. The error of the rule alone: `train_err.py`, `eval_err.py` |
+| A band with no exposure | In `rule_scripts/colour/`: `pre.py`, `train_colour.py`, `eval_colour.py` |
 | Two epochs of a deep field | `two_epochs.py` per filter, then `two_epochs_motion.py` and `two_epochs_picture.py`. They read the public `_cal.fits` files of program 2079: visits 004002 and 001002 (F277W), 004003 and 001003 (F356W), module b |
 | Check that the prototype gives the same sky as these scripts | `api_check.py` |
 | Many fields | See `many_fields/README.md` |
