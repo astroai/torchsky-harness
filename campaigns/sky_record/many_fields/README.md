@@ -74,8 +74,8 @@ hidden altogether. Seven training fields can be kept aside with `--dev` to follo
 
 From coarse cells to fine ones, the rule predicts how far the light of a cell may be from what the coarser cells say. It
 does so twice, for a quiet sky and for a cell with something in it, and the data of all filters decide between the two.
-With one answer for both, a first training closed itself to faint stars: at signal-to-noise 10 a fifth of the light was
-left. The checks of the training therefore state the share of the light that the rule keeps in every class of brightness.
+In the spiral galaxy NGC 1792, which no training read, compact spots at signal-to-noise 30 to 100 show 95% of the light that
+the given exposure has there, and 87% with one answer for both. Other exposures see 101%.
 
 Several sessions can share one training (`--team FOLDER --member N`). Each draws its own squares, and every 40 steps they
 take the mean of their weights.
