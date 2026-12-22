@@ -174,43 +174,31 @@ def test_a_colour_found_on_coarse_cells_serves_the_fine_ones():
 
 
 def test_the_update_is_exact():
-    """Against the dense algebra of the same Gaussians, for two priors: the posterior, and what the data say of the two."""
+    """Against the known formulas of two Gaussians, for two priors: the posterior, and what the data say of the two."""
     torch.manual_seed(2)
-    b = 4
-    w, r = (
-        torch.tensor([3.0, 0.2, 0.0, 40.0]),
-        torch.tensor([5.0, -0.3, 0.0, 9.0]),
-    )
+    w, r = torch.tensor([3.0, 0.2, 0.0, 40.0]), torch.tensor([5.0, -0.3, 0.0, 9.0])
     seen, odds = w > 0, []
     for scale in (0.2, 3.0):
-        shift, spread = scale * torch.randn(b), scale * (0.5 + torch.rand(b))
-        loading = 2 * torch.rand(b, 2) - 1
-        maps = (x.view(1, b, 1, 1) for x in (shift, spread, *loading.T, r, w))
-        shift_, spread_, first, second, r_, w_ = maps
-        mean, variance, evidence = update(shift_, spread_, (first, second), r_, w_)
-        u = loading * spread[:, None]
-        prior = (u @ u.T + torch.diag(spread**2)).double()
-        data = torch.distributions.MultivariateNormal(
-            shift[seen].double(),
-            prior[seen][:, seen] + torch.diag(1 / w[seen]).double(),
-        )
-        y = (r[seen] / w[seen]).double()
-        gain = prior[:, seen] @ data.precision_matrix
-        torch.testing.assert_close(
-            mean.flatten().double(),
-            shift + gain @ (y - shift[seen]),
-            rtol=1e-4,
-            atol=1e-5,
-        )
-        torch.testing.assert_close(
-            variance.flatten().double(),
-            (prior - gain @ prior[seen]).diagonal(),
-            rtol=1e-4,
-            atol=1e-5,
-        )
-        odds.append((float(evidence), float(data.log_prob(y))))
+        shift, own = scale * torch.randn(4), (scale * (0.5 + torch.rand(4))) ** 2
+        mean, variance, evidence = update(shift, own, r, w)
+        torch.testing.assert_close(1 / variance, 1 / own + w)
+        torch.testing.assert_close(mean / variance, shift / own + r)
+        noise = (1 / w[seen] + own[seen]).sqrt()
+        data = torch.distributions.Normal(shift[seen], noise).log_prob((r / w)[seen])
+        odds.append((float(evidence.sum()), float(data.sum())))
     (e1, p1), (e2, p2) = odds
     assert e2 - e1 == pytest.approx(p2 - p1, abs=1e-3)
+
+
+def test_the_last_filter_keeps_the_light():
+    torch.manual_seed(4)
+    net, one = OneRule(8), torch.ones(2, 3)
+    with torch.no_grad():
+        net.one[2].weight.normal_()
+    bands = Bands(one * torch.tensor([1.0, 2, 4]), *(one,) * 5)
+    last = net._bands(bands)["last"].detach()
+    assert last.shape == (6, 1, 7, 7) and float(last.abs().amax()) > 0.1
+    assert float(last.sum((-1, -2)).abs().amax()) < 1e-5
 
 
 def test_a_star_shows_on_a_quiet_sky_and_noise_does_not():

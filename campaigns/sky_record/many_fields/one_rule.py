@@ -1,11 +1,8 @@
 """One learned rule for every place, scale, filter and telescope, trained on many fields.
 
 The record's maps are summed four by four into a tree. From the coarsest level to the finest, the rule reads what the
-data of a level add to the sky found so far, and predicts two Gaussian priors for the next one,
-
-    s = m + U z + e,    z ~ N(0, 1) shared by all bands,    e ~ N(0, diag(L)),
-
-one for a quiet sky and one for a cell with something in it. The record updates both exactly, and the data of all bands
+data of a level add to the sky found so far, and predicts two Gaussian priors for every band of the next one, one for a
+quiet sky and one for a cell with something in it. The record updates both exactly, and the data of all bands together
 decide between them: the odds that the rule expects, times the odds that the data give. So most of the sky can stay calm
 and a faint star still passes. A cell also knows whether the coarser one was quiet.
 
@@ -30,7 +27,7 @@ from torch import Tensor, nn
 from torch.nn import functional as F
 
 ABOUT = 6  # numbers that describe a band
-INPUTS, OUTPUTS = 10, 12  # maps that the layers of a level read and write, per band
+INPUTS, OUTPUTS = 10, 8  # maps that the layers of a level read and write, per band
 FWHM = math.sqrt(8 * math.log(2))
 ROOM = 16  # cells of margin around a map that is blurred
 
@@ -138,32 +135,16 @@ def walk(y: Tensor, known: Tensor, step: Tensor) -> tuple[Tensor, Tensor]:
 
 
 def update(
-    shift: Tensor,
-    spread: Tensor,
-    loadings: tuple[Tensor, Tensor],
-    r: Tensor,
-    w: Tensor,
+    shift: Tensor, own: Tensor, r: Tensor, w: Tensor
 ) -> tuple[Tensor, Tensor, Tensor]:
-    """What the data of a level say of ``s = shift + spread (l1 z1 + l2 z2 + e)``, for all bands at once.
+    """What the data of a level say of ``s``, which is normal around ``shift`` with the variance ``own``.
 
-    ``r`` is the sum of ``s`` and noise of variance ``1 / w``, times ``w``. ``z1`` and ``z2`` are shared by the bands, ``e``
-    is not; all are standard normal. Returns the mean of ``s``, its variance, and ``(N, 1, H, W)`` the log of the
-    probability of the data, without the terms that no prior changes."""
-    own, (u1, u2) = spread**2, (m * spread for m in loadings)
-    shrink = 1 / (1 + w * own)
-    g, y = w * shrink, r - w * shift
-    # the second loading less what it shares with the first: sums of squares only, exact at any brightness
-    a1 = 1 + (g * u1**2).sum(1, True)
-    common = (g * u1 * u2).sum(1, True) / a1
-    u2 = u2 - common * u1
-    a2 = 1 + common**2 + (g * u2**2).sum(1, True)
-    t1, t2 = ((u * shrink * y).sum(1, True) for u in (u1, u2))
-    shared = u1 * t1 / a1 + u2 * t2 / a2
-    mean = shift + shared + own * shrink * (y - w * shared)
-    variance = own * shrink + shrink**2 * (u1**2 / a1 + u2**2 / a2)
-    fit = own * shrink * y * y + (2 * r - w * shift) * shift - torch.log1p(w * own)
-    both = t1**2 / a1 + t2**2 / a2 - torch.log(a1) - torch.log(a2)
-    return mean, variance, (fit.sum(1, True) + both) / 2
+    ``r`` is the sum of ``s`` and noise of variance ``1 / w``, times ``w``. Returns the mean of ``s``, its variance, and the
+    log of the probability of the data, without the terms that no prior changes."""
+    variance = own / (1 + w * own)
+    y = r - w * shift
+    fit = variance * y**2 + (2 * r - w * shift) * shift - torch.log1p(w * own)
+    return shift + variance * y, variance, fit / 2
 
 
 class OneRule(nn.Module):
@@ -181,15 +162,15 @@ class OneRule(nn.Module):
         )  # the instrument scales and shifts the features of the three layers
         self.val, self.gate = nn.Conv2d(c, c, 1), nn.Conv2d(c, c, 1)
         self.msg = nn.Conv2d(c, c, 1, bias=False)
-        # of a quiet sky: two loadings, log scale and shift; change of the colour and how free it is; the first four again
-        # for a sky that is not quiet; the log odds of that, and how much the data count in them
+        # of a quiet sky: log scale and shift; the same two for a sky that is not quiet; change of the colour and how free
+        # it is; the log odds of a sky that is not quiet, and how much the data count in them
         self.out = nn.Conv2d(c, OUTPUTS, 1)
         nn.init.zeros_(self.msg.weight)
         nn.init.normal_(self.out.weight, std=0.01)
         nn.init.zeros_(self.out.bias)
         with torch.no_grad():
-            self.out.bias[[0, 6]] = 0.5  # start with one factor common to all bands
-            self.out.bias[10] = -4.0
+            self.out.bias[[0, 2]] = 0.3
+            self.out.bias[6] = -4.0
         self.pair = small_net(
             2 * ABOUT, 1
         )  # how much one band's structure sets the prior scale of another
@@ -236,6 +217,8 @@ class OneRule(nn.Module):
             min=1e-3
         )
         _, info = walk(one.new_zeros(n, b, b, 1, 1), 1 / scatter, step)
+        last = one[..., 5:][..., self.ring]
+        last = last - last.sum((-1, -2), True) * (self.ring == 0)  # keeps the light
         return {
             "about": about.view(n * b, ABOUT, 1, 1),
             "film": self.film(about).view(n * b, 3, 2, self.width, 1, 1),
@@ -245,7 +228,7 @@ class OneRule(nn.Module):
             "scatter": scatter,
             "drift": drift,
             "far": 1 / info.clamp(min=1e-6),  # variance of the guess if none had noise
-            "last": one[..., 5:][..., self.ring].view(n * b, 1, 7, 7),
+            "last": last.view(n * b, 1, 7, 7),
             "unit": log_unit.view(n, b, 1, 1),
             "light": bands.light.view(n, b, 1, 1),
             "step": step,
@@ -318,17 +301,16 @@ class OneRule(nn.Module):
         calm, active = (
             update(
                 torch.tanh(shift) * scale,  # one scale at most, without data
-                torch.exp(2.5 * torch.tanh(wide / 2.5)) * scale,
-                (2 * torch.tanh(first), 2 * torch.tanh(second)),
+                (torch.exp(2.5 * torch.tanh(wide / 2.5)) * scale) ** 2,
                 r,
                 w,
             )
-            for (first, second, wide, shift), scale in ((o[:4], quiet), (o[6:10], loud))
+            for (wide, shift), scale in ((o[:2], quiet), (o[2:4], loud))
         )
         # which of the two it is: by the coarser cell, by what the layers see around it, and by the data of all bands
-        trust = torch.exp(1.5 * torch.tanh(o[11].mean(1, True)))
-        odds = self.stay * parent + o[10].mean(1, True)
-        p = torch.sigmoid(odds + trust * (active[2] - calm[2]))
+        trust = torch.exp(1.5 * torch.tanh(o[7].mean(1, True)))
+        odds = self.stay * parent + o[6].mean(1, True)
+        p = torch.sigmoid(odds + trust * (active[2] - calm[2]).sum(1, True))
         sky = sky + calm[0] + p * (active[0] - calm[0])
         variance = (
             calm[1]

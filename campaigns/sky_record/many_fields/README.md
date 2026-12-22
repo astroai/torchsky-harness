@@ -14,7 +14,7 @@ fields and is tested on 18 others. Hubble saw 64 of these fields too, and its fi
 | `prepare.py` | Makes a field ready: aligns its exposures, takes out backgrounds, stripes and cosmic rays, scales the noise |
 | `add_hubble.py` | Makes Hubble's filters ready and puts them on the frame of the NIRCam filters of a field |
 | `batches.py` | Draws training samples: place, angle, flip, cell size, filters, and which exposures are given |
-| `one_rule.py` | The network: 44,415 weights at width 32 |
+| `one_rule.py` | The network: 44,283 weights at width 32 |
 | `train.py` | Trains it to predict the exposures that it was not given |
 | `learned.py` | The rule as a prior of the record, and all the steps from exposures to one sky |
 | `sure.py` | Learns how much of the last solve to take, and how large the error of the final sky is |
