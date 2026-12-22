@@ -209,12 +209,12 @@ class Sure(nn.Module):
 
 
 def evidence(
-    seen: Seen, final: Sky, record: Record, b: int, cells: Tensor
+    seen: Seen, first: Sky, final: Sky, record: Record, b: int, cells: Tensor
 ) -> tuple[Tensor, Tensor]:
     """What ``Sure`` is told of the flat ``cells`` of band ``b``, and the variance by formula, in units of the noise."""
     unit, k2 = seen.unit[b], record.kernel[b, 0] ** 2
-    z, s = final.mean[b, 0] / unit, seen.sky[b] / unit
-    v, left = seen.variance[b] / unit**2, final.variance[b] / unit**2
+    z, s = final.mean[b, 0] / unit, first.mean[b, 0] / unit
+    v, left = first.variance[b] / unit**2, final.variance[b] / unit**2
     w = record.weight[b, 0, 0].clamp(min=0) * unit**2
     half = k2.shape[-1] // 2
     size = [n + 2 * half for n in w.shape]
@@ -265,7 +265,7 @@ def finish(
         every = torch.arange(variance[0].numel(), device=variance.device)
         for b in range(len(final.bands)):
             for cells in every.split(1 << 20):
-                x, least = evidence(seen, final, record, b, cells)
+                x, least = evidence(seen, first, final, record, b, cells)
                 with torch.no_grad():
                     take, v = sure(x, least)
                 share[b].view(-1)[cells] = take

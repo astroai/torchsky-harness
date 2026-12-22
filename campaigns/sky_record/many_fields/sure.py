@@ -85,7 +85,9 @@ def collect(a: argparse.Namespace) -> None:
                 if not len(some):
                     continue
                 cells = y[some] * target.shape[1] + x[some]
-                told, least = evidence(seen, final, record, final.bands.index(b), cells)
+                told, least = evidence(
+                    seen, first, final, record, final.bands.index(b), cells
+                )
                 rows.append(
                     {
                         "told": told.half().cpu(),
