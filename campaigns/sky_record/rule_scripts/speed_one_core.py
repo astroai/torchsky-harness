@@ -9,9 +9,17 @@ torch.set_num_threads(int(th))
 b = "F277W"
 A = (1, 2, 4, 5, 6, 7, 9)
 out = {"threads": int(th)}
+import box_predict as B
+
+three = ["F277W", "F356W", "F444W"]
+q = torch.stack([B.maps(c, A) for c in three])
+t = time.time()
+S, V = B.rule(ck, q, three)
+out["rule, three bands together, million cells of one band per second"] = round(S.numel() / (time.time() - t) / 1e6, 3)
+print(out, flush=True)
 t = time.time()
 S, V, _ = run(ck, {b: A}, extra=[b])
-out["rule, million cells per second"] = round(S.numel() / (time.time() - t) / 1e6, 3)
+out["rule, one band alone, million cells per second"] = round(S.numel() / (time.time() - t) / 1e6, 3)
 print(out, flush=True)
 t = time.time()
 G, W = P.record4(S[0], b, A, bx, SIG[b])

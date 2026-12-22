@@ -96,8 +96,8 @@ slightly better, and those above 200 get worse, from 3.59 to 5.19 (`box_blur_tes
 | 18 blended sources solved together | 1.94 s (`torchsky.catalogs.profile_crowded_field`) | 0.03 s, equal to 0.2 sigma |
 | All 28,176 peaks above signal-to-noise 10 solved together | not run | 33 s |
 
-On one core: 1.0 million pixels gathered per second, 0.32 million cells per second for the rule and 0.19 for the last
-solve.
+On one core, in millions per second: 1.1 pixels gathered, 0.21 cells of one band for the rule with three bands together (0.48 with
+one band alone), and 0.19 cells for the last solve (`speed_one_core.json`).
 
 ## Run
 
