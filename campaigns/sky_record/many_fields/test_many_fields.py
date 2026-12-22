@@ -454,6 +454,18 @@ def test_every_weight_learns(field):
         assert bool(torch.isfinite(p.grad).all()) and bool(p.grad.any()), name
 
 
+def test_a_batch_with_nothing_to_predict_does_no_harm(field):
+    draw = Draw(cells=128**2, sizes=(128,))
+    b = Fields([field[0] / "made.pt"]).batch(np.random.default_rng(0), draw, count=1)
+    net = OneRule(8)
+    loss, _ = train.score(net, replace(b, role=torch.zeros_like(b.role)), levels=6)
+    loss.backward()
+    assert float(loss.detach()) == 0
+    assert all(
+        p.grad is None or bool(torch.isfinite(p.grad).all()) for p in net.parameters()
+    )
+
+
 def test_the_stored_weights_keep_their_scale(field):
     folder, _ = field
     d = torch.load(folder / "made.pt", weights_only=True)["bands"]["F277W"]

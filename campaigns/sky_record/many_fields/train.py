@@ -135,7 +135,8 @@ def score(net: OneRule, b: Blocks, levels: int = 7) -> tuple[Tensor, dict[str, T
     excess = (found2.detach() - per_band(g * noise)).clamp(
         min=0
     )  # the squared error, if it is more than stated
-    fit = (found2 / (expected + excess).clamp(min=1e-6))[on].mean()
+    ratio = found2 / (expected + excess).clamp(min=1e-6)
+    fit = (ratio * on).sum() / on.sum().clamp(min=1)  # a small batch may have none
 
     # every level, against the sums of the pixels over its cells
     index, share = nodes(laid.x, laid.y, laid.slot, size, cubic)
