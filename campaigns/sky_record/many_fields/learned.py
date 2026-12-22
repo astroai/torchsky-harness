@@ -1,7 +1,8 @@
 """The learned rule as a prior of ``torchsky.experimental.record``, and all the steps from exposures to one sky.
 
 1. The exposures are gathered into a record.
-2. The rule turns the record into a sky with a variance (``Learned``).
+2. The rule turns the record into a sky with a variance (``Learned``), which becomes the blur of one sharp image
+   (``complete``).
 3. The last solve compares this sky with the exposures through their true blur (``solve``).
 4. A small network says how much of that last step to take, and how large the error of the result is (``Sure``).
 """
@@ -31,7 +32,6 @@ from torchsky.map import Target
 
 LEVELS = 7
 NUMBERS = 10  # that describe the last solve in a cell
-ROOM = 4.0  # variance that the last solve gives the rule's sky, over the stated one
 
 
 def load(path: Path, device: str = "cpu") -> OneRule:
@@ -85,10 +85,8 @@ class Learned:
     unit: Mapping[str, float]
 
     def __call__(self, record: Record) -> tuple[Tensor, Tensor]:
-        seen = self.look(record)
-        mean = torch.zeros_like(record.data)
-        mean[:, 0] = seen.sky
-        return mean, seen.variance
+        sky = complete(self.look(record), record)
+        return sky.mean, sky.variance
 
     @torch.no_grad()
     def look(self, record: Record) -> Seen:
@@ -141,6 +139,31 @@ class Learned:
         )
 
 
+def wrong(sky: Sky) -> Tensor:
+    """By how much the last solve may correct the rule's sky, as a variance: its stated error, and 3% of its light."""
+    return sky.variance + (0.03 * sky.mean[:, 0]) ** 2
+
+
+def complete(seen: Seen, record: Record) -> Sky:
+    """The rule's sky as the blur of one sharp image, as close to it as its error asks for.
+
+    The rule tells one map per band: the sky through the mean blur. The blur of a single exposure differs from that by a
+    few percent, many times the noise at a bright star. The image gives the maps of these differences too."""
+    mean = torch.zeros_like(record.data)
+    mean[:, 0] = seen.sky
+    told = Sky(record.target, record.bands, mean, seen.variance, record.kernel)
+    data, weight = torch.zeros_like(record.data), torch.zeros_like(record.weight)
+    weight[:, 0, 0] = 1 / wrong(told)
+    data[:, 0] = weight[:, 0, 0] * seen.sky
+    nothing = replace(
+        told, mean=torch.zeros_like(mean), variance=seen.sky**2 + seen.variance
+    )
+    sky = infer(
+        replace(record, data=data, weight=weight), Around(nothing, iterations=80)
+    )
+    return replace(sky, variance=seen.variance)
+
+
 def lit(e: Exposure, light: float, sky: Sky) -> Exposure:
     """The exposure with the photon noise of ``sky`` in its variance."""
     bright = torch.nan_to_num(predict(sky, e)).clamp(min=0)
@@ -152,10 +175,9 @@ def solve(
 ) -> tuple[Sky, Record]:
     """The last solve, with the blur: the exposures decide wherever the rule is unsure. Also returns their record.
 
-    The rule's sky may be wrong by its stated error and by 3% of its light. The solve may go twice as far, which bright
-    light needs. Faint sky does not: the rule has already read these exposures, and gets their noise back."""
-    wrong = sky.variance + (0.03 * sky.mean[:, 0]) ** 2
-    prior = replace(sky, variance=ROOM * wrong)
+    The rule has already read these exposures, so faint light gets some of their noise back: ``Sure`` says how much of
+    this step to take."""
+    prior = replace(sky, variance=wrong(sky))
     new = prior
     for _ in range(passes):
         record = gather(exposures, sky.target, sky=new)
@@ -235,9 +257,7 @@ def finish(
     solve itself, with the variance that it leaves by formula."""
     record = gather([*exposures, *blurs], target)
     seen = rule.look(record)
-    mean = torch.zeros_like(record.data)
-    mean[:, 0] = seen.sky
-    first = Sky(target, record.bands, mean, seen.variance, record.kernel)
+    first = complete(seen, record)
     bright = [lit(e, rule.light[e.band], first) for e in exposures]
     final, record = solve([*bright, *blurs], first)
     if sure is not None:

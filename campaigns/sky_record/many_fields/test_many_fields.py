@@ -12,10 +12,10 @@ import sure
 import torch
 import train
 from batches import Draw, Fields, knots, lay, nodes, spline
-from learned import NUMBERS, finish, load_sure
+from learned import NUMBERS, Seen, complete, finish, load_sure, wrong
 from one_rule import ABOUT, Bands, OneRule, walk, widen
 from prepare import FULL, Prepared, grid, lattice, pack
-from torchsky.experimental.record import Exposure, Response, Sky, gather
+from torchsky.experimental.record import Exposure, Record, Response, Sky, gather
 from torchsky.experimental.render import PSFModes
 from train import Team
 
@@ -345,6 +345,36 @@ def test_a_team_takes_the_mean_and_leaves_out_who_stopped(tmp_path, monkeypatch)
     now = train.time.time()
     monkeypatch.setattr(train.time, "time", lambda: now + 2 * Team.PATIENCE)
     assert team[0].meet(nets[0], "cpu") == 1
+
+
+def test_the_rules_sky_gains_what_another_blur_makes_of_it():
+    """The kernel has two parts: the mean blur, and what a wider one adds to it. The rule tells only the first map."""
+    torch.manual_seed(0)
+    target, o = grid(RA, DEC, 0.03, 4.8), torch.arange(-12, 13.0)
+    n = target.shape[0]
+    narrow, wide = (torch.exp(-(o**2) / (2 * s * s)) for s in (1.5, 1.7))
+    narrow, wide = (torch.outer(g, g) / g.sum() ** 2 for g in (narrow, wide))
+    kernel = torch.stack([narrow, wide - narrow])
+    image = torch.full((1, 1, n, n), 0.5)
+    place = torch.randint(20, n - 20, (2, 30))
+    image[0, 0, place[0], place[1]] = torch.logspace(0, 4, 30)
+    maps = torch.nn.functional.conv2d(image, kernel[:, None], padding=12)
+    record = Record(
+        target,
+        ("F150W",),
+        torch.zeros(1, 2, n, n),
+        torch.zeros(1, 2, 2, n, n),
+        kernel[None],
+        (1,),
+    )
+    variance = torch.full((1, n, n), 1e-2)
+    seen = Seen(maps[:, 0], variance, torch.ones(1), torch.empty(0), torch.empty(0))
+    sky = complete(seen, record)
+    inside = ..., slice(16, -16), slice(16, -16)
+    first, other = (sky.mean - maps)[inside][0].abs()
+    assert bool((first**2 < 4 * wrong(sky)[0][inside]).all())
+    assert float(other.norm() / maps[0, 1][inside].norm()) < 0.06
+    assert torch.equal(sky.variance, variance)
 
 
 def test_the_last_step_is_as_long_as_it_should_be_and_knows_its_error(
