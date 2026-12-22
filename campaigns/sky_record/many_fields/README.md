@@ -92,10 +92,14 @@ $submit --torchsky . --sessions 3 prepare nircam                                
 $submit fields $many/hubble.json                                                # for both telescopes
 $submit --torchsky . --name torchsky-add --cores 16 --ram 96 add -- hubble nircam both   # one to two hours
 $submit --torchsky . --name torchsky-rule --gpus 1 --cores 8 --ram 96 train -- nircam rule --all 124
+$submit --torchsky . --name torchsky-rule-0 --ram 120 train -- nircam rule-0 --all 124 --cells 491520 --team TEAM --member 0
 $submit --torchsky . --name torchsky-sure sure -- nircam rule part1 --seed 1    # and part2, part3 ...
 $submit --torchsky . --name torchsky-learn learn -- nircam rule
 $submit --torchsky . --name torchsky-score score -- nircam rule part1 --names f009,f031
 ```
+
+The first of the two trainings runs on a GPU, the second on 16 processor cores with a quarter of the batch: 2.2 steps per
+second. Give each member of a team its own name and number.
 
 Everything lands in `/arc/projects/astroai/torchsky/onesky/many_fields/`: `nircam/prepared/` holds the fields, `both/prepared/`
 the same with Hubble's filters, `trained/` the rules and scores, and `logs/` one log per session. The other steps take

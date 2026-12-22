@@ -420,6 +420,7 @@ def main() -> None:
     p.add_argument("--member", type=int, default=0)
     p.add_argument("--meet", type=int, default=40, help="steps between two meetings")
     a = p.parse_args()
+    print(*(f"{k}={v}" for k, v in vars(a).items()), flush=True)
     torch.manual_seed(a.seed)
     aside = set(filter(None, a.dev.split(",")))
     start = time.time()
