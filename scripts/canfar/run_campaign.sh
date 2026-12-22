@@ -8,8 +8,8 @@
 #   RUN          output directory name (default harness_<UTC timestamp>)
 #   MODE         cpu | gpu (default cpu)
 #   SUITES       comma list of correctness,parity,performance,examples (default: all four)
-#   TORCHSKY_ARC_ROOT  durable storage root (default /arc/projects/ots)
-#   OUT          output directory (default $TORCHSKY_ARC_ROOT/harness-campaigns/$RUN)
+#   TORCHSKY_ARC_ROOT  durable storage root (default /arc/projects/astroai/torchsky)
+#   OUT          output directory (default $TORCHSKY_ARC_ROOT/runs/campaigns/$RUN)
 #   SCRATCH      fast local scratch (default /scratch)
 #   TORCH_VERSION      torch wheel version (default 2.14.0)
 #   TORCHFITS_SPEC     torchfits requirement (default torchfits==1.3.1)
@@ -31,8 +31,8 @@ set -uo pipefail
 RUN=${RUN:-harness_$(date -u +%Y%m%dT%H%M%SZ)}
 MODE=${MODE:-cpu}
 SUITES=${SUITES:-correctness,parity,performance,examples}
-ARC_ROOT=${TORCHSKY_ARC_ROOT:-/arc/projects/ots}
-OUT=${OUT:-$ARC_ROOT/harness-campaigns/$RUN}
+ARC_ROOT=${TORCHSKY_ARC_ROOT:-/arc/projects/astroai/torchsky}
+OUT=${OUT:-$ARC_ROOT/runs/campaigns/$RUN}
 SCRATCH=${SCRATCH:-/scratch}
 TORCH_VERSION=${TORCH_VERSION:-2.14.0}
 TORCHFITS_SPEC=${TORCHFITS_SPEC:-torchfits==1.3.1}

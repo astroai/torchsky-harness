@@ -16,7 +16,7 @@ path) is recorded.
 | `RUN` | output directory name (default `harness_<UTC timestamp>`) |
 | `MODE` | `cpu` or `gpu` (default `cpu`); `gpu` installs the `cu130` torch wheel (CUDA 13, the supported lane) and adds CUDA passes |
 | `SUITES` | comma list of `correctness`, `parity`, `performance`, `examples` (default all) |
-| `TORCHSKY_ARC_ROOT` | durable root (default `/arc/projects/ots`); output goes to `$TORCHSKY_ARC_ROOT/harness-campaigns/$RUN` unless `OUT` is set |
+| `TORCHSKY_ARC_ROOT` | durable root (default `/arc/projects/astroai/torchsky`); output goes to `$TORCHSKY_ARC_ROOT/runs/campaigns/$RUN` unless `OUT` is set |
 | `TSKY_COMMIT` | subject commit to record (a tarball carries none) |
 | `TORCH_VERSION`, `TORCHFITS_SPEC` | defaults `2.14.0`, `torchfits==1.3.1` |
 | `GATE_TIMEOUT` | per-gate timeout, seconds (default 3600) |
@@ -40,11 +40,11 @@ CPU campaign:
 
 ```sh
 canfar create headless images.canfar.net/astroai/base:latest --cores 8 --memory 32 \
-  -e TSKY_SRC=/arc/projects/ots/harness-inputs/torchsky-src.tar.gz \
-  -e HARNESS_SRC=/arc/projects/ots/harness-inputs/torchsky-harness-src.tar.gz \
+  -e TSKY_SRC=/arc/projects/astroai/torchsky/runs/inputs/torchsky-src.tar.gz \
+  -e HARNESS_SRC=/arc/projects/astroai/torchsky/runs/inputs/torchsky-harness-src.tar.gz \
   -e TSKY_COMMIT=<sha> -e RUN=campaign-cpu-001 -e MODE=cpu \
   -e SUITES=correctness,parity,performance,examples \
-  -- bash /arc/projects/ots/harness-inputs/run_campaign.sh
+  -- bash /arc/projects/astroai/torchsky/runs/inputs/run_campaign.sh
 ```
 
 `improc` profile (SWarp 2.41, SCAMP, SExtractor, PSFEx, solve-field 0.97, Montage and WCSTools
@@ -52,10 +52,10 @@ are on the image, so their gates are required and fail rather than skip; CPU onl
 
 ```sh
 canfar create headless images.canfar.net/astroai/improc:latest --cpu 8 --memory 32 \
-  -e TSKY_SRC=/arc/projects/ots/harness-inputs/torchsky-src.tar.gz \
-  -e HARNESS_SRC=/arc/projects/ots/harness-inputs/torchsky-harness-src.tar.gz \
+  -e TSKY_SRC=/arc/projects/astroai/torchsky/runs/inputs/torchsky-src.tar.gz \
+  -e HARNESS_SRC=/arc/projects/astroai/torchsky/runs/inputs/torchsky-harness-src.tar.gz \
   -e TSKY_COMMIT=<sha> -e RUN=campaign-improc-001 -e MODE=cpu -e IMAGE_PROFILE=improc \
-  -- bash /arc/projects/ots/harness-inputs/run_campaign.sh
+  -- bash /arc/projects/astroai/torchsky/runs/inputs/run_campaign.sh
 ```
 
 PyAST and AstroDrizzle (`drizzlepac`) are installed into a separate `venv-oracle` (the image's `python3` >= 3.12, versions logged) and run out-of-process (`tests/_oracle.py`, NPZ exchange without pickle); their interpreters are exported as `TORCHSKY_HARNESS_ORACLE_{PYAST,DRIZZLEPAC}_PYTHON`. A genuine provisioning failure sets `TORCHSKY_HARNESS_ORACLE_<ENGINE>_UNPROVISIONED=<reason>`: the gate fails with `NOT PROVISIONED: <reason>` and the summary lists it. They are absent from the run venv by design, so the summary's Comparators table says so rather than `NOT INSTALLED`. Outside the parity gate run an oracle that is absent or crashes skips its tests, so it cannot fail `harness-nonslow`; `bench-comparator-perf-gate` records `oracle unavailable` rows and caps each area at `--area-budget-s` (default 45 s; later cases are recorded as `truncated`). STILTS is `/usr/local/bin/stilts` on `improc` (any `java -jar $TORCHSKY_HARNESS_STILTS_JAR` locally).
@@ -69,7 +69,7 @@ GPU campaign:
 ```sh
 canfar create headless images.canfar.net/astroai/base:latest --gpu 1 \
   -e TSKY_SRC=... -e HARNESS_SRC=... -e TSKY_COMMIT=<sha> -e RUN=campaign-gpu-001 -e MODE=gpu \
-  -- bash /arc/projects/ots/harness-inputs/run_campaign.sh
+  -- bash /arc/projects/astroai/torchsky/runs/inputs/run_campaign.sh
 ```
 
 ## Suites
