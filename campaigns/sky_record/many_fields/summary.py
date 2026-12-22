@@ -6,13 +6,14 @@ positive fits, picked afterwards for that filter, field and class. A ratio below
 
 Classes go by the light there is, unless a title says that they go by what the exposures given show (see score.py).
 
-usage: summary.py SCORES.json [SCORES.json ...]
+usage: summary.py SCORES.json [SCORES.json ...] [--keep OUT.json]
+where OUT.json gets the numbers behind the tables, one row for every filter, field, number of exposures and way to sort.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
-import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -158,8 +159,42 @@ def against(scores: dict[tuple[str, str, int], Sums], way: str) -> None:
     table(f"Filters where the rule has the smaller error{way}", first, rows)
 
 
+def behind(paths: list[Path]) -> list[dict]:
+    """The squared errors that the tables are made of, with three digits; nothing where a class has too few pixels."""
+
+    def short(values: np.ndarray) -> list[float | None]:
+        return [float(f"{v:.3g}") if np.isfinite(v) else None for v in values]
+
+    out = []
+    for way, name in (("", "light there is"), (SHOWN, "light shown")):
+        for (field, band, given), s in sorted(read(paths, way).items()):
+            row = {"field": field, "filter": band, "exposures": given, "classes": name}
+            row["pixels"] = s["rule"][0].astype(int).tolist()
+            for sky in OURS:
+                if sky in s:
+                    row[sky] = short(error2(s, sky))
+            for kind, what in (("coadd", "best coadd"), ("positive", "best positive")):
+                row[what] = short(best(s, kind))
+            last = s[OURS[-1]]
+            enough = last[0] >= LEAST
+            row["stated of the last solve"] = short(
+                np.where(enough, last[2] / np.maximum(last[0], 1), np.nan)
+            )
+            out.append(row)
+    return out
+
+
 def main() -> None:
-    paths = [Path(p) for p in sys.argv[1:]]
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    p.add_argument("scores", type=Path, nargs="+")
+    p.add_argument("--keep", type=Path)
+    a = p.parse_args()
+    paths = a.scores
+    if a.keep:
+        rows = ",\n ".join(json.dumps(row) for row in behind(paths))
+        a.keep.write_text(f"[{rows}]\n")
     scores = read(paths)
     counts = sorted({given for _, _, given in scores})
     fields = {field for field, _, _ in scores}

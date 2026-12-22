@@ -10,6 +10,7 @@ import hubble
 import numpy as np
 import pytest
 import score
+import summary
 import sure
 import torch
 import torchfits
@@ -672,6 +673,55 @@ def test_every_sky_is_scored_with_the_filters_that_made_it(opened, monkeypatch):
     assert {"rule", "rule, one telescope", "rule, one filter", "positive 5"} < set(
         found
     )
+
+
+def test_the_summary_holds_the_rule_against_the_best_classical_sky(tmp_path):
+    """Each class has its own best one, a class with few pixels has none, and three constants give the best constant."""
+    pixels = np.array([1000, 1000, 1000, 1000, 1000, 10])
+    light2 = 100 * pixels
+    errors = {
+        "rule, last solve": [1, 2, 3, 4, 5, 6],
+        "rule": [1, 1, 1, 1, 1, 1],
+        "coadd 1.0": [2, 2, 2, 8, 8, 1],
+        "positive 10": [4, 1, 6, 2, 10, 1],
+        # a constant times another filter: 100 - 120 c + 50 c**2, which is least, 28, at c = 1.2
+        "constant 0, filter not given": [100] * 6,
+        "constant 1, filter not given": [30] * 6,
+        "constant 2, filter not given": [60] * 6,
+        "rule, filter not given": [25] * 6,
+    }
+    rows = []
+    for sky, error in errors.items():
+        sums = {k: pixels.tolist() for k in summary.ROWS}
+        sums |= {"error2": (pixels * error).tolist(), "light2": light2.tolist()}
+        where = {"field": "f001", "band": "F200W", "given": 1, "sky": sky}
+        halves = {
+            k + way: [v / 2 for v in values]
+            for k, values in sums.items()
+            for way in ("", summary.SHOWN)
+        }
+        rows += [where | halves] * 2  # two squares of the field
+    path = tmp_path / "scores.json"
+    path.write_text(json.dumps(rows))
+    ((_, sums),) = summary.read([path]).items()
+    best = summary.best(sums, "coadd", "positive")
+    np.testing.assert_allclose(best, [2, 1, 2, 2, 8, np.nan])
+    ratio = summary.ratio(summary.error2(sums, "rule, last solve"), best)
+    np.testing.assert_allclose(ratio, [0.5, 2, 1.5, 2, 0.625, np.nan])
+    assert summary.won([ratio]) == [
+        "1 of 1",
+        "0 of 1",
+        "0 of 1",
+        "0 of 1",
+        "1 of 1",
+        "0 of 0",
+    ]
+    constant = summary.relative(sums, "best constant")
+    np.testing.assert_allclose(constant, [0.28**0.5] * 5 + [np.nan])
+    np.testing.assert_allclose(summary.relative(sums, "rule")[:5], 0.5)
+    kept = summary.behind([path])
+    assert [r["classes"] for r in kept] == ["light there is", "light shown"]
+    assert kept[0]["best coadd"] == [2, 2, 2, 8, 8, None]
 
 
 def test_all_the_steps_from_exposures_to_a_sky(opened):
