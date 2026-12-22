@@ -1,0 +1,420 @@
+"""Train one rule on many fields: predict the exposures that it was not given.
+
+The loss has three parts.
+
+1. The sky, against every pixel to predict. A pixel of variance ``v`` where the rule states the variance ``V`` for its sky
+   counts ``1 / sqrt(v (v + V))``: between the likelihood (``1 / (v + V)``), which soon ignores what is hard, and least
+   squares (``1 / v``), which sees nothing but bright stars. The sum over a patch is divided by the squared error that
+   the rule states or, if that is more, makes there, so that a crowded place weighs no more than a blank one.
+2. The mean and variance of every level, by the likelihood of the same exposures summed over the cells of that level.
+3. The stated variance of the sky, against the product of the mean residuals of two halves of the exposures over one
+   pixel: its expectation is the squared error of the sky, without noise. The loss ``log V + e1 e2 / V`` is least at the
+   expected product.
+
+usage: train.py FIELDS_DIR OUT.pt [--steps 60000] [--width 32] [--device cuda]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import queue
+import threading
+import time
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+import torch
+from batches import (
+    Blocks,
+    Draw,
+    Fields,
+    Laid,
+    add,
+    cubic,
+    knots,
+    lay,
+    linear,
+    nodes,
+    spline,
+)
+from one_rule import OneRule, down
+from torch import Tensor
+from torch.nn import functional as F
+
+EDGE = 24  # cells along the border that are not scored
+CLASSES = torch.tensor([1.0, 3.0, 10.0, 50.0, 200.0])  # signal to noise over one blur
+FLOOR = 0.1  # of the variance of a pixel, in what the rule expects its loss to be
+
+
+def read(maps: Tensor, index: Tensor, weight: Tensor) -> Tensor:
+    return (maps.reshape(-1)[index] * weight).sum(1)
+
+
+def products(
+    residual: Tensor,
+    stated: Tensor,
+    laid: Laid,
+    known: Tensor,
+    pixel: Tensor,
+    size: int,
+):
+    """The mean residuals of the two halves in bins of one pixel, for the bins that both see.
+
+    Returns ``(product, variance, information 1, information 2, one of the pixels)``, one row per bin."""
+    pitch = pixel[laid.slot]
+    bin_ = (laid.slot * size + (laid.y / pitch).long()) * size + (laid.x / pitch).long()
+    bins, at = torch.unique(bin_, return_inverse=True)
+    first = laid.half == 1
+    w1, w2 = known * first, known * ~first
+    values = (w1, w2, w1 * residual, w2 * residual, known * stated)
+    sums = torch.stack(
+        [torch.zeros(len(bins), device=at.device).index_add(0, at, v) for v in values]
+    )
+    both = (sums[0] > 0) & (sums[1] > 0)
+    some = torch.zeros(len(bins), dtype=torch.long, device=at.device).index_copy(
+        0, at, torch.arange(len(at), device=at.device)
+    )
+    w1, w2, r1, r2, v = sums[:, both]
+    return r1 / w1 * r2 / w2, v / (w1 + w2), w1, w2, some[both]
+
+
+def score(net: OneRule, b: Blocks, levels: int = 7) -> tuple[Tensor, dict[str, Tensor]]:
+    laid = lay(b)
+    n, bands = b.unit.shape
+    size, count = b.size, n * bands * b.size**2
+    sky, stated, found = net(laid.data, laid.weight, b.about, levels)
+    light = b.about.light.flatten()
+    v = (1 + light[laid.slot] * laid.sky.clamp(min=0)) / laid.known
+
+    # the sky, pixel by pixel
+    inner = (
+        (laid.x > EDGE)
+        & (laid.x < size - 1 - EDGE)
+        & (laid.y > EDGE)
+        & (laid.y < size - 1 - EDGE)
+    )
+    part = Laid(
+        laid.data,
+        laid.weight,
+        *(
+            m[inner]
+            for m in (
+                laid.x,
+                laid.y,
+                laid.slot,
+                laid.value,
+                laid.known,
+                laid.sky,
+                laid.half,
+            )
+        ),
+    )
+    index, share = nodes(part.x, part.y, part.slot, size, spline)
+    seen = read(knots(sky), index, share)
+    index, share = nodes(part.x, part.y, part.slot, size, linear)
+    variance = read(stated, index, share)
+    residual, noise, state = part.value - seen, v[inner], variance.detach()
+    g = 1 / (noise * (noise + state)).sqrt()
+
+    def per_band(x: Tensor) -> Tensor:
+        return torch.zeros(n * bands, device=x.device).index_add(0, part.slot, x)
+
+    on = per_band(torch.ones_like(g)) > 200
+    found2, expected = per_band(g * residual**2), per_band(g * (state + FLOOR * noise))
+    excess = (found2.detach() - per_band(g * noise)).clamp(
+        min=0
+    )  # the squared error, if it is more than stated
+    fit = (found2 / (expected + excess).clamp(min=1e-6))[on].mean()
+
+    # every level, against the sums of the pixels over its cells
+    index, share = nodes(laid.x, laid.y, laid.slot, size, cubic)
+    w = 1 / v
+    d, w = add(torch.stack([w * laid.value, w]), index, share, count).view(
+        2, n, bands, size, size
+    )
+    levels_loss = sky.new_zeros(())
+    for level, mean, spread in reversed(found):
+        ok = w > 0.05 * w.mean((2, 3), keepdim=True).clamp(min=1e-6)
+        y, information = d / w.clamp(min=1e-6), w.clamp(min=1e-6)
+        total = 1 / information + spread + (0.03 * mean) ** 2
+        nll = 3 * torch.log1p((y - mean) ** 2 / (5 * total)) + 0.5 * torch.log(
+            total * information
+        )
+        k = max(1, EDGE >> level)
+        ok[..., :k, :], ok[..., -k:, :], ok[..., :k], ok[..., -k:] = (
+            False,
+            False,
+            False,
+            False,
+        )
+        levels_loss = levels_loss + torch.where(ok, nll, 0.0).sum() / ok.sum().clamp(
+            min=1
+        )
+        if level < levels - 1:
+            d, w = down(d), down(w)
+
+    # the stated error
+    pitch = (b.pixel / b.about.cell).clamp(min=1).flatten()
+    e2, state, w1, w2, some = products(
+        residual.detach(), variance, part, 1 / noise, pitch, size
+    )
+    now = state.detach()
+    t1, t2 = w1 * now, w2 * now
+    trust = (t1 * t2 / ((0.5 + t1) * (0.5 + t2) + t1 * t2)).sqrt()
+    errors = (trust * (torch.log(state) + e2 / state)).sum() / max(1, len(e2))
+
+    loss = fit + 0.1 * levels_loss + errors
+    with torch.no_grad():
+        information = 1 / (1 / w1 + 1 / w2)
+        report = {
+            "fit": fit.detach(),
+            "levels": levels_loss.detach(),
+            "errors": errors.detach(),
+            "e2": e2,
+            "stated": now,
+            "information": information,
+            "class": torch.bucketize(part.sky[some], CLASSES.to(sky.device)),
+            "slot": part.slot[some],
+        }
+    return loss, report
+
+
+# ------------------------------------------------------------------ how well it does
+def smooth(maps: Tensor, width: float) -> Tensor:
+    size = maps.shape[-2:]
+    wide = F.pad(maps, [16] * 4)
+    y = torch.fft.fftfreq(wide.shape[-2], device=maps.device) * 2 * math.pi
+    x = torch.fft.rfftfreq(wide.shape[-1], device=maps.device) * 2 * math.pi
+    gain = torch.exp(-(width**2) / 2 * (y[:, None] ** 2 + x**2))
+    out = torch.fft.irfft2(torch.fft.rfft2(wide) * gain, s=wide.shape[-2:])
+    return out[..., 16 : 16 + size[0], 16 : 16 + size[1]]
+
+
+class Table:
+    """Sums over the bins of a class of brightness: squared error, stated variance, and their weights."""
+
+    def __init__(self) -> None:
+        self.sums: dict[str, Tensor] = {}
+
+    def add(self, name: str, report: dict[str, Tensor], b: Blocks) -> None:
+        given = b.given.flatten()[report["slot"]]
+        for group, mine in (("none", given == 0), ("some", given > 0)):
+            if not bool(mine.any()):
+                continue
+            c = report["class"][mine]
+            rows = torch.stack(
+                [torch.ones_like(report["e2"]), report["e2"], report["stated"]]
+            )[:, mine].double()
+            sums = torch.zeros(3, 6, dtype=torch.float64, device=c.device).index_add(
+                1, c, rows
+            )
+            key = f"{name}, {group}"
+            self.sums[key] = self.sums.get(key, 0) + sums.cpu()
+
+    def rows(self) -> dict[str, dict[str, list[float]]]:
+        out = {}
+        for key, s in self.sums.items():
+            out[key] = {
+                "error2": (s[1] / s[0]).tolist(),
+                "stated_over_actual": (s[2] / s[1]).tolist(),
+                "bins": s[0].tolist(),
+            }
+        return out
+
+
+@torch.no_grad()
+def check(net: OneRule, sets: list[tuple[str, list[Blocks]]], device: str) -> dict:
+    """The noise-free squared error of the rule on fixed batches, and that of the best smoothed coadd."""
+    table = Table()
+    for name, blocks in sets:
+        for b in blocks:
+            b = b.to(device)
+            _, report = score(net, b)
+            table.add(f"{name}: rule", report, b)
+    return table.rows()
+
+
+class Coadd(torch.nn.Module):
+    """The given exposures, averaged with a Gaussian window: what the rule has to beat."""
+
+    def __init__(self, width: float) -> None:
+        super().__init__()
+        self.width = width
+
+    def forward(self, data, weight, bands, levels):
+        d, w = smooth(data, self.width), smooth(weight, self.width)
+        sky = torch.where(w > 1e-3, d / w.clamp(min=1e-3), 0.0)
+        return sky, torch.ones_like(sky), []
+
+
+# ------------------------------------------------------------------ the loop
+def feed(fields: Fields, draw: Draw, seed: int, threads: int, pin: bool) -> queue.Queue:
+    """Batches made by threads of their own."""
+    ready: queue.Queue = queue.Queue(maxsize=2 * threads)
+
+    def work(number: int) -> None:
+        rng = np.random.default_rng([seed, number])
+        while True:
+            b = fields.batch(rng, draw)
+            if pin:
+                for name in (
+                    "data",
+                    "weight",
+                    "sky",
+                    "scale",
+                    "corners",
+                    "slot",
+                    "role",
+                ):
+                    setattr(b, name, getattr(b, name).pin_memory())
+            ready.put(b)
+
+    for number in range(threads):
+        threading.Thread(target=work, args=(number,), daemon=True).start()
+    return ready
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    p.add_argument("fields", type=Path)
+    p.add_argument("out", type=Path)
+    p.add_argument("--steps", type=int, default=60000)
+    p.add_argument("--width", type=int, default=32)
+    p.add_argument("--rate", type=float, default=2e-3)
+    p.add_argument("--cells", type=int, default=Draw.cells)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--threads", type=int, default=6)
+    p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    p.add_argument(
+        "--dev",
+        default="",
+        help="names of fields kept aside to follow the training, separated by commas",
+    )
+    p.add_argument("--every", type=int, default=2000)
+    p.add_argument(
+        "--most", type=int, default=0, help="fields to load at most, for a trial"
+    )
+    a = p.parse_args()
+    torch.manual_seed(a.seed)
+    paths = sorted(q for q in a.fields.glob("*.pt"))
+    about = {q.stem: json.loads(q.with_suffix(".json").read_text()) for q in paths}
+    aside = set(filter(None, a.dev.split(",")))
+    learn = [q for q in paths if not about[q.stem]["test"] and q.stem not in aside]
+    start = time.time()
+    fields = Fields(learn[: a.most or None])
+    dev = Fields([q for q in paths if q.stem in aside]) if aside else fields
+    print(
+        len(fields.fields),
+        "fields to learn from,",
+        len(aside),
+        "to follow it, read in",
+        round(time.time() - start),
+        "s",
+        flush=True,
+    )
+    draw = Draw(cells=a.cells)
+    rng = np.random.default_rng(12345)
+    fixed = replace(draw, sizes=(256,), messy=0.0)
+    counts = [k for k in (1, 3, 5) if k <= max(len(f.bands) for f in dev.fields)]
+    sets = [
+        (f"{k} filters, {g} given", [dev.batch(rng, fixed, k, g) for _ in range(4)])
+        for k in counts
+        for g in (1, 3)
+    ]
+
+    net = OneRule(a.width).to(a.device)
+    print("weights", sum(q.numel() for q in net.parameters()), flush=True)
+    opt = torch.optim.AdamW(
+        net.parameters(), lr=a.rate, weight_decay=1e-4, betas=(0.9, 0.98)
+    )
+    mean = {k: v.detach().clone() for k, v in net.state_dict().items()}
+    step, history = 0, []
+    if a.out.exists():  # go on after an interruption
+        saved = torch.load(a.out, map_location=a.device, weights_only=True)
+        net.load_state_dict(saved["net"])
+        opt.load_state_dict(saved["opt"])
+        mean, step, history = saved["mean"], saved["step"], saved["history"]
+        print("going on from step", step, flush=True)
+    else:
+        base = {}
+        for width in (0.7, 1.0, 1.5, 2.0, 3.0, 4.0):
+            for key, row in check(Coadd(width), sets, a.device).items():
+                best = base.setdefault(
+                    key.replace("rule", "best coadd"), [math.inf] * 6
+                )
+                base[key.replace("rule", "best coadd")] = [
+                    min(x, y) for x, y in zip(best, row["error2"], strict=True)
+                ]
+        history.append({"step": 0, "best coadd": base})
+        print(json.dumps(history[-1]), flush=True)
+
+    def save() -> None:
+        part = a.out.with_suffix(".part")
+        state = {
+            "net": net.state_dict(),
+            "mean": mean,
+            "opt": opt.state_dict(),
+            "step": step,
+            "history": history,
+        }
+        torch.save(
+            state | {"width": a.width, "fields": [f.name for f in fields.fields]}, part
+        )
+        part.rename(a.out)
+
+    ready = feed(fields, draw, a.seed + 1000 * (step + 1), a.threads, a.device != "cpu")
+    clock, seen, waited, skipped = time.time(), [], 0.0, 0
+    while step < a.steps:
+        t = time.time()
+        b = ready.get()
+        waited += time.time() - t
+        done = step / a.steps
+        for group in opt.param_groups:
+            group["lr"] = (
+                a.rate
+                * min(1.0, (step + 1) / 300)
+                * (0.01 + 0.99 * 0.5 * (1 + math.cos(math.pi * done)))
+            )
+        loss, report = score(net, b.to(a.device))
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        size = torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
+        step += 1
+        if bool(torch.isfinite(size)):
+            opt.step()
+        else:
+            skipped += 1
+        keep = min(0.999, step / (step + 10))
+        with torch.no_grad():
+            for k, v in net.state_dict().items():
+                mean[k].lerp_(v, 1 - keep) if v.is_floating_point() else mean[k].copy_(
+                    v
+                )
+        seen.append(
+            torch.stack([report["fit"], report["levels"], report["errors"], size])
+        )
+        if step % min(100, a.every) == 0:
+            r = torch.stack(seen).median(0).values.tolist()
+            pace = len(seen) / (time.time() - clock)
+            print(
+                f"{step} fit {r[0]:.3f} levels {r[1]:.3f} errors {r[2]:.3f} gradient {r[3]:.2f}; {pace:.2f} steps/s, waited {waited / len(seen) * 1000:.0f} ms, skipped {skipped}",
+                flush=True,
+            )
+            clock, seen, waited = time.time(), [], 0.0
+        if step % a.every == 0 or step == a.steps:
+            held = {k: v.detach().clone() for k, v in net.state_dict().items()}
+            net.load_state_dict(mean)
+            history.append({"step": step, "rule": check(net, sets, a.device)})
+            net.load_state_dict(held)
+            print(json.dumps(history[-1]), flush=True)
+            save()
+            clock = time.time()
+
+
+if __name__ == "__main__":
+    main()

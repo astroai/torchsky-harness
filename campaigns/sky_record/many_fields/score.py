@@ -1,0 +1,367 @@
+"""The rule against classical skies, on fields that it never saw.
+
+The exposures of a filter are split into those that make the sky and two halves that check it. The product of the mean
+residuals of the halves over one pixel has the squared error of the sky as its expectation, without noise. Its mean is
+taken in classes of brightness: light over one blur, in units of the noise of the exposures that made the sky.
+
+The skies: the rule with one filter alone and with all of them, the last solve about the latter, coadds smoothed with a
+Gaussian, and the classical fit of a positive sky. The widths and iterations of the last two are chosen afterwards, for
+every class by itself, which favours them.
+
+usage: score.py FIELDS_DIR RULE.pt OUT.json SCRATCH_DIR [--given 1 3] [--size 20] [--device cuda]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from collections.abc import Iterator
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+import torch
+from batches import SIDE, UNUSED
+from filters import FILTERS, is_long
+from learned import Learned, lit, load, solve
+from nircam import blur
+from prepare import PIXEL, grid
+from torch import Tensor
+from torchsky.experimental.record import (
+    Exposure,
+    Positive,
+    Record,
+    Response,
+    Sky,
+    gather,
+    infer,
+    predict,
+)
+from torchsky.map import Target
+from torchsky.wcs import WCS
+from train import CLASSES, smooth
+
+SHARP = 3.3  # cells per full width of the sharpest blur
+EDGE = 1.0  # arcsec along the border of a square that are not scored
+WIDTHS = (0.5, 0.7, 1.0, 1.4, 2.0, 2.8, 4.0, 5.6)  # cells
+ITERATIONS = (5, 10, 20, 40, 80, 160, 320)
+
+
+@dataclass(frozen=True)
+class Lattice:
+    """The pointing of an exposure: positions at the corners of its blocks, straight lines between them."""
+
+    place: Tensor  # (2, V + 1, U + 1) arcsec from the middle of the field
+    plane: WCS  # the tangent plane there, one arcsec per cell
+
+    def positions(self, x: Tensor, y: Tensor) -> tuple[Tensor, Tensor]:
+        rows, columns = (n - 1 for n in self.place.shape[1:])
+        v, u = (y + 0.5) / SIDE, (x + 0.5) / SIDE
+        i, j = (
+            v.floor().clamp(0, rows - 1).long(),
+            u.floor().clamp(0, columns - 1).long(),
+        )
+        v, u = v - i, u - j
+        p = self.place
+        top = p[:, i, j] * (1 - u) + p[:, i, j + 1] * u
+        low = p[:, i + 1, j] * (1 - u) + p[:, i + 1, j + 1] * u
+        return tuple(top * (1 - v) + low * v)
+
+    def pixel_to_world(self, x: Tensor, y: Tensor) -> tuple[Tensor, Tensor]:
+        return self.plane.pixel_to_world(*self.positions(x, y))
+
+
+@dataclass
+class Filter:
+    """The exposures of one filter of a prepared field."""
+
+    exposures: list[Exposure]
+    everything: list[
+        Tensor
+    ]  # what the common sky of all exposures predicts at their values
+    light: float
+    one: float  # noise of one exposure over one blur
+    fwhm: float
+
+
+def open_field(
+    path: Path, scratch: Path, device: str
+) -> tuple[dict, dict[str, Filter]]:
+    d = torch.load(path, weights_only=True)
+    about, out = d["about"], {}
+    header = grid(about["ra"], about["dec"], 1.0, 2.0).header | {
+        "CRPIX1": 1.0,
+        "CRPIX2": 1.0,
+    }
+    for name, b in d["bands"].items():
+        table = blur(name, "NRCBLONG" if is_long(name) else about["detector"], scratch)
+        table = Response(replace(table.psf, modes=table.psf.modes.to(device)))
+        sigma, exposures, everything = b["sigma"], [], []
+        for k in range(len(b["data"])):
+            ok = torch.isfinite(b["place"][k, 0])
+            rows, columns = int(ok.any(1).sum()) - 1, int(ok.any(0).sum()) - 1
+
+            def image(m: Tensor, k=k, rows=rows, columns=columns) -> Tensor:
+                m = m[k, :rows, :columns].permute(0, 2, 1, 3)
+                return m.reshape(rows * SIDE, columns * SIDE).to(device).float()
+
+            weight = image(b["weight"])
+            place = b["place"][k, :, : rows + 1, : columns + 1].double().to(device)
+            exposures.append(
+                Exposure(
+                    image(b["data"]) * sigma,
+                    sigma**2 / (weight.clamp(min=1) * b["scale"][k].item()),
+                    Lattice(place, WCS(header)),
+                    table,
+                    name,
+                    (weight > 0) & (weight < UNUSED),
+                )
+            )
+            everything.append(image(b["sky"]) * sigma)
+        depth = 0.8 * (UNUSED - 1) * float(b["scale"].mean()) / sigma**2
+        out[name] = Filter(
+            exposures,
+            everything,
+            float(b["light"].mean()) / sigma,
+            PIXEL[is_long(name)] / (depth**0.5 * b["width_arcsec"]),
+            b["width_arcsec"],
+        )
+    return about, dict(sorted(out.items(), key=lambda i: FILTERS[i[0]][0]))
+
+
+def square(
+    about: dict, cell: float, size: float, middle: tuple[float, float]
+) -> Target:
+    """A square of the field's tangent plane around ``middle``, in arcsec from the middle of the field."""
+    header = dict(grid(about["ra"], about["dec"], cell, size).header)
+    step = size / header["NAXIS1"]
+    header["CRPIX1"] -= middle[0] / step
+    header["CRPIX2"] -= middle[1] / step
+    return Target(header)
+
+
+# ------------------------------------------------------------------ the check
+def _step(target: Target) -> float:
+    return target.header["CDELT2"] * 3600
+
+
+class Check:
+    """The exposures of one filter that check a sky, to be summed over the pixels of a square."""
+
+    def __init__(self, f: Filter, held: list[int], target: Target, unit: float) -> None:
+        self.unit, self.parts = unit, []
+        side, pixel = (
+            _step(target) * target.shape[1],
+            PIXEL[is_long(f.exposures[0].band)],
+        )
+        corner = [
+            (0.5 - target.header[k]) * _step(target) for k in ("CRPIX1", "CRPIX2")
+        ]
+        self.count = int(side / pixel) + 1
+        for half, k in enumerate(held):
+            e, everything = f.exposures[k], f.everything[k]
+            rows, columns = (
+                torch.arange(n, dtype=torch.float64, device=e.data.device)
+                for n in e.data.shape
+            )
+            v, u = torch.meshgrid(rows, columns, indexing="ij")
+            x, y = (p - c for p, c in zip(e.wcs.positions(u, v), corner, strict=True))
+            inside = (
+                e.keep
+                & (torch.minimum(x, y) > EDGE)
+                & (torch.maximum(x, y) < side - EDGE)
+            )
+            bins = (y[inside] / pixel).long() * self.count + (x[inside] / pixel).long()
+            blank = e.variance * (1 + f.light * everything.clamp(min=0))
+            self.parts.append(
+                (
+                    half % 2,
+                    e,
+                    inside,
+                    bins,
+                    1 / blank[inside].double(),
+                    everything[inside],
+                )
+            )
+
+    def __call__(self, sky: Sky) -> list[list[float]]:
+        """Per class of brightness: the number of pixels of the square, the sum of the squared errors of the sky, and that
+        of its stated variances, in units of the noise."""
+        n, device = self.count**2, sky.mean.device
+        w, r = (torch.zeros(2, n, dtype=torch.float64, device=device) for _ in range(2))
+        light, stated = (
+            torch.zeros(n, dtype=torch.float64, device=device) for _ in range(2)
+        )
+        spread = (
+            sky
+            if sky.variance is None
+            else replace(sky, mean=torch.zeros_like(sky.mean), variance=None)
+        )
+        if sky.variance is not None:
+            spread.mean[:, 0] = sky.variance
+        for half, e, inside, bins, weight, everything in self.parts:
+            miss = (e.data - predict(sky, e))[inside]
+            ok = torch.isfinite(miss)
+            bins, weight = bins[ok], weight[ok]
+            w[half].index_add_(0, bins, weight)
+            r[half].index_add_(0, bins, weight * miss[ok])
+            light.index_add_(0, bins, weight * everything[ok])
+            if sky.variance is not None:
+                stated.index_add_(0, bins, weight * predict(spread, e)[inside][ok])
+        both = (w > 0).all(0)
+        w, r, total = w[:, both], r[:, both], w[:, both].sum(0)
+        c = torch.bucketize(light[both] / total / self.unit, CLASSES.to(total))
+        rows = torch.stack(
+            [
+                torch.ones_like(total),
+                (r / w).prod(0) / self.unit**2,
+                stated[both] / total / self.unit**2,
+            ]
+        )
+        sums = torch.zeros(3, len(CLASSES) + 1, dtype=torch.float64, device=device)
+        return sums.index_add_(1, c, rows).tolist()
+
+
+# ------------------------------------------------------------------ the skies
+def coadd(record: Record, width: float) -> Sky:
+    d, w = (
+        smooth(m[None], width)[0] for m in (record.data[:, 0], record.weight[:, 0, 0])
+    )
+    enough = w > 1e-3 * w.amax((-1, -2), keepdim=True)
+    mean = torch.zeros_like(record.data)
+    mean[:, 0] = torch.where(enough, d / w.where(enough, 1.0), 0.0)
+    return Sky(record.target, record.bands, mean, None, record.kernel)
+
+
+def only(sky: Sky, band: str) -> Sky:
+    b = sky.bands.index(band)
+    variance = None if sky.variance is None else sky.variance[b : b + 1]
+    return Sky(
+        sky.target, (band,), sky.mean[b : b + 1], variance, sky.kernel[b : b + 1]
+    )
+
+
+def alone(record: Record, band: str) -> Record:
+    b = record.bands.index(band)
+    parts = (m[b : b + 1] for m in (record.data, record.weight, record.kernel))
+    return Record(record.target, (band,), *parts, record.count[b : b + 1])
+
+
+def empty(e: Exposure) -> Exposure:
+    """An exposure that adds its blur to a record and no value."""
+    return replace(e, mask=torch.zeros_like(e.keep))
+
+
+def skies(
+    net, field: dict[str, Filter], made: dict[str, list[int]], target: Target
+) -> Iterator[tuple[str, Sky]]:
+    """Every sky, by name, from the exposures ``made`` of each filter."""
+    light = {b: f.light for b, f in field.items()}
+    rule = Learned(net, light, {b: f.one for b, f in field.items()})
+    exposures = [field[b].exposures[k] for b, ks in made.items() for k in ks]
+    # a sky can only predict exposures whose blur went into its record
+    blurs = [empty(e) for b in made for e in field[b].exposures]
+    record = gather([*exposures, *blurs], target)
+    together = infer(record, rule)
+    yield "rule", together
+    for b in made:
+        yield "rule, one filter", infer(alone(record, b), rule)
+    bright = [lit(e, light[e.band], together) for e in exposures]
+    yield "rule, last solve", solve([*bright, *blurs], together)
+    record = gather([*bright, *blurs], target)
+    for width in WIDTHS:
+        yield f"coadd {width}", coadd(record, width)
+    for iterations in ITERATIONS:
+        yield f"positive {iterations}", infer(record, Positive(iterations))
+
+
+# ------------------------------------------------------------------ all of it
+def choose(field: dict[str, Filter], most: int, least: int) -> list[str]:
+    """Up to ``most`` filters with enough exposures, evenly spread over those there are."""
+    names = [b for b, f in field.items() if len(f.exposures) >= least]
+    if len(names) <= most:
+        return names
+    return [names[round(k * (len(names) - 1) / (most - 1))] for k in range(most)]
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    p.add_argument("fields", type=Path)
+    p.add_argument("rule", type=Path)
+    p.add_argument("out", type=Path)
+    p.add_argument("scratch", type=Path)
+    p.add_argument("--given", type=int, nargs="+", default=[1, 3])
+    p.add_argument("--bands", type=int, default=5)
+    p.add_argument("--size", type=float, default=20.0, help="side of a square, arcsec")
+    p.add_argument("--squares", type=int, default=4, help="per field")
+    p.add_argument(
+        "--names",
+        default="",
+        help="fields, separated by commas; all test fields if empty",
+    )
+    p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    a = p.parse_args()
+    a.scratch.mkdir(parents=True, exist_ok=True)
+    names = [n for n in a.names.split(",") if n] or [
+        q.stem
+        for q in sorted(a.fields.glob("*.json"))
+        if json.loads(q.read_text())["test"]
+    ]
+    net, rows = load(a.rule, a.device), []
+    for name in names:
+        start = time.time()
+        about, field = open_field(a.fields / f"{name}.pt", a.scratch, a.device)
+        bands = choose(field, a.bands, max(a.given) + 2)
+        cell = min(field[b].fwhm for b in bands) / SHARP
+        step = a.size * 0.75
+        for number in range(a.squares):
+            middle = step * (number % 2 * 2 - 1), step * (number // 2 % 2 * 2 - 1)
+            target = square(about, cell, a.size, middle)
+            for given in a.given:
+                order = {
+                    b: torch.randperm(
+                        len(field[b].exposures),
+                        generator=torch.Generator().manual_seed(number),
+                    ).tolist()
+                    for b in bands
+                }
+                made = {b: order[b][:given] for b in bands}
+                checks = {
+                    b: Check(
+                        field[b], order[b][given:], target, field[b].one / given**0.5
+                    )
+                    for b in bands
+                }
+                for kind, sky in skies(net, {b: field[b] for b in bands}, made, target):
+                    for b in sky.bands:
+                        n, error2, stated = checks[b](only(sky, b))
+                        rows.append(
+                            {
+                                "field": name,
+                                "kind": about["kind"],
+                                "square": number,
+                                "given": given,
+                                "band": b,
+                            }
+                            | {
+                                "sky": kind,
+                                "pixels": n,
+                                "error2": error2,
+                                "stated": stated,
+                            }
+                        )
+        print(
+            name,
+            about["kind"],
+            ",".join(bands),
+            round(time.time() - start),
+            "s",
+            flush=True,
+        )
+        a.out.write_text(json.dumps(rows))
+
+
+if __name__ == "__main__":
+    main()
