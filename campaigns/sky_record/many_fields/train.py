@@ -27,7 +27,7 @@ import math
 import queue
 import threading
 import time
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import numpy as np
@@ -512,8 +512,10 @@ def main() -> None:
         done = max(step / a.steps, (spent + time.time() - start) / 3600 / a.hours)
         if bool(torch.isfinite(size)):
             opt.step()
-        else:
+        else:  # about one in 2,000; the first ones are kept, to see why
             skipped += 1
+            if skipped <= 3:
+                torch.save(asdict(b), a.out.with_suffix(f".skipped-{step}"))
         if team and step % a.meet == 0:
             members = team.meet(net, a.device)
         keep = min(0.999, step / (step + 10))

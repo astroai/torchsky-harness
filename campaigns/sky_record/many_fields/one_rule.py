@@ -358,11 +358,11 @@ class OneRule(nn.Module):
         gain = variance / (variance + (light * loose).clamp(min=1e-12))
         # what this level's data say of the colour: nothing where the band is not seen
         seen = (sky**2 - variance).clamp(min=0) / variance
-        miss, trust = torch.log(bright) - guess - mean, seen / (1 + loose * seen)
+        miss, more = torch.log(bright) - guess - mean, 1 + loose * seen
         colour = (
-            mean + loose * trust * miss,
-            loose * (1 - loose * trust),
-            around(miss**2 * trust).detach(),
+            mean + loose * seen / more * miss,
+            loose / more,  # not loose * (1 - ...), which rounding can take below zero
+            around(miss**2 * seen / more).detach(),
         )
         return sky + gain * (told - sky), variance * (1 - 0.999 * gain), colour
 

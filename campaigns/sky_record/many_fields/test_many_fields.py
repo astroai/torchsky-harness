@@ -173,6 +173,15 @@ def test_a_colour_found_on_coarse_cells_serves_the_fine_ones():
     assert (heard[0, 1] / 500 - 1).abs().max() < 0.1
 
 
+def test_the_variance_of_a_colour_stays_above_zero():
+    """However bright the band is: rounding once took it below, and the next level divided by it."""
+    torch.manual_seed(5)
+    net, told = three_bands()
+    sky, blank = 10 ** (8 * torch.rand(1, 3, 64, 64)), torch.zeros(1, 3, 64, 64)
+    colour = net._hear(sky, blank + 1, blank, blank, told["spread"], told, None)[2]
+    assert float(colour[1].min()) > 0
+
+
 def test_the_update_is_exact():
     """Against the known formulas of two Gaussians, for two priors: the posterior, and what the data say of the two."""
     torch.manual_seed(2)
