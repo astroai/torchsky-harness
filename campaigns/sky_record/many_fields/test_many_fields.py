@@ -16,7 +16,7 @@ import train
 from archive import Opened
 from batches import Draw, Fields, knots, lay, nodes, spline
 from learned import NUMBERS, Seen, complete, finish, load_sure, wrong
-from one_rule import ABOUT, Bands, OneRule, walk, widen
+from one_rule import ABOUT, Bands, OneRule, update, walk, widen
 from prepare import FULL, Prepared, confirmed, grid, lattice, moved, pack
 from torchsky.experimental.record import Exposure, Record, Response, Sky, gather
 from torchsky.experimental.render import PSFModes
@@ -160,6 +160,65 @@ def test_a_colour_found_on_coarse_cells_serves_the_fine_ones():
     fine[0, 1], unseen[0, 1] = 0.0, 1e8
     heard = net._hear(fine, unseen, blank, blank, told["spread"], told, colour)[0]
     assert (heard[0, 1] / 500 - 1).abs().max() < 0.1
+
+
+def test_the_update_is_exact():
+    """Against the dense algebra of the same Gaussians, for two priors: the posterior, and what the data say of the two."""
+    torch.manual_seed(2)
+    b = 4
+    w, r = (
+        torch.tensor([3.0, 0.2, 0.0, 40.0]),
+        torch.tensor([5.0, -0.3, 0.0, 9.0]),
+    )
+    seen, odds = w > 0, []
+    for scale in (0.2, 3.0):
+        shift, spread = scale * torch.randn(b), scale * (0.5 + torch.rand(b))
+        loading = 2 * torch.rand(b, 2) - 1
+        mean, variance, evidence = update(
+            *(x.view(1, b, *x.shape[1:], 1, 1) for x in (shift, spread, loading, r, w))
+        )
+        u = loading * spread[:, None]
+        prior = (u @ u.T + torch.diag(spread**2)).double()
+        data = torch.distributions.MultivariateNormal(
+            shift[seen].double(),
+            prior[seen][:, seen] + torch.diag(1 / w[seen]).double(),
+        )
+        y = (r[seen] / w[seen]).double()
+        gain = prior[:, seen] @ data.precision_matrix
+        torch.testing.assert_close(
+            mean.flatten().double(),
+            shift + gain @ (y - shift[seen]),
+            rtol=1e-4,
+            atol=1e-5,
+        )
+        torch.testing.assert_close(
+            variance.flatten().double(),
+            (prior - gain @ prior[seen]).diagonal(),
+            rtol=1e-4,
+            atol=1e-5,
+        )
+        odds.append((float(evidence), float(data.log_prob(y))))
+    (e1, p1), (e2, p2) = odds
+    assert e2 - e1 == pytest.approx(p2 - p1, abs=1e-3)
+
+
+def test_a_star_shows_on_a_quiet_sky_and_noise_does_not():
+    """Before any training: the data alone tell a sky that is quiet from one that is not."""
+    torch.manual_seed(3)
+    size, one = 128, torch.ones(1, 1)
+    bands = Bands(1.5 * one, 0.3 * one, 0.06 * one, 0.015 * one, 0.01 * one, 0.0 * one)
+    weight = torch.full((1, 1, size, size), 1 / (1.133 * 4**2))  # noise 1 over a blur
+    noise = torch.randn(1, 1, size, size) * weight.sqrt()
+    o = torch.arange(size) - 64.0
+    star = torch.exp(-4 * math.log(2) * (o[:, None] ** 2 + o**2) / 4**2)
+    net = OneRule(8)
+    with torch.no_grad():
+        quiet, seen = (
+            net(noise + weight * s * star, weight, bands)[0] for s in (0, 20)
+        )
+    kept = float(((seen - quiet) * star).sum() / (star**2).sum()) / 20
+    assert kept > 0.7
+    assert float(quiet.std()) < 0.3
 
 
 def test_the_walk_is_kriging_with_an_unknown_mean():

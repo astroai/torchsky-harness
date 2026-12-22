@@ -19,7 +19,7 @@ fields and is tested on 18 others. Hubble saw 64 of these fields too, and its fi
 | `learned.py` | The rule as a prior of the record, and all the steps from exposures to one sky |
 | `sure.py` | Learns how much of the last solve to take, and how large the error of the final sky is |
 | `score.py` | Compares the rule with classical skies on the test fields |
-| `summary.py` | Turns those scores into four tables over all filters of the test fields |
+| `summary.py` | Turns those scores into a few tables over all filters of the test fields |
 | `chart.py` | Draws the main result: the squared error of the final sky over that of the best classical sky, filter by filter |
 | `picture.py` | One exposure per filter, what the rule makes of it, and all the other exposures |
 | `submit.py`, `canfar.sh` | Run these steps in sessions on CANFAR |

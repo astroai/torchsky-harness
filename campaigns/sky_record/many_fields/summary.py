@@ -1,4 +1,4 @@
-"""The scores of all test fields in four short tables.
+"""The scores of all test fields in a few short tables.
 
 The unit of comparison is one filter of one field, because pixels of one field share their mistakes. In every class of
 brightness, the squared error of a sky is divided by that of the best classical sky there: the best of all coadds and
@@ -15,10 +15,11 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
+from filters import is_hubble
 
 CLASSES = "below 1", "1 to 3", "3 to 10", "10 to 50", "50 to 200", "above 200"
 LEAST = 200  # pixels of a class that a filter of a field needs to count
-OURS = "rule, one filter", "rule", "rule, last solve"
+OURS = "rule, one filter", "rule, one telescope", "rule", "rule, last solve"
 LAWS = "power law", "best constant"
 Sums = dict[str, np.ndarray]  # by sky: (pixels, squared error, stated, squared light)
 
@@ -104,6 +105,7 @@ def main() -> None:
         ]
         for n in counts
         for k in OURS
+        if any(k in s for s in every(n))
     }
     table(
         "Squared error over that of the best classical sky",
@@ -116,6 +118,24 @@ def main() -> None:
         won, all_ = (rows < 1).sum(0), np.isfinite(rows).sum(0)
         wins.append([str(n), k, *(f"{a} of {b}" for a, b in zip(won, all_))])
     table("Filters where the rule has the smaller error", ["Exposures", "Sky"], wins)
+    company = []
+    for n in counts:
+        for name, which in (("JWST", False), ("Hubble", True)):
+            rows = [
+                ratio(error2(s, "rule"), error2(s, "rule, one telescope"))
+                for (_, band, given), s in scores.items()
+                if given == n
+                and is_hubble(band) == which
+                and "rule, one telescope" in s
+            ]
+            if rows:
+                company.append([str(n), name, *middle(rows)])
+    if company:
+        table(
+            "Squared error of the rule with both telescopes over that with one",
+            ["Exposures", "Telescope"],
+            company,
+        )
     stated = []
     for n in counts:
         for k in ("rule", "rule, last solve"):

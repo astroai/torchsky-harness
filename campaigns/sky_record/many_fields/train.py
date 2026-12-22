@@ -61,6 +61,7 @@ def read(maps: Tensor, index: Tensor, weight: Tensor) -> Tensor:
 
 def products(
     residual: Tensor,
+    value: Tensor,
     stated: Tensor,
     laid: Laid,
     known: Tensor,
@@ -69,13 +70,13 @@ def products(
 ):
     """The mean residuals of the two halves in bins of one pixel, for the bins that both see.
 
-    Returns ``(product, variance, information 1, information 2, one of the pixels)``, one row per bin."""
+    Returns ``(product, value, sky, variance, information 1, information 2, one of the pixels)``, one row per bin."""
     pitch = pixel[laid.slot]
     bin_ = (laid.slot * size + (laid.y / pitch).long()) * size + (laid.x / pitch).long()
     bins, at = torch.unique(bin_, return_inverse=True)
     first = laid.half == 1
     w1, w2 = known * first, known * ~first
-    values = (w1, w2, w1 * residual, w2 * residual, known * stated)
+    values = (w1, w2, w1 * residual, w2 * residual, known * value, known * stated)
     sums = torch.stack(
         [torch.zeros(len(bins), device=at.device).index_add(0, at, v) for v in values]
     )
@@ -83,8 +84,9 @@ def products(
     some = torch.zeros(len(bins), dtype=torch.long, device=at.device).index_copy(
         0, at, torch.arange(len(at), device=at.device)
     )
-    w1, w2, r1, r2, v = sums[:, both]
-    return r1 / w1 * r2 / w2, v / (w1 + w2), w1, w2, some[both]
+    w1, w2, r1, r2, light, v = sums[:, both]
+    light, left, v = (m / (w1 + w2) for m in (light, r1 + r2, v))
+    return r1 / w1 * r2 / w2, light, light - left, v, w1, w2, some[both]
 
 
 def score(net: OneRule, b: Blocks, levels: int = 7) -> tuple[Tensor, dict[str, Tensor]]:
@@ -164,8 +166,8 @@ def score(net: OneRule, b: Blocks, levels: int = 7) -> tuple[Tensor, dict[str, T
 
     # the stated error
     pitch = (b.pixel / b.about.cell).clamp(min=1).flatten()
-    e2, state, w1, w2, some = products(
-        residual.detach(), variance, part, 1 / noise, pitch, size
+    e2, light, kept, state, w1, w2, some = products(
+        residual.detach(), part.value, variance, part, 1 / noise, pitch, size
     )
     now = state.detach()
     t1, t2 = w1 * now, w2 * now
@@ -181,6 +183,8 @@ def score(net: OneRule, b: Blocks, levels: int = 7) -> tuple[Tensor, dict[str, T
             "errors": errors.detach(),
             "e2": e2,
             "stated": now,
+            "light": light,
+            "kept": kept,
             "information": information,
             "class": torch.bucketize(part.sky[some], CLASSES.to(sky.device)),
             "slot": part.slot[some],
@@ -200,7 +204,7 @@ def smooth(maps: Tensor, width: float) -> Tensor:
 
 
 class Table:
-    """Sums over the bins of a class of brightness: squared error, stated variance, and their weights."""
+    """Sums over the bins of a class of brightness: their number, squared error, stated variance, light and sky."""
 
     def __init__(self) -> None:
         self.sums: dict[str, Tensor] = {}
@@ -223,10 +227,9 @@ class Table:
             if not bool(mine.any()):
                 continue
             c = report["class"][mine]
-            rows = torch.stack(
-                [torch.ones_like(report["e2"]), report["e2"], report["stated"]]
-            )[:, mine].double()
-            sums = torch.zeros(3, 6, dtype=torch.float64, device=c.device).index_add(
+            rows = [report[k] for k in ("e2", "stated", "light", "kept")]
+            rows = torch.stack([torch.ones_like(rows[0]), *rows])[:, mine].double()
+            sums = torch.zeros(5, 6, dtype=torch.float64, device=c.device).index_add(
                 1, c, rows
             )
             key = f"{name}, {group}"
@@ -238,6 +241,7 @@ class Table:
             out[key] = {
                 "error2": (s[1] / s[0]).tolist(),
                 "stated_over_actual": (s[2] / s[1]).tolist(),
+                "light_kept": (s[4] / s[3]).tolist(),
                 "bins": s[0].tolist(),
             }
         return out

@@ -27,6 +27,7 @@ from torch import Tensor, nn
 from torch.nn import functional as F
 
 ABOUT = 6  # numbers that describe a band
+INPUTS, OUTPUTS = 10, 12  # maps that the layers of a level read and write, per band
 FWHM = math.sqrt(8 * math.log(2))
 ROOM = 16  # cells of margin around a map that is blurred
 
@@ -126,6 +127,37 @@ def walk(y: Tensor, known: Tensor, step: Tensor) -> tuple[Tensor, Tensor]:
     return vector / info.clamp(min=1e-8), info
 
 
+def update(
+    shift: Tensor, spread: Tensor, loading: Tensor, r: Tensor, w: Tensor
+) -> tuple[Tensor, Tensor, Tensor]:
+    """What the data of a level say of ``s = shift + spread (l1 z1 + l2 z2 + e)``, for all bands at once.
+
+    ``r`` is the sum of ``s`` and noise of variance ``1 / w``, times ``w``. ``z1`` and ``z2`` are shared by the bands, ``e``
+    is not; all are standard normal. Returns the mean of ``s``, its variance, and ``(N, 1, H, W)`` the log of the
+    probability of the data, without the terms that no prior changes."""
+    own, (u1, u2) = spread**2, (loading * spread[:, :, None]).unbind(2)
+    shrink = 1 / (1 + w * own)
+    g, y = w * shrink, r - w * shift
+    a11 = 1 + (u1 * g * u1).sum(1, True)
+    a12 = (u1 * g * u2).sum(1, True)
+    a22 = 1 + (u2 * g * u2).sum(1, True)
+    det = a11 * a22 - a12 * a12
+    t1, t2 = (u1 * shrink * y).sum(1, True), (u2 * shrink * y).sum(1, True)
+    z1, z2 = (a22 * t1 - a12 * t2) / det, (a11 * t2 - a12 * t1) / det
+    shared = u1 * z1 + u2 * z2
+    mean = shift + shared + own * shrink * (y - w * shared)
+    variance = (
+        own * shrink
+        + shrink**2 * (a22 * u1 * u1 - 2 * a12 * u1 * u2 + a11 * u2 * u2) / det
+    )
+    fit = own * shrink * y * y + (2 * r - w * shift) * shift - torch.log1p(w * own)
+    return (
+        mean,
+        variance,
+        (fit.sum(1, True) + t1 * z1 + t2 * z2 - torch.log(det)) / 2,
+    )
+
+
 class OneRule(nn.Module):
     """The learned prior. ``forward`` takes the data and weight maps ``(N, B, H, W)`` of a record, in units of each band."""
 
@@ -133,7 +165,7 @@ class OneRule(nn.Module):
         super().__init__()
         c = self.width = width
         self.floor = floor
-        self.inp = nn.Conv2d(7 + c, c, 3, padding=1)
+        self.inp = nn.Conv2d(INPUTS + c, c, 3, padding=1)
         self.mid = nn.Conv2d(c, c, 3, padding=1)
         self.mid2 = nn.Conv2d(c, c, 3, padding=1)
         self.film = small_net(
@@ -141,14 +173,15 @@ class OneRule(nn.Module):
         )  # the instrument scales and shifts the features of the three layers
         self.val, self.gate = nn.Conv2d(c, c, 1), nn.Conv2d(c, c, 1)
         self.msg = nn.Conv2d(c, c, 1, bias=False)
-        self.out = nn.Conv2d(
-            c, 6, 1
-        )  # two loadings, log scale, mean shift; change of the colour and how free it is
+        # of a quiet sky: two loadings, log scale and shift; change of the colour and how free it is; the first four again
+        # for a sky that is not quiet; the log odds of that, and how much the data count in them
+        self.out = nn.Conv2d(c, OUTPUTS, 1)
         nn.init.zeros_(self.msg.weight)
         nn.init.normal_(self.out.weight, std=0.01)
         nn.init.zeros_(self.out.bias)
         with torch.no_grad():
-            self.out.bias[0] = 0.5  # start with one factor common to all bands
+            self.out.bias[[0, 6]] = 0.5  # start with one factor common to all bands
+            self.out.bias[10] = -4.0
         self.pair = small_net(
             2 * ABOUT, 1
         )  # how much one band's structure sets the prior scale of another
@@ -162,6 +195,9 @@ class OneRule(nn.Module):
         self.rate = nn.Parameter(
             torch.zeros(())
         )  # log variance of the walk per unit of log wavelength
+        self.stay = nn.Parameter(
+            torch.tensor(3.0)
+        )  # log odds that a cell gains if the coarser one is not quiet
         # the stated error: a correction, per cell, of the variance that the last update leaves
         self.err = nn.Sequential(
             nn.Conv2d(c + 6 + ABOUT, c, 1),
@@ -195,7 +231,7 @@ class OneRule(nn.Module):
         return {
             "about": about.view(n * b, ABOUT, 1, 1),
             "film": self.film(about).view(n * b, 3, 2, self.width, 1, 1),
-            "mix": eye * (0.5 + one[..., :1]) + (1 - eye) * other,
+            "mix": eye * torch.tanh(one[..., :1]) + (1 - eye) * other,
             "own": torch.exp(-1.2 + one[..., 1]).view(n, b, 1, 1),
             "floor": self.floor * torch.exp(one[..., 2]).view(n, b, 1, 1),
             "scatter": scatter,
@@ -219,6 +255,7 @@ class OneRule(nn.Module):
         level: int,
         c: dict[str, Tensor],
         colour: tuple[Tensor, Tensor, Tensor] | None,
+        parent: Tensor,
     ):
         n, b, rows, columns = sky.shape
         # the photons of the light found so far are noise too; a cell that gives nothing but interpolation gives nothing
@@ -228,13 +265,15 @@ class OneRule(nn.Module):
         root = wp.sqrt()
         r = d - w * sky
         innovation, weight = r / root, around(wp)
-        # prior scale: structure in excess of the noise, here and in the other bands
+        # how far the light of this level may be from what the coarser ones say: a little where the sky is quiet; where it
+        # is not, as far as the data are from it beyond their noise, here and in the other bands, or a part of the light
         excess = ((around(r * r / wp) - 1) / weight).clamp(min=0) + (
             c["own"] * sky.detach()
         ) ** 2
         coupling = torch.exp(2 * c["mix"].clamp(max=4))
-        scale = (
-            torch.einsum("nbc,nchw->nbhw", coupling, excess.detach()) + c["floor"] ** 2
+        quiet = c["floor"].expand_as(sky)
+        loud = (
+            torch.einsum("nbc,nchw->nbhw", coupling, excess.detach()) + quiet**2
         ).sqrt()
         x = torch.stack(
             [
@@ -242,12 +281,15 @@ class OneRule(nn.Module):
                 torch.log(wp),
                 torch.asinh(sky * root),
                 torch.asinh(sky),
-                torch.log(scale * root),
+                torch.log(quiet * root),
                 torch.full_like(sky, 0.3 * level),
                 torch.log1p(colour[2]) if colour else torch.zeros_like(sky),
+                torch.log(loud / quiet),
+                (innovation**2 / 8).clamp(max=4),
+                parent.expand_as(sky),
             ],
             2,
-        ).view(n * b, 7, rows, columns)
+        ).view(n * b, INPUTS, rows, columns)
         film = c["film"].to(
             torch.bfloat16
         )  # else the layers go to single precision and back
@@ -265,32 +307,32 @@ class OneRule(nn.Module):
                 q = z + self.msg(pooled.view(n * b, -1, rows, columns))
             z = z + F.gelu(self.mid2(q) * (1 + film[:, 2, 0]) + film[:, 2, 1])
             o = self.out(z)
-        o = o.float().view(n, b, 6, rows, columns)
-        spread = torch.exp(2.5 * torch.tanh(o[:, :, 2] / 2.5)) * scale
-        mean = (
-            sky + torch.tanh(o[:, :, 3]) * scale
-        )  # where no data can correct it, at most one scale per level
-        own = spread**2
-        u1, u2 = (2 * torch.tanh(o[:, :, i]) * spread for i in (0, 1))
-        # exact update of s = mean + u1 z1 + u2 z2 + e with the data (d, w) of this level
-        shrink = 1 / (1 + w * own)
-        g, y = w * shrink, d - w * mean
-        a11 = 1 + (u1 * g * u1).sum(1, True)
-        a12 = (u1 * g * u2).sum(1, True)
-        a22 = 1 + (u2 * g * u2).sum(1, True)
-        det = a11 * a22 - a12 * a12
-        t1, t2 = (u1 * shrink * y).sum(1, True), (u2 * shrink * y).sum(1, True)
-        shared = (u1 * (a22 * t1 - a12 * t2) + u2 * (a11 * t2 - a12 * t1)) / det
-        sky = mean + shared + own * shrink * (y - w * shared)
+        o = o.float().view(n, b, OUTPUTS, rows, columns)
+        calm, active = (
+            update(
+                torch.tanh(k[:, :, 3]) * scale,  # one scale at most, without data
+                torch.exp(2.5 * torch.tanh(k[:, :, 2] / 2.5)) * scale,
+                2 * torch.tanh(k[:, :, :2]),
+                r,
+                w,
+            )
+            for k, scale in ((o[:, :, :4], quiet), (o[:, :, 6:10], loud))
+        )
+        # which of the two it is: by the coarser cell, by what the layers see around it, and by the data of all bands
+        trust = torch.exp(1.5 * torch.tanh(o[:, :, 11].mean(1, True)))
+        odds = self.stay * parent + o[:, :, 10].mean(1, True)
+        p = torch.sigmoid(odds + trust * (active[2] - calm[2]))
+        sky = sky + calm[0] + p * (active[0] - calm[0])
         variance = (
-            own * shrink
-            + shrink**2 * (a22 * u1 * u1 - 2 * a12 * u1 * u2 + a11 * u2 * u2) / det
+            calm[1]
+            + p * (active[1] - calm[1])
+            + p * (1 - p) * (active[0] - calm[0]) ** 2
         )
         if b > 1:
             sky, variance, colour = self._hear(
                 sky, variance, o[:, :, 4], o[:, :, 5], c["spread"] / 4**level, c, colour
             )
-        return sky, z, variance, colour
+        return sky, z, variance, colour, p
 
     def _hear(
         self,
@@ -354,13 +396,13 @@ class OneRule(nn.Module):
         h = torch.zeros(
             n * b, self.width, rows, columns, dtype=torch.bfloat16, device=data.device
         )
-        found, colour = [], None
+        found, colour, loud = [], None, torch.zeros_like(sky[:, :1])
         for level in range(levels - 1, -1, -1):
             if level < levels - 1:
-                sky, h = up(sky), up(h)
+                sky, h, loud = up(sky), up(h), up(loud)
                 colour = colour and tuple(up(m) for m in colour)
-            sky, h, variance, colour = self._step(
-                sky, h, d[level], w[level], level, c, colour
+            sky, h, variance, colour, loud = self._step(
+                sky, h, d[level], w[level], level, c, colour, loud
             )
             found.append((level, sky, variance))
         rows, columns = sky.shape[-2:]
