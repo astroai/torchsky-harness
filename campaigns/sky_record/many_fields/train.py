@@ -282,6 +282,13 @@ class Coadd(torch.nn.Module):
 
 
 # ------------------------------------------------------------------ the loop
+def some(folder: Path, aside: set[str]) -> list[str]:
+    """The training fields in an order drawn once and for all, so that a few are always part of many."""
+    about = (json.loads(p.read_text()) for p in sorted(folder.glob("*.json")))
+    names = [f["name"] for f in about if not f["test"] and f["name"] not in aside]
+    return [names[i] for i in np.random.default_rng(0).permutation(len(names))]
+
+
 class Growing(Fields):
     """The training fields of a folder, read by a thread of their own while the training goes on."""
 
@@ -394,6 +401,11 @@ def main() -> None:
         default="",
         help="names of fields kept aside to follow the training, separated by commas",
     )
+    p.add_argument(
+        "--only",
+        type=int,
+        help="train on so many fields, the first of an order drawn once and for all",
+    )
     p.add_argument("--every", type=int, default=2000)
     p.add_argument("--all", type=int, default=0, help="fields to wait for, in all")
     p.add_argument("--least", type=int, default=30, help="fields to start with")
@@ -404,7 +416,9 @@ def main() -> None:
     torch.manual_seed(a.seed)
     aside = set(filter(None, a.dev.split(",")))
     start = time.time()
-    fields = Growing(a.fields, aside, a.all or len(list(a.fields.glob("*.pt"))))
+    left = set(some(a.fields, aside)[a.only :]) if a.only else set()
+    everything = a.all or len(list(a.fields.glob("*.pt")))
+    fields = Growing(a.fields, aside | left, everything)
     fields.wait(a.least)
     dev = Fields([a.fields / f"{n}.pt" for n in sorted(aside)]) if aside else fields
     print(len(fields.fields), "fields in", round(time.time() - start), "s", flush=True)

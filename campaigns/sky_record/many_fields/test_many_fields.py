@@ -322,6 +322,16 @@ def test_the_check_finds_the_true_error(field, opened):
         assert float(found["stated"].mean()) == pytest.approx(stated / unit**2)
 
 
+def test_a_few_training_fields_are_always_the_same(tmp_path):
+    for k in range(12):
+        about = {"name": f"f{k:03d}", "test": k % 4 == 0}
+        (tmp_path / f"f{k:03d}.json").write_text(json.dumps(about))
+    names = train.some(tmp_path, {"f001"})
+    left = {f"f{k:03d}" for k in range(12) if k % 4} - {"f001"}
+    assert set(names) == left and len(names) == len(left)
+    assert names == train.some(tmp_path, {"f001"}) != sorted(names)
+
+
 def test_a_team_takes_the_mean_and_leaves_out_who_stopped(tmp_path, monkeypatch):
     nets = [OneRule(8) for _ in range(3)]
     team = [Team(tmp_path, i) for i in range(3)]

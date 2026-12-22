@@ -17,13 +17,12 @@ else:
     from score import *
 import polish as P
 
-sys.path.append(HERE + "/../many_fields")
+sys.path.append(HERE)
+import many_sky
 from filters import FILTERS
-from learned import LEVELS, load
-from one_rule import FWHM, Bands
+from learned import load
 
 torch.set_num_threads(int(th))
-CELL = 0.032  # arcsec
 net = load(ck)
 CLEAN = (DATA + "smacs/" if STRIP else ROOT) + "clean_b_{}_{}.pt"
 KERNEL = (DATA + "smacs/" if STRIP else ROOT) + "K_b_{}.pt"
@@ -51,70 +50,24 @@ def deposit(b, k):
     return kept[b, k]
 
 
-def look(use, tile=1024, mg=128):
+def look(use):
     """the rule's sky and variance of every band, in the noise of one exposure"""
     names = sorted(use, key=lambda b: FILTERS[b][0])
+    empty = torch.zeros(2, bx[3] - bx[2], bx[1] - bx[0])
     maps = torch.stack(
-        [
-            sum(deposit(b, k)[0] for k in use[b] or ())
-            if use[b]
-            else torch.zeros(2, bx[3] - bx[2], bx[1] - bx[0])
-            for b in names
-        ]
+        [sum((deposit(b, k)[0] for k in use[b] or ()), empty) for b in names]
     )
-    kernel = [torch.load(KERNEL.format(b)) for b in names]
-    fwhm = torch.tensor(
-        [
-            float((k.sum() ** 2 / (k**2).sum() / (4 * math.pi)) ** 0.5) * FWHM
-            for k in kernel
-        ]
-    )  # cells
-    depth = torch.stack(
-        [
-            (
-                m[1].sum() / (m[1] > 0).sum()
-                if use[b]
-                else deposit(b, 1)[0][1].sum() / (deposit(b, 1)[0][1] > 0).sum()
-            )
-            for m, b in zip(maps, names)
-        ]
+    one, light = zip(*(deposit(b, (use[b] or (1,))[0]) for b in names))
+    S, V = many_sky.look(
+        net,
+        names,
+        maps,
+        light,
+        [SIG[b] for b in names],
+        [torch.load(KERNEL.format(b)) for b in names],
+        [float(m[1].sum() / (m[1] > 0).sum()) for m in one],
     )
-    unit = 1 / (depth * fwhm**2).sqrt()
-    column = lambda v: torch.as_tensor(v, dtype=torch.float32)[None]
-    bands = Bands(
-        wave=column([FILTERS[b][0] for b in names]),
-        width=column([FILTERS[b][1] for b in names]),
-        fwhm=column(fwhm * CELL),
-        cell=column([CELL] * len(names)),
-        unit=column(unit) * column([SIG[b] for b in names]),  # MJy/sr
-        light=column([deposit(b, (use[b] or (1,))[0])[1] for b in names])
-        * column(unit),
-    )
-    u = unit[:, None, None]
-    d, w = maps[:, 0] * u, maps[:, 1] * u**2
-    S, V = torch.zeros_like(d), torch.zeros_like(d)
-    h, wd = d.shape[1:]
-    whole = 2 ** (LEVELS - 1)
-    with torch.no_grad():
-        for y in range(0, h, tile):
-            for x in range(0, wd, tile):
-                y0, x0 = max(0, y - mg), max(0, x - mg)
-                y1, x1 = min(h, y + tile + mg), min(wd, x + tile + mg)
-                p, q = (
-                    F.pad(
-                        m[:, y0:y1, x0:x1], (0, (x0 - x1) % whole, 0, (y0 - y1) % whole)
-                    )[None]
-                    for m in (d, w)
-                )
-                s, hidden, about, found = net.trunk(p, q, bands, LEVELS)
-                v = net._error(s, found[-1][2], q.clamp(min=0), hidden, about)
-                to = slice(y, min(h, y + tile)), slice(x, min(wd, x + tile))
-                at = (
-                    slice(y - y0, y - y0 + to[0].stop - y),
-                    slice(x - x0, x - x0 + to[1].stop - x),
-                )
-                S[:, *to], V[:, *to] = s[0][:, *at], v[0][:, *at]
-    return dict(zip(names, S * u)), dict(zip(names, V * u**2))
+    return dict(zip(names, S)), dict(zip(names, V))
 
 
 H, res, t0 = {}, {}, time.time()
