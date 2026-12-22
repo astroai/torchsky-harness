@@ -80,6 +80,23 @@ the given exposure has there, and 87% with one answer for both. Other exposures 
 Several sessions can share one training (`--team FOLDER --member N`). Each draws its own squares, and every 40 steps they
 take the mean of their weights.
 
+## How it is scored
+
+On a test field, one or three exposures of every filter make the sky, and the others check it. The best of all coadds and
+positive fits, picked afterwards for each filter and brightness, is what the rule has to beat.
+
+Pixels are sorted by brightness in two ways:
+
+- **By the light there is**, as all exposures together tell it. This asks how well a sky does at things of a given
+  brightness. Even the best rule can lose here: where faint stars are rare, a spot is more often noise than a star, and what
+  is right on average is too low at the stars.
+- **By the light that the given exposures show** over one blur. It is all that a user can know, and the best rule wins
+  everywhere.
+
+The star cluster NGC 288, which no training read, shows the difference at signal-to-noise 3 to 10. The squared error of the
+rule is 1.7 times that of the best classical sky by the light there is, and 0.65 times (one exposure) or 0.46 times (three)
+by the light that is shown.
+
 ## Run it
 
 From a torchsky checkout next to this repository. `CADC_USERNAME` and `CADC_PASSWORD` hold the account.

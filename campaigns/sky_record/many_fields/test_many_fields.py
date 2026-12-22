@@ -538,6 +538,27 @@ def test_the_check_finds_the_true_error(field, opened):
         assert more == pytest.approx(off / unit, rel=0.05)
 
 
+def test_pixels_are_also_sorted_by_what_the_exposures_show(field, opened):
+    _, filters = opened
+    target, _, truth = field[1]["F277W"]
+    f, unit = filters["F277W"], 0.05
+    kernel = gather(f.exposures, target).kernel
+    check = score.Check(f, [4, 5], target, unit)
+    sky = Sky(target, ("F277W",), truth[None, None], None, kernel)
+    before = check(sky)
+    assert not any(score.SHOWN in k for k in before)
+    # a sky with 5 units in the upper half and nothing in the lower one
+    flat = torch.zeros_like(sky.mean)
+    flat[..., target.shape[0] // 2 :, :] = 5 * unit
+    check.show(replace(sky, mean=flat))
+    after = check(sky)
+    assert {k: v for k, v in after.items() if score.SHOWN not in k} == before
+    pixels = after["pixels" + score.SHOWN]
+    assert sum(pixels) == sum(before["pixels"])
+    assert pixels[0] == pytest.approx(pixels[2], rel=0.05)
+    assert pixels[1] < 0.05 * pixels[0] and not any(pixels[3:])
+
+
 def test_a_few_training_fields_are_always_the_same(tmp_path):
     for k in range(12):
         about = {"name": f"f{k:03d}", "test": k % 4 == 0}
@@ -650,6 +671,7 @@ def test_every_sky_is_scored_with_the_filters_that_made_it(opened, monkeypatch):
         check = score.Check(filters[sky.bands[0]], [4, 5], target, 1.0)
         assert sum(check(score.only(sky, sky.bands[0]))["pixels"]) > 500
     assert all(sorted(bands) == ["F150W", "F277W"] for bands in found.values())
+    assert next(iter(found)) == "shown"
     assert {"rule", "rule, one telescope", "rule, one filter", "positive 5"} < set(
         found
     )

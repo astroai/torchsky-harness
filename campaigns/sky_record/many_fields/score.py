@@ -4,6 +4,11 @@ The exposures of a filter are split into those that make the sky and two halves 
 residuals of the halves over one pixel has the squared error of the sky as its expectation, without noise. Its mean is
 taken in classes of brightness: light over one blur, in units of the noise of the exposures that made the sky.
 
+There are two ways to sort the pixels. The first goes by the light there is, as all exposures together tell it. It asks
+how well a sky does at things of a given brightness, and there the best possible rule can lose: where faint stars are
+rare, a spot is more often noise than a star, and what is right on average is too low at the stars. The second goes by
+the light that the exposures which made the sky show. It is all that a user can know, and the best rule wins everywhere.
+
 The skies: the rule with one filter alone and with all of them, the last solve about the latter, coadds smoothed with a
 Gaussian, and the classical fit of a positive sky. The widths and iterations of the last two are chosen afterwards, for
 every class by itself, which favours them.
@@ -50,6 +55,7 @@ SHARP = 3.3  # cells per full width of the sharpest blur
 EDGE = 1.0  # arcsec along the border of a square that are not scored
 WIDTHS = (0.5, 0.7, 1.0, 1.4, 2.0, 2.8, 4.0, 5.6)  # cells
 ITERATIONS = (5, 10, 20, 40, 80, 160, 320)
+SHOWN = ", by what is shown"  # ends the names of the sums that sort the pixels so
 
 
 @dataclass(frozen=True)
@@ -171,7 +177,7 @@ class Check:
     """The exposures of one filter that check a sky, to be summed over the pixels of a square."""
 
     def __init__(self, f: Filter, held: list[int], target: Target, unit: float) -> None:
-        self.unit, self.parts = unit, []
+        self.unit, self.parts, self.shown = unit, [], None
         side = _step(target) * target.shape[1]
         self.pixel = pixel = PIXEL[camera(f.exposures[0].band)]
         corner = [
@@ -247,9 +253,18 @@ class Check:
             "information": w * square,
         }
 
+    def show(self, sky: Sky) -> None:
+        """Sort the pixels also by what this sky has there."""
+        found = self.compare(sky)
+        self.shown = found["class"].new_zeros(self.count**2)
+        self.shown[found["bin"]] = torch.bucketize(
+            found["kept"], CLASSES.to(found["kept"])
+        )
+
     def __call__(self, sky: Sky) -> dict[str, list[float]]:
         """Per class of brightness: the pixels of the square, and the sums over them of the squared error of the sky, of
-        its stated variance, of the light and what the sky has of it, and of the squared light."""
+        its stated variance, of the light and what the sky has of it, and of the squared light. The same again by what
+        the exposures show, if there is a sky that says so."""
         found = self.compare(sky)
         sums = torch.zeros(
             len(CLASSES) + 1, dtype=torch.float64, device=sky.mean.device
@@ -257,8 +272,13 @@ class Check:
         names = "error2", "stated", "light", "kept", "light2"
         rows = {k: found[k] for k in names}
         rows["pixels"] = torch.ones_like(found["error2"])
+        ways = {"": found["class"]}
+        if self.shown is not None:
+            ways[SHOWN] = self.shown[found["bin"]]
         return {
-            k: sums.index_add(0, found["class"], v).tolist() for k, v in rows.items()
+            k + way: sums.index_add(0, which, v).tolist()
+            for way, which in ways.items()
+            for k, v in rows.items()
         }
 
 
@@ -271,6 +291,15 @@ def coadd(record: Record, width: float) -> Sky:
     mean = torch.zeros_like(record.data)
     mean[:, 0] = torch.where(enough, d / w.where(enough, 1.0), 0.0)
     return Sky(record.target, record.bands, mean, None, record.kernel)
+
+
+def shown(record: Record, field: dict[str, Filter]) -> Sky:
+    """What the exposures show over one blur, filter by filter: the coadd weighted with a Gaussian as wide as the blur."""
+    cell = record.target.header["CDELT2"] * 3600
+    parts = [
+        coadd(alone(record, b), field[b].fwhm / FWHM / cell).mean for b in record.bands
+    ]
+    return Sky(record.target, record.bands, torch.cat(parts), None, record.kernel)
 
 
 def only(sky: Sky, band: str) -> Sky:
@@ -344,15 +373,16 @@ def skies(
     made: dict[str, list[int]],
     target: Target,
 ) -> Iterator[tuple[str, Sky]]:
-    """Every sky, by name, from the exposures ``made`` of each filter."""
+    """Every sky, by name, from the exposures ``made`` of each filter. The first is what they show."""
     rule = rule_for(net, field)
     exposures = [field[b].exposures[k] for b, ks in made.items() for k in ks]
     # a sky can only predict exposures whose blur went into its record
     blurs = [empty(e) for b in made for e in field[b].exposures]
+    record = gather([*exposures, *blurs], target)
+    yield "shown", shown(record, field)
     first, final, _, _ = finish(exposures, blurs, target, rule, sure)
     yield "rule", first
     yield "rule, last solve", final
-    record = gather([*exposures, *blurs], target)
     telescopes = [[b for b in made if is_hubble(b) == which] for which in (False, True)]
     for mine in telescopes if all(telescopes) else ():
         yield "rule, one telescope", infer(alone(record, *mine), rule)
@@ -447,6 +477,8 @@ def main() -> None:
                     net, sure, {b: field[b] for b in bands}, made, target
                 ):
                     for b in sky.bands:
+                        if kind == "shown":
+                            checks[b].show(only(sky, b))
                         where = {
                             "field": name,
                             "kind": about["kind"],

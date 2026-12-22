@@ -4,6 +4,8 @@ The unit of comparison is one filter of one field, because pixels of one field s
 brightness, the squared error of a sky is divided by that of the best classical sky there: the best of all coadds and
 positive fits, picked afterwards for that filter, field and class. A ratio below one means that the rule wins.
 
+Classes go by the light there is, unless a title says that they go by what the exposures given show (see score.py).
+
 usage: summary.py SCORES.json [SCORES.json ...]
 """
 
@@ -21,16 +23,17 @@ CLASSES = "below 1", "1 to 3", "3 to 10", "10 to 50", "50 to 200", "above 200"
 LEAST = 200  # pixels of a class that a filter of a field needs to count
 OURS = "rule, one filter", "rule, one telescope", "rule", "rule, last solve"
 LAWS = "power law", "best constant"
+SHOWN = ", by what is shown"  # as in score.py, which needs torchsky
 ROWS = "pixels", "error2", "stated", "light2", "light", "kept"
 Sums = dict[str, np.ndarray]  # by sky: one row each
 
 
-def read(paths: list[Path]) -> dict[tuple[str, str, int], Sums]:
-    """By field, filter and number of exposures given: the sums over all squares."""
+def read(paths: list[Path], way: str = "") -> dict[tuple[str, str, int], Sums]:
+    """By field, filter and number of exposures given: the sums over all squares, in classes of one way to sort pixels."""
     out: dict = defaultdict(lambda: defaultdict(lambda: np.zeros((6, 6))))
     for path in paths:
         for r in json.loads(path.read_text()):
-            rows = np.array([r[k] for k in ROWS])
+            rows = np.array([r[k + way] for k in ROWS])
             out[r["field"], r["band"], r["given"]][r["sky"]] += rows
     return out
 
@@ -110,8 +113,24 @@ def table(title: str, first: list[str], rows: list[list[str]]) -> None:
         print("| " + " | ".join(row) + " |")
 
 
+def against(scores: dict[tuple[str, str, int], Sums], way: str) -> None:
+    """Every sky of ours against the best classical one."""
+    ratios: dict[tuple[str, str], list[np.ndarray]] = {}
+    for (_, _, given), s in sorted(scores.items(), key=lambda i: i[0][2]):
+        for k in OURS:
+            if k in s:
+                row = ratio(error2(s, k), best(s, "coadd", "positive"))
+                ratios.setdefault((str(given), k), []).append(row)
+    first = ["Exposures", "Sky"]
+    rows = [[*key, *middle(r)] for key, r in ratios.items()]
+    table(f"Squared error over that of the best classical sky{way}", first, rows)
+    rows = [[*key, *won(r)] for key, r in ratios.items()]
+    table(f"Filters where the rule has the smaller error{way}", first, rows)
+
+
 def main() -> None:
-    scores = read([Path(p) for p in sys.argv[1:]])
+    paths = [Path(p) for p in sys.argv[1:]]
+    scores = read(paths)
     counts = sorted({given for _, _, given in scores})
     fields = {field for field, _, _ in scores}
     print(f"{len(fields)} fields, {len({key[:2] for key in scores})} filters of them")
@@ -119,23 +138,8 @@ def main() -> None:
     def every(given: int) -> list[Sums]:
         return [s for key, s in scores.items() if key[2] == given]
 
-    ratios = {
-        (n, k): [
-            ratio(error2(s, k), best(s, "coadd", "positive"))
-            for s in every(n)
-            if k in s
-        ]
-        for n in counts
-        for k in OURS
-        if any(k in s for s in every(n))
-    }
-    table(
-        "Squared error over that of the best classical sky",
-        ["Exposures", "Sky"],
-        [[str(n), k, *middle(rows)] for (n, k), rows in ratios.items()],
-    )
-    wins = [[str(n), k, *won(rows)] for (n, k), rows in ratios.items()]
-    table("Filters where the rule has the smaller error", ["Exposures", "Sky"], wins)
+    against(scores, "")
+    against(read(paths, SHOWN), SHOWN)
     apart, company = [], []
     for n in counts:
         for name, which in (("JWST", False), ("Hubble", True)):
