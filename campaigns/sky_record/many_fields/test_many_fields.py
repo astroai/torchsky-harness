@@ -185,9 +185,9 @@ def test_the_update_is_exact():
     for scale in (0.2, 3.0):
         shift, spread = scale * torch.randn(b), scale * (0.5 + torch.rand(b))
         loading = 2 * torch.rand(b, 2) - 1
-        mean, variance, evidence = update(
-            *(x.view(1, b, *x.shape[1:], 1, 1) for x in (shift, spread, loading, r, w))
-        )
+        maps = (x.view(1, b, 1, 1) for x in (shift, spread, *loading.T, r, w))
+        shift_, spread_, first, second, r_, w_ = maps
+        mean, variance, evidence = update(shift_, spread_, (first, second), r_, w_)
         u = loading * spread[:, None]
         prior = (u @ u.T + torch.diag(spread**2)).double()
         data = torch.distributions.MultivariateNormal(

@@ -117,13 +117,14 @@ def walk(y: Tensor, known: Tensor, step: Tensor) -> tuple[Tensor, Tensor]:
 
     def pass_along(y: Tensor, known: Tensor, step: Tensor) -> tuple[Tensor, Tensor]:
         """From the first band to the last; every target hears the bands before it."""
+        told, sure = y.unbind(2), known.split(1, 1)  # by the band that speaks
         info = vector = empty.expand(-1, bands - 1, -1, -1)
         heard = [(empty, empty)]
         for s in range(
             bands - 1
         ):  # the targets that are left are s + 1, ..., bands - 1
-            info = info + known[:, s : s + 1]
-            vector = vector + known[:, s : s + 1] * y[:, s + 1 :, s]
+            info = info + sure[s]
+            vector = vector + sure[s] * told[s][:, s + 1 :]
             loss = 1 + info * step[:, s, None, None, None]
             info, vector = info / loss, vector / loss
             heard.append((info[:, :1], vector[:, :1]))
@@ -137,14 +138,18 @@ def walk(y: Tensor, known: Tensor, step: Tensor) -> tuple[Tensor, Tensor]:
 
 
 def update(
-    shift: Tensor, spread: Tensor, loading: Tensor, r: Tensor, w: Tensor
+    shift: Tensor,
+    spread: Tensor,
+    loadings: tuple[Tensor, Tensor],
+    r: Tensor,
+    w: Tensor,
 ) -> tuple[Tensor, Tensor, Tensor]:
     """What the data of a level say of ``s = shift + spread (l1 z1 + l2 z2 + e)``, for all bands at once.
 
     ``r`` is the sum of ``s`` and noise of variance ``1 / w``, times ``w``. ``z1`` and ``z2`` are shared by the bands, ``e``
     is not; all are standard normal. Returns the mean of ``s``, its variance, and ``(N, 1, H, W)`` the log of the
     probability of the data, without the terms that no prior changes."""
-    own, (u1, u2) = spread**2, (loading * spread[:, :, None]).unbind(2)
+    own, (u1, u2) = spread**2, (m * spread for m in loadings)
     shrink = 1 / (1 + w * own)
     g, y = w * shrink, r - w * shift
     # the second loading less what it shares with the first: sums of squares only, exact at any brightness
@@ -309,20 +314,20 @@ class OneRule(nn.Module):
                 q = z + self.msg(pooled.view(n * b, -1, rows, columns))
             z = z + F.gelu(self.mid2(q) * (1 + film[:, 2, 0]) + film[:, 2, 1])
             o = self.out(z)
-        o = o.float().view(n, b, OUTPUTS, rows, columns)
+        o = o.float().view(n, b, OUTPUTS, rows, columns).unbind(2)
         calm, active = (
             update(
-                torch.tanh(k[:, :, 3]) * scale,  # one scale at most, without data
-                torch.exp(2.5 * torch.tanh(k[:, :, 2] / 2.5)) * scale,
-                2 * torch.tanh(k[:, :, :2]),
+                torch.tanh(shift) * scale,  # one scale at most, without data
+                torch.exp(2.5 * torch.tanh(wide / 2.5)) * scale,
+                (2 * torch.tanh(first), 2 * torch.tanh(second)),
                 r,
                 w,
             )
-            for k, scale in ((o[:, :, :4], quiet), (o[:, :, 6:10], loud))
+            for (first, second, wide, shift), scale in ((o[:4], quiet), (o[6:10], loud))
         )
         # which of the two it is: by the coarser cell, by what the layers see around it, and by the data of all bands
-        trust = torch.exp(1.5 * torch.tanh(o[:, :, 11].mean(1, True)))
-        odds = self.stay * parent + o[:, :, 10].mean(1, True)
+        trust = torch.exp(1.5 * torch.tanh(o[11].mean(1, True)))
+        odds = self.stay * parent + o[10].mean(1, True)
         p = torch.sigmoid(odds + trust * (active[2] - calm[2]))
         sky = sky + calm[0] + p * (active[0] - calm[0])
         variance = (
@@ -332,7 +337,7 @@ class OneRule(nn.Module):
         )
         if b > 1:
             sky, variance, colour = self._hear(
-                sky, variance, o[:, :, 4], o[:, :, 5], c["spread"] / 4**level, c, colour
+                sky, variance, o[4], o[5], c["spread"] / 4**level, c, colour
             )
         return sky, z, variance, colour, p
 
