@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "parent_confirmation_sha256": "32d6c1e7666e228b9d59a3aafd72f0bc96d421b602302df2b265925c4fdbed78",
+  "parent_runner_sha256": "e4ada68bd1841213f9f01cfdfdc61ef00a71a2ca0baf75ca8bd45d0727cc3390",
+  "calibration_seed": 20261221,
+  "evaluation_seed": 20261222,
+  "draws": 32,
+  "primary_shift_bound_px_per_axis": 0.5,
+  "control": "Replay the fixed-catalogue leave-one-out confirmation statistic from the previous round.",
+  "treatment": "Allow the brightest discovery source alone to refine its position in the confirmation visit. Use the same bounded position freedom when a candidate secondary is present and absent. Compare with the same independently calibrated per-window false-positive target for both methods. Reuse the discovery coordinates for final held predictions so the comparison isolates proposal acceptance.",
+  "forced_control": "In two-source injections only, calculate the companion's confirmation gain once at the true positions. Compare the fraction exceeding each blind-calibrated threshold. This diagnostic supplies the missing source location and is excluded from false-positive and completeness scoring.",
+  "primary": "Record stage-by-stage truth matching, precise null denominators, conditional companion flux error and the fourth-exposure incident-scene error. Treat all differences as bounded to the simulated noise, cadence and renderer."
+}

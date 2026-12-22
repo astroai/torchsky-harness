@@ -1,0 +1,1354 @@
+{
+  "target": "M92",
+  "settings": {
+    "patches_per_field": 2,
+    "patch_seed_offset": 809,
+    "fit_grid_side": 112,
+    "held_grid_side": 168,
+    "check_grid_side": 216,
+    "primary_flux_in_training_err": 85.0,
+    "companion_to_primary": 0.34,
+    "compact_sigma_reference_pixels": 0.34,
+    "diffuse_flux_in_training_err": 115.0,
+    "pixel_basis_side": 19,
+    "pixel_basis_adam_steps": 120,
+    "pixel_basis_refine_steps": 75,
+    "truth_quadrature_order": 72,
+    "truth_check_order": 96,
+    "truth_core_sigma_detector_xy": [
+      0.53,
+      0.61
+    ],
+    "truth_wing_sigma_detector_xy": [
+      1.4,
+      1.58
+    ],
+    "truth_stress_wing_sigma_detector_xy": [
+      2.0,
+      2.3
+    ],
+    "truth_nominal_wing_fraction": 0.075,
+    "truth_stress_wing_fraction": 0.22
+  },
+  "results": [
+    {
+      "primary_patch_index": 10,
+      "center_xy": [
+        1024,
+        1152
+      ],
+      "support": [
+        {
+          "attempted": 289,
+          "live": 285
+        },
+        {
+          "attempted": 256,
+          "live": 220
+        },
+        {
+          "attempted": 144,
+          "live": 134
+        }
+      ],
+      "median_training_err_microjy": 0.0013801905761773934,
+      "truth_resolution": {
+        "pair": [
+          {
+            "max_quadrature_difference_over_err": 1.3887588075334928e-13,
+            "retained_fraction": [
+              0.9502578194727553,
+              0.9996278935631538
+            ]
+          },
+          {
+            "max_quadrature_difference_over_err": 2.9689165588386443e-09,
+            "retained_fraction": [
+              0.3289156186156553,
+              0.5809060702286217
+            ]
+          },
+          {
+            "max_quadrature_difference_over_err": 2.5373514259049763e-09,
+            "retained_fraction": [
+              0.9720178533767565,
+              0.9972519437955848
+            ]
+          }
+        ],
+        "pair_wings": [
+          {
+            "max_quadrature_difference_over_err": 1.1249374369793577e-13,
+            "retained_fraction": [
+              0.9542398886866745,
+              0.9973798262254165
+            ]
+          },
+          {
+            "max_quadrature_difference_over_err": 2.498041827082495e-09,
+            "retained_fraction": [
+              0.381483768044502,
+              0.6085623771086096
+            ]
+          },
+          {
+            "max_quadrature_difference_over_err": 2.13380031273745e-09,
+            "retained_fraction": [
+              0.9532957476670366,
+              0.9770452457939603
+            ]
+          }
+        ],
+        "diffuse": [
+          {
+            "max_quadrature_difference_over_err": 0.000510854744701841,
+            "retained_fraction": [
+              0.9774514139440207
+            ]
+          },
+          {
+            "max_quadrature_difference_over_err": 0.00045386527387185626,
+            "retained_fraction": [
+              0.5729881617187388
+            ]
+          },
+          {
+            "max_quadrature_difference_over_err": 0.0003795550957229687,
+            "retained_fraction": [
+              0.7282974231391398
+            ]
+          }
+        ]
+      },
+      "calibration_arms": {
+        "staged": {
+          "models": {
+            "gaussian": {
+              "contrasts": {
+                "diffuse_throughput": 0.8578620010696486,
+                "diffuse_truth_compensated_microjy": 0.06930029251323208,
+                "stellar_false_diffuse_over_diffuse_truth": -0.23669747788095424,
+                "wing_change_false_diffuse_over_diffuse_truth": 0.0383980533857183,
+                "compact_windows": {
+                  "pair": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.16861445493699878,
+                    "window_flux_fractional_errors": [
+                      0.23620924343818284,
+                      -0.029946031365415293
+                    ],
+                    "flux_ratio_fractional_error": -0.21529953461871776,
+                    "separation_vector_error_east_north_mas": [
+                      -8.413869152589939,
+                      -6.2392845647008635
+                    ],
+                    "separation_vector_error_norm_mas": 10.474820571075144
+                  },
+                  "pair_wings": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": -0.015520620417642794,
+                    "window_flux_fractional_errors": [
+                      0.08757559758888878,
+                      -0.31836697347573484
+                    ],
+                    "flux_ratio_fractional_error": -0.3732545783158263,
+                    "separation_vector_error_east_north_mas": [
+                      4.27505412119686,
+                      18.459122305237386
+                    ],
+                    "separation_vector_error_norm_mas": 18.947698647035597
+                  }
+                }
+              },
+              "held": {
+                "pair": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 0.8857386179548594,
+                    "signed_mean_residual_over_err": 0.3730209005565199,
+                    "relative_incremental_l2": 0.285052704807612,
+                    "fit_quadrature_check_rms_over_err": 0.000259325962256623
+                  }
+                },
+                "pair_wings": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 0.6888127706963025,
+                    "signed_mean_residual_over_err": 0.15970453576344865,
+                    "relative_incremental_l2": 0.2534683908366741,
+                    "fit_quadrature_check_rms_over_err": 0.00020897066976299384
+                  }
+                },
+                "diffuse": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 0.37494775141202696,
+                    "signed_mean_residual_over_err": 0.23576695430982098,
+                    "relative_incremental_l2": 0.3965352875713969,
+                    "fit_quadrature_check_rms_over_err": 6.196086799848482e-05
+                  }
+                }
+              }
+            },
+            "neural": {
+              "contrasts": {
+                "diffuse_throughput": 1.6392640813831012,
+                "diffuse_truth_compensated_microjy": 0.06930029251323208,
+                "stellar_false_diffuse_over_diffuse_truth": 4.94267986372521,
+                "wing_change_false_diffuse_over_diffuse_truth": 0.44546424779686916,
+                "compact_windows": {
+                  "pair": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.39886286315303554,
+                    "window_flux_fractional_errors": [
+                      0.5308822924844931,
+                      0.011054236620204216
+                    ],
+                    "flux_ratio_fractional_error": -0.33956108736528123,
+                    "separation_vector_error_east_north_mas": [
+                      29.725584497777078,
+                      60.54614384439081
+                    ],
+                    "separation_vector_error_norm_mas": 67.44958048913387
+                  },
+                  "pair_wings": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.24967589652547928,
+                    "window_flux_fractional_errors": [
+                      0.2584788272798164,
+                      0.22381718389059824
+                    ],
+                    "flux_ratio_fractional_error": -0.027542492283432862,
+                    "separation_vector_error_east_north_mas": [
+                      -4.311339727223498,
+                      27.23492731970945
+                    ],
+                    "separation_vector_error_norm_mas": 27.57406238393958
+                  }
+                }
+              },
+              "held": {
+                "pair": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 1.4664998285419963,
+                    "signed_mean_residual_over_err": 0.6259776933181079,
+                    "relative_incremental_l2": 0.471956098844388,
+                    "fit_quadrature_check_rms_over_err": 0.18827910092079114
+                  }
+                },
+                "pair_wings": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 1.394574493208976,
+                    "signed_mean_residual_over_err": -0.32489953784674164,
+                    "relative_incremental_l2": 0.5131736340170138,
+                    "fit_quadrature_check_rms_over_err": 0.1371576994479274
+                  }
+                },
+                "diffuse": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 0.8446154487990022,
+                    "signed_mean_residual_over_err": -0.18024765443390509,
+                    "relative_incremental_l2": 0.8932440016388207,
+                    "fit_quadrature_check_rms_over_err": 0.15524648726413326
+                  }
+                }
+              }
+            },
+            "pixel_basis": {
+              "contrasts": {
+                "diffuse_throughput": 1.3853715951250523,
+                "diffuse_truth_compensated_microjy": 0.06930029251323208,
+                "stellar_false_diffuse_over_diffuse_truth": 0.2198423402048673,
+                "wing_change_false_diffuse_over_diffuse_truth": 0.25998055988141205,
+                "compact_windows": {
+                  "pair": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.13985843109518514,
+                    "window_flux_fractional_errors": [
+                      0.11129183052368763,
+                      0.22377315628711392
+                    ],
+                    "flux_ratio_fractional_error": 0.10121673054180591,
+                    "separation_vector_error_east_north_mas": [
+                      4.276485808584681,
+                      27.42948957162844
+                    ],
+                    "separation_vector_error_norm_mas": 27.760857858342554
+                  },
+                  "pair_wings": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.07847994773327849,
+                    "window_flux_fractional_errors": [
+                      0.0337641764669101,
+                      0.2098330517951712
+                    ],
+                    "flux_ratio_fractional_error": 0.1703182208634959,
+                    "separation_vector_error_east_north_mas": [
+                      12.535431745029285,
+                      17.40251855019855
+                    ],
+                    "separation_vector_error_norm_mas": 21.44725392502016
+                  }
+                }
+              },
+              "held": {
+                "pair": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 1.4486070496454713,
+                    "signed_mean_residual_over_err": 0.2025732799017906,
+                    "relative_incremental_l2": 0.46619775781963335,
+                    "fit_quadrature_check_rms_over_err": 0.00838002326220409
+                  }
+                },
+                "pair_wings": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 1.3722957956765465,
+                    "signed_mean_residual_over_err": 0.6450962842166802,
+                    "relative_incremental_l2": 0.5049755490602357,
+                    "fit_quadrature_check_rms_over_err": 0.007345627308417551
+                  }
+                },
+                "diffuse": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 1.2388423439053788,
+                    "signed_mean_residual_over_err": 0.5203106615359057,
+                    "relative_incremental_l2": 1.3101684254570125,
+                    "fit_quadrature_check_rms_over_err": 0.006080888767616252
+                  }
+                }
+              }
+            }
+          },
+          "fit_summary": {
+            "base": {
+              "gaussian": {
+                "objective": 5721.6127556891215,
+                "seconds": 26.020846667001024,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1402.5121217478904,
+                "seconds": 26.641220750054345,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 17273.754174840036,
+                "seconds": 1.9983862082008272,
+                "parameters": 361
+              }
+            },
+            "pair": {
+              "gaussian": {
+                "objective": 5860.941421922009,
+                "seconds": 31.9491184160579,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1393.811251250244,
+                "seconds": 28.633317374857143,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 17343.317418509792,
+                "seconds": 2.713207291904837,
+                "parameters": 361
+              }
+            },
+            "pair_wings": {
+              "gaussian": {
+                "objective": 5818.401672338769,
+                "seconds": 34.3237207911443,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1585.156680069587,
+                "seconds": 27.10722062503919,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 17253.794928910305,
+                "seconds": 2.4042790830135345,
+                "parameters": 361
+              }
+            },
+            "diffuse": {
+              "gaussian": {
+                "objective": 5716.233561130949,
+                "seconds": 26.24219554103911,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1456.3186175228118,
+                "seconds": 25.37329129106365,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 17085.919454431016,
+                "seconds": 1.7646916250232607,
+                "parameters": 361
+              }
+            }
+          }
+        },
+        "joint": {
+          "models": {
+            "gaussian": {
+              "contrasts": {
+                "diffuse_throughput": 1.076438504226723,
+                "diffuse_truth_compensated_microjy": 0.06930029251323208,
+                "stellar_false_diffuse_over_diffuse_truth": -0.33054215660674663,
+                "wing_change_false_diffuse_over_diffuse_truth": 0.3540192801892302,
+                "compact_windows": {
+                  "pair": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.13726810641360054,
+                    "window_flux_fractional_errors": [
+                      0.16551858667512231,
+                      0.05428198835057518
+                    ],
+                    "flux_ratio_fractional_error": -0.0954395747920862,
+                    "separation_vector_error_east_north_mas": [
+                      -13.280972434359413,
+                      -1.1135761483567643
+                    ],
+                    "separation_vector_error_norm_mas": 13.327575947650933
+                  },
+                  "pair_wings": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": -0.0654437346809511,
+                    "window_flux_fractional_errors": [
+                      0.08290590965880829,
+                      -0.5012225598839744
+                    ],
+                    "flux_ratio_fractional_error": -0.5394083311696252,
+                    "separation_vector_error_east_north_mas": [
+                      17.498816247368353,
+                      -3.7671797069502873
+                    ],
+                    "separation_vector_error_norm_mas": 17.899726618125225
+                  }
+                }
+              },
+              "held": {
+                "pair": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 0.8871809168075618,
+                    "signed_mean_residual_over_err": 0.10761031702449673,
+                    "relative_incremental_l2": 0.2855168724308472,
+                    "fit_quadrature_check_rms_over_err": 0.00027822513439950666
+                  }
+                },
+                "pair_wings": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 0.741373671270826,
+                    "signed_mean_residual_over_err": -0.01623772779192972,
+                    "relative_incremental_l2": 0.27280967987242105,
+                    "fit_quadrature_check_rms_over_err": 0.00022536832910990858
+                  }
+                },
+                "diffuse": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 0.3034105503530581,
+                    "signed_mean_residual_over_err": 0.08185018623012498,
+                    "relative_incremental_l2": 0.32087934754470565,
+                    "fit_quadrature_check_rms_over_err": 5.317181568427146e-05
+                  }
+                }
+              }
+            },
+            "neural": {
+              "contrasts": {
+                "diffuse_throughput": 0.9858019150235813,
+                "diffuse_truth_compensated_microjy": 0.06930029251323208,
+                "stellar_false_diffuse_over_diffuse_truth": 6.524289727993192,
+                "wing_change_false_diffuse_over_diffuse_truth": 5.664846654938445,
+                "compact_windows": {
+                  "pair": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.44807772228234,
+                    "window_flux_fractional_errors": [
+                      0.5707437950227334,
+                      0.08774469075412972
+                    ],
+                    "flux_ratio_fractional_error": -0.3074970633652022,
+                    "separation_vector_error_east_north_mas": [
+                      39.215366175296964,
+                      30.691198452675717
+                    ],
+                    "separation_vector_error_norm_mas": 49.79753615114055
+                  },
+                  "pair_wings": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.2376915884509514,
+                    "window_flux_fractional_errors": [
+                      0.28649789178530805,
+                      0.0943224983246731
+                    ],
+                    "flux_ratio_fractional_error": -0.14937870842053835,
+                    "separation_vector_error_east_north_mas": [
+                      13.58432884459313,
+                      38.47581386346368
+                    ],
+                    "separation_vector_error_norm_mas": 40.80345870896178
+                  }
+                }
+              },
+              "held": {
+                "pair": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 1.5826984259044061,
+                    "signed_mean_residual_over_err": 0.6179286664656646,
+                    "relative_incremental_l2": 0.5093516959218699,
+                    "fit_quadrature_check_rms_over_err": 0.20941394780170242
+                  }
+                },
+                "pair_wings": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 1.7170571321300687,
+                    "signed_mean_residual_over_err": 0.3131404846080906,
+                    "relative_incremental_l2": 0.6318403589057896,
+                    "fit_quadrature_check_rms_over_err": 0.19115763177056858
+                  }
+                },
+                "diffuse": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 1.6297981046823031,
+                    "signed_mean_residual_over_err": 0.44746148571990874,
+                    "relative_incremental_l2": 1.7236333800901533,
+                    "fit_quadrature_check_rms_over_err": 0.12796039491675815
+                  }
+                }
+              }
+            },
+            "pixel_basis": {
+              "contrasts": {
+                "diffuse_throughput": 1.5092412327251432,
+                "diffuse_truth_compensated_microjy": 0.06930029251323208,
+                "stellar_false_diffuse_over_diffuse_truth": 0.3840462998693328,
+                "wing_change_false_diffuse_over_diffuse_truth": 0.12252529018277684,
+                "compact_windows": {
+                  "pair": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.14260901376549295,
+                    "window_flux_fractional_errors": [
+                      0.1452437594769438,
+                      0.1348694172470466
+                    ],
+                    "flux_ratio_fractional_error": -0.009058632403843414,
+                    "separation_vector_error_east_north_mas": [
+                      -5.746939746857464,
+                      26.724181764417867
+                    ],
+                    "separation_vector_error_norm_mas": 27.33512771932216
+                  },
+                  "pair_wings": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.11760941448741957,
+                    "window_flux_fractional_errors": [
+                      0.09650757646378616,
+                      0.17959631189111525
+                    ],
+                    "flux_ratio_fractional_error": 0.07577579691267489,
+                    "separation_vector_error_east_north_mas": [
+                      8.644309554723122,
+                      17.99190623752018
+                    ],
+                    "separation_vector_error_norm_mas": 19.96078099017158
+                  }
+                }
+              },
+              "held": {
+                "pair": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 1.6703030603221174,
+                    "signed_mean_residual_over_err": 0.27658462462107297,
+                    "relative_incremental_l2": 0.5375450449395632,
+                    "fit_quadrature_check_rms_over_err": 0.008936425122994402
+                  }
+                },
+                "pair_wings": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 1.4023283563327216,
+                    "signed_mean_residual_over_err": 0.7892958479784318,
+                    "relative_incremental_l2": 0.5160268900720035,
+                    "fit_quadrature_check_rms_over_err": 0.007590165761344206
+                  }
+                },
+                "diffuse": {
+                  "2": {
+                    "pixels": 134,
+                    "incremental_error_rms_over_err": 1.1402850121114998,
+                    "signed_mean_residual_over_err": 0.08692296549351529,
+                    "relative_incremental_l2": 1.2059366764787154,
+                    "fit_quadrature_check_rms_over_err": 0.005607786556214421
+                  }
+                }
+              }
+            }
+          },
+          "fit_summary": {
+            "base": {
+              "gaussian": {
+                "objective": 5647.130287878604,
+                "seconds": 22.077301874989644,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1457.666497937733,
+                "seconds": 22.32548458315432,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 17095.75082597876,
+                "seconds": 1.7843140829354525,
+                "parameters": 361
+              }
+            },
+            "pair": {
+              "gaussian": {
+                "objective": 5810.000680519444,
+                "seconds": 24.285576541908085,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1383.464475267956,
+                "seconds": 24.71635591587983,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 17122.681183646324,
+                "seconds": 2.4593971248250455,
+                "parameters": 361
+              }
+            },
+            "pair_wings": {
+              "gaussian": {
+                "objective": 5761.677446535906,
+                "seconds": 37.41957620810717,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1404.714974420712,
+                "seconds": 27.632635582936928,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 17095.508211297776,
+                "seconds": 2.5605796661693603,
+                "parameters": 361
+              }
+            },
+            "diffuse": {
+              "gaussian": {
+                "objective": 5646.0599521957865,
+                "seconds": 25.90022191591561,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1239.7951487637154,
+                "seconds": 27.47776975017041,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 17018.134557200614,
+                "seconds": 3.281439334154129,
+                "parameters": 361
+              }
+            }
+          }
+        }
+      },
+      "seconds": 485.1087181249168
+    },
+    {
+      "primary_patch_index": 18,
+      "center_xy": [
+        1536,
+        512
+      ],
+      "support": [
+        {
+          "attempted": 289,
+          "live": 280
+        },
+        {
+          "attempted": 256,
+          "live": 240
+        },
+        {
+          "attempted": 144,
+          "live": 136
+        }
+      ],
+      "median_training_err_microjy": 0.0012008712252687714,
+      "truth_resolution": {
+        "pair": [
+          {
+            "max_quadrature_difference_over_err": 9.771308992778902e-14,
+            "retained_fraction": [
+              0.9998889288462401,
+              0.9999979688433056
+            ]
+          },
+          {
+            "max_quadrature_difference_over_err": 4.74408742112855e-09,
+            "retained_fraction": [
+              0.9926088263336117,
+              0.9998721124257479
+            ]
+          },
+          {
+            "max_quadrature_difference_over_err": 1.2905890106351295e-09,
+            "retained_fraction": [
+              0.997524573444619,
+              0.9995553480209158
+            ]
+          }
+        ],
+        "pair_wings": [
+          {
+            "max_quadrature_difference_over_err": 8.479888519019856e-14,
+            "retained_fraction": [
+              0.9987137055925568,
+              0.9995221468953456
+            ]
+          },
+          {
+            "max_quadrature_difference_over_err": 3.99894399113817e-09,
+            "retained_fraction": [
+              0.9779828415720943,
+              0.9968458219915655
+            ]
+          },
+          {
+            "max_quadrature_difference_over_err": 1.087791038977246e-09,
+            "retained_fraction": [
+              0.9843783787524373,
+              0.9886008793175401
+            ]
+          }
+        ],
+        "diffuse": [
+          {
+            "max_quadrature_difference_over_err": 0.0003569319350806557,
+            "retained_fraction": [
+              0.9947450612712376
+            ]
+          },
+          {
+            "max_quadrature_difference_over_err": 0.0004024071266866071,
+            "retained_fraction": [
+              0.9752402760113356
+            ]
+          },
+          {
+            "max_quadrature_difference_over_err": 0.0004264468718069516,
+            "retained_fraction": [
+              0.8485213328210838
+            ]
+          }
+        ]
+      },
+      "calibration_arms": {
+        "staged": {
+          "models": {
+            "gaussian": {
+              "contrasts": {
+                "diffuse_throughput": 1.741569708348121,
+                "diffuse_truth_compensated_microjy": 0.060296547895827064,
+                "stellar_false_diffuse_over_diffuse_truth": 0.4171169307550078,
+                "wing_change_false_diffuse_over_diffuse_truth": 0.83806820561111,
+                "compact_windows": {
+                  "pair": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": -0.0706954230665322,
+                    "window_flux_fractional_errors": [
+                      -0.16225885955021135,
+                      0.19827324861443674
+                    ],
+                    "flux_ratio_fractional_error": 0.4303621855924089,
+                    "separation_vector_error_east_north_mas": [
+                      -10.508532399172225,
+                      43.543413720730086
+                    ],
+                    "separation_vector_error_norm_mas": 44.79350546272436
+                  },
+                  "pair_wings": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": -0.1901679459284763,
+                    "window_flux_fractional_errors": [
+                      -0.31765917532537,
+                      0.18433904003385626
+                    ],
+                    "flux_ratio_fractional_error": 0.7357001035349173,
+                    "separation_vector_error_east_north_mas": [
+                      -9.47696624950376,
+                      44.809130021560726
+                    ],
+                    "separation_vector_error_norm_mas": 45.80033867323874
+                  }
+                }
+              },
+              "held": {
+                "pair": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 0.8670784654274919,
+                    "signed_mean_residual_over_err": -0.39346660112772147,
+                    "relative_incremental_l2": 0.48603436637029923,
+                    "fit_quadrature_check_rms_over_err": 0.00011793369333556815
+                  }
+                },
+                "pair_wings": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 0.8241424085461148,
+                    "signed_mean_residual_over_err": -0.41152421616003765,
+                    "relative_incremental_l2": 0.525415050840889,
+                    "fit_quadrature_check_rms_over_err": 9.778216232068983e-05
+                  }
+                },
+                "diffuse": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 0.44350890008229504,
+                    "signed_mean_residual_over_err": -0.179887766804942,
+                    "relative_incremental_l2": 0.5251268810476056,
+                    "fit_quadrature_check_rms_over_err": 4.869999232568835e-05
+                  }
+                }
+              }
+            },
+            "neural": {
+              "contrasts": {
+                "diffuse_throughput": 2.338170774434828,
+                "diffuse_truth_compensated_microjy": 0.060296547895827064,
+                "stellar_false_diffuse_over_diffuse_truth": 1.4497103865659033,
+                "wing_change_false_diffuse_over_diffuse_truth": -0.7798019297909196,
+                "compact_windows": {
+                  "pair": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 1.1873594173205495,
+                    "window_flux_fractional_errors": [
+                      -0.21267045538145724,
+                      5.29996363616129
+                    ],
+                    "flux_ratio_fractional_error": 7.001685798814512,
+                    "separation_vector_error_east_north_mas": [
+                      -9.053115913271682,
+                      78.79323707173536
+                    ],
+                    "separation_vector_error_norm_mas": 79.31162030863968
+                  },
+                  "pair_wings": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.7960444395037909,
+                    "window_flux_fractional_errors": [
+                      -0.29921769394762665,
+                      4.013389839481236
+                    ],
+                    "flux_ratio_fractional_error": 6.1539903279272545,
+                    "separation_vector_error_east_north_mas": [
+                      10.762725074486951,
+                      61.3655953595145
+                    ],
+                    "separation_vector_error_norm_mas": 62.302267573954786
+                  }
+                }
+              },
+              "held": {
+                "pair": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 1.8198447949942267,
+                    "signed_mean_residual_over_err": 0.7546732488070879,
+                    "relative_incremental_l2": 1.0201004258492585,
+                    "fit_quadrature_check_rms_over_err": 0.6901512129866102
+                  }
+                },
+                "pair_wings": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 1.2342229963350548,
+                    "signed_mean_residual_over_err": 0.2732467923420154,
+                    "relative_incremental_l2": 0.7868534996425821,
+                    "fit_quadrature_check_rms_over_err": 0.44251001053028655
+                  }
+                },
+                "diffuse": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 0.8377203819773795,
+                    "signed_mean_residual_over_err": -0.10366842605440436,
+                    "relative_incremental_l2": 0.991884246959109,
+                    "fit_quadrature_check_rms_over_err": 0.6359063946270982
+                  }
+                }
+              }
+            },
+            "pixel_basis": {
+              "contrasts": {
+                "diffuse_throughput": 0.8462734399276388,
+                "diffuse_truth_compensated_microjy": 0.060296547895827064,
+                "stellar_false_diffuse_over_diffuse_truth": 0.033824728410402585,
+                "wing_change_false_diffuse_over_diffuse_truth": 0.013116882058775437,
+                "compact_windows": {
+                  "pair": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": -0.4885404515307712,
+                    "window_flux_fractional_errors": [
+                      -0.3153889740758261,
+                      -0.9971749532399248
+                    ],
+                    "flux_ratio_fractional_error": -0.9958735009325015,
+                    "separation_vector_error_east_north_mas": [
+                      -11416.04746859554,
+                      -1344.2363230910871
+                    ],
+                    "separation_vector_error_norm_mas": 11494.916750352917
+                  },
+                  "pair_wings": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": -0.5276860851580214,
+                    "window_flux_fractional_errors": [
+                      -0.39200647375922404,
+                      -0.9262465395663643
+                    ],
+                    "flux_ratio_fractional_error": -0.878693674767142,
+                    "separation_vector_error_east_north_mas": [
+                      -397.5019364833995,
+                      -89.61545544236319
+                    ],
+                    "separation_vector_error_norm_mas": 407.47848944722807
+                  }
+                }
+              },
+              "held": {
+                "pair": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 1.7759821910039137,
+                    "signed_mean_residual_over_err": -1.1164632091491347,
+                    "relative_incremental_l2": 0.9955135703479259,
+                    "fit_quadrature_check_rms_over_err": 0.0064185002430720605
+                  }
+                },
+                "pair_wings": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 1.5957629148183798,
+                    "signed_mean_residual_over_err": -1.0219379797672143,
+                    "relative_incremental_l2": 1.0173458425691362,
+                    "fit_quadrature_check_rms_over_err": 0.005808273139701658
+                  }
+                },
+                "diffuse": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 1.2528956701061187,
+                    "signed_mean_residual_over_err": -1.0494974782014679,
+                    "relative_incremental_l2": 1.4834633428975024,
+                    "fit_quadrature_check_rms_over_err": 0.004310183514524725
+                  }
+                }
+              }
+            }
+          },
+          "fit_summary": {
+            "base": {
+              "gaussian": {
+                "objective": 7003.15949391695,
+                "seconds": 23.605172999901697,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1598.0576366408225,
+                "seconds": 22.12372999987565,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 19543.4702089976,
+                "seconds": 2.628150583943352,
+                "parameters": 361
+              }
+            },
+            "pair": {
+              "gaussian": {
+                "objective": 7016.830167636302,
+                "seconds": 21.063458333024755,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1564.7019120510686,
+                "seconds": 25.88216962502338,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 19803.70762176547,
+                "seconds": 3.012528708903119,
+                "parameters": 361
+              }
+            },
+            "pair_wings": {
+              "gaussian": {
+                "objective": 6986.229410365895,
+                "seconds": 27.471543167019263,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1545.2199329766727,
+                "seconds": 22.379181999946013,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 19704.641580215706,
+                "seconds": 3.257300332887098,
+                "parameters": 361
+              }
+            },
+            "diffuse": {
+              "gaussian": {
+                "objective": 6790.884597807287,
+                "seconds": 30.203798374859616,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1550.91877593421,
+                "seconds": 23.725422916933894,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 19490.614490270687,
+                "seconds": 1.9792831670492887,
+                "parameters": 361
+              }
+            }
+          }
+        },
+        "joint": {
+          "models": {
+            "gaussian": {
+              "contrasts": {
+                "diffuse_throughput": 1.4482326590862238,
+                "diffuse_truth_compensated_microjy": 0.060296547895827064,
+                "stellar_false_diffuse_over_diffuse_truth": -1.1254847472127167,
+                "wing_change_false_diffuse_over_diffuse_truth": 1.2293918935434838,
+                "compact_windows": {
+                  "pair": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.040765162124144716,
+                    "window_flux_fractional_errors": [
+                      -0.14637876034925434,
+                      0.5905026356604128
+                    ],
+                    "flux_ratio_fractional_error": 0.8632416366668174,
+                    "separation_vector_error_east_north_mas": [
+                      -2.5318732647546938,
+                      47.87610615488068
+                    ],
+                    "separation_vector_error_norm_mas": 47.94300702690835
+                  },
+                  "pair_wings": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": -0.10900549129220016,
+                    "window_flux_fractional_errors": [
+                      -0.2927504164965157,
+                      0.43074738778560673
+                    ],
+                    "flux_ratio_fractional_error": 1.022973814559423,
+                    "separation_vector_error_east_north_mas": [
+                      -2.9505493394729285,
+                      47.29830233128484
+                    ],
+                    "separation_vector_error_norm_mas": 47.390243139556574
+                  }
+                }
+              },
+              "held": {
+                "pair": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 0.7685482914870014,
+                    "signed_mean_residual_over_err": -0.03428894035180927,
+                    "relative_incremental_l2": 0.43080401229166204,
+                    "fit_quadrature_check_rms_over_err": 0.00012084731533175316
+                  }
+                },
+                "pair_wings": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 0.6852456950256223,
+                    "signed_mean_residual_over_err": -0.10216931072905348,
+                    "relative_incremental_l2": 0.4368643064073575,
+                    "fit_quadrature_check_rms_over_err": 0.0001002498858838934
+                  }
+                },
+                "diffuse": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 0.38263504665528775,
+                    "signed_mean_residual_over_err": 0.05743840559249178,
+                    "relative_incremental_l2": 0.4530505444024066,
+                    "fit_quadrature_check_rms_over_err": 5.318202843739375e-05
+                  }
+                }
+              }
+            },
+            "neural": {
+              "contrasts": {
+                "diffuse_throughput": 3.4111803953266686,
+                "diffuse_truth_compensated_microjy": 0.060296547895827064,
+                "stellar_false_diffuse_over_diffuse_truth": 0.9566674389388689,
+                "wing_change_false_diffuse_over_diffuse_truth": 0.7027942383819601,
+                "compact_windows": {
+                  "pair": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.13681425235962874,
+                    "window_flux_fractional_errors": [
+                      -0.6213476170696478,
+                      2.363923661647704
+                    ],
+                    "flux_ratio_fractional_error": 7.883936331298491,
+                    "separation_vector_error_east_north_mas": [
+                      3.120265656588998,
+                      49.391027359993494
+                    ],
+                    "separation_vector_error_norm_mas": 49.489490211996674
+                  },
+                  "pair_wings": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": 0.4809399477124183,
+                    "window_flux_fractional_errors": [
+                      -0.48772515753438195,
+                      3.326405088247837
+                    ],
+                    "flux_ratio_fractional_error": 7.445476391978412,
+                    "separation_vector_error_east_north_mas": [
+                      -1.8328327385070793,
+                      54.20555313277652
+                    ],
+                    "separation_vector_error_norm_mas": 54.23653073600488
+                  }
+                }
+              },
+              "held": {
+                "pair": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 1.249305793335712,
+                    "signed_mean_residual_over_err": 0.06121428738785581,
+                    "relative_incremental_l2": 0.7002890440455106,
+                    "fit_quadrature_check_rms_over_err": 0.5726522694029293
+                  }
+                },
+                "pair_wings": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 1.1397284777646115,
+                    "signed_mean_residual_over_err": 0.11224119787283438,
+                    "relative_incremental_l2": 0.726610461832574,
+                    "fit_quadrature_check_rms_over_err": 0.44073954714338764
+                  }
+                },
+                "diffuse": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 0.8738248775413172,
+                    "signed_mean_residual_over_err": -0.20864860279944683,
+                    "relative_incremental_l2": 1.0346329745354212,
+                    "fit_quadrature_check_rms_over_err": 0.412527639749876
+                  }
+                }
+              }
+            },
+            "pixel_basis": {
+              "contrasts": {
+                "diffuse_throughput": 0.7374948294221362,
+                "diffuse_truth_compensated_microjy": 0.060296547895827064,
+                "stellar_false_diffuse_over_diffuse_truth": 0.131728107134085,
+                "wing_change_false_diffuse_over_diffuse_truth": -0.02001353761219814,
+                "compact_windows": {
+                  "pair": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": -0.4471647599141998,
+                    "window_flux_fractional_errors": [
+                      -0.28670433994854705,
+                      -0.9185191309706531
+                    ],
+                    "flux_ratio_fractional_error": -0.8857684497569082,
+                    "separation_vector_error_east_north_mas": [
+                      -437.5811176342877,
+                      -2.5437910133481267
+                    ],
+                    "separation_vector_error_norm_mas": 437.58851148401044
+                  },
+                  "pair_wings": {
+                    "status": "positive_window_fluxes",
+                    "combined_flux_fractional_error": -0.36363144181752094,
+                    "window_flux_fractional_errors": [
+                      -0.2882636310280562,
+                      -0.5850252725215304
+                    ],
+                    "flux_ratio_fractional_error": -0.4169544432893414,
+                    "separation_vector_error_east_north_mas": [
+                      -69.2336533779261,
+                      24.843969346396726
+                    ],
+                    "separation_vector_error_norm_mas": 73.55624768121005
+                  }
+                }
+              },
+              "held": {
+                "pair": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 1.6424706815194492,
+                    "signed_mean_residual_over_err": -0.8895283126071521,
+                    "relative_incremental_l2": 0.9206746895513293,
+                    "fit_quadrature_check_rms_over_err": 0.006153026809300196
+                  }
+                },
+                "pair_wings": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 1.22756873339341,
+                    "signed_mean_residual_over_err": -0.3595631499711831,
+                    "relative_incremental_l2": 0.7826112110944647,
+                    "fit_quadrature_check_rms_over_err": 0.006532279737653107
+                  }
+                },
+                "diffuse": {
+                  "2": {
+                    "pixels": 136,
+                    "incremental_error_rms_over_err": 1.4648104370587012,
+                    "signed_mean_residual_over_err": -1.198000815682383,
+                    "relative_incremental_l2": 1.7343763247950261,
+                    "fit_quadrature_check_rms_over_err": 0.005145741677185535
+                  }
+                }
+              }
+            }
+          },
+          "fit_summary": {
+            "base": {
+              "gaussian": {
+                "objective": 6954.254304393102,
+                "seconds": 28.77311791596003,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1496.7849721032705,
+                "seconds": 21.770172958029434,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 19468.401231231,
+                "seconds": 1.8859904170967638,
+                "parameters": 361
+              }
+            },
+            "pair": {
+              "gaussian": {
+                "objective": 6912.689360452882,
+                "seconds": 21.58055870886892,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1508.8128914921754,
+                "seconds": 25.17029795818962,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 19747.268179866984,
+                "seconds": 2.389693791978061,
+                "parameters": 361
+              }
+            },
+            "pair_wings": {
+              "gaussian": {
+                "objective": 6887.15596092817,
+                "seconds": 29.880966916913167,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1557.0137267767211,
+                "seconds": 23.257928875042126,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 19537.810913430032,
+                "seconds": 1.9391767089255154,
+                "parameters": 361
+              }
+            },
+            "diffuse": {
+              "gaussian": {
+                "objective": 6701.868965138217,
+                "seconds": 21.11629862501286,
+                "parameters": 90
+              },
+              "neural": {
+                "objective": 1532.5433943961855,
+                "seconds": 28.76197375007905,
+                "parameters": 1177
+              },
+              "pixel_basis": {
+                "objective": 19510.441344063383,
+                "seconds": 2.1779240830801427,
+                "parameters": 361
+              }
+            }
+          }
+        }
+      },
+      "seconds": 451.45427187508903
+    }
+  ],
+  "protocol_sha256": "7acc0e755a009cf5b815ad6b5682c6461b83e3f2a0f01d19e03667bb8cbe8aa0",
+  "primary_sha256": "147a230eb69cd7b79162ae0790abf851c396d9160c136c8cb49a9ba5dbb1aaee",
+  "joint_sha256": "e5a429f70dddb8e193ef8dcc7ff6ce70edb8371c510e3e258d0e6483c55c9e48",
+  "source_sha256": "7cb4ea44d3317a181e2fce2c8e8c523a9a195b1c74ba13cf2a348b308987ba5f",
+  "truth_source_sha256": "a33291d3f95ba0df3ff63e5489aceec40b01da7e61569f8fed0c7d0a7742a916",
+  "torchsky_subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "b1ff21c095e2a811e79c327047d1369b355c9dd8",
+      "dirty": true,
+      "tracked_diff_sha256": "da66fe83914135419b66b2da2d44d324bcec5976a30ccc8f022fce54ba05b9c9",
+      "import_path": "/private/tmp/torchsky-companion-final.gRwxI9/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-companion-final.gRwxI9/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "e18afb8f268f26719d0c555d7fc54628f3060b017e87239dd7e2f0b59a97ce2a",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-yktkd1xd/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "b1ff21c095e2a811e79c327047d1369b355c9dd8",
+      "dirty": true,
+      "tracked_diff_sha256": "da66fe83914135419b66b2da2d44d324bcec5976a30ccc8f022fce54ba05b9c9"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  }
+}

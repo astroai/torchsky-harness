@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "target": "47 Tuc (NGC 104), JWST GO-8816 observation 002, F277W, NRCBLONG",
+  "mast_observation_id": 355582608,
+  "parent_scores_sha256": "618e7328e15710467f14cbec270ee0f67ebda9bb2ca71c9be0043580059a28ba",
+  "parent_renderer_sha256": "7d26e3d9cd0bfeb50d17383175ea4df68e44c8359531cd4d6c662d0fa8864901",
+  "products": {
+    "discovery": "jw08816002001_02101_00001_nrcblong_cal.fits",
+    "calibration_and_comparison": "jw08816002001_02101_00002_nrcblong_cal.fits",
+    "heldout": "jw08816002003_02101_00001_nrcblong_cal.fits"
+  },
+  "seed": 20261214,
+  "tile": 128,
+  "threshold": 6,
+  "template_threshold": 15,
+  "template_cap": 256,
+  "min_templates": 30,
+  "correction_budget": 128,
+  "nearby_reference_peak_pixels": 5,
+  "saturation_bit": 2,
+  "wing_minimum_core_fraction": 0.5,
+  "arms": [
+    "base",
+    "local",
+    "pooled_empirical",
+    "pooled_integrated"
+  ],
+  "target_renderers": [
+    "sampled",
+    "integrated"
+  ],
+  "primary": "Report change in iterative median repeat magnitude and P90 repeat position for each frozen correction versus the same target renderer's uncorrected control. Use common successful stars across the clean arms. Report a paired tile bootstrap at 128 and 256 pixels and the same-spline renderer interaction for frozen empirical transfer. Compare one-step, uncorrected and local-only controls. Keep all attempted fit outcomes.",
+  "selection": "Detect on discovery pixels. Project confirmed positions through the three SCI WCS headers. Template and correction samples use only discovery and visit 001 calibration support, without saturated central pixels, and disjoint native stamps. Apply the same half-live-core and 90 percent live outer-annulus requirements to all exposures. Score unsaturated cores separately from stamps with any saturated core pixel. Every flagged pixel remains masked. The third visit only determines target eligibility after training membership is fixed.",
+  "limits": "Reference and heldout scoring exposures differ in numbered JWST visit within the same 47 Tuc observation. No target exposure pixels supply corrections, alignment, selection of fitting options or template learning. This tests transfer to a new field and date on the same detector and band, not between JWST detectors.",
+  "core_policy": "half_masked",
+  "revision_basis": "Protocol v1 had only 3 template and 2 correction stars on the first two exposures and stopped before fitting or reading any holdout fit scores. The same core-area requirement already assigned to the wing control is applied to all stars. Zero weight still masks every flagged pixel. Exposure roles, sample budgets, fitting options, and endpoints remain fixed."
+}

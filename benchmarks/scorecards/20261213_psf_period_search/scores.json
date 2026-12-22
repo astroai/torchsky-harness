@@ -1,0 +1,1624 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "b1ff21c095e2a811e79c327047d1369b355c9dd8",
+      "dirty": true,
+      "tracked_diff_sha256": "ab5d37bb19489963c8028d47a7292967b7409cf112499ae3e3b33a92158a908b",
+      "import_path": "/private/tmp/sky-bridge.blEPCBVS/installed/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/sky-bridge.blEPCBVS/installed/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "12368464e8562c0d803a08edee31ed5afd75fadbdc2d5c900eedf231732fbd09",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-dc5odh5e/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "b1ff21c095e2a811e79c327047d1369b355c9dd8",
+      "dirty": true,
+      "tracked_diff_sha256": "ab5d37bb19489963c8028d47a7292967b7409cf112499ae3e3b33a92158a908b"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "seed": 2026121317,
+  "script_sha256": {
+    "bench_psf_period_search.py": "95fd1ee327381044974677c5d664488fa9d225d76ee3f7cfaed806d3bcb31b0e",
+    "bench_psf_variable_blends.py": "569bbab7e2b1e6a793d177c392daedbd8ae67d7bf7e653f708eeb2f81fc42456"
+  },
+  "train_days": [
+    0.0,
+    0.37,
+    1.14,
+    1.78,
+    2.12,
+    3.33,
+    5.77,
+    6.34,
+    7.86
+  ],
+  "held_days": [
+    0.7,
+    2.4,
+    5.1,
+    9.22
+  ],
+  "cycles_per_day": [
+    0.5,
+    0.525,
+    0.55,
+    0.575,
+    0.6,
+    0.625,
+    0.65,
+    0.675,
+    0.7,
+    0.725,
+    0.75,
+    0.775,
+    0.8,
+    0.825,
+    0.85,
+    0.875,
+    0.9,
+    0.925,
+    0.95,
+    0.975,
+    1.0,
+    1.025,
+    1.05,
+    1.075,
+    1.1,
+    1.125,
+    1.15,
+    1.175,
+    1.2,
+    1.225,
+    1.25,
+    1.275,
+    1.3,
+    1.325,
+    1.35,
+    1.375,
+    1.4,
+    1.425,
+    1.45,
+    1.475,
+    1.5,
+    1.525,
+    1.55,
+    1.575,
+    1.6,
+    1.625,
+    1.65,
+    1.675,
+    1.7,
+    1.725,
+    1.75,
+    1.775,
+    1.8,
+    1.825,
+    1.85,
+    1.875,
+    1.9,
+    1.925,
+    1.95,
+    1.975,
+    2.0
+  ],
+  "family_alpha": 0.05,
+  "cases": [
+    {
+      "separation_px": 0.95,
+      "variable_index": null,
+      "half_bin_offset": false,
+      "scenes": 128,
+      "selected_by_star": [
+        6,
+        2
+      ],
+      "any_selected": 6,
+      "variable_selected_within_half_bin": null,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": -0.004333173409933943,
+            "relative_flux_rmse": 0.039388475025811526,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 492,
+            "scored_visits": 512
+          },
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": 0.005421146585131582,
+            "relative_flux_rmse": 0.09935120001338282,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 492,
+            "scored_visits": 512
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": -0.0017523557640014647,
+            "relative_flux_rmse": 0.12319781934538916,
+            "mean_relative_amplitude_error": 0.12579646652782384,
+            "conditional_95_covered_visits": 371,
+            "scored_visits": 512
+          },
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": 0.004076406937203342,
+            "relative_flux_rmse": 0.326291051763945,
+            "mean_relative_amplitude_error": 0.3412654088813726,
+            "conditional_95_covered_visits": 376,
+            "scored_visits": 512
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": -0.0032074520893509515,
+            "relative_flux_rmse": 0.04506038024516655,
+            "mean_relative_amplitude_error": 0.005526330824770453,
+            "conditional_95_covered_visits": 483,
+            "scored_visits": 512
+          },
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": 0.004610573527991443,
+            "relative_flux_rmse": 0.10890354536363607,
+            "mean_relative_amplitude_error": 0.0070200386898941,
+            "conditional_95_covered_visits": 484,
+            "scored_visits": 512
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 128,
+          "mean_relative_rmse_difference": -0.07262586907497526,
+          "paired_scene_bootstrap_95_interval": [
+            -0.08387291186810943,
+            -0.06261216076053103
+          ]
+        },
+        {
+          "paired_scenes": 128,
+          "mean_relative_rmse_difference": -0.19679798159430661,
+          "paired_scene_bootstrap_95_interval": [
+            -0.22957324842503388,
+            -0.1672188466343385
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 0.95,
+      "variable_index": 0,
+      "half_bin_offset": false,
+      "scenes": 32,
+      "selected_by_star": [
+        31,
+        0
+      ],
+      "any_selected": 31,
+      "variable_selected_within_half_bin": 24,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.0270926832030414,
+            "relative_flux_rmse": 0.3397396804568743,
+            "mean_relative_amplitude_error": -0.46478224660512657,
+            "conditional_95_covered_visits": 18,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.012866348136163741,
+            "relative_flux_rmse": 0.1415767358528063,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 120,
+            "scored_visits": 128
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.001018598668959366,
+            "relative_flux_rmse": 0.14956861302235466,
+            "mean_relative_amplitude_error": -0.013972905790174918,
+            "conditional_95_covered_visits": 99,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.0544368600706442,
+            "relative_flux_rmse": 0.2884609103952196,
+            "mean_relative_amplitude_error": 0.27833171951202806,
+            "conditional_95_covered_visits": 100,
+            "scored_visits": 128
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.0005022887472083924,
+            "relative_flux_rmse": 0.14160557699727994,
+            "mean_relative_amplitude_error": -0.022173800105735914,
+            "conditional_95_covered_visits": 103,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.019804206397192457,
+            "relative_flux_rmse": 0.15028661080135852,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 112,
+            "scored_visits": 128
+          }
+        ],
+        "supplied_frequency": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.011719552914467954,
+            "relative_flux_rmse": 0.08137384070099199,
+            "mean_relative_amplitude_error": -0.013265468045651145,
+            "conditional_95_covered_visits": 118,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.02551743845593276,
+            "relative_flux_rmse": 0.25494805036898605,
+            "mean_relative_amplitude_error": 0.20519141789783954,
+            "conditional_95_covered_visits": 122,
+            "scored_visits": 128
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.010115955874158766,
+          "paired_scene_bootstrap_95_interval": [
+            -0.02094400783379405,
+            -0.0020849155337052993
+          ]
+        },
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.14830080815740745,
+          "paired_scene_bootstrap_95_interval": [
+            -0.19879118493460382,
+            -0.10148527835843538
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 0.95,
+      "variable_index": 1,
+      "half_bin_offset": false,
+      "scenes": 32,
+      "selected_by_star": [
+        0,
+        13
+      ],
+      "any_selected": 13,
+      "variable_selected_within_half_bin": 5,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.006684255639132986,
+            "relative_flux_rmse": 0.04780342120163654,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 108,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.05275071949284772,
+            "relative_flux_rmse": 0.36860246400987373,
+            "mean_relative_amplitude_error": -0.46478224660512657,
+            "conditional_95_covered_visits": 42,
+            "scored_visits": 128
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.02199622817317283,
+            "relative_flux_rmse": 0.13877471752960513,
+            "mean_relative_amplitude_error": 0.12528327744977313,
+            "conditional_95_covered_visits": 86,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.09607280458704903,
+            "relative_flux_rmse": 0.5091081416952582,
+            "mean_relative_amplitude_error": 0.11979334773342601,
+            "conditional_95_covered_visits": 69,
+            "scored_visits": 128
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.006818917118637872,
+            "relative_flux_rmse": 0.04634146251105708,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 116,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.07701010800435507,
+            "relative_flux_rmse": 0.3925618341014301,
+            "mean_relative_amplitude_error": -0.23426827371771608,
+            "conditional_95_covered_visits": 61,
+            "scored_visits": 128
+          }
+        ],
+        "supplied_frequency": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.011719552914467678,
+            "relative_flux_rmse": 0.08137384070099205,
+            "mean_relative_amplitude_error": 0.07820428927610866,
+            "conditional_95_covered_visits": 118,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.025517438455932386,
+            "relative_flux_rmse": 0.25494805036898616,
+            "mean_relative_amplitude_error": 0.07449021148893115,
+            "conditional_95_covered_visits": 122,
+            "scored_visits": 128
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.08103013376981547,
+          "paired_scene_bootstrap_95_interval": [
+            -0.10951286400472501,
+            -0.05647598151815365
+          ]
+        },
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.08540661133479699,
+          "paired_scene_bootstrap_95_interval": [
+            -0.1511690705363807,
+            -0.014238483810434204
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 0.95,
+      "variable_index": 0,
+      "half_bin_offset": true,
+      "scenes": 32,
+      "selected_by_star": [
+        30,
+        0
+      ],
+      "any_selected": 30,
+      "variable_selected_within_half_bin": 26,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.023771909193353653,
+            "relative_flux_rmse": 0.34360993952683017,
+            "mean_relative_amplitude_error": -0.46478224660512657,
+            "conditional_95_covered_visits": 12,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.01787953925268017,
+            "relative_flux_rmse": 0.1435757233152072,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 116,
+            "scored_visits": 128
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.009225492327090936,
+            "relative_flux_rmse": 0.2076540689641921,
+            "mean_relative_amplitude_error": -0.03286215771579409,
+            "conditional_95_covered_visits": 81,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.063976654064822,
+            "relative_flux_rmse": 0.3250574926342215,
+            "mean_relative_amplitude_error": 0.3434824128560675,
+            "conditional_95_covered_visits": 99,
+            "scored_visits": 128
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.00568977175335343,
+            "relative_flux_rmse": 0.20576832144526686,
+            "mean_relative_amplitude_error": -0.056524767705636664,
+            "conditional_95_covered_visits": 74,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.02032811796327483,
+            "relative_flux_rmse": 0.1523597269440863,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 112,
+            "scored_visits": 128
+          }
+        ],
+        "supplied_frequency": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.008756009413258386,
+            "relative_flux_rmse": 0.0841057843715681,
+            "mean_relative_amplitude_error": -0.008207872557533996,
+            "conditional_95_covered_visits": 121,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.0211687545389523,
+            "relative_flux_rmse": 0.24180327382776504,
+            "mean_relative_amplitude_error": 0.20430748598142667,
+            "conditional_95_covered_visits": 118,
+            "scored_visits": 128
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.0006201822528242289,
+          "paired_scene_bootstrap_95_interval": [
+            -0.009818854170123707,
+            0.010367503333244257
+          ]
+        },
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.17878611884019352,
+          "paired_scene_bootstrap_95_interval": [
+            -0.22264655268468192,
+            -0.1345143046871047
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 0.95,
+      "variable_index": 1,
+      "half_bin_offset": true,
+      "scenes": 32,
+      "selected_by_star": [
+        0,
+        9
+      ],
+      "any_selected": 9,
+      "variable_selected_within_half_bin": 7,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.006097579765559362,
+            "relative_flux_rmse": 0.047224178322986705,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 108,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.0493997428371311,
+            "relative_flux_rmse": 0.3746539962302749,
+            "mean_relative_amplitude_error": -0.46478224660512657,
+            "conditional_95_covered_visits": 37,
+            "scored_visits": 128
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.0225102260626711,
+            "relative_flux_rmse": 0.13284122642675486,
+            "mean_relative_amplitude_error": 0.12647247355020697,
+            "conditional_95_covered_visits": 88,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.06913572083731877,
+            "relative_flux_rmse": 0.519680788071846,
+            "mean_relative_amplitude_error": 0.11579212648070357,
+            "conditional_95_covered_visits": 69,
+            "scored_visits": 128
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.005931324405123471,
+            "relative_flux_rmse": 0.04563294807346046,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 116,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.06781855167476412,
+            "relative_flux_rmse": 0.3530527438823648,
+            "mean_relative_amplitude_error": -0.3034925034341649,
+            "conditional_95_covered_visits": 55,
+            "scored_visits": 128
+          }
+        ],
+        "supplied_frequency": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.008756009413258381,
+            "relative_flux_rmse": 0.08410578437156813,
+            "mean_relative_amplitude_error": 0.08017193103568183,
+            "conditional_95_covered_visits": 121,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.021168754538952433,
+            "relative_flux_rmse": 0.241803273827765,
+            "mean_relative_amplitude_error": 0.05239066995642855,
+            "conditional_95_covered_visits": 118,
+            "scored_visits": 128
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.07982868387281189,
+          "paired_scene_bootstrap_95_interval": [
+            -0.10513235003210455,
+            -0.05729789080442333
+          ]
+        },
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.11382109028597748,
+          "paired_scene_bootstrap_95_interval": [
+            -0.1810059766107161,
+            -0.044523982775792476
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 1.65,
+      "variable_index": null,
+      "half_bin_offset": false,
+      "scenes": 128,
+      "selected_by_star": [
+        1,
+        1
+      ],
+      "any_selected": 2,
+      "variable_selected_within_half_bin": null,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": -0.003103124290809031,
+            "relative_flux_rmse": 0.027195015134144202,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 496,
+            "scored_visits": 512
+          },
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": 0.005177430845144526,
+            "relative_flux_rmse": 0.07128113727880689,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 492,
+            "scored_visits": 512
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": -0.006363877904729049,
+            "relative_flux_rmse": 0.09546046710386259,
+            "mean_relative_amplitude_error": 0.10331827457724607,
+            "conditional_95_covered_visits": 361,
+            "scored_visits": 512
+          },
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": 0.008149788906244404,
+            "relative_flux_rmse": 0.2650148171117034,
+            "mean_relative_amplitude_error": 0.2798547602834939,
+            "conditional_95_covered_visits": 347,
+            "scored_visits": 512
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": -0.0041407423959553625,
+            "relative_flux_rmse": 0.03143551284069431,
+            "mean_relative_amplitude_error": 0.0012802289378689245,
+            "conditional_95_covered_visits": 493,
+            "scored_visits": 512
+          },
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": 0.006274971035766977,
+            "relative_flux_rmse": 0.07526664424373015,
+            "mean_relative_amplitude_error": 0.0024053169709476675,
+            "conditional_95_covered_visits": 488,
+            "scored_visits": 512
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 128,
+          "mean_relative_rmse_difference": -0.06164847781063914,
+          "paired_scene_bootstrap_95_interval": [
+            -0.06929357102945326,
+            -0.05440183594183527
+          ]
+        },
+        {
+          "paired_scenes": 128,
+          "mean_relative_rmse_difference": -0.17516451516911932,
+          "paired_scene_bootstrap_95_interval": [
+            -0.19798402105751597,
+            -0.15411069565870605
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 1.65,
+      "variable_index": 0,
+      "half_bin_offset": false,
+      "scenes": 32,
+      "selected_by_star": [
+        32,
+        0
+      ],
+      "any_selected": 32,
+      "variable_selected_within_half_bin": 30,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.027096993182113394,
+            "relative_flux_rmse": 0.33707648222710535,
+            "mean_relative_amplitude_error": -0.46478224660512657,
+            "conditional_95_covered_visits": 11,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.016088835749823525,
+            "relative_flux_rmse": 0.09753425656232197,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 124,
+            "scored_visits": 128
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.0057387905011679115,
+            "relative_flux_rmse": 0.0814031614480598,
+            "mean_relative_amplitude_error": -0.00034621765761745985,
+            "conditional_95_covered_visits": 115,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.02846811275516102,
+            "relative_flux_rmse": 0.2562145498270275,
+            "mean_relative_amplitude_error": 0.2465526228634492,
+            "conditional_95_covered_visits": 106,
+            "scored_visits": 128
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.005912482607007958,
+            "relative_flux_rmse": 0.07654558807114918,
+            "mean_relative_amplitude_error": -0.0011874063823211953,
+            "conditional_95_covered_visits": 121,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.022092637881713048,
+            "relative_flux_rmse": 0.100588985426267,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 112,
+            "scored_visits": 128
+          }
+        ],
+        "supplied_frequency": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.008537481063896638,
+            "relative_flux_rmse": 0.056059372613426375,
+            "mean_relative_amplitude_error": -0.0008985818009126668,
+            "conditional_95_covered_visits": 118,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.02274998462042875,
+            "relative_flux_rmse": 0.17713568257473256,
+            "mean_relative_amplitude_error": 0.14478280428912896,
+            "conditional_95_covered_visits": 123,
+            "scored_visits": 128
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.005562517244716318,
+          "paired_scene_bootstrap_95_interval": [
+            -0.010474814679592319,
+            -0.0008666203487614389
+          ]
+        },
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.16153302644400597,
+          "paired_scene_bootstrap_95_interval": [
+            -0.19823674364581725,
+            -0.1263813729417576
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 1.65,
+      "variable_index": 1,
+      "half_bin_offset": false,
+      "scenes": 32,
+      "selected_by_star": [
+        1,
+        21
+      ],
+      "any_selected": 21,
+      "variable_selected_within_half_bin": 9,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.006058217172014115,
+            "relative_flux_rmse": 0.03218347287385808,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 116,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.054761073471516375,
+            "relative_flux_rmse": 0.35485417749797327,
+            "mean_relative_amplitude_error": -0.46478224660512657,
+            "conditional_95_covered_visits": 23,
+            "scored_visits": 128
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.005113009631121138,
+            "relative_flux_rmse": 0.10123785692739246,
+            "mean_relative_amplitude_error": 0.10239372102521915,
+            "conditional_95_covered_visits": 90,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.06167486096608762,
+            "relative_flux_rmse": 0.36687446166948323,
+            "mean_relative_amplitude_error": 0.03445276413345642,
+            "conditional_95_covered_visits": 84,
+            "scored_visits": 128
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.0003968933188081671,
+            "relative_flux_rmse": 0.05329509545855244,
+            "mean_relative_amplitude_error": 0.00938395023240514,
+            "conditional_95_covered_visits": 113,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.0490098161931899,
+            "relative_flux_rmse": 0.3400731718723519,
+            "mean_relative_amplitude_error": -0.12902662060220937,
+            "conditional_95_covered_visits": 70,
+            "scored_visits": 128
+          }
+        ],
+        "supplied_frequency": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.008537481063896454,
+            "relative_flux_rmse": 0.056059372613426146,
+            "mean_relative_amplitude_error": 0.050252313340014496,
+            "conditional_95_covered_visits": 118,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.022749984620428456,
+            "relative_flux_rmse": 0.17713568257473222,
+            "mean_relative_amplitude_error": 0.015780794774466738,
+            "conditional_95_covered_visits": 123,
+            "scored_visits": 128
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.055907591902728454,
+          "paired_scene_bootstrap_95_interval": [
+            -0.07269584451473554,
+            -0.04265762234470564
+          ]
+        },
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.02453771872334281,
+          "paired_scene_bootstrap_95_interval": [
+            -0.04870372616911315,
+            0.0019238411466972279
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 1.65,
+      "variable_index": 0,
+      "half_bin_offset": true,
+      "scenes": 32,
+      "selected_by_star": [
+        32,
+        0
+      ],
+      "any_selected": 32,
+      "variable_selected_within_half_bin": 31,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.024301806267743135,
+            "relative_flux_rmse": 0.3419956257628774,
+            "mean_relative_amplitude_error": -0.46478224660512657,
+            "conditional_95_covered_visits": 6,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.02094042853364941,
+            "relative_flux_rmse": 0.09999033388509046,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 120,
+            "scored_visits": 128
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.004287420031232166,
+            "relative_flux_rmse": 0.14939738702238994,
+            "mean_relative_amplitude_error": -0.01473133694544473,
+            "conditional_95_covered_visits": 77,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.015309788346246595,
+            "relative_flux_rmse": 0.25261409714986166,
+            "mean_relative_amplitude_error": 0.2507837803445559,
+            "conditional_95_covered_visits": 101,
+            "scored_visits": 128
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.003301656291679137,
+            "relative_flux_rmse": 0.14605216473849852,
+            "mean_relative_amplitude_error": -0.014689435428502746,
+            "conditional_95_covered_visits": 72,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.02265725653581798,
+            "relative_flux_rmse": 0.1000480269424823,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 116,
+            "scored_visits": 128
+          }
+        ],
+        "supplied_frequency": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.006486274041952261,
+            "relative_flux_rmse": 0.05891013930437057,
+            "mean_relative_amplitude_error": 0.0010875440317287257,
+            "conditional_95_covered_visits": 120,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.022030497879591583,
+            "relative_flux_rmse": 0.17454738248922308,
+            "mean_relative_amplitude_error": 0.1466109063474163,
+            "conditional_95_covered_visits": 122,
+            "scored_visits": 128
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.0037981646050528565,
+          "paired_scene_bootstrap_95_interval": [
+            -0.007878236998919971,
+            0.0002815865894486525
+          ]
+        },
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.15807677892417826,
+          "paired_scene_bootstrap_95_interval": [
+            -0.1974729641505834,
+            -0.12094369184526554
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 1.65,
+      "variable_index": 1,
+      "half_bin_offset": true,
+      "scenes": 32,
+      "selected_by_star": [
+        1,
+        20
+      ],
+      "any_selected": 20,
+      "variable_selected_within_half_bin": 17,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.005499752462914099,
+            "relative_flux_rmse": 0.031537204979575746,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 116,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.0519631763668491,
+            "relative_flux_rmse": 0.3599997663203436,
+            "mean_relative_amplitude_error": -0.46478224660512657,
+            "conditional_95_covered_visits": 25,
+            "scored_visits": 128
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.006025741858885234,
+            "relative_flux_rmse": 0.10135684961811733,
+            "mean_relative_amplitude_error": 0.10321045629522031,
+            "conditional_95_covered_visits": 90,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.03866407266801631,
+            "relative_flux_rmse": 0.3688572035407054,
+            "mean_relative_amplitude_error": 0.04101856915904062,
+            "conditional_95_covered_visits": 83,
+            "scored_visits": 128
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.0017113973364772453,
+            "relative_flux_rmse": 0.055947705638205746,
+            "mean_relative_amplitude_error": 0.010081917094627092,
+            "conditional_95_covered_visits": 113,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.03973176585314776,
+            "relative_flux_rmse": 0.329063836549306,
+            "mean_relative_amplitude_error": -0.12756413795260524,
+            "conditional_95_covered_visits": 69,
+            "scored_visits": 128
+          }
+        ],
+        "supplied_frequency": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.006486274041952124,
+            "relative_flux_rmse": 0.05891013930437045,
+            "mean_relative_amplitude_error": 0.051833818987093785,
+            "conditional_95_covered_visits": 120,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.02203049787959155,
+            "relative_flux_rmse": 0.17454738248922297,
+            "mean_relative_amplitude_error": 0.004477810444109921,
+            "conditional_95_covered_visits": 122,
+            "scored_visits": 128
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.05566151828184862,
+          "paired_scene_bootstrap_95_interval": [
+            -0.07136258464282469,
+            -0.04302108891333704
+          ]
+        },
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.03339544275304444,
+          "paired_scene_bootstrap_95_interval": [
+            -0.053591431677028935,
+            -0.014714075810037208
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 2.6,
+      "variable_index": null,
+      "half_bin_offset": false,
+      "scenes": 128,
+      "selected_by_star": [
+        4,
+        0
+      ],
+      "any_selected": 4,
+      "variable_selected_within_half_bin": null,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": -0.002244680887922582,
+            "relative_flux_rmse": 0.02225520671382487,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 500,
+            "scored_visits": 512
+          },
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": 0.005022867119450407,
+            "relative_flux_rmse": 0.06485078966435112,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 496,
+            "scored_visits": 512
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": -0.010927416823711372,
+            "relative_flux_rmse": 0.09063140969396129,
+            "mean_relative_amplitude_error": 0.09859455672445105,
+            "conditional_95_covered_visits": 368,
+            "scored_visits": 512
+          },
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": 0.02418522852970373,
+            "relative_flux_rmse": 0.22796752508853868,
+            "mean_relative_amplitude_error": 0.2577414967803737,
+            "conditional_95_covered_visits": 368,
+            "scored_visits": 512
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": -0.0031524253170505806,
+            "relative_flux_rmse": 0.03193503700157501,
+            "mean_relative_amplitude_error": 0.004584077610737556,
+            "conditional_95_covered_visits": 489,
+            "scored_visits": 512
+          },
+          {
+            "matched_scenes": 128,
+            "mean_relative_bias": 0.004956993965393235,
+            "relative_flux_rmse": 0.06443898169007582,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 496,
+            "scored_visits": 512
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 128,
+          "mean_relative_rmse_difference": -0.059133153164673546,
+          "paired_scene_bootstrap_95_interval": [
+            -0.06685770845046092,
+            -0.051938980835545205
+          ]
+        },
+        {
+          "paired_scenes": 128,
+          "mean_relative_rmse_difference": -0.15510871433328527,
+          "paired_scene_bootstrap_95_interval": [
+            -0.17193750363600466,
+            -0.13949060163611304
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 2.6,
+      "variable_index": 0,
+      "half_bin_offset": false,
+      "scenes": 32,
+      "selected_by_star": [
+        32,
+        0
+      ],
+      "any_selected": 32,
+      "variable_selected_within_half_bin": 30,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.02943855166458193,
+            "relative_flux_rmse": 0.33618807364129083,
+            "mean_relative_amplitude_error": -0.46478224660512657,
+            "conditional_95_covered_visits": 10,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.011248682234145782,
+            "relative_flux_rmse": 0.08013151056591826,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 112,
+            "scored_visits": 128
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.0054964833864233455,
+            "relative_flux_rmse": 0.07563594171042579,
+            "mean_relative_amplitude_error": 0.001295425245996797,
+            "conditional_95_covered_visits": 119,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.05165572699951737,
+            "relative_flux_rmse": 0.2587768713019687,
+            "mean_relative_amplitude_error": 0.26099235565690754,
+            "conditional_95_covered_visits": 93,
+            "scored_visits": 128
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.0050221496179746845,
+            "relative_flux_rmse": 0.07406194235958037,
+            "mean_relative_amplitude_error": -0.0005631391761615704,
+            "conditional_95_covered_visits": 120,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.014934258859344024,
+            "relative_flux_rmse": 0.08153319071715598,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 112,
+            "scored_visits": 128
+          }
+        ],
+        "supplied_frequency": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.0046135359773293695,
+            "relative_flux_rmse": 0.04727495530914932,
+            "mean_relative_amplitude_error": 0.0013836629942345644,
+            "conditional_95_covered_visits": 123,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.014431124304664743,
+            "relative_flux_rmse": 0.1617821275430418,
+            "mean_relative_amplitude_error": 0.13558850957110358,
+            "conditional_95_covered_visits": 120,
+            "scored_visits": 128
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.0025347835581970533,
+          "paired_scene_bootstrap_95_interval": [
+            -0.00482734718999213,
+            -0.0004324584030769246
+          ]
+        },
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.17755267148041437,
+          "paired_scene_bootstrap_95_interval": [
+            -0.2161807793528384,
+            -0.14274055355205842
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 2.6,
+      "variable_index": 1,
+      "half_bin_offset": false,
+      "scenes": 32,
+      "selected_by_star": [
+        0,
+        25
+      ],
+      "any_selected": 25,
+      "variable_selected_within_half_bin": 11,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.003007047599143434,
+            "relative_flux_rmse": 0.027076942321322805,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 116,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.047336777476210457,
+            "relative_flux_rmse": 0.3536060144288618,
+            "mean_relative_amplitude_error": -0.46478224660512657,
+            "conditional_95_covered_visits": 22,
+            "scored_visits": 128
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.0012151950072046272,
+            "relative_flux_rmse": 0.08932002807494187,
+            "mean_relative_amplitude_error": 0.1001088527043971,
+            "conditional_95_covered_visits": 103,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.0042619838665398264,
+            "relative_flux_rmse": 0.3375727904186924,
+            "mean_relative_amplitude_error": 0.02096991322187794,
+            "conditional_95_covered_visits": 85,
+            "scored_visits": 128
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.0030581408093092355,
+            "relative_flux_rmse": 0.028313627681537203,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 116,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.01522362856263645,
+            "relative_flux_rmse": 0.351924534893038,
+            "mean_relative_amplitude_error": -0.07422915310282494,
+            "conditional_95_covered_visits": 71,
+            "scored_visits": 128
+          }
+        ],
+        "supplied_frequency": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.004613535977329251,
+            "relative_flux_rmse": 0.047274955309149075,
+            "mean_relative_amplitude_error": 0.04273425413387169,
+            "conditional_95_covered_visits": 123,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.014431124304664505,
+            "relative_flux_rmse": 0.1617821275430416,
+            "mean_relative_amplitude_error": -0.006991221624275791,
+            "conditional_95_covered_visits": 120,
+            "scored_visits": 128
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.05310001600567568,
+          "paired_scene_bootstrap_95_interval": [
+            -0.07240874217886352,
+            -0.03753935748944584
+          ]
+        },
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": 0.01800248685208347,
+          "paired_scene_bootstrap_95_interval": [
+            -0.011391874396753085,
+            0.05216052024414681
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 2.6,
+      "variable_index": 0,
+      "half_bin_offset": true,
+      "scenes": 32,
+      "selected_by_star": [
+        32,
+        0
+      ],
+      "any_selected": 32,
+      "variable_selected_within_half_bin": 31,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.027256221835043636,
+            "relative_flux_rmse": 0.3419124589343512,
+            "mean_relative_amplitude_error": -0.46478224660512657,
+            "conditional_95_covered_visits": 6,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.01495242683116233,
+            "relative_flux_rmse": 0.08240418063254526,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 112,
+            "scored_visits": 128
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.0005944379539928619,
+            "relative_flux_rmse": 0.1545324362805447,
+            "mean_relative_amplitude_error": -0.003980536218477033,
+            "conditional_95_covered_visits": 70,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.05408458827899393,
+            "relative_flux_rmse": 0.25646724600744086,
+            "mean_relative_amplitude_error": 0.26191659517936444,
+            "conditional_95_covered_visits": 95,
+            "scored_visits": 128
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 5.71912113712077e-05,
+            "relative_flux_rmse": 0.15250511762196028,
+            "mean_relative_amplitude_error": -0.00574268661093915,
+            "conditional_95_covered_visits": 71,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.015492191724636948,
+            "relative_flux_rmse": 0.08100312969851207,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 112,
+            "scored_visits": 128
+          }
+        ],
+        "supplied_frequency": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.0030618551164394935,
+            "relative_flux_rmse": 0.048554804717655276,
+            "mean_relative_amplitude_error": 0.0018074855388186492,
+            "conditional_95_covered_visits": 123,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.01921729193554323,
+            "relative_flux_rmse": 0.16539319003244776,
+            "mean_relative_amplitude_error": 0.14262478437236992,
+            "conditional_95_covered_visits": 116,
+            "scored_visits": 128
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.0015927176975803381,
+          "paired_scene_bootstrap_95_interval": [
+            -0.0034207164459043203,
+            -8.932113755014656e-05
+          ]
+        },
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.17739340300133297,
+          "paired_scene_bootstrap_95_interval": [
+            -0.21615113801545732,
+            -0.14431861840388324
+          ]
+        }
+      ]
+    },
+    {
+      "separation_px": 2.6,
+      "variable_index": 1,
+      "half_bin_offset": true,
+      "scenes": 32,
+      "selected_by_star": [
+        0,
+        22
+      ],
+      "any_selected": 22,
+      "variable_selected_within_half_bin": 18,
+      "scores_by_star": {
+        "static": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.002582011512538869,
+            "relative_flux_rmse": 0.026733991414740896,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 120,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.045147271245284615,
+            "relative_flux_rmse": 0.35702137678404366,
+            "mean_relative_amplitude_error": -0.46478224660512657,
+            "conditional_95_covered_visits": 24,
+            "scored_visits": 128
+          }
+        ],
+        "all_scanned": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.0014173271070363385,
+            "relative_flux_rmse": 0.08923691256411811,
+            "mean_relative_amplitude_error": 0.09999056472128405,
+            "conditional_95_covered_visits": 102,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.05058200889525982,
+            "relative_flux_rmse": 0.30676374307595317,
+            "mean_relative_amplitude_error": 0.005252803652187507,
+            "conditional_95_covered_visits": 88,
+            "scored_visits": 128
+          }
+        ],
+        "selected": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.0028806549307190733,
+            "relative_flux_rmse": 0.027928415902753755,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 120,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.05819684315168843,
+            "relative_flux_rmse": 0.3144037807103591,
+            "mean_relative_amplitude_error": -0.11340825358401806,
+            "conditional_95_covered_visits": 69,
+            "scored_visits": 128
+          }
+        ],
+        "supplied_frequency": [
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": -0.003061855116439407,
+            "relative_flux_rmse": 0.04855480471765513,
+            "mean_relative_amplitude_error": 0.042027409101925886,
+            "conditional_95_covered_visits": 123,
+            "scored_visits": 128
+          },
+          {
+            "matched_scenes": 32,
+            "mean_relative_bias": 0.019217291935543165,
+            "relative_flux_rmse": 0.16539319003244762,
+            "mean_relative_amplitude_error": -0.014725728159625862,
+            "conditional_95_covered_visits": 116,
+            "scored_visits": 128
+          }
+        ]
+      },
+      "selected_minus_all_scanned_by_star": [
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": -0.05300890187283654,
+          "paired_scene_bootstrap_95_interval": [
+            -0.07254123518744204,
+            -0.037607169583073044
+          ]
+        },
+        {
+          "paired_scenes": 32,
+          "mean_relative_rmse_difference": 0.015194978375651213,
+          "paired_scene_bootstrap_95_interval": [
+            -0.009011400790077145,
+            0.04423515968113061
+          ]
+        }
+      ]
+    }
+  ]
+}

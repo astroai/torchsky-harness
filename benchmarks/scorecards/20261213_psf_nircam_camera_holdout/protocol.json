@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "target": "JWST NIRCam NRCBLONG M92 F277W",
+  "manifest_sha256": "a8fab871ffa630904fcfe1dd84cfd272381348d1f01589d520d9b91daf071016",
+  "source_scores_sha256": "25bb71e02dca441a85c85823c6f73fc110787911e3f0ff0195df199e1f17e647",
+  "source_experiment_sha256": "59ea391e834476aa9818f837bd6b2c60652a54f2a1cb6f55c720d2e02e1e830a",
+  "reference": "00001",
+  "training": "00002",
+  "evaluation": "00004",
+  "exclude_previous_pilot_xyxy_each": [
+    [
+      34,
+      803,
+      415,
+      1183
+    ],
+    [
+      36,
+      812,
+      417,
+      1191
+    ],
+    [
+      44,
+      809,
+      426,
+      1188
+    ]
+  ],
+  "exclusion_pad": 15,
+  "seed": 20261213,
+  "tile": 128,
+  "threshold": 6,
+  "template_threshold": 15,
+  "template_cap": 256,
+  "min_templates": 30,
+  "correction_budget": 128,
+  "coverage": "Require all live pixels within radius four and over 90 percent live in outer annulus. Third dither masks apply to scoring only.",
+  "roles": "Alternating tiles in reference image. Odd sums for scoring. Even sums with even column for templates, remaining for correction training. Exclude intersecting native stamps across roles.",
+  "models": [
+    "bicubic",
+    "integrated"
+  ],
+  "arms": [
+    "base",
+    "decam",
+    "wircam",
+    "pooled",
+    "local",
+    "adapt_decam",
+    "adapt_wircam",
+    "adapt_pooled"
+  ],
+  "pixel_spline": {
+    "pitch": 0.5,
+    "side": 25,
+    "steps": 32,
+    "initial_sigma": 0.85,
+    "shift_limit": 1
+  },
+  "shift_derivative_step": 0.001,
+  "measurement": "One linearized full response shift, flux and plane per star per exposure. Primary comparison at common positive flux. Report common quality cohort at shifts up to one pixel. Score masked pixel prediction on the last dither separately.",
+  "primary": "Pooled fixed five coefficients and pooled fixed phase with two local shape coefficients against uncorrected and locally corrected templates, both renderers. Median magnitude and centroid differences on common stars. Include p90, support, four detector quadrants and failure counts. No selection of winner based on a single metric.",
+  "controls": "DECam and WIRCam separately. The integrated PSF learns nonnegative pre-pixel mass by profiled least squares with fitted star offsets. No held exposure used for alignment or learning. Remove one median per visit difference for relative measurement."
+}
