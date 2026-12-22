@@ -24,7 +24,7 @@ from one_rule import ABOUT
 from score import SHARP, Check, choose, empty, only, open_field, rule_for, square
 
 SIZE = 12.0  # arcsec, side of a square
-MOST = 3000  # pixels of a class that a filter of a draw gives
+MOST = 1000  # pixels of a class that a filter of a draw gives
 STEPS, PER_CLASS = 4000, 4000
 
 
@@ -167,6 +167,8 @@ def main() -> None:
     q.add_argument("out", type=Path)
     q.add_argument("rows", type=Path, nargs="+")
     a = p.parse_args()
+    if "scratch" in a:
+        a.scratch.mkdir(parents=True, exist_ok=True)
     a.run(a)
 
 

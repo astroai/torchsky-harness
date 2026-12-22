@@ -6,7 +6,8 @@ and ``CADC_PASSWORD``; nothing of it is printed or stored.
 
 usage: submit.py fields SET.json
        submit.py --torchsky CHECKOUT [--sessions 3] prepare SET
-       submit.py --torchsky CHECKOUT [--name torchsky-rule] [--cores 8] [--ram 96] train -- SET NAME [ARGS OF train.py]
+       submit.py --torchsky CHECKOUT [--name torchsky-rule] [--cores 8] [--ram 96] [--gpus 1] JOB -- SET NAME [ARGS]
+where the last one runs a JOB of canfar.sh: train, sure, learn or score.
 """
 
 from __future__ import annotations
@@ -125,12 +126,14 @@ def main() -> None:
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    p.add_argument("what", choices=("fields", "prepare", "train"))
+    jobs = "fields", "prepare", "train", "sure", "learn", "score"
+    p.add_argument("what", choices=jobs)
     p.add_argument("rest", nargs="+")
     p.add_argument("--torchsky", type=Path)
-    p.add_argument("--sessions", type=int, default=3)
+    p.add_argument("--sessions", type=int, default=3, help="that share the fields")
     p.add_argument("--cores", type=int, default=16)
     p.add_argument("--ram", type=int, default=48)
+    p.add_argument("--gpus", type=int, default=0)
     p.add_argument("--name", default="torchsky-many-fields")
     a = p.parse_args()
     canfar = Canfar()
@@ -140,11 +143,11 @@ def main() -> None:
         canfar.put(fields.name, json.dumps(json.loads(fields.read_text())).encode())
         return
     command = " ".join([send_code(canfar, a.torchsky), a.what, *a.rest])
-    if a.what == "train":
-        print(canfar.start(a.name, command, a.cores, a.ram, 1))
-        return
-    for k in range(a.sessions):
-        print(canfar.start(f"{a.name}-{k + 1}", command, a.cores, a.ram, 0))
+    names = [a.name]
+    if a.what == "prepare":
+        names = [f"{a.name}-{k + 1}" for k in range(a.sessions)]
+    for name in names:
+        print(name, canfar.start(name, command, a.cores, a.ram, a.gpus))
 
 
 if __name__ == "__main__":

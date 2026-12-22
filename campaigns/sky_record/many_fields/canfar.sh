@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
-# Prepare the fields, or train the rule and test it, in a headless session on CANFAR.
+# Prepare the fields, train the rule or test it, in a headless session on CANFAR.
 #
-#   canfar.sh prepare SET              take fields that nobody has taken yet, four at a time, until none is left
-#   canfar.sh train SET NAME ARGS...   python train.py FIELDS trained/NAME.pt ARGS..., then the scores on the test fields
+#   canfar.sh prepare SET                  take fields that nobody has taken yet, four at a time, until none is left
+#   canfar.sh train SET NAME ARGS...       train.py; writes trained/NAME.pt
+#   canfar.sh sure SET NAME PART ARGS...   sure.py collect; writes trained/NAME.rows/PART.pt
+#   canfar.sh learn SET NAME               sure.py learn, from all these rows; writes trained/NAME.sure.pt
+#   canfar.sh score SET NAME PART ARGS...  score.py, with the stated errors of the last step if they are there; writes
+#                                          trained/NAME.scores/PART.json
 #
 # Everything lasting is in $MANY_FIELDS: this script and its code in code/ (see submit.py), SET.json with the fields, and
 # what the sessions add: SET/taken (one folder per field), SET/prepared, SET/logs, trained/ and logs/.
 set -euo pipefail
 
-JOB=${1:?prepare or train}
+JOB=${1:?a job}
 SET=${2:?a set of fields}
 shift 2
 ROOT=${MANY_FIELDS:?the folder of the campaign on /arc}
@@ -30,7 +34,10 @@ done
 python=$WORK/venv/bin/python
 install() { "$python" -m pip install -q "$@"; }
 where=cpu
-[ "$JOB" = train ] && where=cu130
+if command -v nvidia-smi >/dev/null; then
+  where=cu130
+  nvidia-smi
+fi
 install "torch==2.14.0" --index-url "https://download.pytorch.org/whl/$where"
 install numpy
 cd "$WORK/code"
@@ -40,13 +47,27 @@ PATH=$WORK/venv/bin:$PATH install --no-build-isolation --no-deps "$WORK/torchsky
 (cd / && "$python" -c "import torchsky.experimental.record as r; print('torchsky from', r.__file__)")
 echo "ready $(date -u +%FT%TZ)"
 
-if [ "$JOB" = train ]; then
-  nvidia-smi
-  name=${1:?a name for the rule}
+if [ "$JOB" != prepare ]; then
+  FIELDS=$ROOT/$SET/prepared
+  RULE=$ROOT/trained/${1:?a name for the rule}
   shift
-  "$python" train.py "$ROOT/$SET/prepared" "$ROOT/trained/$name.pt" "$@"
-  exec "$python" score.py "$ROOT/$SET/prepared" "$ROOT/trained/$name.pt" "$ROOT/trained/$name.json" "$WORK/blur"
+  mkdir -p "$RULE.rows" "$RULE.scores"
 fi
+case $JOB in
+  train) exec "$python" train.py "$FIELDS" "$RULE.pt" "$@" ;;
+  learn) exec "$python" sure.py learn "$RULE.sure.pt" "$RULE.rows"/*.pt ;;
+  sure)
+    part=${1:?a name for the rows}
+    shift
+    exec "$python" sure.py collect "$FIELDS" "$RULE.pt" "$RULE.rows/$part.pt" "$WORK/blur" "$@"
+    ;;
+  score)
+    part=${1:?a name for the scores}
+    shift
+    [ -e "$RULE.sure.pt" ] && set -- --sure "$RULE.sure.pt" "$@"
+    exec "$python" score.py "$FIELDS" "$RULE.pt" "$RULE.scores/$part.json" "$WORK/blur" "$@"
+    ;;
+esac
 
 take() { # print the next field and mark it as taken; fail when none is left
   local name
@@ -72,6 +93,10 @@ work() {
   done
 }
 
-for _ in 1 2 3 4; do work & done
-wait
+workers=()
+for _ in 1 2 3 4; do
+  work &
+  workers+=($!)
+done
+wait "${workers[@]}" # a bare wait would wait for tee too, which ends after this script
 echo "no field left $(date -u +%FT%TZ)"
