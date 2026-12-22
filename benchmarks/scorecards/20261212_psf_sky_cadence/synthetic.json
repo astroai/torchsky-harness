@@ -1,0 +1,253 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "f248553324e51cff30c19b693622b8add2c69517e1b52723b02a02c2d1c7f5ca",
+      "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/it-sky/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/it-sky/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "e7ec1884315b2412bac5b3cb70b003892024a09921dc411926a68f890ecd7f03",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-3ydjdpjc/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "f248553324e51cff30c19b693622b8add2c69517e1b52723b02a02c2d1c7f5ca"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "script_sha256": "fee1ffb0be4e8b9bf622585fdc0b451423cdb5872c26d7afdde98d1cdd102db9",
+  "inputs": {
+    "bench_psf_learned_background.py": "38b0e05295ddeeae6e089f6e156971e7eb65fd23d4c479e4938900a15ff88e5e",
+    "bench_psf_decam_sky_cadence.py": "401cc183dde9ad926e6d4003057b6e7df741df76bbd5fff24425349b705d9c4d",
+    "bench_psf_structured_sky.py": "903aa48a2818419b8aa77d6b46e82ebd6e345c4514b1c556ea2b09af8cefae19",
+    "background.py": "a5730a0ebdab35d0b509bedb84269d598fbf320ce2212b5ec1b0c6be4abaa7bd",
+    "stellar_photometry.py": "961beb855dc4de6ce96f11c77fa3d2c005d1958a0ae32f7280c9e33e5db76187",
+    "crowded.py": "2e362dea0354917581878ab381f27fbba4183a141fd0bbb9175086b29c4a4e15"
+  },
+  "seed": 871609,
+  "per_split": 512,
+  "schedules": {
+    "every": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "early": [
+      1,
+      4,
+      7
+    ],
+    "third": [
+      3,
+      6,
+      9
+    ],
+    "warmup": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "last": [
+      9
+    ]
+  },
+  "training_counts": [
+    337,
+    346,
+    344,
+    335,
+    348,
+    338
+  ],
+  "activation": {
+    "frozen": {
+      "mean_active": 4.67919921875,
+      "any_on_blank": 0.04154302670623145
+    },
+    "every": {
+      "mean_active": 4.60546875,
+      "any_on_blank": 0.04154302670623145
+    },
+    "early": {
+      "mean_active": 4.587890625,
+      "any_on_blank": 0.04154302670623145
+    },
+    "third": {
+      "mean_active": 4.5859375,
+      "any_on_blank": 0.04154302670623145
+    },
+    "warmup": {
+      "mean_active": 4.58837890625,
+      "any_on_blank": 0.04154302670623145
+    },
+    "last": {
+      "mean_active": 4.67919921875,
+      "any_on_blank": 0.04154302670623145
+    }
+  },
+  "projection_cut": 200.17282434386942,
+  "scores": {
+    "initial": {
+      "cut": 16.109853481848404,
+      "false": 13,
+      "correct": 505,
+      "wrong_location": 6,
+      "bias": 0.010790919187049735,
+      "rms": 0.16516356676633037,
+      "minus_initial": {
+        "rms": 0.0,
+        "se": 0.0
+      },
+      "minus_every": {
+        "rms": 0.030604825102653194,
+        "se": 0.00396873327614044
+      },
+      "minus_frozen": {
+        "rms": 0.0334152752445718,
+        "se": 0.004365110033206838
+      }
+    },
+    "frozen": {
+      "cut": 10.029448565943426,
+      "false": 33,
+      "correct": 508,
+      "wrong_location": 4,
+      "bias": 0.010440112916222138,
+      "rms": 0.13174829152175857,
+      "minus_initial": {
+        "rms": -0.0334152752445718,
+        "se": 0.004365110033206838
+      },
+      "minus_every": {
+        "rms": -0.002810450141918608,
+        "se": 0.0017092725506200372
+      },
+      "minus_frozen": {
+        "rms": 0.0,
+        "se": 0.0
+      }
+    },
+    "every": {
+      "cut": 11.05769907807371,
+      "false": 18,
+      "correct": 506,
+      "wrong_location": 6,
+      "bias": 0.00812254883825362,
+      "rms": 0.13455874166367718,
+      "minus_initial": {
+        "rms": -0.030604825102653194,
+        "se": 0.00396873327614044
+      },
+      "minus_every": {
+        "rms": 0.0,
+        "se": 0.0
+      },
+      "minus_frozen": {
+        "rms": 0.002810450141918608,
+        "se": 0.0017092725506200372
+      }
+    },
+    "early": {
+      "cut": 10.943676516240885,
+      "false": 18,
+      "correct": 507,
+      "wrong_location": 5,
+      "bias": 0.008594324386382055,
+      "rms": 0.13419298479358296,
+      "minus_initial": {
+        "rms": -0.030970581972747407,
+        "se": 0.0041004940851654265
+      },
+      "minus_every": {
+        "rms": -0.00036575687009421376,
+        "se": 0.0006285690412635434
+      },
+      "minus_frozen": {
+        "rms": 0.002444693271824394,
+        "se": 0.0015056622260579704
+      }
+    },
+    "third": {
+      "cut": 11.177338530154657,
+      "false": 19,
+      "correct": 509,
+      "wrong_location": 3,
+      "bias": 0.0089296923062911,
+      "rms": 0.13531348276008362,
+      "minus_initial": {
+        "rms": -0.029850084006246752,
+        "se": 0.004072281694832165
+      },
+      "minus_every": {
+        "rms": 0.0007547410964064416,
+        "se": 0.0008974986621920086
+      },
+      "minus_frozen": {
+        "rms": 0.0035651912383250495,
+        "se": 0.001783280736265726
+      }
+    },
+    "warmup": {
+      "cut": 11.297048926860953,
+      "false": 21,
+      "correct": 507,
+      "wrong_location": 5,
+      "bias": 0.007990617324551716,
+      "rms": 0.13938805769597332,
+      "minus_initial": {
+        "rms": -0.025775509070357056,
+        "se": 0.0038602047484399397
+      },
+      "minus_every": {
+        "rms": 0.004829316032296138,
+        "se": 0.0011880050905975106
+      },
+      "minus_frozen": {
+        "rms": 0.007639766174214746,
+        "se": 0.002332517016927942
+      }
+    },
+    "last": {
+      "cut": 10.029448565943426,
+      "false": 33,
+      "correct": 508,
+      "wrong_location": 4,
+      "bias": 0.010440112916222138,
+      "rms": 0.13174829152175857,
+      "minus_initial": {
+        "rms": -0.0334152752445718,
+        "se": 0.004365110033206838
+      },
+      "minus_every": {
+        "rms": -0.002810450141918608,
+        "se": 0.0017092725506200372
+      },
+      "minus_frozen": {
+        "rms": 0.0,
+        "se": 0.0
+      }
+    }
+  }
+}

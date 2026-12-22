@@ -1,0 +1,95 @@
+{
+  "instrument": "JWST/NIRCam",
+  "detector": "NRCBLONG",
+  "pupil": "CLEAR",
+  "filters": [
+    "F277W",
+    "F356W"
+  ],
+  "programs": [
+    "01476",
+    "04447"
+  ],
+  "sky_field": "LMC",
+  "box": {
+    "id": 0,
+    "ra": 80.4975347788567,
+    "dec": -69.50100552210364,
+    "size_arcsec": 20.48
+  },
+  "ra_dec_unit": "deg",
+  "parent_split": "../out_splits_LMC.json",
+  "parent_sha256": "2879ba40bf2694727f6d38784484179ef47fcfeb3f63557f5c6c296d3b79caf6",
+  "parent_split_name": "visit",
+  "metadata_box_fraction": 1.0,
+  "product_uri_prefix": "mast:JWST/product/",
+  "development_visit_keys": [
+    "01476003004",
+    "04447001004"
+  ],
+  "selection": "Start from the parent visit split. Select full metadata coverage of box 0 in both filter samples on one detector. Reserve the named training visits for development across both filters.",
+  "evaluation_scope": "Repeat observations of a known field, one held-out visit per filter. Stellar identities repeat by design. Unseen-field and unseen-instrument transfer require separate splits.",
+  "asset_status": "Archive identifiers verified against the local refetch manifests. Pixel products, calibration-file hashes, valid detector coverage and the isolation mask must be verified before fitting.",
+  "products": {
+    "fit": {
+      "F277W": [
+        "jw01476001002_02101_00001_nrcblong_cal.fits",
+        "jw01476001002_02101_00002_nrcblong_cal.fits",
+        "jw01476001002_02101_00003_nrcblong_cal.fits",
+        "jw01476001002_02101_00004_nrcblong_cal.fits",
+        "jw01476001002_02101_00005_nrcblong_cal.fits",
+        "jw01476001002_02101_00006_nrcblong_cal.fits",
+        "jw01476003001_05101_00001_nrcblong_cal.fits",
+        "jw01476003001_05101_00002_nrcblong_cal.fits",
+        "jw01476003003_04101_00001_nrcblong_cal.fits",
+        "jw01476003003_04101_00002_nrcblong_cal.fits",
+        "jw01476103001_04101_00001_nrcblong_cal.fits",
+        "jw01476103001_04101_00002_nrcblong_cal.fits",
+        "jw04447001003_04101_00001_nrcblong_cal.fits",
+        "jw04447001003_04101_00002_nrcblong_cal.fits"
+      ],
+      "F356W": [
+        "jw01476001004_02101_00001_nrcblong_cal.fits",
+        "jw01476001004_02101_00002_nrcblong_cal.fits",
+        "jw01476001004_02101_00003_nrcblong_cal.fits",
+        "jw01476001004_02101_00004_nrcblong_cal.fits",
+        "jw01476001004_02101_00005_nrcblong_cal.fits",
+        "jw01476001004_02101_00006_nrcblong_cal.fits",
+        "jw01476003001_07101_00001_nrcblong_cal.fits",
+        "jw01476003001_07101_00002_nrcblong_cal.fits",
+        "jw01476003003_06101_00001_nrcblong_cal.fits",
+        "jw01476003003_06101_00002_nrcblong_cal.fits",
+        "jw01476103001_06101_00001_nrcblong_cal.fits",
+        "jw01476103001_06101_00002_nrcblong_cal.fits",
+        "jw04447001003_06101_00001_nrcblong_cal.fits",
+        "jw04447001003_06101_00002_nrcblong_cal.fits"
+      ]
+    },
+    "development": {
+      "F277W": [
+        "jw01476003004_04101_00001_nrcblong_cal.fits",
+        "jw01476003004_04101_00002_nrcblong_cal.fits",
+        "jw04447001004_04101_00001_nrcblong_cal.fits",
+        "jw04447001004_04101_00002_nrcblong_cal.fits"
+      ],
+      "F356W": [
+        "jw01476003004_06101_00001_nrcblong_cal.fits",
+        "jw01476003004_06101_00002_nrcblong_cal.fits",
+        "jw04447001004_06101_00001_nrcblong_cal.fits",
+        "jw04447001004_06101_00002_nrcblong_cal.fits"
+      ]
+    },
+    "evaluation": {
+      "F277W": [
+        "jw01476001001_02101_00001_nrcblong_cal.fits",
+        "jw01476001001_02101_00002_nrcblong_cal.fits",
+        "jw01476001001_02101_00003_nrcblong_cal.fits"
+      ],
+      "F356W": [
+        "jw01476001003_02101_00001_nrcblong_cal.fits",
+        "jw01476001003_02101_00002_nrcblong_cal.fits",
+        "jw01476001003_02101_00003_nrcblong_cal.fits"
+      ]
+    }
+  }
+}

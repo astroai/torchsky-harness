@@ -1,0 +1,399 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "ce01850670cd26cc4cf84dab546bdfbcc558e63cda89c7ff2046ed71706f5965",
+      "import_path": "/private/tmp/torchsky-psf-motion-subject/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-psf-motion-subject/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "bf7af76d84ac2110cd8ad7abcc43acf3d0c68e927a5e6e53391e36b727931909",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-0imc1c9p/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "ce01850670cd26cc4cf84dab546bdfbcc558e63cda89c7ff2046ed71706f5965"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "trippy_version": "1.1.1",
+  "trippy_compatibility": [
+    "imp.find_module uses importlib.util.find_spec"
+  ],
+  "seed": 20261205,
+  "incident_electrons": 36000.0,
+  "background_electrons_per_pixel": 18.0,
+  "native_quadrature": {
+    "time_order": 48,
+    "pixel_order_per_axis": 6
+  },
+  "scope": "Synthetic one-second exposures with a supplied relative trajectory, shutter and Moffat field law. Both arms profile amplitude and background and fit the unknown midpoint on the same native pixels. TRIPPy receives the shutter-weighted straight trajectory and PSF width at its center.",
+  "cases": [
+    {
+      "case": "stationary",
+      "midpoint_xy_px": [
+        24.24,
+        23.82
+      ],
+      "velocity_px_per_s": [
+        0,
+        0
+      ],
+      "acceleration_px_per_s2": [
+        0,
+        0
+      ],
+      "shutter_slope": 0.0,
+      "log_alpha_gradient_per_px": 0.0,
+      "captured_incident_fraction": 0.9999997262761924,
+      "reference_convergence_max_abs": 2.220446049250313e-16,
+      "input_sha256": {
+        "noiseless": "ce4e9d60dd2902d4548771d892d0bec3a0fa799239c55076be4b9df832696266",
+        "poisson": "7eeeb4ac1d6d22683dfce3a6e048e698550d7c63f4565fc464e5a451151548e1"
+      },
+      "results": {
+        "torchsky": {
+          "max_abs_pixel_fraction_error": 2.8166113885674804e-10,
+          "estimates": {
+            "noiseless": {
+              "flux_e": 36000.002788592305,
+              "midpoint_xy_px": [
+                24.240002261134453,
+                23.8199994254134
+              ],
+              "fractional_flux_error": 7.74608972520241e-08,
+              "midpoint_error_px": 2.3329978105669537e-06
+            },
+            "poisson": {
+              "flux_e": 36473.77374877823,
+              "midpoint_xy_px": [
+                24.237938005947008,
+                23.830294099072468
+              ],
+              "fractional_flux_error": 0.013160381910506391,
+              "midpoint_error_px": 0.010498585389867822
+            }
+          }
+        },
+        "trippy": {
+          "max_abs_pixel_fraction_error": 0.0005128422706305868,
+          "estimates": {
+            "noiseless": {
+              "flux_e": 36044.006021769346,
+              "midpoint_xy_px": [
+                24.23972598023803,
+                23.82019741930141
+              ],
+              "fractional_flux_error": 0.0012223894935929902,
+              "midpoint_error_px": 0.00033772949311299384
+            },
+            "poisson": {
+              "flux_e": 36537.18394662065,
+              "midpoint_xy_px": [
+                24.237716910888977,
+                23.83023844179424
+              ],
+              "fractional_flux_error": 0.014921776295018008,
+              "midpoint_error_px": 0.01048990878239154
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "straight",
+      "midpoint_xy_px": [
+        24.31,
+        23.740000000000002
+      ],
+      "velocity_px_per_s": [
+        6.0,
+        -3.0
+      ],
+      "acceleration_px_per_s2": [
+        0,
+        0
+      ],
+      "shutter_slope": 0.0,
+      "log_alpha_gradient_per_px": 0.0,
+      "captured_incident_fraction": 0.9999997092227852,
+      "reference_convergence_max_abs": 3.3306690738754696e-16,
+      "input_sha256": {
+        "noiseless": "65af08e3644471247278f208992b8b7283ea7238e5a3738aa6c45d950d8a5eae",
+        "poisson": "1326ee20fd57830b9a3e3a77ad41376e2a3421eb540c9ddbfbaab9d0fe71f1d5"
+      },
+      "results": {
+        "torchsky": {
+          "max_abs_pixel_fraction_error": 2.9984188743004125e-11,
+          "estimates": {
+            "noiseless": {
+              "flux_e": 36000.00000192507,
+              "midpoint_xy_px": [
+                24.310000279713883,
+                23.73999988795975
+              ],
+              "fractional_flux_error": 5.3474336070280515e-11,
+              "midpoint_error_px": 3.013185602392851e-07
+            },
+            "poisson": {
+              "flux_e": 36149.98015974724,
+              "midpoint_xy_px": [
+                24.29050229465144,
+                23.74590712696189
+              ],
+              "fractional_flux_error": 0.00416611554853441,
+              "midpoint_error_px": 0.020372890389021736
+            }
+          }
+        },
+        "trippy": {
+          "max_abs_pixel_fraction_error": 0.0032631040246474466,
+          "estimates": {
+            "noiseless": {
+              "flux_e": 35647.68769556653,
+              "midpoint_xy_px": [
+                24.308055879983826,
+                23.70567796330314
+              ],
+              "fractional_flux_error": -0.00978645290092972,
+              "midpoint_error_px": 0.03437705347551103
+            },
+            "poisson": {
+              "flux_e": 35792.61742853378,
+              "midpoint_xy_px": [
+                24.287717114709782,
+                23.71197200852284
+              ],
+              "fractional_flux_error": -0.005760626985172879,
+              "midpoint_error_px": 0.035806358137918735
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "ramped_shutter",
+      "midpoint_xy_px": [
+        24.38,
+        23.66
+      ],
+      "velocity_px_per_s": [
+        14.0,
+        3.0
+      ],
+      "acceleration_px_per_s2": [
+        0,
+        0
+      ],
+      "shutter_slope": 0.8,
+      "log_alpha_gradient_per_px": 0.0,
+      "captured_incident_fraction": 0.9999996196553136,
+      "reference_convergence_max_abs": 5.48172618408671e-16,
+      "input_sha256": {
+        "noiseless": "6f7751f6d10174437952802a8b34ef84dab1fc9a0d1896e0da5f2274b024fda2",
+        "poisson": "6186617697c07660986851d90db0dc2b1769f96a3fb104c08d97a0e4c761d690"
+      },
+      "results": {
+        "torchsky": {
+          "max_abs_pixel_fraction_error": 8.343479379613328e-11,
+          "estimates": {
+            "noiseless": {
+              "flux_e": 36000.000053478514,
+              "midpoint_xy_px": [
+                24.379999784764795,
+                23.65999947811129
+              ],
+              "fractional_flux_error": 1.4855143781744573e-09,
+              "midpoint_error_px": 5.645299110732716e-07
+            },
+            "poisson": {
+              "flux_e": 35724.30094790161,
+              "midpoint_xy_px": [
+                24.380913839621265,
+                23.653527333696296
+              ],
+              "fractional_flux_error": -0.007658307002733067,
+              "midpoint_error_px": 0.006536857955662121
+            }
+          }
+        },
+        "trippy": {
+          "max_abs_pixel_fraction_error": 0.017972124970545456,
+          "estimates": {
+            "noiseless": {
+              "flux_e": 37285.55725596085,
+              "midpoint_xy_px": [
+                23.670000000000048,
+                23.500748524437984
+              ],
+              "fractional_flux_error": 0.035709923776690244,
+              "midpoint_error_px": 0.7276407303529743
+            },
+            "poisson": {
+              "flux_e": 36945.75264399613,
+              "midpoint_xy_px": [
+                23.67000000000002,
+                23.492204941890957
+              ],
+              "fractional_flux_error": 0.0262709067776703,
+              "midpoint_error_px": 0.7295582098268705
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "curved",
+      "midpoint_xy_px": [
+        24.45,
+        23.580000000000002
+      ],
+      "velocity_px_per_s": [
+        13.0,
+        0.0
+      ],
+      "acceleration_px_per_s2": [
+        -4.0,
+        42.0
+      ],
+      "shutter_slope": 0.0,
+      "log_alpha_gradient_per_px": 0.0,
+      "captured_incident_fraction": 0.9999996294564816,
+      "reference_convergence_max_abs": 2.896988204881268e-16,
+      "input_sha256": {
+        "noiseless": "34281bbc28faae8dd2dc5e50d16f228601f47ec3fdc1c5e9b5ce3d170c16273f",
+        "poisson": "b2d3638a03dc97c04a184aedad9f729fab86f554f3e6e0f8fcb3fdb8eb460061"
+      },
+      "results": {
+        "torchsky": {
+          "max_abs_pixel_fraction_error": 9.660256275467738e-11,
+          "estimates": {
+            "noiseless": {
+              "flux_e": 35999.999982557034,
+              "midpoint_xy_px": [
+                24.450000000176477,
+                23.580000081234456
+              ],
+              "fractional_flux_error": -4.845268630759847e-10,
+              "midpoint_error_px": 8.123464552407831e-08
+            },
+            "poisson": {
+              "flux_e": 36111.01191626879,
+              "midpoint_xy_px": [
+                24.423201338226445,
+                23.581080703535815
+              ],
+              "fractional_flux_error": 0.0030836643407998743,
+              "midpoint_error_px": 0.026820443564297913
+            }
+          }
+        },
+        "trippy": {
+          "max_abs_pixel_fraction_error": 0.023758448473822226,
+          "estimates": {
+            "noiseless": {
+              "flux_e": 23921.617356574825,
+              "midpoint_xy_px": [
+                24.4469542664595,
+                22.722693387423405
+              ],
+              "fractional_flux_error": -0.3355106289840326,
+              "midpoint_error_px": 0.8573120228133739
+            },
+            "poisson": {
+              "flux_e": 24040.375345299857,
+              "midpoint_xy_px": [
+                24.456747011764808,
+                22.71553074119304
+              ],
+              "fractional_flux_error": -0.33221179596389283,
+              "midpoint_error_px": 0.864495587952891
+            }
+          }
+        }
+      }
+    },
+    {
+      "case": "curved_spatial_and_shutter",
+      "midpoint_xy_px": [
+        24.52,
+        23.5
+      ],
+      "velocity_px_per_s": [
+        16.0,
+        -3.0
+      ],
+      "acceleration_px_per_s2": [
+        6.0,
+        44.0
+      ],
+      "shutter_slope": 0.8,
+      "log_alpha_gradient_per_px": 0.045,
+      "captured_incident_fraction": 0.9999979078643197,
+      "reference_convergence_max_abs": 9.83414738531252e-14,
+      "input_sha256": {
+        "noiseless": "66c940bdbe8a8a7dc24a1bcfb5df8b0f36649c64da3b1cfa6e36356681c2af66",
+        "poisson": "40da9fee8c89f740c2562b49986a9c7dd08638ae3a21cf7e29b0be2b7c3c199d"
+      },
+      "results": {
+        "torchsky": {
+          "max_abs_pixel_fraction_error": 6.118216993797332e-09,
+          "estimates": {
+            "noiseless": {
+              "flux_e": 36000.00001573829,
+              "midpoint_xy_px": [
+                24.519999999388546,
+                23.499999861392187
+              ],
+              "fractional_flux_error": 4.3717474085269714e-10,
+              "midpoint_error_px": 1.3860916190345513e-07
+            },
+            "poisson": {
+              "flux_e": 36191.48734204081,
+              "midpoint_xy_px": [
+                24.527740254416972,
+                23.505290957213553
+              ],
+              "fractional_flux_error": 0.005319092834467076,
+              "midpoint_error_px": 0.009375807521228265
+            }
+          }
+        },
+        "trippy": {
+          "max_abs_pixel_fraction_error": 0.021777778006320473,
+          "estimates": {
+            "noiseless": {
+              "flux_e": 27431.285983110036,
+              "midpoint_xy_px": [
+                24.930923367020117,
+                22.872195354557483
+              ],
+              "fractional_flux_error": -0.23801983380249903,
+              "midpoint_error_px": 0.7503310512049693
+            },
+            "poisson": {
+              "flux_e": 27542.329100371266,
+              "midpoint_xy_px": [
+                24.943333785748965,
+                22.875601025697
+              ],
+              "fractional_flux_error": -0.23493530276746488,
+              "midpoint_error_px": 0.7543776065520422
+            }
+          }
+        }
+      }
+    }
+  ]
+}

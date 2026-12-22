@@ -1,0 +1,2285 @@
+{
+  "source_bases": {
+    "sfabbro/torchsky": "30558b3016e447b61f8c76020fffb0e8b8192781",
+    "sfabbro/torchsky-harness": "11839f1"
+  },
+  "canfar_runs": {
+    "correctness_and_resident": "arc:/projects/ots/torchsky-runs/spectral-transforms-20261128-final",
+    "archives_and_fits_io": "arc:/projects/ots/torchsky-runs/spectral-transforms-20261128-verified",
+    "exact_source_typing_and_model": "arc:/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model"
+  },
+  "source_sha256": {
+    "correctness_and_resident": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+    "archives_and_fits_io": "92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d",
+    "exact_source_typing_and_model": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132"
+  },
+  "harness_source_sha256": {
+    "correctness_and_resident": "a56857f828c2378f89931835435bbe0da3a76202721fd6f9e76f23d0c82ed42c",
+    "archives_and_fits_io": "70e22e43d8d78897a9241719b0fc6fae3918d6beff0d6b6bf73d0c4d55c440c7",
+    "exact_source_typing_and_model": "3f2cef3d8aff4c2b5def51c2d61d9fa8bf13519c2b52698dea37569425f0d830"
+  },
+  "archive_checksums": [
+    {
+      "sha256": "f098a04d2fed64a051eaf56444c2f18fad84bd9bd1e15b1f964337a9a4139f31",
+      "file": "spherex-dr1-hips.fits"
+    },
+    {
+      "sha256": "44fb48b236e25a99d42c8986da0064cc58359527e1fc76e182eda52371a1ae23",
+      "file": "spherex-qr3-cal.fits"
+    },
+    {
+      "sha256": "9940fcb6335238d50a2c0f60e58918396fba5b587134aa756d4b62fddc8af8f5",
+      "file": "torchsky-spherex-qr3-cutout.fits"
+    },
+    {
+      "sha256": "69b57e966f817910cf616b375cf10001ccd94264ee0f4f8b4690eb0d8e5f9403",
+      "file": "spherex-dr1-repeat.fits"
+    },
+    {
+      "sha256": "a7551354fd89cd0c154e2ecb110e078e6350d9bc4bec61d4c9df9bfc92a0201f",
+      "file": "desi-dr1-coadd.fits"
+    },
+    {
+      "sha256": "ae8febdbfd6d35b95ef388d0c70f38f4bece03b52eb6f84b3ba56e75b1d05d78",
+      "file": "gaia-dr3-rvs.csv.gz"
+    },
+    {
+      "sha256": "b9129dbc0f6e0b4758810f5c9abd51f860045936024a0014844cbea2e32566b3",
+      "file": "eso-espresso-spectrum.fits"
+    }
+  ],
+  "resident_rebin": [
+    {
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "56b0cad108f620853fd69668509c6e0a616c69a44e443c0407c9b88e3a55aa98",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+            "hashes": {
+              "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "torch_version": "2.14.0+cu130",
+      "device": "cpu",
+      "cuda_device_name": null,
+      "dtype": "float32",
+      "workload": "cube",
+      "dimensions": {
+        "rows": 16384,
+        "bins": 512,
+        "output_bins": 384,
+        "varying_grid": false
+      },
+      "batch_rows": 256,
+      "torch_cpu_threads": 4,
+      "seed": 723,
+      "warmups": 2,
+      "correctness": {
+        "checked_rows": 3,
+        "checked_output_bins_per_row": 13,
+        "plan_max_abs_error": 5.96046479950374E-8,
+        "legacy_max_abs_error": 0.000009447336197510037,
+        "plan_max_integral_abs_error": 1.0865428556883217E-9,
+        "plan_absolute_and_relative_tolerance": 4E-7,
+        "legacy_absolute_tolerance": 0.0001831054687500026
+      },
+      "timings": [
+        {
+          "method": "legacy",
+          "preparation_seconds": null,
+          "seconds": [
+            0.08213629794772714,
+            0.08218187198508531,
+            0.09834877401590347,
+            0.08739490096922964,
+            0.08612264005932957
+          ],
+          "median_seconds": 0.08612264005932957,
+          "spectra_per_second": 190240.33620791376,
+          "input_samples_per_second": 97403052.13845184,
+          "process_peak_rss_bytes": 768983040,
+          "preparation_and_run_rss_high_water_growth_bytes": 3145728
+        },
+        {
+          "method": "planned_rebuild",
+          "preparation_seconds": null,
+          "seconds": [
+            0.04500182205811143,
+            0.04471196699887514,
+            0.0445901220664382,
+            0.04495106695685536,
+            0.04464719910174608
+          ],
+          "median_seconds": 0.04471196699887514,
+          "spectra_per_second": 366434.3373757676,
+          "input_samples_per_second": 187614380.736393,
+          "process_peak_rss_bytes": 768118784,
+          "preparation_and_run_rss_high_water_growth_bytes": 3145728
+        },
+        {
+          "method": "planned_reuse",
+          "preparation_seconds": 0.0017149109626188874,
+          "seconds": [
+            0.019552571000531316,
+            0.019429712905548513,
+            0.019089640933088958,
+            0.01891958201304078,
+            0.018921075970865786
+          ],
+          "median_seconds": 0.019089640933088958,
+          "spectra_per_second": 858266.5361505493,
+          "input_samples_per_second": 439432466.50908124,
+          "process_peak_rss_bytes": 768561152,
+          "preparation_and_run_rss_high_water_growth_bytes": 3145728
+        }
+      ]
+    },
+    {
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "56b0cad108f620853fd69668509c6e0a616c69a44e443c0407c9b88e3a55aa98",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+            "hashes": {
+              "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "torch_version": "2.14.0+cu130",
+      "device": "cpu",
+      "cuda_device_name": null,
+      "dtype": "float32",
+      "workload": "echelle",
+      "dimensions": {
+        "rows": 64,
+        "bins": 8192,
+        "output_bins": 6144,
+        "varying_grid": true
+      },
+      "batch_rows": 256,
+      "torch_cpu_threads": 4,
+      "seed": 723,
+      "warmups": 2,
+      "correctness": {
+        "checked_rows": 3,
+        "checked_output_bins_per_row": 13,
+        "plan_max_abs_error": 4.8198746771532797E-8,
+        "legacy_max_abs_error": 0.00023716821184760484,
+        "plan_max_integral_abs_error": 2.631496687222068E-10,
+        "plan_absolute_and_relative_tolerance": 4E-7,
+        "legacy_absolute_tolerance": 0.0030517371165832453
+      },
+      "timings": [
+        {
+          "method": "legacy",
+          "preparation_seconds": null,
+          "seconds": [
+            0.032654353068210185,
+            0.03239578194916248,
+            0.032442728988826275,
+            0.032487350050359964,
+            0.032665056991390884
+          ],
+          "median_seconds": 0.032487350050359964,
+          "spectra_per_second": 1969.9975498398912,
+          "input_samples_per_second": 16138219.928288389,
+          "process_peak_rss_bytes": 748527616,
+          "preparation_and_run_rss_high_water_growth_bytes": 2359296
+        },
+        {
+          "method": "planned_rebuild",
+          "preparation_seconds": null,
+          "seconds": [
+            0.0531895759049803,
+            0.05321139399893582,
+            0.05313852697145194,
+            0.05314379604533315,
+            0.053136833012104034
+          ],
+          "median_seconds": 0.05314379604533315,
+          "spectra_per_second": 1204.279798631739,
+          "input_samples_per_second": 9865460.110391205,
+          "process_peak_rss_bytes": 837132288,
+          "preparation_and_run_rss_high_water_growth_bytes": 90370048
+        },
+        {
+          "method": "planned_reuse",
+          "preparation_seconds": 0.06422446004580706,
+          "seconds": [
+            0.0014778169570490718,
+            0.0014535939553752542,
+            0.0014500919496640563,
+            0.0014084929134696722,
+            0.0014214219991117716
+          ],
+          "median_seconds": 0.0014500919496640563,
+          "spectra_per_second": 44135.132268561945,
+          "input_samples_per_second": 361555003.54405946,
+          "process_peak_rss_bytes": 834977792,
+          "preparation_and_run_rss_high_water_growth_bytes": 90685440
+        }
+      ]
+    },
+    {
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "56b0cad108f620853fd69668509c6e0a616c69a44e443c0407c9b88e3a55aa98",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+            "hashes": {
+              "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "torch_version": "2.14.0+cu130",
+      "device": "cpu",
+      "cuda_device_name": null,
+      "dtype": "float32",
+      "workload": "medium",
+      "dimensions": {
+        "rows": 1024,
+        "bins": 2048,
+        "output_bins": 1536,
+        "varying_grid": false
+      },
+      "batch_rows": 256,
+      "torch_cpu_threads": 4,
+      "seed": 723,
+      "warmups": 2,
+      "correctness": {
+        "checked_rows": 3,
+        "checked_output_bins_per_row": 13,
+        "plan_max_abs_error": 4.470348635710053E-8,
+        "legacy_max_abs_error": 0.00004327297210132697,
+        "plan_max_integral_abs_error": 3.6864855612606107E-10,
+        "plan_absolute_and_relative_tolerance": 4E-7,
+        "legacy_absolute_tolerance": 0.0007324218750000416
+      },
+      "timings": [
+        {
+          "method": "legacy",
+          "preparation_seconds": null,
+          "seconds": [
+            0.04190900700632483,
+            0.042128395987674594,
+            0.04313501692377031,
+            0.042277100030332804,
+            0.04189365706406534
+          ],
+          "median_seconds": 0.042128395987674594,
+          "spectra_per_second": 24306.6458143716,
+          "input_samples_per_second": 49780010.62783304,
+          "process_peak_rss_bytes": 764866560,
+          "preparation_and_run_rss_high_water_growth_bytes": 25104384
+        },
+        {
+          "method": "planned_rebuild",
+          "preparation_seconds": null,
+          "seconds": [
+            0.011396229965612292,
+            0.011439063004218042,
+            0.01127046498004347,
+            0.011338277021422982,
+            0.011310730944387615
+          ],
+          "median_seconds": 0.011338277021422982,
+          "spectra_per_second": 90313.54570586118,
+          "input_samples_per_second": 184962141.6056037,
+          "process_peak_rss_bytes": 753778688,
+          "preparation_and_run_rss_high_water_growth_bytes": 13979648
+        },
+        {
+          "method": "planned_reuse",
+          "preparation_seconds": 0.0019821550231426954,
+          "seconds": [
+            0.010046400013379753,
+            0.008775702910497785,
+            0.008717194898054004,
+            0.0087026699911803,
+            0.00874268903862685
+          ],
+          "median_seconds": 0.00874268903862685,
+          "spectra_per_second": 117126.43506772057,
+          "input_samples_per_second": 239874939.01869172,
+          "process_peak_rss_bytes": 752979968,
+          "preparation_and_run_rss_high_water_growth_bytes": 13193216
+        }
+      ]
+    },
+    {
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "56b0cad108f620853fd69668509c6e0a616c69a44e443c0407c9b88e3a55aa98",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+            "hashes": {
+              "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "torch_version": "2.14.0+cu130",
+      "device": "cpu",
+      "cuda_device_name": null,
+      "dtype": "float32",
+      "workload": "low",
+      "dimensions": {
+        "rows": 8192,
+        "bins": 102,
+        "output_bins": 64,
+        "varying_grid": true
+      },
+      "batch_rows": 256,
+      "torch_cpu_threads": 4,
+      "seed": 723,
+      "warmups": 2,
+      "correctness": {
+        "checked_rows": 3,
+        "checked_output_bins_per_row": 13,
+        "plan_max_abs_error": 6.055032508722746E-8,
+        "legacy_max_abs_error": 0.0000029947299416965834,
+        "plan_max_integral_abs_error": 3.8053915574209896E-9,
+        "plan_absolute_and_relative_tolerance": 4E-7,
+        "legacy_absolute_tolerance": 0.0000317684612882238
+      },
+      "timings": [
+        {
+          "method": "legacy",
+          "preparation_seconds": null,
+          "seconds": [
+            1.625862158020027,
+            1.629373783012852,
+            1.6439196959836408,
+            1.6125839739106596,
+            1.6357570950640365
+          ],
+          "median_seconds": 1.629373783012852,
+          "spectra_per_second": 5027.6984234104275,
+          "input_samples_per_second": 512825.2391878636,
+          "process_peak_rss_bytes": 743223296,
+          "preparation_and_run_rss_high_water_growth_bytes": 3145728
+        },
+        {
+          "method": "planned_rebuild",
+          "preparation_seconds": null,
+          "seconds": [
+            0.07053124904632568,
+            0.07056707504671067,
+            0.07022731006145477,
+            0.07054735196288675,
+            0.1023243679665029
+          ],
+          "median_seconds": 0.07054735196288675,
+          "spectra_per_second": 116120.58811661156,
+          "input_samples_per_second": 11844299.987894379,
+          "process_peak_rss_bytes": 746536960,
+          "preparation_and_run_rss_high_water_growth_bytes": 6291456
+        },
+        {
+          "method": "planned_reuse",
+          "preparation_seconds": 0.08572854206431657,
+          "seconds": [
+            0.006670895963907242,
+            0.0066038030199706554,
+            0.0065421260660514235,
+            0.006539584952406585,
+            0.006570187979377806
+          ],
+          "median_seconds": 0.006570187979377806,
+          "spectra_per_second": 1246844.082043415,
+          "input_samples_per_second": 127178096.36842832,
+          "process_peak_rss_bytes": 799854592,
+          "preparation_and_run_rss_high_water_growth_bytes": 58982400
+        }
+      ]
+    },
+    {
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "56b0cad108f620853fd69668509c6e0a616c69a44e443c0407c9b88e3a55aa98",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+            "hashes": {
+              "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "torch_version": "2.14.0+cu130",
+      "device": "cuda",
+      "cuda_device_name": "NVIDIA H100 NVL MIG 1g.12gb",
+      "dtype": "float32",
+      "workload": "cube",
+      "dimensions": {
+        "rows": 16384,
+        "bins": 512,
+        "output_bins": 384,
+        "varying_grid": false
+      },
+      "batch_rows": 256,
+      "torch_cpu_threads": 4,
+      "seed": 723,
+      "warmups": 2,
+      "correctness": {
+        "checked_rows": 3,
+        "checked_output_bins_per_row": 13,
+        "plan_max_abs_error": 5.96046479950374E-8,
+        "legacy_max_abs_error": 0.00002861022948949521,
+        "plan_max_integral_abs_error": 1.0865428556883217E-9,
+        "plan_absolute_and_relative_tolerance": 4E-7,
+        "legacy_absolute_tolerance": 0.0001831054687500026
+      },
+      "timings": [
+        {
+          "method": "legacy",
+          "preparation_seconds": null,
+          "seconds": [
+            0.03728656703606248,
+            0.03728958196006715,
+            0.03820235701277852,
+            0.03720034705474973,
+            0.037193680997006595
+          ],
+          "median_seconds": 0.03728656703606248,
+          "spectra_per_second": 439407.5749626903,
+          "input_samples_per_second": 224976678.38089743,
+          "process_peak_rss_bytes": 1246756864,
+          "preparation_and_run_rss_high_water_growth_bytes": 0,
+          "cuda_peak_allocated_bytes": 39085056,
+          "cuda_peak_growth_bytes": 5522432
+        },
+        {
+          "method": "planned_rebuild",
+          "preparation_seconds": null,
+          "seconds": [
+            0.06145028304308653,
+            0.0614437140757218,
+            0.0613697370281443,
+            0.06173884798772633,
+            0.06178434193134308
+          ],
+          "median_seconds": 0.06145028304308653,
+          "spectra_per_second": 266622.04287183157,
+          "input_samples_per_second": 136510485.95037776,
+          "process_peak_rss_bytes": 1246756864,
+          "preparation_and_run_rss_high_water_growth_bytes": 0,
+          "cuda_peak_allocated_bytes": 36353536,
+          "cuda_peak_growth_bytes": 2790912
+        },
+        {
+          "method": "planned_reuse",
+          "preparation_seconds": 0.11293855297844857,
+          "seconds": [
+            0.008402043022215366,
+            0.008390945033170283,
+            0.00835187896154821,
+            0.008356204023584723,
+            0.008382485015317798
+          ],
+          "median_seconds": 0.008382485015317798,
+          "spectra_per_second": 1954551.6598073929,
+          "input_samples_per_second": 1000730449.8213851,
+          "process_peak_rss_bytes": 1246756864,
+          "preparation_and_run_rss_high_water_growth_bytes": 0,
+          "cuda_peak_allocated_bytes": 36353536,
+          "cuda_peak_growth_bytes": 2790912
+        }
+      ]
+    },
+    {
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "56b0cad108f620853fd69668509c6e0a616c69a44e443c0407c9b88e3a55aa98",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+            "hashes": {
+              "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "torch_version": "2.14.0+cu130",
+      "device": "cuda",
+      "cuda_device_name": "NVIDIA H100 NVL MIG 1g.12gb",
+      "dtype": "float32",
+      "workload": "echelle",
+      "dimensions": {
+        "rows": 64,
+        "bins": 8192,
+        "output_bins": 6144,
+        "varying_grid": true
+      },
+      "batch_rows": 256,
+      "torch_cpu_threads": 4,
+      "seed": 723,
+      "warmups": 2,
+      "correctness": {
+        "checked_rows": 3,
+        "checked_output_bins_per_row": 13,
+        "plan_max_abs_error": 4.8198746771532797E-8,
+        "legacy_max_abs_error": 0.0007199176633630455,
+        "plan_max_integral_abs_error": 2.823004052743272E-10,
+        "plan_absolute_and_relative_tolerance": 4E-7,
+        "legacy_absolute_tolerance": 0.0030517371165832453
+      },
+      "timings": [
+        {
+          "method": "legacy",
+          "preparation_seconds": null,
+          "seconds": [
+            0.037008402054198086,
+            0.03690859896596521,
+            0.03693002206273377,
+            0.03700977098196745,
+            0.03692805301398039
+          ],
+          "median_seconds": 0.03693002206273377,
+          "spectra_per_second": 1733.0073589255353,
+          "input_samples_per_second": 14196796.284317985,
+          "process_peak_rss_bytes": 1239781376,
+          "preparation_and_run_rss_high_water_growth_bytes": 0,
+          "cuda_peak_allocated_bytes": 12583936,
+          "cuda_peak_growth_bytes": 3145728
+        },
+        {
+          "method": "planned_rebuild",
+          "preparation_seconds": null,
+          "seconds": [
+            0.0029860989889129996,
+            0.0029460990335792303,
+            0.002931722905486822,
+            0.0029290179954841733,
+            0.0029366640374064445
+          ],
+          "median_seconds": 0.0029366640374064445,
+          "spectra_per_second": 21793.436084204743,
+          "input_samples_per_second": 178531828.40180525,
+          "process_peak_rss_bytes": 1239781376,
+          "preparation_and_run_rss_high_water_growth_bytes": 0,
+          "cuda_peak_allocated_bytes": 78652416,
+          "cuda_peak_growth_bytes": 69214208
+        },
+        {
+          "method": "planned_reuse",
+          "preparation_seconds": 0.10473087499849498,
+          "seconds": [
+            0.0002601820742711425,
+            0.00024775508791208267,
+            0.00024340301752090454,
+            0.00024183397181332111,
+            0.0002421779790893197
+          ],
+          "median_seconds": 0.00024340301752090454,
+          "spectra_per_second": 262938.40007346414,
+          "input_samples_per_second": 2153991373.4018183,
+          "process_peak_rss_bytes": 1239781376,
+          "preparation_and_run_rss_high_water_growth_bytes": 0,
+          "cuda_peak_allocated_bytes": 78651904,
+          "cuda_peak_growth_bytes": 69213696
+        }
+      ]
+    },
+    {
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "56b0cad108f620853fd69668509c6e0a616c69a44e443c0407c9b88e3a55aa98",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+            "hashes": {
+              "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "torch_version": "2.14.0+cu130",
+      "device": "cuda",
+      "cuda_device_name": "NVIDIA H100 NVL MIG 1g.12gb",
+      "dtype": "float32",
+      "workload": "medium",
+      "dimensions": {
+        "rows": 1024,
+        "bins": 2048,
+        "output_bins": 1536,
+        "varying_grid": false
+      },
+      "batch_rows": 256,
+      "torch_cpu_threads": 4,
+      "seed": 723,
+      "warmups": 2,
+      "correctness": {
+        "checked_rows": 3,
+        "checked_output_bins_per_row": 13,
+        "plan_max_abs_error": 4.470348635710053E-8,
+        "legacy_max_abs_error": 0.00004819035528591531,
+        "plan_max_integral_abs_error": 3.6864855612606107E-10,
+        "plan_absolute_and_relative_tolerance": 4E-7,
+        "legacy_absolute_tolerance": 0.0007324218750000416
+      },
+      "timings": [
+        {
+          "method": "legacy",
+          "preparation_seconds": null,
+          "seconds": [
+            0.002632618066854775,
+            0.002619393984787166,
+            0.0026254610856994987,
+            0.0026217150734737515,
+            0.002648525987751782
+          ],
+          "median_seconds": 0.0026254610856994987,
+          "spectra_per_second": 390026.72923913354,
+          "input_samples_per_second": 798774741.4817455,
+          "process_peak_rss_bytes": 1241894912,
+          "preparation_and_run_rss_high_water_growth_bytes": 0,
+          "cuda_peak_allocated_bytes": 32563200,
+          "cuda_peak_growth_bytes": 24144896
+        },
+        {
+          "method": "planned_rebuild",
+          "preparation_seconds": null,
+          "seconds": [
+            0.004018695093691349,
+            0.003924791002646089,
+            0.003927154000848532,
+            0.003901885007508099,
+            0.003903859993442893
+          ],
+          "median_seconds": 0.003924791002646089,
+          "spectra_per_second": 260905.61237773442,
+          "input_samples_per_second": 534334694.1496001,
+          "process_peak_rss_bytes": 1241894912,
+          "preparation_and_run_rss_high_water_growth_bytes": 0,
+          "cuda_peak_allocated_bytes": 19564544,
+          "cuda_peak_growth_bytes": 11146240
+        },
+        {
+          "method": "planned_reuse",
+          "preparation_seconds": 0.11567902902606875,
+          "seconds": [
+            0.000579279032535851,
+            0.0005511849885806441,
+            0.0005554759409278631,
+            0.000551596051082015,
+            0.000541730085387826
+          ],
+          "median_seconds": 0.000551596051082015,
+          "spectra_per_second": 1856430.9842162824,
+          "input_samples_per_second": 3801970655.6749463,
+          "process_peak_rss_bytes": 1241894912,
+          "preparation_and_run_rss_high_water_growth_bytes": 0,
+          "cuda_peak_allocated_bytes": 19564544,
+          "cuda_peak_growth_bytes": 11146240
+        }
+      ]
+    },
+    {
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "56b0cad108f620853fd69668509c6e0a616c69a44e443c0407c9b88e3a55aa98",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+            "hashes": {
+              "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "torch_version": "2.14.0+cu130",
+      "device": "cuda",
+      "cuda_device_name": "NVIDIA H100 NVL MIG 1g.12gb",
+      "dtype": "float32",
+      "workload": "low",
+      "dimensions": {
+        "rows": 8192,
+        "bins": 102,
+        "output_bins": 64,
+        "varying_grid": true
+      },
+      "batch_rows": 256,
+      "torch_cpu_threads": 4,
+      "seed": 723,
+      "warmups": 2,
+      "correctness": {
+        "checked_rows": 3,
+        "checked_output_bins_per_row": 13,
+        "plan_max_abs_error": 6.055032508722746E-8,
+        "legacy_max_abs_error": 0.0000033733388817847043,
+        "plan_max_integral_abs_error": 3.8053915574209896E-9,
+        "plan_absolute_and_relative_tolerance": 4E-7,
+        "legacy_absolute_tolerance": 0.0000317684612882238
+      },
+      "timings": [
+        {
+          "method": "legacy",
+          "preparation_seconds": null,
+          "seconds": [
+            4.666380294947885,
+            4.669025293085724,
+            4.6677767999935895,
+            4.666958553018048,
+            4.670444344985299
+          ],
+          "median_seconds": 4.6677767999935895,
+          "spectra_per_second": 1755.0110793667877,
+          "input_samples_per_second": 179011.13009541234,
+          "process_peak_rss_bytes": 1255288832,
+          "preparation_and_run_rss_high_water_growth_bytes": 0,
+          "cuda_peak_allocated_bytes": 14548992,
+          "cuda_peak_growth_bytes": 196608
+        },
+        {
+          "method": "planned_rebuild",
+          "preparation_seconds": null,
+          "seconds": [
+            0.03216179902665317,
+            0.032166062970645726,
+            0.03214352997019887,
+            0.03208252601325512,
+            0.0321326939156279
+          ],
+          "median_seconds": 0.03214352997019887,
+          "spectra_per_second": 254856.88745433447,
+          "input_samples_per_second": 25995402.520342115,
+          "process_peak_rss_bytes": 1255288832,
+          "preparation_and_run_rss_high_water_growth_bytes": 0,
+          "cuda_peak_allocated_bytes": 17570816,
+          "cuda_peak_growth_bytes": 3218432
+        },
+        {
+          "method": "planned_reuse",
+          "preparation_seconds": 0.1394026280613616,
+          "seconds": [
+            0.004004184040240943,
+            0.0039503369480371475,
+            0.003961024922318757,
+            0.003929266938939691,
+            0.003938353038392961
+          ],
+          "median_seconds": 0.0039503369480371475,
+          "spectra_per_second": 2073747.1531562542,
+          "input_samples_per_second": 211522209.62193793,
+          "process_peak_rss_bytes": 1255288832,
+          "preparation_and_run_rss_high_water_growth_bytes": 0,
+          "cuda_peak_allocated_bytes": 60488704,
+          "cuda_peak_growth_bytes": 46136320
+        }
+      ]
+    }
+  ],
+  "single_high_resolution": {
+    "subject": {
+      "install_record": {
+        "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+        "kind": "sdist",
+        "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "version": "0.6.0"
+      },
+      "distribution": "torchsky",
+      "version": "0.6.0",
+      "import_path": "/scratch/src/sfabbro/spectroscopy-cuda/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+      "package_content_sha256": "56b0cad108f620853fd69668509c6e0a616c69a44e443c0407c9b88e3a55aa98",
+      "direct_url": {
+        "archive_info": {
+          "hash": "sha256=181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+          "hashes": {
+            "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+          }
+        },
+        "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz"
+      },
+      "source": {
+        "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+        "kind": "sdist",
+        "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+      },
+      "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+      "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+    },
+    "torch_version": "2.14.0+cu130",
+    "device": "cuda",
+    "cuda_device_name": "NVIDIA H100 NVL MIG 1g.12gb",
+    "dtype": "float32",
+    "workload": "echelle",
+    "dimensions": {
+      "rows": 1,
+      "bins": 2000000,
+      "output_bins": 1500000,
+      "varying_grid": true
+    },
+    "batch_rows": 1,
+    "torch_cpu_threads": 1,
+    "seed": 723,
+    "warmups": 1,
+    "correctness": {
+      "checked_rows": 1,
+      "checked_output_bins_per_row": 13,
+      "plan_max_abs_error": 4.343774961945712E-8,
+      "legacy_max_abs_error": 0.05402436880876699,
+      "plan_max_integral_abs_error": 2.3872459564699966E-11,
+      "plan_absolute_and_relative_tolerance": 4E-7,
+      "legacy_absolute_tolerance": 0.7450580390172928
+    },
+    "timings": [
+      {
+        "method": "planned_reuse",
+        "preparation_seconds": 0.09320899902377278,
+        "seconds": [
+          0.0008648709626868367,
+          0.0007986490381881595,
+          0.0007908300030976534
+        ],
+        "median_seconds": 0.0007986490381881595,
+        "spectra_per_second": 1252.11444850498,
+        "input_samples_per_second": 2504228897.00996,
+        "process_peak_rss_bytes": 1639137280,
+        "preparation_and_run_rss_high_water_growth_bytes": 0,
+        "cuda_peak_allocated_bytes": 274530304,
+        "cuda_peak_growth_bytes": 237752832
+      }
+    ]
+  },
+  "streaming": [
+    {
+      "workload": "low",
+      "source": "generated on execution device, shared grid",
+      "device": "cpu",
+      "torch_version": "2.14.0+cu130",
+      "threads": 4,
+      "spectra": 10001,
+      "input_samples": 1020102,
+      "checked_output_samples": 510051,
+      "mismatches": 0,
+      "seconds_including_generation_and_checks": 0.17922164394985884,
+      "spectra_per_second": 55802.41191626385,
+      "samples_per_second": 5691846.015458913,
+      "blocks": 295,
+      "max_source_shard_rows": 68,
+      "max_emitted_payload_bytes": 31896,
+      "process_peak_rss_bytes": 732459008,
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-stream/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-stream/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "65e8bc7809b9cb7ea4b8eb33bd017cd44715931efb0c608f626ea678f8b864e4",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+            "hashes": {
+              "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      }
+    },
+    {
+      "workload": "cube",
+      "source": "generated on execution device, shared grid",
+      "device": "cuda",
+      "torch_version": "2.14.0+cu130",
+      "threads": 4,
+      "spectra": 4194304,
+      "input_samples": 17179869184,
+      "checked_output_samples": 8589934592,
+      "mismatches": 0,
+      "seconds_including_generation_and_checks": 25.088543040910736,
+      "spectra_per_second": 167180.0547827963,
+      "samples_per_second": 684769504.3903337,
+      "blocks": 4615,
+      "max_source_shard_rows": 1818,
+      "max_emitted_payload_bytes": 33533036,
+      "process_peak_rss_bytes": 1306447872,
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-stream/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-stream/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "65e8bc7809b9cb7ea4b8eb33bd017cd44715931efb0c608f626ea678f8b864e4",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+            "hashes": {
+              "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "gpu": "NVIDIA H100 NVL MIG 1g.12gb",
+      "peak_allocated_cuda_bytes": 265253888
+    },
+    {
+      "workload": "medium",
+      "source": "generated on execution device, shared grid",
+      "device": "cuda",
+      "torch_version": "2.14.0+cu130",
+      "threads": 4,
+      "spectra": 30000000,
+      "input_samples": 90000000000,
+      "checked_output_samples": 45000000000,
+      "mismatches": 0,
+      "seconds_including_generation_and_checks": 131.06616340007167,
+      "spectra_per_second": 228892.02843625462,
+      "samples_per_second": 686676085.3087639,
+      "blocks": 24175,
+      "max_source_shard_rows": 2482,
+      "max_emitted_payload_bytes": 33528932,
+      "process_peak_rss_bytes": 1305464832,
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-stream/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-stream/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "65e8bc7809b9cb7ea4b8eb33bd017cd44715931efb0c608f626ea678f8b864e4",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+            "hashes": {
+              "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "gpu": "NVIDIA H100 NVL MIG 1g.12gb",
+      "peak_allocated_cuda_bytes": 265210368
+    },
+    {
+      "workload": "low",
+      "source": "generated on execution device, shared grid",
+      "device": "cuda",
+      "torch_version": "2.14.0+cu130",
+      "threads": 4,
+      "spectra": 1000000000,
+      "input_samples": 102000000000,
+      "checked_output_samples": 51000000000,
+      "mismatches": 0,
+      "seconds_including_generation_and_checks": 149.14164263010025,
+      "spectra_per_second": 6705035.44392488,
+      "samples_per_second": 683913615.2803377,
+      "blocks": 27598,
+      "max_source_shard_rows": 72470,
+      "max_emitted_payload_bytes": 33554022,
+      "process_peak_rss_bytes": 1322971136,
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-stream/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-stream/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "65e8bc7809b9cb7ea4b8eb33bd017cd44715931efb0c608f626ea678f8b864e4",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d",
+            "hashes": {
+              "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-final/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "181129c579be8ff49afe10f2a65c379bad6e3f53069bb8e803d5dcf2eadd235d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "gpu": "NVIDIA H100 NVL MIG 1g.12gb",
+      "peak_allocated_cuda_bytes": 266136064
+    }
+  ],
+  "fits_io_and_restart": [
+    {
+      "source": {
+        "kind": "generated FITS",
+        "workload": "cube",
+        "cube": true
+      },
+      "directory": "/scratch/src/sfabbro/spectroscopy-io/io/spectroscopy-io-b2ohg5x7",
+      "input_channels": 103,
+      "output_channels": 52,
+      "threads": 4,
+      "device": "cpu",
+      "torch": "2.14.0+cu130",
+      "torchfits": "1.3.3",
+      "gpu": null,
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-verified/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-io/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-io/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "3c981d2cf34b1a7434242fd3793384bb7013a8447fae20f0ae6079e7fd9d3b24",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d",
+            "hashes": {
+              "sha256": "92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-verified/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-verified/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "fixture_or_metadata_setup_seconds": 0.04606170894112438,
+      "uninterrupted": {
+        "stage_seconds": {
+          "reader_setup": 0.023131807916797698,
+          "input_read": 0.003804589156061411,
+          "host_to_device": 0.00010505493264645338,
+          "planning": 0.0009427949553355575,
+          "projection": 0.010599030065350235,
+          "device_to_host": 0.00009146693628281355,
+          "output_write": 0.003960774862207472,
+          "closed_form_check": 0.006880521890707314
+        },
+        "rows": 263,
+        "max_shard_rows": 64,
+        "written_fits_bytes": 354240,
+        "wall_seconds": 0.049668160965666175
+      },
+      "input_samples_per_second_excluding_checks": 633103.4052274604,
+      "spectra_per_second_excluding_checks": 6146.635002208353,
+      "process_hwm_rss_bytes": 739295232,
+      "rss_hwm_growth_since_fixture_or_metadata_setup_bytes": 3145728,
+      "peak_allocated_cuda_bytes": null,
+      "restart": {
+        "first": {
+          "stage_seconds": {
+            "reader_setup": 0.0006557059241458774,
+            "input_read": 0.0006583549547940493,
+            "host_to_device": 0.00003554497379809618,
+            "planning": 0.000386619009077549,
+            "projection": 0.004438983043655753,
+            "device_to_host": 0.00003261095844209194,
+            "output_write": 0.001611493993550539,
+            "closed_form_check": 0.0017866879934445024
+          },
+          "rows": 128,
+          "max_shard_rows": 64,
+          "written_fits_bytes": 167040
+        },
+        "resumed": {
+          "stage_seconds": {
+            "reader_setup": 0.0009626701939851046,
+            "input_read": 0.0009083430049940944,
+            "host_to_device": 0.00005266210064291954,
+            "planning": 0.00037641904782503843,
+            "projection": 0.005778215010650456,
+            "device_to_host": 0.00004913297016173601,
+            "output_write": 0.0023613839875906706,
+            "closed_form_check": 0.0024218489415943623
+          },
+          "rows": 135,
+          "max_shard_rows": 64,
+          "written_fits_bytes": 187200
+        },
+        "checkpoint_shards": 2,
+        "matched_rows": 263,
+        "matched_shards": 5,
+        "source_id_sha256": "f231ac46f971c51076cf36911cdcde8abd1468a492f31aa7676bafcbadf12529",
+        "comparison_seconds": 0.008935139048844576
+      }
+    },
+    {
+      "source": {
+        "kind": "DESI DR1 coadd",
+        "path": "/scratch/src/sfabbro/spectroscopy-io/desi-dr1-coadd.fits",
+        "arm": "B",
+        "sha256": "a7551354fd89cd0c154e2ecb110e078e6350d9bc4bec61d4c9df9bfc92a0201f"
+      },
+      "directory": "/scratch/src/sfabbro/spectroscopy-io/io/spectroscopy-io-fo3vfb4z",
+      "input_channels": 2751,
+      "output_channels": 1376,
+      "threads": 4,
+      "device": "cpu",
+      "torch": "2.14.0+cu130",
+      "torchfits": "1.3.3",
+      "gpu": null,
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-verified/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-io/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-io/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "3c981d2cf34b1a7434242fd3793384bb7013a8447fae20f0ae6079e7fd9d3b24",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d",
+            "hashes": {
+              "sha256": "92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-verified/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-verified/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "fixture_or_metadata_setup_seconds": 0.013998938025906682,
+      "uninterrupted": {
+        "stage_seconds": {
+          "reader_setup": 0.020739183062687516,
+          "input_read": 0.0047362251207232475,
+          "host_to_device": 0.00005300692282617092,
+          "planning": 0.0018099179724231362,
+          "projection": 0.06598229496739805,
+          "device_to_host": 0.00012099405284970999,
+          "output_write": 0.03916354395914823,
+          "closed_form_check": 0.029478805023245513
+        },
+        "rows": 167,
+        "max_shard_rows": 128,
+        "written_fits_bytes": 4870080,
+        "wall_seconds": 0.16289588797371835
+      },
+      "input_samples_per_second_excluding_checks": 3443464.5836961153,
+      "spectra_per_second_excluding_checks": 1251.713770881903,
+      "process_hwm_rss_bytes": 766849024,
+      "rss_hwm_growth_since_fixture_or_metadata_setup_bytes": 31969280,
+      "peak_allocated_cuda_bytes": null,
+      "restart": {
+        "first": {
+          "stage_seconds": {
+            "reader_setup": 0.0008670620154589415,
+            "input_read": 0.0011485670693218708,
+            "host_to_device": 0.000019913073629140854,
+            "planning": 0.0007954119937494397,
+            "projection": 0.02516733098309487,
+            "device_to_host": 0.000043186009861528873,
+            "output_write": 0.00898998905904591,
+            "closed_form_check": 0.021366427070461214
+          },
+          "rows": 128,
+          "max_shard_rows": 128,
+          "written_fits_bytes": 3720960
+        },
+        "resumed": {
+          "stage_seconds": {
+            "reader_setup": 0.000856633996590972,
+            "input_read": 0.0006907770875841379,
+            "host_to_device": 0.00002037803642451763,
+            "planning": 0.0009408440673723817,
+            "projection": 0.013710325001738966,
+            "device_to_host": 0.000029733986593782902,
+            "output_write": 0.002634402015246451,
+            "closed_form_check": 0.004924595006741583
+          },
+          "rows": 39,
+          "max_shard_rows": 39,
+          "written_fits_bytes": 1149120
+        },
+        "checkpoint_shards": 1,
+        "matched_rows": 167,
+        "matched_shards": 2,
+        "source_id_sha256": "9d6c74c6c3ee89d2665e93ac04140c2d3b6e5f981560b8b51a6159294ca552bb",
+        "comparison_seconds": 0.007781436084769666
+      }
+    },
+    {
+      "source": {
+        "kind": "generated FITS",
+        "workload": "cube",
+        "cube": true
+      },
+      "directory": "/scratch/src/sfabbro/spectroscopy-io/io/spectroscopy-io-bothz6io",
+      "input_channels": 103,
+      "output_channels": 52,
+      "threads": 4,
+      "device": "cuda",
+      "torch": "2.14.0+cu130",
+      "torchfits": "1.3.3",
+      "gpu": "NVIDIA H100 NVL MIG 1g.12gb",
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-verified/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-io/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-io/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "3c981d2cf34b1a7434242fd3793384bb7013a8447fae20f0ae6079e7fd9d3b24",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d",
+            "hashes": {
+              "sha256": "92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-verified/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-verified/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "fixture_or_metadata_setup_seconds": 0.04520621197298169,
+      "uninterrupted": {
+        "stage_seconds": {
+          "reader_setup": 0.026031047222204506,
+          "input_read": 0.004022278939373791,
+          "host_to_device": 0.0007963759126141667,
+          "planning": 0.20614128897432238,
+          "projection": 0.06112216704059392,
+          "device_to_host": 0.0005879991222172976,
+          "output_write": 0.004508040961809456,
+          "closed_form_check": 0.007163533940911293
+        },
+        "rows": 263,
+        "max_shard_rows": 64,
+        "written_fits_bytes": 354240,
+        "wall_seconds": 0.31061599403619766
+      },
+      "input_samples_per_second_excluding_checks": 89269.33725135676,
+      "spectra_per_second_excluding_checks": 866.6925946733667,
+      "process_hwm_rss_bytes": 1273393152,
+      "rss_hwm_growth_since_fixture_or_metadata_setup_bytes": 512114688,
+      "peak_allocated_cuda_bytes": 461312,
+      "restart": {
+        "first": {
+          "stage_seconds": {
+            "reader_setup": 0.0006137040909379721,
+            "input_read": 0.0006524199852719903,
+            "host_to_device": 0.00028597505297511816,
+            "planning": 0.000994550995528698,
+            "projection": 0.00695284700486809,
+            "device_to_host": 0.00020306091755628586,
+            "output_write": 0.001651482074521482,
+            "closed_form_check": 0.0017695720307528973
+          },
+          "rows": 128,
+          "max_shard_rows": 64,
+          "written_fits_bytes": 167040
+        },
+        "resumed": {
+          "stage_seconds": {
+            "reader_setup": 0.000931220012716949,
+            "input_read": 0.0009116609580814838,
+            "host_to_device": 0.00041064596734941006,
+            "planning": 0.0009298140648752451,
+            "projection": 0.010375188081525266,
+            "device_to_host": 0.0002960310084745288,
+            "output_write": 0.0023886128328740597,
+            "closed_form_check": 0.0024111198727041483
+          },
+          "rows": 135,
+          "max_shard_rows": 64,
+          "written_fits_bytes": 187200
+        },
+        "checkpoint_shards": 2,
+        "matched_rows": 263,
+        "matched_shards": 5,
+        "source_id_sha256": "f231ac46f971c51076cf36911cdcde8abd1468a492f31aa7676bafcbadf12529",
+        "comparison_seconds": 0.008954891003668308
+      }
+    },
+    {
+      "source": {
+        "kind": "DESI DR1 coadd",
+        "path": "/scratch/src/sfabbro/spectroscopy-io/desi-dr1-coadd.fits",
+        "arm": "B",
+        "sha256": "a7551354fd89cd0c154e2ecb110e078e6350d9bc4bec61d4c9df9bfc92a0201f"
+      },
+      "directory": "/scratch/src/sfabbro/spectroscopy-io/io/spectroscopy-io-ezgak9ct",
+      "input_channels": 2751,
+      "output_channels": 1376,
+      "threads": 4,
+      "device": "cuda",
+      "torch": "2.14.0+cu130",
+      "torchfits": "1.3.3",
+      "gpu": "NVIDIA H100 NVL MIG 1g.12gb",
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-verified/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-io/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-io/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "3c981d2cf34b1a7434242fd3793384bb7013a8447fae20f0ae6079e7fd9d3b24",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d",
+            "hashes": {
+              "sha256": "92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-verified/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-verified/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "92bb86da6079444ddfb7e1fd44c6c6d1e0530f087b477086e19c211f0d70ce5d"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      },
+      "fixture_or_metadata_setup_seconds": 0.014289319980889559,
+      "uninterrupted": {
+        "stage_seconds": {
+          "reader_setup": 0.023313159006647766,
+          "input_read": 0.006164165097288787,
+          "host_to_device": 0.001403581933118403,
+          "planning": 0.19671563699375838,
+          "projection": 0.05143725196830928,
+          "device_to_host": 0.002532589016482234,
+          "output_write": 0.041183886118233204,
+          "closed_form_check": 0.029649403877556324
+        },
+        "rows": 167,
+        "max_shard_rows": 128,
+        "written_fits_bytes": 4870080,
+        "wall_seconds": 0.35274754895363003
+      },
+      "input_samples_per_second_excluding_checks": 1421911.5986934246,
+      "spectra_per_second_excluding_checks": 516.8708101393764,
+      "process_hwm_rss_bytes": 1286598656,
+      "rss_hwm_growth_since_fixture_or_metadata_setup_bytes": 526614528,
+      "peak_allocated_cuda_bytes": 24129536,
+      "restart": {
+        "first": {
+          "stage_seconds": {
+            "reader_setup": 0.0008131669601425529,
+            "input_read": 0.001220499980263412,
+            "host_to_device": 0.0005788949783891439,
+            "planning": 0.0011868099682033062,
+            "projection": 0.003704415983520448,
+            "device_to_host": 0.0005932250060141087,
+            "output_write": 0.009173113969154656,
+            "closed_form_check": 0.016105012968182564
+          },
+          "rows": 128,
+          "max_shard_rows": 128,
+          "written_fits_bytes": 3720960
+        },
+        "resumed": {
+          "stage_seconds": {
+            "reader_setup": 0.0008434680057689548,
+            "input_read": 0.000837660045363009,
+            "host_to_device": 0.000337588950060308,
+            "planning": 0.0011996399844065309,
+            "projection": 0.003492073970846832,
+            "device_to_host": 0.0002650500973686576,
+            "output_write": 0.0027963370084762573,
+            "closed_form_check": 0.0050993119366467
+          },
+          "rows": 39,
+          "max_shard_rows": 39,
+          "written_fits_bytes": 1149120
+        },
+        "checkpoint_shards": 1,
+        "matched_rows": 167,
+        "matched_shards": 2,
+        "source_id_sha256": "9d6c74c6c3ee89d2665e93ac04140c2d3b6e5f981560b8b51a6159294ca552bb",
+        "comparison_seconds": 0.0077333260560408235
+      }
+    }
+  ],
+  "native_model": [
+    {
+      "device": "cpu",
+      "rows": 128,
+      "input_channels": 2048,
+      "torch": "2.14.0+cu130",
+      "gpu": null,
+      "fit_max_abs_coefficient_error": 0.000002384185791015625,
+      "results": {
+        "banded_lsf": {
+          "seconds": [
+            0.0008177459239959717,
+            0.0008067870512604713,
+            0.0008074410725384951,
+            0.0008015289204195142,
+            0.0007992839673534036
+          ],
+          "samples_per_second": 324923410.19906473,
+          "peak_rss_bytes": 787660800,
+          "peak_allocated_cuda_bytes": null
+        },
+        "masked_moments": {
+          "seconds": [
+            0.0010845049982890487,
+            0.0010214399080723524,
+            0.0010017770109698176,
+            0.0009989070240408182,
+            0.0009958159644156694
+          ],
+          "samples_per_second": 261678993.55787683,
+          "peak_rss_bytes": 787660800,
+          "peak_allocated_cuda_bytes": null
+        },
+        "weighted_fit": {
+          "seconds": [
+            0.008563395007513463,
+            0.008366215974092484,
+            0.008533005020581186,
+            0.008520504925400019,
+            0.00839634402655065
+          ],
+          "samples_per_second": 30766251.80023506,
+          "peak_rss_bytes": 793473024,
+          "peak_allocated_cuda_bytes": null
+        }
+      },
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-model/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-model/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "218302b3f4a7d591e1ddaf21988b49344ba2b07709ec900501c3cbce291423ff",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132",
+            "hashes": {
+              "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      }
+    },
+    {
+      "device": "cpu",
+      "rows": 1024,
+      "input_channels": 2048,
+      "torch": "2.14.0+cu130",
+      "gpu": null,
+      "fit_max_abs_coefficient_error": 0.0000032186508178710938,
+      "results": {
+        "banded_lsf": {
+          "seconds": [
+            0.006647431990131736,
+            0.006669971044175327,
+            0.006661226972937584,
+            0.006646453985013068,
+            0.00663419091142714
+          ],
+          "samples_per_second": 315483032.1112378,
+          "peak_rss_bytes": 1055424512,
+          "peak_allocated_cuda_bytes": null
+        },
+        "masked_moments": {
+          "seconds": [
+            0.010127376997843385,
+            0.01007336494512856,
+            0.01023629296105355,
+            0.009945456054992974,
+            0.010011294041760266
+          ],
+          "samples_per_second": 208187831.1193495,
+          "peak_rss_bytes": 1055424512,
+          "peak_allocated_cuda_bytes": null
+        },
+        "weighted_fit": {
+          "seconds": [
+            0.061030552024021745,
+            0.061485265963710845,
+            0.06170971505343914,
+            0.06002937396988273,
+            0.07404594810213894
+          ],
+          "samples_per_second": 34108204.08970432,
+          "peak_rss_bytes": 1088995328,
+          "peak_allocated_cuda_bytes": null
+        }
+      },
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-model/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-model/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "218302b3f4a7d591e1ddaf21988b49344ba2b07709ec900501c3cbce291423ff",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132",
+            "hashes": {
+              "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      }
+    },
+    {
+      "device": "cpu",
+      "rows": 4096,
+      "input_channels": 2048,
+      "torch": "2.14.0+cu130",
+      "gpu": null,
+      "fit_max_abs_coefficient_error": 0.0000032186508178710938,
+      "results": {
+        "banded_lsf": {
+          "seconds": [
+            0.03771684400271624,
+            0.03803082392551005,
+            0.037483706953935325,
+            0.03764414903707802,
+            0.04024941194802523
+          ],
+          "samples_per_second": 222410125.2850286,
+          "peak_rss_bytes": 1718960128,
+          "peak_allocated_cuda_bytes": null
+        },
+        "masked_moments": {
+          "seconds": [
+            0.06565063493326306,
+            0.06651085498742759,
+            0.06638187996577471,
+            0.06644587602932006,
+            0.06709464092273265
+          ],
+          "samples_per_second": 126247233.1059105,
+          "peak_rss_bytes": 1718960128,
+          "peak_allocated_cuda_bytes": null
+        },
+        "weighted_fit": {
+          "seconds": [
+            0.31069645402021706,
+            0.30543280800338835,
+            0.3060063940938562,
+            0.3128225930267945,
+            0.31412922602612525
+          ],
+          "samples_per_second": 26999368.32704937,
+          "peak_rss_bytes": 1803202560,
+          "peak_allocated_cuda_bytes": null
+        }
+      },
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-model/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-model/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "218302b3f4a7d591e1ddaf21988b49344ba2b07709ec900501c3cbce291423ff",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132",
+            "hashes": {
+              "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      }
+    },
+    {
+      "device": "cuda",
+      "rows": 128,
+      "input_channels": 2048,
+      "torch": "2.14.0+cu130",
+      "gpu": "NVIDIA H100 NVL MIG 1g.12gb",
+      "fit_max_abs_coefficient_error": 7.152557373046875E-7,
+      "results": {
+        "banded_lsf": {
+          "seconds": [
+            0.00016767799388617277,
+            0.00014154904056340456,
+            0.00013830699026584625,
+            0.00013361498713493347,
+            0.00013231695629656315
+          ],
+          "samples_per_second": 1895377807.7024229,
+          "peak_rss_bytes": 1508098048,
+          "peak_allocated_cuda_bytes": 50042368
+        },
+        "masked_moments": {
+          "seconds": [
+            0.000788381090387702,
+            0.0008096810197457671,
+            0.0007789799710735679,
+            0.0007613429334014654,
+            0.0007704859599471092
+          ],
+          "samples_per_second": 336522131.16432333,
+          "peak_rss_bytes": 1508098048,
+          "peak_allocated_cuda_bytes": 48997376
+        },
+        "weighted_fit": {
+          "seconds": [
+            0.00937035505194217,
+            0.00937634997535497,
+            0.009364467929117382,
+            0.009349316009320319,
+            0.009358005016110837
+          ],
+          "samples_per_second": 27993475.121517934,
+          "peak_rss_bytes": 1508098048,
+          "peak_allocated_cuda_bytes": 66572800
+        }
+      },
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-model/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-model/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "218302b3f4a7d591e1ddaf21988b49344ba2b07709ec900501c3cbce291423ff",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132",
+            "hashes": {
+              "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      }
+    },
+    {
+      "device": "cuda",
+      "rows": 1024,
+      "input_channels": 2048,
+      "torch": "2.14.0+cu130",
+      "gpu": "NVIDIA H100 NVL MIG 1g.12gb",
+      "fit_max_abs_coefficient_error": 7.152557373046875E-7,
+      "results": {
+        "banded_lsf": {
+          "seconds": [
+            0.000788938021287322,
+            0.0007663379656150937,
+            0.0007620860124006867,
+            0.0007570830639451742,
+            0.0007584519917145371
+          ],
+          "samples_per_second": 2751857357.142211,
+          "peak_rss_bytes": 1500602368,
+          "peak_allocated_cuda_bytes": 163885056
+        },
+        "masked_moments": {
+          "seconds": [
+            0.0017470269231125712,
+            0.001747987000271678,
+            0.001740970998071134,
+            0.0017375670140609145,
+            0.0017328029498457909
+          ],
+          "samples_per_second": 1204587556.210579,
+          "peak_rss_bytes": 1500602368,
+          "peak_allocated_cuda_bytes": 155515392
+        },
+        "weighted_fit": {
+          "seconds": [
+            0.07108406501356512,
+            0.07107200601603836,
+            0.07096554304007441,
+            0.07109310303349048,
+            0.07104339392390102
+          ],
+          "samples_per_second": 29507426.588279348,
+          "peak_rss_bytes": 1500602368,
+          "peak_allocated_cuda_bytes": 287738368
+        }
+      },
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-model/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-model/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "218302b3f4a7d591e1ddaf21988b49344ba2b07709ec900501c3cbce291423ff",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132",
+            "hashes": {
+              "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      }
+    },
+    {
+      "device": "cuda",
+      "rows": 4096,
+      "input_channels": 2048,
+      "torch": "2.14.0+cu130",
+      "gpu": "NVIDIA H100 NVL MIG 1g.12gb",
+      "fit_max_abs_coefficient_error": 7.152557373046875E-7,
+      "results": {
+        "banded_lsf": {
+          "seconds": [
+            0.002837240928784013,
+            0.00282250193413347,
+            0.0028218290535733104,
+            0.0028183680260553956,
+            0.0028159080538898706
+          ],
+          "samples_per_second": 2972755557.030438,
+          "peak_rss_bytes": 1499766784,
+          "peak_allocated_cuda_bytes": 554204160
+        },
+        "masked_moments": {
+          "seconds": [
+            0.00553556508384645,
+            0.005541752092540264,
+            0.005525190033949912,
+            0.005527334986254573,
+            0.005524927983060479
+          ],
+          "samples_per_second": 1517658694.626048,
+          "peak_rss_bytes": 1499766784,
+          "peak_allocated_cuda_bytes": 520723968
+        },
+        "weighted_fit": {
+          "seconds": [
+            0.28197592799551785,
+            0.28197779098991305,
+            0.2819959339685738,
+            0.2820529299788177,
+            0.28191481507383287
+          ],
+          "samples_per_second": 29749179.78664525,
+          "peak_rss_bytes": 1499766784,
+          "peak_allocated_cuda_bytes": 1049615872
+        }
+      },
+      "subject": {
+        "install_record": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132",
+          "import_path": "/scratch/src/sfabbro/spectroscopy-model/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+          "version": "0.6.0"
+        },
+        "distribution": "torchsky",
+        "version": "0.6.0",
+        "import_path": "/scratch/src/sfabbro/spectroscopy-model/torchsky-harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "package_content_sha256": "218302b3f4a7d591e1ddaf21988b49344ba2b07709ec900501c3cbce291423ff",
+        "direct_url": {
+          "archive_info": {
+            "hash": "sha256=f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132",
+            "hashes": {
+              "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132"
+            }
+          },
+          "url": "file:///arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz"
+        },
+        "source": {
+          "requested": "/arc/projects/ots/torchsky-runs/spectral-transforms-20261128-typing-model/torchsky.tar.gz",
+          "kind": "sdist",
+          "sha256": "f11e5891417406ba97ef58d82e3611ad29ca768e50b121a51c06a55702dc2132"
+        },
+        "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+        "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+      }
+    }
+  ],
+  "wcs": {
+    "astropy_version": "8.0.2",
+    "source_sha256": "8e788193a943e124362ceeed803a91209a5ccf65d5c649250b217813e8561c82",
+    "canfar_run": "arc:/projects/ots/torchsky-runs/spectral-transforms-20261127-wcs-cuda",
+    "reports": [
+      {
+        "domain": "wcs_spectral",
+        "case": "FREQ",
+        "direction": "pixel_to_world",
+        "n_points": 1000000,
+        "device": "cpu",
+        "torchsky_s": 0.0041376950684934855,
+        "wcslib_s": 0.0038689799839630723,
+        "torchsky_mpts_s": 241.68044852181316,
+        "wcslib_mpts_s": 258.4660567242533,
+        "speedup_vs_wcslib": 0.9350568178461128,
+        "max_abs_error": 0.0,
+        "error_unit": "Hz"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "FREQ",
+        "direction": "world_to_pixel",
+        "n_points": 1000000,
+        "device": "cpu",
+        "torchsky_s": 0.004050461924634874,
+        "wcslib_s": 0.003877087030559778,
+        "torchsky_mpts_s": 246.88542161525052,
+        "wcslib_mpts_s": 257.92560035868445,
+        "speedup_vs_wcslib": 0.9571962661787706,
+        "max_abs_error": 1.1368683772161603E-13,
+        "error_unit": "pixel"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "WAVE-LOG",
+        "direction": "pixel_to_world",
+        "n_points": 1000000,
+        "device": "cpu",
+        "torchsky_s": 0.007489009061828256,
+        "wcslib_s": 0.008741614990867674,
+        "torchsky_mpts_s": 133.52901455241062,
+        "wcslib_mpts_s": 114.39533782312485,
+        "speedup_vs_wcslib": 1.1672592353271403,
+        "max_abs_error": 3.552713678800501E-15,
+        "error_unit": "m"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "WAVE-LOG",
+        "direction": "world_to_pixel",
+        "n_points": 1000000,
+        "device": "cpu",
+        "torchsky_s": 0.008451755973510444,
+        "wcslib_s": 0.008283521048724651,
+        "torchsky_mpts_s": 118.31860777029145,
+        "wcslib_mpts_s": 120.7216103053136,
+        "speedup_vs_wcslib": 0.9800946779210052,
+        "max_abs_error": 8.899547765395255E-13,
+        "error_unit": "pixel"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "WAVE-F2W",
+        "direction": "pixel_to_world",
+        "n_points": 1000000,
+        "device": "cpu",
+        "torchsky_s": 0.015528557007201016,
+        "wcslib_s": 0.005032633082009852,
+        "torchsky_mpts_s": 64.39748390892166,
+        "wcslib_mpts_s": 198.7031408219882,
+        "speedup_vs_wcslib": 0.32408890791823625,
+        "max_abs_error": 1.6653345369377348E-16,
+        "error_unit": "m"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "WAVE-F2W",
+        "direction": "world_to_pixel",
+        "n_points": 1000000,
+        "device": "cpu",
+        "torchsky_s": 0.011396358022466302,
+        "wcslib_s": 0.006317366030998528,
+        "torchsky_mpts_s": 87.74733103581354,
+        "wcslib_mpts_s": 158.29381978076378,
+        "speedup_vs_wcslib": 0.5543320083964314,
+        "max_abs_error": 8.526512829121202E-13,
+        "error_unit": "pixel"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "WAVE-GRA",
+        "direction": "pixel_to_world",
+        "n_points": 1000000,
+        "device": "cpu",
+        "torchsky_s": 0.030688312952406704,
+        "wcslib_s": 0.021029229974374175,
+        "torchsky_mpts_s": 32.58569480671227,
+        "wcslib_mpts_s": 47.552858626710595,
+        "speedup_vs_wcslib": 0.6852520699651226,
+        "max_abs_error": 1.2705494208814505E-21,
+        "error_unit": "m"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "WAVE-GRA",
+        "direction": "world_to_pixel",
+        "n_points": 1000000,
+        "device": "cpu",
+        "torchsky_s": 0.05295225698500872,
+        "wcslib_s": 0.03732662508264184,
+        "torchsky_mpts_s": 18.88493629805259,
+        "wcslib_mpts_s": 26.79052814943707,
+        "speedup_vs_wcslib": 0.7049109369069833,
+        "max_abs_error": 1.2505552149377763E-12,
+        "error_unit": "pixel"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "FREQ",
+        "direction": "pixel_to_world",
+        "n_points": 1000000,
+        "device": "cuda",
+        "torchsky_s": 0.0010523840319365263,
+        "wcslib_s": 0.005599968018941581,
+        "torchsky_mpts_s": 950.2234637291742,
+        "wcslib_mpts_s": 178.57244838141136,
+        "speedup_vs_wcslib": 5.321221007731272,
+        "max_abs_error": 0.0,
+        "error_unit": "Hz"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "FREQ",
+        "direction": "world_to_pixel",
+        "n_points": 1000000,
+        "device": "cuda",
+        "torchsky_s": 0.001078107045032084,
+        "wcslib_s": 0.004707814892753959,
+        "torchsky_mpts_s": 927.551679221464,
+        "wcslib_mpts_s": 212.41276957153767,
+        "speedup_vs_wcslib": 4.366741609237751,
+        "max_abs_error": 1.1368683772161603E-13,
+        "error_unit": "pixel"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "WAVE-LOG",
+        "direction": "pixel_to_world",
+        "n_points": 1000000,
+        "device": "cuda",
+        "torchsky_s": 0.0012204230297356844,
+        "wcslib_s": 0.008784307981841266,
+        "torchsky_mpts_s": 819.3880118900878,
+        "wcslib_mpts_s": 113.83936014848052,
+        "speedup_vs_wcslib": 7.197756653071145,
+        "max_abs_error": 3.552713678800501E-15,
+        "error_unit": "m"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "WAVE-LOG",
+        "direction": "world_to_pixel",
+        "n_points": 1000000,
+        "device": "cuda",
+        "torchsky_s": 0.0013176720822229981,
+        "wcslib_s": 0.007946292054839432,
+        "torchsky_mpts_s": 758.9141589104137,
+        "wcslib_mpts_s": 125.84485859552348,
+        "speedup_vs_wcslib": 6.03055355125497,
+        "max_abs_error": 3.1086244689504383E-12,
+        "error_unit": "pixel"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "WAVE-F2W",
+        "direction": "pixel_to_world",
+        "n_points": 1000000,
+        "device": "cuda",
+        "torchsky_s": 0.0018282310338690877,
+        "wcslib_s": 0.006755912909284234,
+        "torchsky_mpts_s": 546.9768215692624,
+        "wcslib_mpts_s": 148.01848594373703,
+        "speedup_vs_wcslib": 3.6953277699190386,
+        "max_abs_error": 1.6653345369377348E-16,
+        "error_unit": "m"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "WAVE-F2W",
+        "direction": "world_to_pixel",
+        "n_points": 1000000,
+        "device": "cuda",
+        "torchsky_s": 0.0016365139745175838,
+        "wcslib_s": 0.006051253993064165,
+        "torchsky_mpts_s": 611.0549714644403,
+        "wcslib_mpts_s": 165.25500353252093,
+        "speedup_vs_wcslib": 3.697648836055904,
+        "max_abs_error": 8.526512829121202E-13,
+        "error_unit": "pixel"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "WAVE-GRA",
+        "direction": "pixel_to_world",
+        "n_points": 1000000,
+        "device": "cuda",
+        "torchsky_s": 0.0030113740358501673,
+        "wcslib_s": 0.022953822975978255,
+        "torchsky_mpts_s": 332.0743249078593,
+        "wcslib_mpts_s": 43.56572763702695,
+        "speedup_vs_wcslib": 7.6223752688024895,
+        "max_abs_error": 1.2705494208814505E-21,
+        "error_unit": "m"
+      },
+      {
+        "domain": "wcs_spectral",
+        "case": "WAVE-GRA",
+        "direction": "world_to_pixel",
+        "n_points": 1000000,
+        "device": "cuda",
+        "torchsky_s": 0.004821227979846299,
+        "wcslib_s": 0.037093042046763,
+        "torchsky_mpts_s": 207.41603678154215,
+        "wcslib_mpts_s": 26.959233991628547,
+        "speedup_vs_wcslib": 7.693691773510684,
+        "max_abs_error": 1.2505552149377763E-12,
+        "error_unit": "pixel"
+      }
+    ]
+  }
+}

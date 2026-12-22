@@ -1,0 +1,1697 @@
+{
+  "protocol_sha256": "3775bc318286b7db9d3f235f01e3c2ee39b02cfee1f0e7f30cfe617771d286e6",
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "3baa10f7b5aa1ef17ca7ef97609188593ca0e548d29870e88fa86ab4aefd6a06",
+      "import_path": "/private/tmp/torchsky-sbf.3xiTlg/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-sbf.3xiTlg/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "7c41382109d62466ad2faf08811cd38c11f75987bb1dc6926703ef7613026963",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-s_3r4h_9/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "3baa10f7b5aa1ef17ca7ef97609188593ca0e548d29870e88fa86ab4aefd6a06"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "runtime": {
+    "torch": "2.14.1",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "galsim": "2.8.5",
+    "torchfits": "1.3.3",
+    "torch_cpu_threads": 2
+  },
+  "fields": [
+    {
+      "seed": 491210,
+      "psfex": {
+        "executable": "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/psfex",
+        "version": "PSFEx version 3.24.2 (2026-05-16)",
+        "spatial_degree": 2,
+        "training_rows": 100,
+        "loaded_rows": 92,
+        "accepted_rows": 91,
+        "sample_scale_px": 1.0,
+        "recenter": true,
+        "fit_seconds": 5.324162915814668,
+        "extraction_command": [
+          "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/source-extractor",
+          "stars.fits",
+          "-CATALOG_NAME",
+          "stars.ldac",
+          "-CATALOG_TYPE",
+          "FITS_LDAC",
+          "-PARAMETERS_NAME",
+          "sex.param",
+          "-FILTER",
+          "N",
+          "-DETECT_THRESH",
+          "5",
+          "-ANALYSIS_THRESH",
+          "5",
+          "-MASK_TYPE",
+          "NONE",
+          "-BACK_TYPE",
+          "MANUAL",
+          "-BACK_VALUE",
+          "100.0",
+          "-PHOT_APERTURES",
+          "24",
+          "-SATUR_LEVEL",
+          "65535",
+          "-VERBOSE_TYPE",
+          "QUIET"
+        ],
+        "extractor_version": "SExtractor version 2.28.2 (2026-05-04)"
+      },
+      "models": {
+        "oracle": {
+          "relative_pixel_rms": 0.0,
+          "wing_flux_rms": 0.0,
+          "first_moment_rms_mas": 0.0017284524768138353,
+          "calibration_and_render_seconds": 2.7080532163381577e-06,
+          "galaxy_fit_seconds": 1.1966599579900503
+        },
+        "psfex": {
+          "relative_pixel_rms": 0.05727212792777872,
+          "wing_flux_rms": 0.0010745581449718275,
+          "first_moment_rms_mas": 21.41047381334711,
+          "calibration_and_render_seconds": 5.38695312384516,
+          "galaxy_fit_seconds": 1.205974583979696
+        },
+        "torchsky_baseline": {
+          "evaluations": 188,
+          "initial_loss": 403.38876637672615,
+          "final_loss": 1.0024071634530174,
+          "calibration_shift_rms_px": 0.013480945232482801,
+          "relative_pixel_rms": 0.0024166424050087914,
+          "wing_flux_rms": 0.00089550124229273,
+          "first_moment_rms_mas": 0.1413080068533023,
+          "calibration_and_render_seconds": 17.90141395921819,
+          "galaxy_fit_seconds": 0.8048172912094742
+        },
+        "torchsky_pooled_wings": {
+          "evaluations": 404,
+          "initial_loss": 2194.504752157439,
+          "final_loss": 1.8626095200057382,
+          "calibration_shift_rms_px": 0.014003512077856993,
+          "relative_pixel_rms": 0.001986000421380821,
+          "wing_flux_rms": 0.0002252221312891743,
+          "first_moment_rms_mas": 0.17647905255228247,
+          "calibration_and_render_seconds": 13.990829084068537,
+          "galaxy_fit_seconds": 0.7152885419782251
+        }
+      },
+      "input_sha256": {
+        "stars.fits": "d8ecaf68e6ccfe30ec1bb75ff401a6321b4087848043feed768cc396edbf0e75",
+        "galaxies.fits": "87e57cbd41b95cb0d306b5f7fcd418d392c8b5d261337a907b5af9f3382466d3",
+        "stars.ldac": "fb2eec3d502e2f1f77f4e9917c734e744ea6e356d6cf1281467e4133678671e5",
+        "psfex/training.psf": "62b29cb7cad0bdff814d65a3b229de7bda18483a700b9e835ddc9fbbdfdec933"
+      },
+      "star_stamps_sha256": "c41493c00d048d513a2b1dfd3fd8728f00f56f9f11835315c14d17026af5d718",
+      "anchors": [
+        [
+          64,
+          64
+        ],
+        [
+          128,
+          64
+        ],
+        [
+          192,
+          64
+        ],
+        [
+          256,
+          64
+        ],
+        [
+          320,
+          64
+        ],
+        [
+          384,
+          64
+        ],
+        [
+          448,
+          64
+        ],
+        [
+          512,
+          64
+        ],
+        [
+          576,
+          64
+        ],
+        [
+          64,
+          128
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          192,
+          128
+        ],
+        [
+          256,
+          128
+        ],
+        [
+          320,
+          128
+        ],
+        [
+          384,
+          128
+        ],
+        [
+          448,
+          128
+        ],
+        [
+          512,
+          128
+        ],
+        [
+          576,
+          128
+        ],
+        [
+          64,
+          192
+        ],
+        [
+          128,
+          192
+        ],
+        [
+          192,
+          192
+        ],
+        [
+          256,
+          192
+        ],
+        [
+          320,
+          192
+        ],
+        [
+          384,
+          192
+        ],
+        [
+          448,
+          192
+        ],
+        [
+          512,
+          192
+        ],
+        [
+          576,
+          192
+        ],
+        [
+          64,
+          256
+        ],
+        [
+          128,
+          256
+        ],
+        [
+          192,
+          256
+        ],
+        [
+          256,
+          256
+        ],
+        [
+          320,
+          256
+        ],
+        [
+          384,
+          256
+        ],
+        [
+          448,
+          256
+        ],
+        [
+          512,
+          256
+        ],
+        [
+          576,
+          256
+        ],
+        [
+          64,
+          320
+        ],
+        [
+          128,
+          320
+        ],
+        [
+          192,
+          320
+        ],
+        [
+          256,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          384,
+          320
+        ],
+        [
+          448,
+          320
+        ],
+        [
+          512,
+          320
+        ],
+        [
+          576,
+          320
+        ],
+        [
+          64,
+          384
+        ],
+        [
+          128,
+          384
+        ],
+        [
+          192,
+          384
+        ],
+        [
+          256,
+          384
+        ],
+        [
+          320,
+          384
+        ],
+        [
+          384,
+          384
+        ],
+        [
+          448,
+          384
+        ],
+        [
+          512,
+          384
+        ],
+        [
+          576,
+          384
+        ],
+        [
+          64,
+          448
+        ],
+        [
+          128,
+          448
+        ],
+        [
+          192,
+          448
+        ],
+        [
+          256,
+          448
+        ],
+        [
+          320,
+          448
+        ],
+        [
+          384,
+          448
+        ],
+        [
+          448,
+          448
+        ],
+        [
+          512,
+          448
+        ],
+        [
+          576,
+          448
+        ],
+        [
+          64,
+          512
+        ],
+        [
+          128,
+          512
+        ],
+        [
+          192,
+          512
+        ],
+        [
+          256,
+          512
+        ],
+        [
+          320,
+          512
+        ],
+        [
+          384,
+          512
+        ],
+        [
+          448,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          576,
+          512
+        ],
+        [
+          64,
+          576
+        ],
+        [
+          128,
+          576
+        ],
+        [
+          192,
+          576
+        ],
+        [
+          256,
+          576
+        ],
+        [
+          320,
+          576
+        ],
+        [
+          384,
+          576
+        ],
+        [
+          448,
+          576
+        ],
+        [
+          512,
+          576
+        ],
+        [
+          576,
+          576
+        ]
+      ]
+    },
+    {
+      "seed": 491211,
+      "psfex": {
+        "executable": "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/psfex",
+        "version": "PSFEx version 3.24.2 (2026-05-16)",
+        "spatial_degree": 2,
+        "training_rows": 100,
+        "loaded_rows": 90,
+        "accepted_rows": 87,
+        "sample_scale_px": 1.0,
+        "recenter": true,
+        "fit_seconds": 2.843836707994342,
+        "extraction_command": [
+          "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/source-extractor",
+          "stars.fits",
+          "-CATALOG_NAME",
+          "stars.ldac",
+          "-CATALOG_TYPE",
+          "FITS_LDAC",
+          "-PARAMETERS_NAME",
+          "sex.param",
+          "-FILTER",
+          "N",
+          "-DETECT_THRESH",
+          "5",
+          "-ANALYSIS_THRESH",
+          "5",
+          "-MASK_TYPE",
+          "NONE",
+          "-BACK_TYPE",
+          "MANUAL",
+          "-BACK_VALUE",
+          "100.0",
+          "-PHOT_APERTURES",
+          "24",
+          "-SATUR_LEVEL",
+          "65535",
+          "-VERBOSE_TYPE",
+          "QUIET"
+        ],
+        "extractor_version": "SExtractor version 2.28.2 (2026-05-04)"
+      },
+      "models": {
+        "oracle": {
+          "relative_pixel_rms": 0.0,
+          "wing_flux_rms": 0.0,
+          "first_moment_rms_mas": 0.0017284524768138353,
+          "calibration_and_render_seconds": 6.916932761669159e-06,
+          "galaxy_fit_seconds": 1.1448114160448313
+        },
+        "psfex": {
+          "relative_pixel_rms": 0.057408648028255085,
+          "wing_flux_rms": 0.0011093073795085885,
+          "first_moment_rms_mas": 21.841170617877598,
+          "calibration_and_render_seconds": 2.8740087079349905,
+          "galaxy_fit_seconds": 1.3143362081609666
+        },
+        "torchsky_baseline": {
+          "evaluations": 187,
+          "initial_loss": 445.42908977482944,
+          "final_loss": 1.0122842492931738,
+          "calibration_shift_rms_px": 0.01198516843303615,
+          "relative_pixel_rms": 0.002104590416271045,
+          "wing_flux_rms": 0.0010033365993955116,
+          "first_moment_rms_mas": 0.09858745180354403,
+          "calibration_and_render_seconds": 16.115289916982874,
+          "galaxy_fit_seconds": 0.9482250830624253
+        },
+        "torchsky_pooled_wings": {
+          "evaluations": 406,
+          "initial_loss": 2372.4456668715907,
+          "final_loss": 1.8659662184429975,
+          "calibration_shift_rms_px": 0.012316653307782142,
+          "relative_pixel_rms": 0.0017879326094001218,
+          "wing_flux_rms": 0.0003012871408055934,
+          "first_moment_rms_mas": 0.057298291880060914,
+          "calibration_and_render_seconds": 8.586118250153959,
+          "galaxy_fit_seconds": 0.5760012909304351
+        }
+      },
+      "input_sha256": {
+        "stars.fits": "b450a95c28037694b9ad8355453a3743eda1e967d3361784b2fa84e0de23ca0f",
+        "galaxies.fits": "00f302f53e0dd854dbd1ffd3fd79bf212a267df3b766708f5afeba78db99b43e",
+        "stars.ldac": "005e8c24c1986fcba6c32c4450d6508f3fbb05dd72b0f8e42c4c63f156b98fc6",
+        "psfex/training.psf": "9d7460c4e355762aa41ef4d0ca22528703d37cdf07c30c3d8405a69d98d3b9c2"
+      },
+      "star_stamps_sha256": "82d1b21102763165858636398d1300af79db8df33337b62d0fdfa1e9c74c4aa0",
+      "anchors": [
+        [
+          64,
+          64
+        ],
+        [
+          128,
+          64
+        ],
+        [
+          192,
+          64
+        ],
+        [
+          256,
+          64
+        ],
+        [
+          320,
+          64
+        ],
+        [
+          384,
+          64
+        ],
+        [
+          448,
+          64
+        ],
+        [
+          512,
+          64
+        ],
+        [
+          576,
+          64
+        ],
+        [
+          64,
+          128
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          192,
+          128
+        ],
+        [
+          256,
+          128
+        ],
+        [
+          320,
+          128
+        ],
+        [
+          384,
+          128
+        ],
+        [
+          448,
+          128
+        ],
+        [
+          512,
+          128
+        ],
+        [
+          576,
+          128
+        ],
+        [
+          64,
+          192
+        ],
+        [
+          128,
+          192
+        ],
+        [
+          192,
+          192
+        ],
+        [
+          256,
+          192
+        ],
+        [
+          320,
+          192
+        ],
+        [
+          384,
+          192
+        ],
+        [
+          448,
+          192
+        ],
+        [
+          512,
+          192
+        ],
+        [
+          576,
+          192
+        ],
+        [
+          64,
+          256
+        ],
+        [
+          128,
+          256
+        ],
+        [
+          192,
+          256
+        ],
+        [
+          256,
+          256
+        ],
+        [
+          320,
+          256
+        ],
+        [
+          384,
+          256
+        ],
+        [
+          448,
+          256
+        ],
+        [
+          512,
+          256
+        ],
+        [
+          576,
+          256
+        ],
+        [
+          64,
+          320
+        ],
+        [
+          128,
+          320
+        ],
+        [
+          192,
+          320
+        ],
+        [
+          256,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          384,
+          320
+        ],
+        [
+          448,
+          320
+        ],
+        [
+          512,
+          320
+        ],
+        [
+          576,
+          320
+        ],
+        [
+          64,
+          384
+        ],
+        [
+          128,
+          384
+        ],
+        [
+          192,
+          384
+        ],
+        [
+          256,
+          384
+        ],
+        [
+          320,
+          384
+        ],
+        [
+          384,
+          384
+        ],
+        [
+          448,
+          384
+        ],
+        [
+          512,
+          384
+        ],
+        [
+          576,
+          384
+        ],
+        [
+          64,
+          448
+        ],
+        [
+          128,
+          448
+        ],
+        [
+          192,
+          448
+        ],
+        [
+          256,
+          448
+        ],
+        [
+          320,
+          448
+        ],
+        [
+          384,
+          448
+        ],
+        [
+          448,
+          448
+        ],
+        [
+          512,
+          448
+        ],
+        [
+          576,
+          448
+        ],
+        [
+          64,
+          512
+        ],
+        [
+          128,
+          512
+        ],
+        [
+          192,
+          512
+        ],
+        [
+          256,
+          512
+        ],
+        [
+          320,
+          512
+        ],
+        [
+          384,
+          512
+        ],
+        [
+          448,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          576,
+          512
+        ],
+        [
+          64,
+          576
+        ],
+        [
+          128,
+          576
+        ],
+        [
+          192,
+          576
+        ],
+        [
+          256,
+          576
+        ],
+        [
+          320,
+          576
+        ],
+        [
+          384,
+          576
+        ],
+        [
+          448,
+          576
+        ],
+        [
+          512,
+          576
+        ],
+        [
+          576,
+          576
+        ]
+      ]
+    },
+    {
+      "seed": 491212,
+      "psfex": {
+        "executable": "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/psfex",
+        "version": "PSFEx version 3.24.2 (2026-05-16)",
+        "spatial_degree": 2,
+        "training_rows": 100,
+        "loaded_rows": 81,
+        "accepted_rows": 80,
+        "sample_scale_px": 1.0,
+        "recenter": true,
+        "fit_seconds": 2.333195958053693,
+        "extraction_command": [
+          "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/source-extractor",
+          "stars.fits",
+          "-CATALOG_NAME",
+          "stars.ldac",
+          "-CATALOG_TYPE",
+          "FITS_LDAC",
+          "-PARAMETERS_NAME",
+          "sex.param",
+          "-FILTER",
+          "N",
+          "-DETECT_THRESH",
+          "5",
+          "-ANALYSIS_THRESH",
+          "5",
+          "-MASK_TYPE",
+          "NONE",
+          "-BACK_TYPE",
+          "MANUAL",
+          "-BACK_VALUE",
+          "100.0",
+          "-PHOT_APERTURES",
+          "24",
+          "-SATUR_LEVEL",
+          "65535",
+          "-VERBOSE_TYPE",
+          "QUIET"
+        ],
+        "extractor_version": "SExtractor version 2.28.2 (2026-05-04)"
+      },
+      "models": {
+        "oracle": {
+          "relative_pixel_rms": 0.0,
+          "wing_flux_rms": 0.0,
+          "first_moment_rms_mas": 0.0017284524768138353,
+          "calibration_and_render_seconds": 7.499475032091141e-07,
+          "galaxy_fit_seconds": 0.5838844159152359
+        },
+        "psfex": {
+          "relative_pixel_rms": 0.058765938776140995,
+          "wing_flux_rms": 0.0011875222765168252,
+          "first_moment_rms_mas": 21.851708521414103,
+          "calibration_and_render_seconds": 2.3678610420320183,
+          "galaxy_fit_seconds": 0.5784415840171278
+        },
+        "torchsky_baseline": {
+          "evaluations": 188,
+          "initial_loss": 395.3068210758214,
+          "final_loss": 0.9902564801774469,
+          "calibration_shift_rms_px": 0.012429403012737884,
+          "relative_pixel_rms": 0.0023264686851000136,
+          "wing_flux_rms": 0.0009407978262513786,
+          "first_moment_rms_mas": 0.08118636035900471,
+          "calibration_and_render_seconds": 9.819116875063628,
+          "galaxy_fit_seconds": 0.6665127908345312
+        },
+        "torchsky_pooled_wings": {
+          "evaluations": 406,
+          "initial_loss": 2157.812502381081,
+          "final_loss": 1.8481326409661587,
+          "calibration_shift_rms_px": 0.013161549580751369,
+          "relative_pixel_rms": 0.002165551243330232,
+          "wing_flux_rms": 0.00025807527042455175,
+          "first_moment_rms_mas": 0.14379586459943575,
+          "calibration_and_render_seconds": 8.311889041913673,
+          "galaxy_fit_seconds": 0.6695269169285893
+        }
+      },
+      "input_sha256": {
+        "stars.fits": "a6ea9f0ff466cbd9528e16a02cca1301f67bbdc01b1c3ad51beb0dcba710ff95",
+        "galaxies.fits": "c2a0fcaaf3349c7e29bc7b796036992c4d3ea0b71c2abd11f0f302ea170c8757",
+        "stars.ldac": "22c145a5a5b137c752cb6eeeac71386b897e97945062c17af9d23ffb31ef45b8",
+        "psfex/training.psf": "2a5d44eccf9342c77a61ef584f4419510714c036e1b61a4f3b1b59761c6832af"
+      },
+      "star_stamps_sha256": "122677d67fd4c2f3adb483bda4da4fb78d03207134ffba7917a01561c1ca155f",
+      "anchors": [
+        [
+          64,
+          64
+        ],
+        [
+          128,
+          64
+        ],
+        [
+          192,
+          64
+        ],
+        [
+          256,
+          64
+        ],
+        [
+          320,
+          64
+        ],
+        [
+          384,
+          64
+        ],
+        [
+          448,
+          64
+        ],
+        [
+          512,
+          64
+        ],
+        [
+          576,
+          64
+        ],
+        [
+          64,
+          128
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          192,
+          128
+        ],
+        [
+          256,
+          128
+        ],
+        [
+          320,
+          128
+        ],
+        [
+          384,
+          128
+        ],
+        [
+          448,
+          128
+        ],
+        [
+          512,
+          128
+        ],
+        [
+          576,
+          128
+        ],
+        [
+          64,
+          192
+        ],
+        [
+          128,
+          192
+        ],
+        [
+          192,
+          192
+        ],
+        [
+          256,
+          192
+        ],
+        [
+          320,
+          192
+        ],
+        [
+          384,
+          192
+        ],
+        [
+          448,
+          192
+        ],
+        [
+          512,
+          192
+        ],
+        [
+          576,
+          192
+        ],
+        [
+          64,
+          256
+        ],
+        [
+          128,
+          256
+        ],
+        [
+          192,
+          256
+        ],
+        [
+          256,
+          256
+        ],
+        [
+          320,
+          256
+        ],
+        [
+          384,
+          256
+        ],
+        [
+          448,
+          256
+        ],
+        [
+          512,
+          256
+        ],
+        [
+          576,
+          256
+        ],
+        [
+          64,
+          320
+        ],
+        [
+          128,
+          320
+        ],
+        [
+          192,
+          320
+        ],
+        [
+          256,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          384,
+          320
+        ],
+        [
+          448,
+          320
+        ],
+        [
+          512,
+          320
+        ],
+        [
+          576,
+          320
+        ],
+        [
+          64,
+          384
+        ],
+        [
+          128,
+          384
+        ],
+        [
+          192,
+          384
+        ],
+        [
+          256,
+          384
+        ],
+        [
+          320,
+          384
+        ],
+        [
+          384,
+          384
+        ],
+        [
+          448,
+          384
+        ],
+        [
+          512,
+          384
+        ],
+        [
+          576,
+          384
+        ],
+        [
+          64,
+          448
+        ],
+        [
+          128,
+          448
+        ],
+        [
+          192,
+          448
+        ],
+        [
+          256,
+          448
+        ],
+        [
+          320,
+          448
+        ],
+        [
+          384,
+          448
+        ],
+        [
+          448,
+          448
+        ],
+        [
+          512,
+          448
+        ],
+        [
+          576,
+          448
+        ],
+        [
+          64,
+          512
+        ],
+        [
+          128,
+          512
+        ],
+        [
+          192,
+          512
+        ],
+        [
+          256,
+          512
+        ],
+        [
+          320,
+          512
+        ],
+        [
+          384,
+          512
+        ],
+        [
+          448,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          576,
+          512
+        ],
+        [
+          64,
+          576
+        ],
+        [
+          128,
+          576
+        ],
+        [
+          192,
+          576
+        ],
+        [
+          256,
+          576
+        ],
+        [
+          320,
+          576
+        ],
+        [
+          384,
+          576
+        ],
+        [
+          448,
+          576
+        ],
+        [
+          512,
+          576
+        ],
+        [
+          576,
+          576
+        ]
+      ]
+    },
+    {
+      "seed": 491213,
+      "psfex": {
+        "executable": "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/psfex",
+        "version": "PSFEx version 3.24.2 (2026-05-16)",
+        "spatial_degree": 2,
+        "training_rows": 100,
+        "loaded_rows": 88,
+        "accepted_rows": 88,
+        "sample_scale_px": 1.0,
+        "recenter": true,
+        "fit_seconds": 2.2663255829829723,
+        "extraction_command": [
+          "/private/tmp/torchsky-galaxy.0eF1em/pixi-cache/cached-envs-v0/a4b92c5f937121d5/bin/source-extractor",
+          "stars.fits",
+          "-CATALOG_NAME",
+          "stars.ldac",
+          "-CATALOG_TYPE",
+          "FITS_LDAC",
+          "-PARAMETERS_NAME",
+          "sex.param",
+          "-FILTER",
+          "N",
+          "-DETECT_THRESH",
+          "5",
+          "-ANALYSIS_THRESH",
+          "5",
+          "-MASK_TYPE",
+          "NONE",
+          "-BACK_TYPE",
+          "MANUAL",
+          "-BACK_VALUE",
+          "100.0",
+          "-PHOT_APERTURES",
+          "24",
+          "-SATUR_LEVEL",
+          "65535",
+          "-VERBOSE_TYPE",
+          "QUIET"
+        ],
+        "extractor_version": "SExtractor version 2.28.2 (2026-05-04)"
+      },
+      "models": {
+        "oracle": {
+          "relative_pixel_rms": 0.0,
+          "wing_flux_rms": 0.0,
+          "first_moment_rms_mas": 0.0017284524768138353,
+          "calibration_and_render_seconds": 7.080379873514175e-07,
+          "galaxy_fit_seconds": 0.5867408749181777
+        },
+        "psfex": {
+          "relative_pixel_rms": 0.05707399439739934,
+          "wing_flux_rms": 0.0012020691426182658,
+          "first_moment_rms_mas": 21.537812117308057,
+          "calibration_and_render_seconds": 2.2892687909770757,
+          "galaxy_fit_seconds": 0.5677378328982741
+        },
+        "torchsky_baseline": {
+          "evaluations": 185,
+          "initial_loss": 363.2415193008021,
+          "final_loss": 1.0036997860580783,
+          "calibration_shift_rms_px": 0.012855679939731865,
+          "relative_pixel_rms": 0.0022622283729374242,
+          "wing_flux_rms": 0.0010157419163784073,
+          "first_moment_rms_mas": 0.05752088916727329,
+          "calibration_and_render_seconds": 9.849560708040372,
+          "galaxy_fit_seconds": 0.604947250103578
+        },
+        "torchsky_pooled_wings": {
+          "evaluations": 404,
+          "initial_loss": 2020.4144476997499,
+          "final_loss": 1.8760262990983299,
+          "calibration_shift_rms_px": 0.013076210543332613,
+          "relative_pixel_rms": 0.002138573730142832,
+          "wing_flux_rms": 0.00033652917703785846,
+          "first_moment_rms_mas": 0.17246564639049727,
+          "calibration_and_render_seconds": 8.47276729089208,
+          "galaxy_fit_seconds": 0.6113484581001103
+        }
+      },
+      "input_sha256": {
+        "stars.fits": "846b20d5f4fbd180f4681c67c4a24eb06243892a7029b861eb05b9b5bc08af0d",
+        "galaxies.fits": "3e15bf475d9bcea78bad418af8a8b4a80feedccdf5e6558aa0829b4f873524aa",
+        "stars.ldac": "613d9744e9d42c548e2fd851424bd10540d4c1bbb1a503605e7b634a2e5b66c6",
+        "psfex/training.psf": "0168b8cf4d57618d7c20b8db47af2a54495faa8131faca280d502cfcb02c4b05"
+      },
+      "star_stamps_sha256": "464da4db70c45c2d0fc51915148fc445a28e550adb69cfe8bfe1fc560e93bafc",
+      "anchors": [
+        [
+          64,
+          64
+        ],
+        [
+          128,
+          64
+        ],
+        [
+          192,
+          64
+        ],
+        [
+          256,
+          64
+        ],
+        [
+          320,
+          64
+        ],
+        [
+          384,
+          64
+        ],
+        [
+          448,
+          64
+        ],
+        [
+          512,
+          64
+        ],
+        [
+          576,
+          64
+        ],
+        [
+          64,
+          128
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          192,
+          128
+        ],
+        [
+          256,
+          128
+        ],
+        [
+          320,
+          128
+        ],
+        [
+          384,
+          128
+        ],
+        [
+          448,
+          128
+        ],
+        [
+          512,
+          128
+        ],
+        [
+          576,
+          128
+        ],
+        [
+          64,
+          192
+        ],
+        [
+          128,
+          192
+        ],
+        [
+          192,
+          192
+        ],
+        [
+          256,
+          192
+        ],
+        [
+          320,
+          192
+        ],
+        [
+          384,
+          192
+        ],
+        [
+          448,
+          192
+        ],
+        [
+          512,
+          192
+        ],
+        [
+          576,
+          192
+        ],
+        [
+          64,
+          256
+        ],
+        [
+          128,
+          256
+        ],
+        [
+          192,
+          256
+        ],
+        [
+          256,
+          256
+        ],
+        [
+          320,
+          256
+        ],
+        [
+          384,
+          256
+        ],
+        [
+          448,
+          256
+        ],
+        [
+          512,
+          256
+        ],
+        [
+          576,
+          256
+        ],
+        [
+          64,
+          320
+        ],
+        [
+          128,
+          320
+        ],
+        [
+          192,
+          320
+        ],
+        [
+          256,
+          320
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          384,
+          320
+        ],
+        [
+          448,
+          320
+        ],
+        [
+          512,
+          320
+        ],
+        [
+          576,
+          320
+        ],
+        [
+          64,
+          384
+        ],
+        [
+          128,
+          384
+        ],
+        [
+          192,
+          384
+        ],
+        [
+          256,
+          384
+        ],
+        [
+          320,
+          384
+        ],
+        [
+          384,
+          384
+        ],
+        [
+          448,
+          384
+        ],
+        [
+          512,
+          384
+        ],
+        [
+          576,
+          384
+        ],
+        [
+          64,
+          448
+        ],
+        [
+          128,
+          448
+        ],
+        [
+          192,
+          448
+        ],
+        [
+          256,
+          448
+        ],
+        [
+          320,
+          448
+        ],
+        [
+          384,
+          448
+        ],
+        [
+          448,
+          448
+        ],
+        [
+          512,
+          448
+        ],
+        [
+          576,
+          448
+        ],
+        [
+          64,
+          512
+        ],
+        [
+          128,
+          512
+        ],
+        [
+          192,
+          512
+        ],
+        [
+          256,
+          512
+        ],
+        [
+          320,
+          512
+        ],
+        [
+          384,
+          512
+        ],
+        [
+          448,
+          512
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          576,
+          512
+        ],
+        [
+          64,
+          576
+        ],
+        [
+          128,
+          576
+        ],
+        [
+          192,
+          576
+        ],
+        [
+          256,
+          576
+        ],
+        [
+          320,
+          576
+        ],
+        [
+          384,
+          576
+        ],
+        [
+          448,
+          576
+        ],
+        [
+          512,
+          576
+        ],
+        [
+          576,
+          576
+        ]
+      ]
+    }
+  ]
+}

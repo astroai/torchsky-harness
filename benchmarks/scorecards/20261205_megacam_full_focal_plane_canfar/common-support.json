@@ -1,0 +1,87 @@
+{
+  "scope": "Post-run matched-support diagnostic. All five methods had identical measurable star IDs across all 40 CCDs. Two reserved IDs failed the common adaptive moment evaluation.",
+  "matched_stars": 1024,
+  "minimum_matched_stars_per_ccd": 21,
+  "methods": {
+    "piff": {
+      "equal_ccd_rms": [
+        0.6045541657377073,
+        0.11514044007106841,
+        0.041325778539631784,
+        0.1599268071837238
+      ],
+      "worst_ccd_rms": [
+        0.7645950334848272,
+        0.20107537031972306,
+        0.17986086331074735,
+        0.19105918383143153
+      ],
+      "median_absolute_fractional_size_error": 0.4982530636720942,
+      "median_ellipticity_error_norm": 0.042693173985579716
+    },
+    "photutils_epsf": {
+      "equal_ccd_rms": [
+        0.3427288622267056,
+        0.12164646547205125,
+        0.03905374626210996,
+        0.16805061442569716
+      ],
+      "worst_ccd_rms": [
+        0.38746613435949495,
+        0.1978861165309502,
+        0.17826755079032924,
+        0.19775402383347665
+      ],
+      "median_absolute_fractional_size_error": 0.09708578472972618,
+      "median_ellipticity_error_norm": 0.03319872495873232
+    },
+    "physical_gaussian": {
+      "equal_ccd_rms": [
+        0.4039946257426846,
+        0.11750693866520123,
+        0.05465390568694909,
+        0.17243713022739018
+      ],
+      "worst_ccd_rms": [
+        0.5118398793090118,
+        0.20043396237319744,
+        0.18568905682472378,
+        0.20187291724454434
+      ],
+      "median_absolute_fractional_size_error": 0.300819163420052,
+      "median_ellipticity_error_norm": 0.05266680097310815
+    },
+    "empirical": {
+      "equal_ccd_rms": [
+        0.36644497188128367,
+        0.11724811104623925,
+        0.044010705154517916,
+        0.1726644917856495
+      ],
+      "worst_ccd_rms": [
+        0.4566872732900605,
+        0.21305430645963985,
+        0.17553449581460917,
+        0.21810967693831493
+      ],
+      "median_absolute_fractional_size_error": 0.21016212363790077,
+      "median_ellipticity_error_norm": 0.0457387274850434
+    },
+    "hybrid": {
+      "equal_ccd_rms": [
+        0.3709287917986602,
+        0.11686135703232785,
+        0.044631840304302575,
+        0.1675912400190871
+      ],
+      "worst_ccd_rms": [
+        0.4446862719737554,
+        0.19713153368980332,
+        0.17746263304871762,
+        0.20064773691974538
+      ],
+      "median_absolute_fractional_size_error": 0.23499860265083994,
+      "median_ellipticity_error_norm": 0.04182773162879749
+    }
+  }
+}

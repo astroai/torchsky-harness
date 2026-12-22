@@ -1,0 +1,1907 @@
+{
+  "schema_version": 1,
+  "case": "crowded_field",
+  "track": "blind_source_search",
+  "input_sha256": "de7f8eb158ae6b6d8a0f9ae2c536ea5cbe4aa9723afb4fe439b8128f7f65eb70",
+  "split_sha256": "70281a0bd915a0056263227f9ff5c2c93842f537f7940bf75fdcf90efb945b22",
+  "protocol_sha256": "8ab6dc2d07aaade300b5e14813cf294c58cb67da3fc305245a793b938975fc65",
+  "reference": {
+    "path": "reference.json",
+    "sha256": "557981149bb223096f3e7450708132d353c703cc6244cb6faee024758371b25f"
+  },
+  "subject": {
+    "path": "torchsky.json",
+    "sha256": "4aa9bfd45f36e2e970f234a61ba10c8f4928814a0f718b9ad277fd13fe5a0ff1",
+    "tool": "torchsky",
+    "version": "0.4.0",
+    "source": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/phase0-astrometry-portable/lib/python3.13/site-packages/torchsky/__init__.py",
+    "source_initialization": "pixels",
+    "source_count_prior": "unknown",
+    "threshold": 256.0
+  },
+  "comparator": {
+    "path": "photutils_epsf.json",
+    "sha256": "e12cebc1b3ef4c2eeba2fddc048004a77d4c0a986ab2f2684af527f86b8ef672",
+    "tool": "photutils_epsf",
+    "version": "3.1.1",
+    "source": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/phase0-astrometry-portable/lib/python3.13/site-packages/photutils/__init__.py",
+    "source_initialization": "pixels",
+    "source_count_prior": "unknown",
+    "threshold": 256.0
+  },
+  "detection_rule": {
+    "match_radius_px": 0.8,
+    "false_sources_per_field_limit": 0.1,
+    "thresholds": {
+      "torchsky": 256.0,
+      "photutils_epsf": 256.0
+    },
+    "assignment": "maximum cardinality, then minimum total Euclidean distance"
+  },
+  "overall": {
+    "rows": 40,
+    "truth_sources": 67,
+    "independent_blocks": 40,
+    "counts": {
+      "torchsky": {
+        "detections": 54,
+        "matched": 54,
+        "missed": 13,
+        "spurious": 0,
+        "false_companions": 0,
+        "missed_fainter_pair_stars": 11,
+        "flux_68_intervals": 54,
+        "flux_68_intervals_covering_truth": 28,
+        "flux_covariance_exclusions": 0
+      },
+      "peer": {
+        "detections": 55,
+        "matched": 55,
+        "missed": 12,
+        "spurious": 0,
+        "false_companions": 0,
+        "missed_fainter_pair_stars": 11,
+        "flux_68_intervals": 55,
+        "flux_68_intervals_covering_truth": 30,
+        "flux_covariance_exclusions": 0
+      },
+      "difference": {
+        "detections": -1,
+        "matched": -1,
+        "missed": 1,
+        "spurious": 0,
+        "false_companions": 0,
+        "missed_fainter_pair_stars": 0,
+        "flux_68_intervals": -1,
+        "flux_68_intervals_covering_truth": -2,
+        "flux_covariance_exclusions": 0
+      }
+    },
+    "metrics": {
+      "completeness": {
+        "torchsky": 0.8059701492537313,
+        "peer": 0.8208955223880597,
+        "difference": -0.014925373134328401,
+        "denominator": {
+          "meaning": "truth sources",
+          "torchsky": 67,
+          "peer": 67
+        },
+        "paired_cluster_jackknife_95": [
+          -0.04429357988791961,
+          0.014442833619262813
+        ]
+      },
+      "false_sources_per_field": {
+        "torchsky": 0.0,
+        "peer": 0.0,
+        "difference": 0.0,
+        "denominator": {
+          "meaning": "search fields",
+          "torchsky": 40,
+          "peer": 40
+        },
+        "paired_cluster_jackknife_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "false_companions_per_single_field": {
+        "torchsky": 0.0,
+        "peer": 0.0,
+        "difference": 0.0,
+        "denominator": {
+          "meaning": "single-star fields",
+          "torchsky": 10,
+          "peer": 10
+        },
+        "paired_cluster_jackknife_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "fainter_pair_star_completeness": {
+        "torchsky": 0.45,
+        "peer": 0.45,
+        "difference": 0.0,
+        "denominator": {
+          "meaning": "two-source fields with unequal truth fluxes",
+          "torchsky": 20,
+          "peer": 20
+        },
+        "paired_cluster_jackknife_95": [
+          0.0,
+          0.0
+        ]
+      },
+      "centroid_x_bias_px": {
+        "torchsky": -0.01360819209714961,
+        "peer": -0.019427143980328434,
+        "difference": 0.0058189518831788245,
+        "denominator": {
+          "meaning": "matched sources",
+          "torchsky": 54,
+          "peer": 55
+        },
+        "paired_cluster_jackknife_95": [
+          -0.007412466030325826,
+          0.019050369796683474
+        ]
+      },
+      "centroid_y_bias_px": {
+        "torchsky": 0.004193018103894299,
+        "peer": 0.009410791544756908,
+        "difference": -0.005217773440862609,
+        "denominator": {
+          "meaning": "matched sources",
+          "torchsky": 54,
+          "peer": 55
+        },
+        "paired_cluster_jackknife_95": [
+          -0.018614995541026226,
+          0.008179448659301007
+        ]
+      },
+      "centroid_radial_mean_px": {
+        "torchsky": 0.06721434555904832,
+        "peer": 0.06234818978507151,
+        "difference": 0.004866155773976803,
+        "denominator": {
+          "meaning": "matched sources",
+          "torchsky": 54,
+          "peer": 55
+        },
+        "paired_cluster_jackknife_95": [
+          -0.004009433237443367,
+          0.013741744785396973
+        ]
+      },
+      "centroid_radial_rmse_px": {
+        "torchsky": 0.11087931724458513,
+        "peer": 0.10047775566167173,
+        "difference": 0.010401561582913402,
+        "denominator": {
+          "meaning": "matched sources",
+          "torchsky": 54,
+          "peer": 55
+        },
+        "paired_cluster_jackknife_95": [
+          -0.00889076399769367,
+          0.029693887163520474
+        ]
+      },
+      "flux_fractional_bias": {
+        "torchsky": 0.013628759102292175,
+        "peer": 0.012337468594131125,
+        "difference": 0.0012912905081610502,
+        "denominator": {
+          "meaning": "matched sources",
+          "torchsky": 54,
+          "peer": 55
+        },
+        "paired_cluster_jackknife_95": [
+          -0.0018506507038750287,
+          0.004433231720197129
+        ]
+      },
+      "flux_fractional_rmse": {
+        "torchsky": 0.08457693338412571,
+        "peer": 0.0830361950284374,
+        "difference": 0.001540738355688312,
+        "denominator": {
+          "meaning": "matched sources",
+          "torchsky": 54,
+          "peer": 55
+        },
+        "paired_cluster_jackknife_95": [
+          -0.002034149690017564,
+          0.005115626401394189
+        ]
+      },
+      "flux_68_interval_coverage": {
+        "torchsky": 0.5185185185185185,
+        "peer": 0.5454545454545454,
+        "difference": -0.026936026936026924,
+        "denominator": {
+          "meaning": "matched sources with a reported marginal flux sigma",
+          "torchsky": 54,
+          "peer": 55
+        },
+        "paired_cluster_jackknife_95": [
+          -0.06688706358658247,
+          0.013015009714528618
+        ]
+      }
+    },
+    "false_source_point_estimate_within_budget": {
+      "torchsky": true,
+      "peer": true
+    }
+  },
+  "strata": {
+    "asymmetric_single": {
+      "rows": 5,
+      "truth_sources": 5,
+      "independent_blocks": 5,
+      "counts": {
+        "torchsky": {
+          "detections": 5,
+          "matched": 5,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 5,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        },
+        "peer": {
+          "detections": 5,
+          "matched": 5,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 5,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        },
+        "difference": {
+          "detections": 0,
+          "matched": 0,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 0,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        }
+      },
+      "metrics": {
+        "completeness": {
+          "torchsky": 1.0,
+          "peer": 1.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "truth sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_sources_per_field": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "search fields",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_companions_per_single_field": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "single-star fields",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "fainter_pair_star_completeness": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "two-source fields with unequal truth fluxes",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "centroid_x_bias_px": {
+          "torchsky": -0.13276942491027838,
+          "peer": -0.13109150154496696,
+          "difference": -0.0016779233653114178,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0026177983008270084,
+            -0.0007380484297958274
+          ]
+        },
+        "centroid_y_bias_px": {
+          "torchsky": 0.045055703346001154,
+          "peer": 0.043249138757742854,
+          "difference": 0.0018065645882582998,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0012176880138764614,
+            0.0023954411626401382
+          ]
+        },
+        "centroid_radial_mean_px": {
+          "torchsky": 0.1413749896160956,
+          "peer": 0.13930739998441252,
+          "difference": 0.0020675896316830755,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0011891084734792523,
+            0.002946070789886899
+          ]
+        },
+        "centroid_radial_rmse_px": {
+          "torchsky": 0.14463597593956615,
+          "peer": 0.14271462110905286,
+          "difference": 0.0019213548305132833,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.000977777148292613,
+            0.0028649325127339535
+          ]
+        },
+        "flux_fractional_bias": {
+          "torchsky": -0.07605211867292923,
+          "peer": -0.07604439860914716,
+          "difference": -7.72006378206569e-06,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0003645442003546725,
+            0.0003491040727905411
+          ]
+        },
+        "flux_fractional_rmse": {
+          "torchsky": 0.07669578054579072,
+          "peer": 0.07665645774288796,
+          "difference": 3.932280290276646e-05,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.00027767620292460987,
+            0.0003563218087301428
+          ]
+        },
+        "flux_68_interval_coverage": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "matched sources with a reported marginal flux sigma",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "false_source_point_estimate_within_budget": {
+        "torchsky": true,
+        "peer": true
+      }
+    },
+    "blank": {
+      "rows": 5,
+      "truth_sources": 0,
+      "independent_blocks": 5,
+      "counts": {
+        "torchsky": {
+          "detections": 0,
+          "matched": 0,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 0,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        },
+        "peer": {
+          "detections": 0,
+          "matched": 0,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 0,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        },
+        "difference": {
+          "detections": 0,
+          "matched": 0,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 0,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        }
+      },
+      "metrics": {
+        "completeness": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "truth sources",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "false_sources_per_field": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "search fields",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_companions_per_single_field": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "single-star fields",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "fainter_pair_star_completeness": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "two-source fields with unequal truth fluxes",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "centroid_x_bias_px": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "centroid_y_bias_px": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "centroid_radial_mean_px": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "centroid_radial_rmse_px": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "flux_fractional_bias": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "flux_fractional_rmse": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "flux_68_interval_coverage": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "matched sources with a reported marginal flux sigma",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        }
+      },
+      "false_source_point_estimate_within_budget": {
+        "torchsky": true,
+        "peer": true
+      }
+    },
+    "close_bright": {
+      "rows": 5,
+      "truth_sources": 10,
+      "independent_blocks": 5,
+      "counts": {
+        "torchsky": {
+          "detections": 9,
+          "matched": 9,
+          "missed": 1,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 1,
+          "flux_68_intervals": 9,
+          "flux_68_intervals_covering_truth": 5,
+          "flux_covariance_exclusions": 0
+        },
+        "peer": {
+          "detections": 9,
+          "matched": 9,
+          "missed": 1,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 1,
+          "flux_68_intervals": 9,
+          "flux_68_intervals_covering_truth": 6,
+          "flux_covariance_exclusions": 0
+        },
+        "difference": {
+          "detections": 0,
+          "matched": 0,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 0,
+          "flux_68_intervals_covering_truth": -1,
+          "flux_covariance_exclusions": 0
+        }
+      },
+      "metrics": {
+        "completeness": {
+          "torchsky": 0.9,
+          "peer": 0.9,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "truth sources",
+            "torchsky": 10,
+            "peer": 10
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_sources_per_field": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "search fields",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_companions_per_single_field": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "single-star fields",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "fainter_pair_star_completeness": {
+          "torchsky": 0.8,
+          "peer": 0.8,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "two-source fields with unequal truth fluxes",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "centroid_x_bias_px": {
+          "torchsky": -0.052900432338785795,
+          "peer": -0.05221189844622344,
+          "difference": -0.0006885338925623555,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 9,
+            "peer": 9
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0028717253479433177,
+            0.0014946575628186068
+          ]
+        },
+        "centroid_y_bias_px": {
+          "torchsky": -0.007847485622218868,
+          "peer": -0.009116199573374185,
+          "difference": 0.0012687139511553171,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 9,
+            "peer": 9
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0008568108379456854,
+            0.0033942387402563197
+          ]
+        },
+        "centroid_radial_mean_px": {
+          "torchsky": 0.08440173879527363,
+          "peer": 0.08384726565042759,
+          "difference": 0.0005544731448460377,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 9,
+            "peer": 9
+          },
+          "paired_cluster_jackknife_95": [
+            -0.00704225866451286,
+            0.008151204954204936
+          ]
+        },
+        "centroid_radial_rmse_px": {
+          "torchsky": 0.1699204710670664,
+          "peer": 0.16908258907419416,
+          "difference": 0.0008378819928722414,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 9,
+            "peer": 9
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0026212463154424073,
+            0.00429701030118689
+          ]
+        },
+        "flux_fractional_bias": {
+          "torchsky": 0.060701172834509966,
+          "peer": 0.060919618044240904,
+          "difference": -0.00021844520973093862,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 9,
+            "peer": 9
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0023141054439098905,
+            0.0018772150244480133
+          ]
+        },
+        "flux_fractional_rmse": {
+          "torchsky": 0.17732930351477175,
+          "peer": 0.17758461531559422,
+          "difference": -0.00025531180082247196,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 9,
+            "peer": 9
+          },
+          "paired_cluster_jackknife_95": [
+            -0.002562974934921929,
+            0.002052351333276985
+          ]
+        },
+        "flux_68_interval_coverage": {
+          "torchsky": 0.5555555555555556,
+          "peer": 0.6666666666666666,
+          "difference": -0.11111111111111105,
+          "denominator": {
+            "meaning": "matched sources with a reported marginal flux sigma",
+            "torchsky": 9,
+            "peer": 9
+          },
+          "paired_cluster_jackknife_95": [
+            -0.3297981020364974,
+            0.1075758798142753
+          ]
+        }
+      },
+      "false_source_point_estimate_within_budget": {
+        "torchsky": true,
+        "peer": true
+      }
+    },
+    "close_faint": {
+      "rows": 5,
+      "truth_sources": 10,
+      "independent_blocks": 5,
+      "counts": {
+        "torchsky": {
+          "detections": 5,
+          "matched": 5,
+          "missed": 5,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 5,
+          "flux_68_intervals": 5,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        },
+        "peer": {
+          "detections": 5,
+          "matched": 5,
+          "missed": 5,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 5,
+          "flux_68_intervals": 5,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        },
+        "difference": {
+          "detections": 0,
+          "matched": 0,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 0,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        }
+      },
+      "metrics": {
+        "completeness": {
+          "torchsky": 0.5,
+          "peer": 0.5,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "truth sources",
+            "torchsky": 10,
+            "peer": 10
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_sources_per_field": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "search fields",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_companions_per_single_field": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "single-star fields",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "fainter_pair_star_completeness": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "two-source fields with unequal truth fluxes",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "centroid_x_bias_px": {
+          "torchsky": 0.02597734919434167,
+          "peer": 0.02719457247482975,
+          "difference": -0.0012172232804880771,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.001948114801480924,
+            -0.00048633175949523016
+          ]
+        },
+        "centroid_y_bias_px": {
+          "torchsky": 0.041250331003483964,
+          "peer": 0.03997683548747606,
+          "difference": 0.0012734955160079026,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.00011033096133449688,
+            0.0024366600706813082
+          ]
+        },
+        "centroid_radial_mean_px": {
+          "torchsky": 0.13656851031243772,
+          "peer": 0.1364199270394315,
+          "difference": 0.00014858327300620866,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0017925957424616446,
+            0.0020897622884740617
+          ]
+        },
+        "centroid_radial_rmse_px": {
+          "torchsky": 0.1435678548007165,
+          "peer": 0.14296942114379535,
+          "difference": 0.0005984336569211379,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0015002579078341027,
+            0.0026971252216763785
+          ]
+        },
+        "flux_fractional_bias": {
+          "torchsky": 0.07127352585282049,
+          "peer": 0.07140662688449746,
+          "difference": -0.00013310103167697707,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0004327930423975918,
+            0.00016659097904363765
+          ]
+        },
+        "flux_fractional_rmse": {
+          "torchsky": 0.07959334905908953,
+          "peer": 0.07959871652225879,
+          "difference": -5.367463169259068e-06,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0003501117233600133,
+            0.00033937679702149515
+          ]
+        },
+        "flux_68_interval_coverage": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "matched sources with a reported marginal flux sigma",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "false_source_point_estimate_within_budget": {
+        "torchsky": true,
+        "peer": true
+      }
+    },
+    "single": {
+      "rows": 5,
+      "truth_sources": 5,
+      "independent_blocks": 5,
+      "counts": {
+        "torchsky": {
+          "detections": 5,
+          "matched": 5,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 5,
+          "flux_68_intervals_covering_truth": 5,
+          "flux_covariance_exclusions": 0
+        },
+        "peer": {
+          "detections": 5,
+          "matched": 5,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 5,
+          "flux_68_intervals_covering_truth": 5,
+          "flux_covariance_exclusions": 0
+        },
+        "difference": {
+          "detections": 0,
+          "matched": 0,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 0,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        }
+      },
+      "metrics": {
+        "completeness": {
+          "torchsky": 1.0,
+          "peer": 1.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "truth sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_sources_per_field": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "search fields",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_companions_per_single_field": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "single-star fields",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "fainter_pair_star_completeness": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "two-source fields with unequal truth fluxes",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "centroid_x_bias_px": {
+          "torchsky": -0.003954161380576892,
+          "peer": -0.0030900859458883765,
+          "difference": -0.0008640754346885158,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0020955030188831783,
+            0.00036735214950614687
+          ]
+        },
+        "centroid_y_bias_px": {
+          "torchsky": 0.0014057098989917137,
+          "peer": -0.00012256619132469115,
+          "difference": 0.0015282760903164048,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.000259939254673026,
+            0.0027966129259597836
+          ]
+        },
+        "centroid_radial_mean_px": {
+          "torchsky": 0.012181079016378105,
+          "peer": 0.011530852178439622,
+          "difference": 0.0006502268379384828,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.00046040020778460606,
+            0.0017608538836615716
+          ]
+        },
+        "centroid_radial_rmse_px": {
+          "torchsky": 0.01383453785393082,
+          "peer": 0.01294773984904915,
+          "difference": 0.0008867980048816691,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0001353873841261335,
+            0.0019089833938894718
+          ]
+        },
+        "flux_fractional_bias": {
+          "torchsky": -0.0006359386367499114,
+          "peer": -0.00031082694602885334,
+          "difference": -0.0003251116907210581,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0007525536829777364,
+            0.00010233030153562029
+          ]
+        },
+        "flux_fractional_rmse": {
+          "torchsky": 0.004285347588464493,
+          "peer": 0.004528104293466113,
+          "difference": -0.0002427567050016198,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0006694399293481317,
+            0.00018392651934489212
+          ]
+        },
+        "flux_68_interval_coverage": {
+          "torchsky": 1.0,
+          "peer": 1.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "matched sources with a reported marginal flux sigma",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "false_source_point_estimate_within_budget": {
+        "torchsky": true,
+        "peer": true
+      }
+    },
+    "three_or_more": {
+      "rows": 5,
+      "truth_sources": 17,
+      "independent_blocks": 5,
+      "counts": {
+        "torchsky": {
+          "detections": 15,
+          "matched": 15,
+          "missed": 2,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 15,
+          "flux_68_intervals_covering_truth": 10,
+          "flux_covariance_exclusions": 0
+        },
+        "peer": {
+          "detections": 16,
+          "matched": 16,
+          "missed": 1,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 16,
+          "flux_68_intervals_covering_truth": 11,
+          "flux_covariance_exclusions": 0
+        },
+        "difference": {
+          "detections": -1,
+          "matched": -1,
+          "missed": 1,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": -1,
+          "flux_68_intervals_covering_truth": -1,
+          "flux_covariance_exclusions": 0
+        }
+      },
+      "metrics": {
+        "completeness": {
+          "torchsky": 0.8823529411764706,
+          "peer": 0.9411764705882353,
+          "difference": -0.05882352941176472,
+          "denominator": {
+            "meaning": "truth sources",
+            "torchsky": 17,
+            "peer": 17
+          },
+          "paired_cluster_jackknife_95": [
+            -0.17552940053669827,
+            0.05788234171316883
+          ]
+        },
+        "false_sources_per_field": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "search fields",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_companions_per_single_field": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "single-star fields",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "fainter_pair_star_completeness": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "two-source fields with unequal truth fluxes",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "centroid_x_bias_px": {
+          "torchsky": 0.02006693030518914,
+          "peer": -0.005145104448711586,
+          "difference": 0.025212034753900728,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 15,
+            "peer": 16
+          },
+          "paired_cluster_jackknife_95": [
+            -0.025330099413451573,
+            0.07575416892125303
+          ]
+        },
+        "centroid_y_bias_px": {
+          "torchsky": -0.011914583703490448,
+          "peer": 0.00953911610184461,
+          "difference": -0.021453699805335055,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 15,
+            "peer": 16
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0706062677959031,
+            0.027698868185232976
+          ]
+        },
+        "centroid_radial_mean_px": {
+          "torchsky": 0.048679617068785756,
+          "peer": 0.03342207970125376,
+          "difference": 0.015257537367532,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 15,
+            "peer": 16
+          },
+          "paired_cluster_jackknife_95": [
+            -0.013793444388503207,
+            0.0443085191235672
+          ]
+        },
+        "centroid_radial_rmse_px": {
+          "torchsky": 0.09438975780740409,
+          "peer": 0.04397021272033374,
+          "difference": 0.050419545087070354,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 15,
+            "peer": 16
+          },
+          "paired_cluster_jackknife_95": [
+            -0.034822947072309186,
+            0.1356620372464499
+          ]
+        },
+        "flux_fractional_bias": {
+          "torchsky": 0.0010239553527283023,
+          "peer": -0.002887173164896399,
+          "difference": 0.003911128517624702,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 15,
+            "peer": 16
+          },
+          "paired_cluster_jackknife_95": [
+            -0.005420883323416495,
+            0.013243140358665898
+          ]
+        },
+        "flux_fractional_rmse": {
+          "torchsky": 0.04533173838183755,
+          "peer": 0.03788534131365768,
+          "difference": 0.007446397068179872,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 15,
+            "peer": 16
+          },
+          "paired_cluster_jackknife_95": [
+            -0.009062635595345484,
+            0.023955429731705228
+          ]
+        },
+        "flux_68_interval_coverage": {
+          "torchsky": 0.6666666666666666,
+          "peer": 0.6875,
+          "difference": -0.02083333333333337,
+          "denominator": {
+            "meaning": "matched sources with a reported marginal flux sigma",
+            "torchsky": 15,
+            "peer": 16
+          },
+          "paired_cluster_jackknife_95": [
+            -0.07077615663563064,
+            0.02910948996896389
+          ]
+        }
+      },
+      "false_source_point_estimate_within_budget": {
+        "torchsky": true,
+        "peer": true
+      }
+    },
+    "wide_bright": {
+      "rows": 5,
+      "truth_sources": 10,
+      "independent_blocks": 5,
+      "counts": {
+        "torchsky": {
+          "detections": 10,
+          "matched": 10,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 10,
+          "flux_68_intervals_covering_truth": 8,
+          "flux_covariance_exclusions": 0
+        },
+        "peer": {
+          "detections": 10,
+          "matched": 10,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 10,
+          "flux_68_intervals_covering_truth": 8,
+          "flux_covariance_exclusions": 0
+        },
+        "difference": {
+          "detections": 0,
+          "matched": 0,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 0,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        }
+      },
+      "metrics": {
+        "completeness": {
+          "torchsky": 1.0,
+          "peer": 1.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "truth sources",
+            "torchsky": 10,
+            "peer": 10
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_sources_per_field": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "search fields",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_companions_per_single_field": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "single-star fields",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "fainter_pair_star_completeness": {
+          "torchsky": 1.0,
+          "peer": 1.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "two-source fields with unequal truth fluxes",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "centroid_x_bias_px": {
+          "torchsky": 0.0039288601752217826,
+          "peer": 0.0055633429847454785,
+          "difference": -0.001634482809523696,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 10,
+            "peer": 10
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0035565295828776777,
+            0.000287563963830286
+          ]
+        },
+        "centroid_y_bias_px": {
+          "torchsky": 0.0019489842340357556,
+          "peer": 0.001782706317846472,
+          "difference": 0.00016627791618928356,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 10,
+            "peer": 10
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0021714770093895835,
+            0.0025040328417681506
+          ]
+        },
+        "centroid_radial_mean_px": {
+          "torchsky": 0.02741186469115021,
+          "peer": 0.029395253320668974,
+          "difference": -0.0019833886295187626,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 10,
+            "peer": 10
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0039266794217534704,
+            -4.009783728405503e-05
+          ]
+        },
+        "centroid_radial_rmse_px": {
+          "torchsky": 0.03226466834943819,
+          "peer": 0.034636131374913864,
+          "difference": -0.0023714630254756744,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 10,
+            "peer": 10
+          },
+          "paired_cluster_jackknife_95": [
+            -0.005745613940494585,
+            0.0010026878895432359
+          ]
+        },
+        "flux_fractional_bias": {
+          "torchsky": -8.92421992313869e-05,
+          "peer": -0.00012256010226212189,
+          "difference": 3.331790303073498e-05,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 10,
+            "peer": 10
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0007257291131587409,
+            0.0007923649192202108
+          ]
+        },
+        "flux_fractional_rmse": {
+          "torchsky": 0.009205465014380807,
+          "peer": 0.00958241773748884,
+          "difference": -0.00037695272310803336,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 10,
+            "peer": 10
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0009788336309294434,
+            0.00022492818471337654
+          ]
+        },
+        "flux_68_interval_coverage": {
+          "torchsky": 0.8,
+          "peer": 0.8,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "matched sources with a reported marginal flux sigma",
+            "torchsky": 10,
+            "peer": 10
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "false_source_point_estimate_within_budget": {
+        "torchsky": true,
+        "peer": true
+      }
+    },
+    "wide_faint": {
+      "rows": 5,
+      "truth_sources": 10,
+      "independent_blocks": 5,
+      "counts": {
+        "torchsky": {
+          "detections": 5,
+          "matched": 5,
+          "missed": 5,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 5,
+          "flux_68_intervals": 5,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        },
+        "peer": {
+          "detections": 5,
+          "matched": 5,
+          "missed": 5,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 5,
+          "flux_68_intervals": 5,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        },
+        "difference": {
+          "detections": 0,
+          "matched": 0,
+          "missed": 0,
+          "spurious": 0,
+          "false_companions": 0,
+          "missed_fainter_pair_stars": 0,
+          "flux_68_intervals": 0,
+          "flux_68_intervals_covering_truth": 0,
+          "flux_covariance_exclusions": 0
+        }
+      },
+      "metrics": {
+        "completeness": {
+          "torchsky": 0.5,
+          "peer": 0.5,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "truth sources",
+            "torchsky": 10,
+            "peer": 10
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_sources_per_field": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "search fields",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "false_companions_per_single_field": {
+          "torchsky": null,
+          "peer": null,
+          "difference": null,
+          "denominator": {
+            "meaning": "single-star fields",
+            "torchsky": 0,
+            "peer": 0
+          },
+          "paired_cluster_jackknife_95": null,
+          "unavailable_reason": "one or both methods have zero observations in this metric's denominator",
+          "interval_reason": "paired difference unavailable"
+        },
+        "fainter_pair_star_completeness": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "two-source fields with unequal truth fluxes",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "centroid_x_bias_px": {
+          "torchsky": -0.009059970608898738,
+          "peer": -0.007392503297998854,
+          "difference": -0.0016674673108998837,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0020285247231230452,
+            -0.0013064098986767221
+          ]
+        },
+        "centroid_y_bias_px": {
+          "torchsky": 0.0035441080359754017,
+          "peer": 0.002733874008909609,
+          "difference": 0.0008102340270657927,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0007215613727984877,
+            0.002342029426930073
+          ]
+        },
+        "centroid_radial_mean_px": {
+          "torchsky": 0.08300464267266013,
+          "peer": 0.08190566857738327,
+          "difference": 0.0010989740952768584,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0006599287593736537,
+            0.002857876949927371
+          ]
+        },
+        "centroid_radial_rmse_px": {
+          "torchsky": 0.1013572047397479,
+          "peer": 0.10015993898826775,
+          "difference": 0.001197265751480145,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.00020871532475362172,
+            0.0026032468277139113
+          ]
+        },
+        "flux_fractional_bias": {
+          "torchsky": 0.04044963699977411,
+          "peer": 0.04048951505868004,
+          "difference": -3.987805890592888e-05,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.0005104171121183814,
+            0.00043066099430652365
+          ]
+        },
+        "flux_fractional_rmse": {
+          "torchsky": 0.04563843209131115,
+          "peer": 0.045502747261900865,
+          "difference": 0.00013568482941028748,
+          "denominator": {
+            "meaning": "matched sources",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            -0.00044729641983881293,
+            0.0007186660786593879
+          ]
+        },
+        "flux_68_interval_coverage": {
+          "torchsky": 0.0,
+          "peer": 0.0,
+          "difference": 0.0,
+          "denominator": {
+            "meaning": "matched sources with a reported marginal flux sigma",
+            "torchsky": 5,
+            "peer": 5
+          },
+          "paired_cluster_jackknife_95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "false_source_point_estimate_within_budget": {
+        "torchsky": true,
+        "peer": true
+      }
+    }
+  },
+  "encircled_energy": {
+    "radii_px": [
+      1.0,
+      2.0,
+      3.0,
+      5.0
+    ],
+    "values": {
+      "reference": [
+        0.3612274080155079,
+        0.7880181355703053,
+        0.9274010324966618,
+        0.9905492651919376
+      ],
+      "torchsky": [
+        0.3613858197321729,
+        0.7884786791948584,
+        0.9292133706347314,
+        0.9918314058690498
+      ],
+      "peer": [
+        0.3614180600075342,
+        0.7887861741539552,
+        0.9276212548468853,
+        0.992158142126576
+      ]
+    },
+    "residual_vs_reference": {
+      "torchsky": [
+        0.00015841171666497456,
+        0.00046054362455305586,
+        0.0018123381380695802,
+        0.0012821406771121868
+      ],
+      "peer": [
+        0.00019065199202628058,
+        0.0007680385836499326,
+        0.0002202223502234535,
+        0.0016088769346384035
+      ]
+    },
+    "difference": [
+      -3.2240275361306026e-05,
+      -0.00030749495909687674,
+      0.0015921157878461267,
+      -0.0003267362575262167
+    ],
+    "error_summary": {
+      "torchsky": {
+        "bias": 0.0009283585390999494,
+        "rmse": 0.0011364032014100915,
+        "max_absolute_error": 0.0018123381380695802
+      },
+      "peer": {
+        "bias": 0.0006969474651345176,
+        "rmse": 0.00090321845674067,
+        "max_absolute_error": 0.0016088769346384035
+      },
+      "difference": {
+        "bias": 0.0002314110739654318,
+        "rmse": 0.0002331847446694215,
+        "max_absolute_error": 0.00020346120343117668
+      }
+    },
+    "physical_profile": {
+      "torchsky": {
+        "nondecreasing": true,
+        "within_unit_interval": true
+      },
+      "peer": {
+        "nondecreasing": true,
+        "within_unit_interval": true
+      }
+    },
+    "interval_reason": "one profile per method, with nested apertures"
+  },
+  "measurement_notes": {
+    "matched_source_metrics": "each method's own matches, with fitted minus truth errors",
+    "false_companions": "all unmatched detections in fields with one truth source",
+    "flux_68_interval_coverage": "conditional on a match and reported marginal flux sigma; coverage uses fitted flux plus or minus one sigma and does not propagate PSF uncertainty",
+    "paired_cluster_jackknife_95": "normal approximation from paired delete-one-block estimates; zero estimated spread can occur on small samples and does not certify the false-source budget"
+  }
+}

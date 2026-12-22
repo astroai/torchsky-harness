@@ -1,0 +1,46 @@
+{
+  "center_icrs_deg": [
+    269.895,
+    -29.277
+  ],
+  "decam_ccd": 19,
+  "archive": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus/sync",
+  "references": {
+    "cfht": {
+      "query": "SELECT TOP 150 o.observationID,o.instrument_name,o.proposal_id,o.target_name,p.productID,p.energy_bandpassName,p.time_bounds_lower,p.time_exposure,p.calibrationLevel,p.dataRelease,a.uri,a.contentLength,a.contentChecksum FROM caom2.Observation AS o JOIN caom2.Plane AS p ON o.obsID=p.obsID JOIN caom2.Artifact AS a ON a.planeID=p.planeID WHERE INTERSECTS(p.position_bounds,POINT('ICRS',269.895,-29.277))=1 AND p.dataProductType='image' AND p.calibrationLevel>=2 AND a.productType='science' AND o.collection='CFHT' AND o.instrument_name='MegaPrime' AND p.time_exposure>10 AND a.uri LIKE '%p.fits.fz' ORDER BY p.time_exposure DESC",
+      "name": "CFHT MegaPrime",
+      "observation": "3180859",
+      "proposal": "25AD97",
+      "filter": "r.MP9602",
+      "mjd": 60845.4672079,
+      "exposure_seconds": 30.054,
+      "file": "3180859p.fits.fz",
+      "url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/data/pub/CFHT/3180859p.fits.fz",
+      "bytes": 414599040,
+      "md5": "30d9b1f8916e0ed4d73cc24b66c312fd",
+      "hdu": 37,
+      "detector": "ccd36",
+      "data_section_1based": [
+        33,
+        2080,
+        1,
+        4612
+      ]
+    },
+    "hst": {
+      "query": "SELECT TOP 150 o.observationID,o.instrument_name,o.proposal_id,o.target_name,p.productID,p.energy_bandpassName,p.time_bounds_lower,p.time_exposure,p.calibrationLevel,p.dataRelease,a.uri,a.contentLength,a.contentChecksum FROM caom2.Observation AS o JOIN caom2.Plane AS p ON o.obsID=p.obsID JOIN caom2.Artifact AS a ON a.planeID=p.planeID WHERE INTERSECTS(p.position_bounds,POINT('ICRS',269.895,-29.277))=1 AND p.dataProductType='image' AND p.calibrationLevel>=2 AND a.productType='science' AND o.collection='HST' AND o.instrument_name IN ('ACS/WFC','WFC3/UVIS') AND (p.energy_bandpassName LIKE '%F606W%' OR p.energy_bandpassName LIKE '%F814W%') ORDER BY p.time_bounds_lower DESC",
+      "name": "HST WFC3/UVIS",
+      "observation": "ic8x62040",
+      "proposal": "13463",
+      "filter": "F606W",
+      "mjd": 56953.17793603009,
+      "exposure_seconds": 857,
+      "file": "ic8x62040_drc.fits",
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/ic8x62040_drc.fits",
+      "bytes": 224058240,
+      "md5": "b5e57406b2a2d8e0451e9d532eb3daa7",
+      "hdu": 1,
+      "weight_hdu": 2
+    }
+  }
+}

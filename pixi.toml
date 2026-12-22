@@ -58,6 +58,8 @@ parity-extras-tests = { cmd = "pytest tests/test_erfa_observed_place_parity.py t
 # External binaries (improc image / map-compat env): SWarp, Montage, WCSTools, SCAMP, SExtractor, PSFEx, solve-field.
 external-tools-tests = { cmd = "pytest tests/test_external_tools_required.py tests/test_wcstools_parity.py tests/test_montage_projection_parity.py tests/test_map_swarp_optional_parity.py -q -p no:cacheprovider", env = { TORCHSKY_HARNESS_REQUIRE_TOOLS = "1", TORCHSKY_HARNESS_REQUIRE_MAP_COMPAT = "1" } }
 parity-spectral-tests = { cmd = "pytest tests/test_cosmology_astropy_parity.py tests/test_extinction_parity.py tests/test_spectrophotometry_parity.py tests/test_redshift_units_parity.py tests/test_transforms_correctness.py -q -p no:cacheprovider", env = { TORCHSKY_HARNESS_REQUIRE_GATES = "1" } }
+spectroscopy-parity-tests = { cmd = "pytest tests/test_spectroscopy_parity.py -q -rs -p no:cacheprovider", env = { TORCHSKY_HARNESS_REQUIRE_GATES = "1" } }
+bench-spectroscopy = "python -m torchsky_harness.cli run bench_spectroscopy --"
 
 # Core benchmarks (essential)
 bench-wcs = "pixi run -e bench-all python -m torchsky_harness.cli run bench_all -- --profile user --wcs-only"
@@ -267,6 +269,10 @@ pyarrow = ">=25"
 torchfits = ">=1.3.3"
 canfar = "*"
 vos = "*"
+
+# M92 injection writes native SCI, ERR, VAR_POISSON and DQ subsets in place.
+[feature.psf-injection.pypi-dependencies]
+torchfits = ">=1.4.0"
 
 # Test feature with comparison libraries
 [feature.test.dependencies]
@@ -618,7 +624,7 @@ oracle = { features = ["prod", "test", "oracle"], solve-group = "oracle" }
 stilts = { features = ["prod", "test", "stilts"], solve-group = "stilts" }
 nway = { features = ["prod", "test", "nway"], solve-group = "nway" }
 default = { features = ["prod"], solve-group = "default" }
-test = { features = ["prod", "test"], solve-group = "default" }
+test = { features = ["prod", "test", "psf-injection"], solve-group = "default" }
 bench = { features = ["prod", "bench"], solve-group = "default" }
 sphere-bench = { features = ["prod", "bench", "sphere-bench"], solve-group = "default" }
 # Optional s2fft peer. JAX is not locked here; run `pixi run sht-bench-bootstrap`.

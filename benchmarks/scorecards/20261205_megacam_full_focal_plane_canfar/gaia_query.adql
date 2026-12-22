@@ -1,0 +1,5 @@
+SELECT source_id,ra,dec,pmra,pmdec,phot_g_mean_mag,bp_rp,ruwe
+FROM gaiadr3.gaia_source
+WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',359.96,25.08,1.15))
+  AND phot_g_mean_mag BETWEEN 15 AND 20.8
+  AND ruwe<1.4 AND bp_rp IS NOT NULL

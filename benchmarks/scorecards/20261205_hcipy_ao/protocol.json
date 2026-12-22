@@ -1,0 +1,46 @@
+{
+  "method_versions": {
+    "torchsky": "0.6.0",
+    "torch": "2.14.1",
+    "hcipy": "0.7.1",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "hcipy_wheel_sha256": "33ca4a70fcf62f53b95875ee9e41ed199d17eb2d39076b2b9a34192be3f72f60",
+  "hcipy_installed_distributions": {
+    "asdf": "6.0.0",
+    "asdf-standard": "1.5.0",
+    "imageio": "2.38.2",
+    "numexpr": "2.14.2",
+    "xxhash": "4.1.0",
+    "tqdm": "4.70.1",
+    "semantic-version": "2.10.0"
+  },
+  "device": "cpu",
+  "precision": "float64",
+  "torch_threads": 2,
+  "guide_control": "Ideal modal projection without sensor noise, one-frame delay, reflection factor two",
+  "optical_model": "Scalar monochromatic far-field samples with separate angular grids by wavelength",
+  "exposure": "Weighted sum of intensities on each field direction's tracked local focal grid",
+  "oracle": "Unitary matrix DFT of the net OPD on the common grid",
+  "calibration": "Poisson fit of one DM gain using HCIPy-generated on-guide counts and known screens",
+  "true_dm_gain": 0.76,
+  "fit_dm_gain_bounds": [
+    0,
+    1.5
+  ],
+  "apertures_arcsec": [
+    0.05,
+    0.1,
+    0.2,
+    0.4
+  ],
+  "tolerances": {
+    "pixel_fraction": 2e-12,
+    "total_fraction": 2e-12,
+    "gain": 0.01,
+    "strehl": 0.01,
+    "encircled_energy": 0.01
+  },
+  "scope": "Finite periodic synthetic screens and known idealized commands"
+}

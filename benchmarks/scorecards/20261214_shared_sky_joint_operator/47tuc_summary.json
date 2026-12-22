@@ -1,0 +1,96 @@
+{
+  "target": "47 Tuc (NGC 104), JWST GO-8816 observation 002, F277W, NRCBLONG",
+  "all_fine": {
+    "patches_attempted": 28,
+    "patches_scored": 18,
+    "joint": {
+      "pixels_per_arm": 4766,
+      "rms_over_err": {
+        "background_proxy": 6.584272952277806,
+        "gaussian": 2.9273470006432336,
+        "neural": 3.2030165574782172
+      },
+      "neural_vs_gaussian_rms_percent": 9.417044059840185,
+      "neural_vs_gaussian_patch_bootstrap_95_percent": [
+        -14.151818530801103,
+        40.36796892101626
+      ]
+    },
+    "by_held_index": {
+      "2": {
+        "pixels_per_arm": 2355,
+        "rms_over_err": {
+          "background_proxy": 6.3823613293762715,
+          "gaussian": 2.9839797733701885,
+          "neural": 3.1767278174516136
+        },
+        "neural_vs_gaussian_rms_percent": 6.459428639616083,
+        "neural_vs_gaussian_patch_bootstrap_95_percent": [
+          -16.8532998015907,
+          39.93686928863668
+        ]
+      },
+      "3": {
+        "pixels_per_arm": 2411,
+        "rms_over_err": {
+          "background_proxy": 6.775688442227207,
+          "gaussian": 2.8709513075119903,
+          "neural": 3.2284880366656385
+        },
+        "neural_vs_gaussian_rms_percent": 12.453597809831706,
+        "neural_vs_gaussian_patch_bootstrap_95_percent": [
+          -11.812712739150724,
+          41.19891524867355
+        ]
+      }
+    }
+  },
+  "fine_grid_rerender_over_err": {
+    "gaussian": {
+      "median": 0.00011582527910801546,
+      "maximum": 0.003206076406184101,
+      "patches_over_one_err": 0
+    },
+    "neural": {
+      "median": 0.002211227504221633,
+      "maximum": 1.0783937539263584,
+      "patches_over_one_err": 1
+    }
+  },
+  "joint_scene_subset_centers": [
+    [
+      512,
+      1536
+    ],
+    [
+      768,
+      1152
+    ],
+    [
+      512,
+      1280
+    ],
+    [
+      896,
+      768
+    ]
+  ],
+  "joint_scene_same_grid": {
+    "gaussian": {
+      "staged_rms_over_err": 4.102067195626439,
+      "joint_rms_over_err": 3.7877470881441395,
+      "joint_vs_staged_rms_percent": -7.662480707713004,
+      "held_pixels": 1058
+    },
+    "neural": {
+      "staged_rms_over_err": 2.3308025838806348,
+      "joint_rms_over_err": 2.1827704093298355,
+      "joint_vs_staged_rms_percent": -6.351124525713169,
+      "held_pixels": 1058
+    }
+  },
+  "primary_sha256": "d3dc147618804706f587273a6b094623b2d459c526e01dd99471e7fac201ed47",
+  "finer_sha256": "a0c79d29c2781e81edd1b501e8e60709bbb6a6b80a06a6933d17d6d33004055c",
+  "joint_scene_sha256": "0b1fe7adc3148d62dca9eb583b955801e18e6e95f68d12926aa93c6b5d754e88",
+  "source_sha256": "2a36fa1fa55676ad41d5a90a4deb231695bcaf7aab44d7994f7884c59bad5f00"
+}

@@ -1,0 +1,22 @@
+{
+  "batches": [
+    {
+      "case": "weak_lensing",
+      "track": "known_shear",
+      "reference": "reference.json",
+      "subject": "torchsky_shear.json",
+      "comparators": {
+        "wavediff": "wavediff_shear.json"
+      }
+    },
+    {
+      "case": "weak_lensing",
+      "track": "reserved_star_shapes",
+      "reference": "reference_reserved.json",
+      "subject": "torchsky_reserved.json",
+      "comparators": {
+        "wavediff": "wavediff_reserved.json"
+      }
+    }
+  ]
+}

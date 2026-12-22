@@ -57,8 +57,6 @@ def test_wcs_spectral_1d_matches_astropy(origin: int) -> None:
     np.testing.assert_allclose(pixels_t.cpu().numpy(), pixels[:, None], atol=1e-9)  # type: ignore
 
 
-
-
 @pytest.mark.parametrize("origin", [0, 1])
 def test_wcs_spatial_plus_spectral_3d_matches_astropy(origin: int) -> None:
     header = _cube_header()  # type: ignore
@@ -146,12 +144,6 @@ def test_spectral_velocity_conventions_match_astropy(kind: str, equiv: str) -> N
     torch.testing.assert_close(roundtrip, freq, rtol=1e-12, atol=1e-6)
 
 
-
-
-
-
-
-
 @pytest.mark.parametrize("ctype", ["FREQ-LOG", "WAVE-LOG", "WAVN-LOG"])
 def test_wcs_spectral_log_axis_matches_astropy(ctype: str) -> None:
     header = {
@@ -233,6 +225,8 @@ def _compound_header(ctype: str) -> dict[str, float | int | str]:
         header.update({"CRVAL1": 9.407e-25, "CDELT1": 6.626e-29, "CUNIT1": "J"})
     elif stype == "WAVN":
         header.update({"CRVAL1": 4.737, "CDELT1": 0.01, "CUNIT1": "m-1"})
+    elif stype in {"VRAD", "VOPT"}:
+        header.update({"CRVAL1": 1.0e4, "CDELT1": -1.5e3, "CUNIT1": "m/s"})
     elif stype == "ZOPT":
         header.update({"CRVAL1": 0.0, "CDELT1": 1.0e-4})
     elif stype == "BETA":
@@ -256,8 +250,34 @@ def test_wcs_spectral_supported_compound_matrix_matches_astropy(ctype: str) -> N
     np.testing.assert_allclose(pix_t.numpy(), pixels, rtol=1e-10, atol=2e-6)
 
 
-
-
+@pytest.mark.parametrize(
+    "ctype",
+    [
+        f"{kind}-{sampling}2{associated}"
+        for kind, associated in (
+            ("ENER", "F"),
+            ("WAVN", "F"),
+            ("VRAD", "F"),
+            ("VOPT", "W"),
+            ("ZOPT", "W"),
+            ("BETA", "V"),
+        )
+        for sampling in "FWAV"
+        if sampling != associated
+    ],
+)
+def test_wcs_remaining_compound_type_chains_match_wcslib(ctype: str) -> None:
+    header = _compound_header(ctype)
+    twcs = torchsky.WCS(header)
+    awcs = AstropyWCS(header)
+    pixels = np.array([[-0.5], [0.0], [1.25], [10.5]], dtype=np.float64)
+    world_a = awcs.all_pix2world(pixels, 0)
+    world_t = twcs.pixel_to_world(torch.from_numpy(pixels), origin=0).numpy()
+    pix_t = twcs.world_to_pixel(torch.from_numpy(world_a), origin=0).numpy()
+    np.testing.assert_allclose(
+        world_t, world_a, rtol=1e-10, atol=2e-9 * abs(float(header["CDELT1"]))
+    )
+    np.testing.assert_allclose(pix_t, pixels, rtol=0, atol=2e-7)
 
 
 def _grism_header(ctype: str) -> dict[str, float | int | str]:
@@ -305,8 +325,43 @@ def test_wcs_spectral_grism_axes_match_astropy(ctype: str) -> None:
     np.testing.assert_allclose(pix_t.numpy(), pixels, rtol=1e-12, atol=5e-6)
     if ctype == "FREQ-GRA":
         # Leftover ~0.6 Hz on ~1e14 Hz is float32 Edlén noise, not 29 Hz.
-        rel = np.max(np.abs(world_t.numpy() - world_a) / np.clip(np.abs(world_a), 1.0, None))
+        rel = np.max(
+            np.abs(world_t.numpy() - world_a) / np.clip(np.abs(world_a), 1.0, None)
+        )
         assert rel < 1e-11
+
+
+@pytest.mark.parametrize("algorithm", ["LOG", "GRI", "GRA"])
+@pytest.mark.parametrize(
+    "kind,unit,reference,step",
+    [
+        ("ENER", "J", 4.0e-19, 1e-23),
+        ("WAVN", "m-1", 2.0e6, 40.0),
+        ("VRAD", "m/s", 5.0e6, -2.0e3),
+        ("VOPT", "m/s", 6.0e6, -2.0e3),
+        ("ZOPT", "", 0.04, -1e-5),
+        ("AWAV", "m", 5.0e-7, 1e-10),
+        ("VELO", "m/s", 6.0e6, -2.0e3),
+        ("BETA", "", 0.03, -1e-5),
+    ],
+)
+def test_wcs_spectral_log_and_grism_associated_types(
+    algorithm: str, kind: str, unit: str, reference: float, step: float
+) -> None:
+    ctype = f"{kind}-{algorithm}"
+    header = _compound_header(ctype) if algorithm == "LOG" else _grism_header(ctype)
+    header.update(
+        CTYPE1=ctype, CUNIT1=unit, CRVAL1=reference, CDELT1=step, RESTFRQ=6e14
+    )
+    twcs = torchsky.WCS(header)
+    awcs = AstropyWCS(header)
+    pixels = np.array([[-0.5], [0.0], [2.25], [40.5]], dtype=np.float64)
+    world_a = awcs.all_pix2world(pixels, 0)
+    world_t = twcs.pixel_to_world(torch.from_numpy(pixels), origin=0).numpy()
+    pix_t = twcs.world_to_pixel(torch.from_numpy(world_a), origin=0).numpy()
+    assert np.isfinite(world_a).all()
+    np.testing.assert_allclose(world_t, world_a, rtol=5e-9, atol=abs(step) * 2e-8)
+    np.testing.assert_allclose(pix_t, pixels, rtol=0, atol=5e-6)
 
 
 @pytest.mark.parametrize(
@@ -415,10 +470,6 @@ def test_wcs_awav_1d_matches_astropy() -> None:
     )
     pix_t = twcs.world_to_pixel(world_t, origin=0)
     np.testing.assert_allclose(pix_t.numpy(), pixels, rtol=1e-12, atol=1e-9)
-
-
-
-
 
 
 def test_spatial_cube_coupled_cd_roundtrip_matches_astropy() -> None:

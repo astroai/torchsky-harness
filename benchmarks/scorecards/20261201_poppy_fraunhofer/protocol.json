@@ -1,0 +1,13 @@
+{
+  "precision": "float64",
+  "device": "cpu",
+  "normalization": "Divide intensities by the entrance pupil energy before any focal mask or Lyot stop",
+  "absolute_pixel_fraction_tolerance": 2e-12,
+  "grid": "FFT angle bins y,x. Direction cosine increment lambda/(64*pupil_pitch_m).",
+  "reference": "Explicit complex matrix DFT with no FFT or POPPY calls",
+  "method_versions": {
+    "torchsky": "0.6.0",
+    "poppy": "1.2.1"
+  },
+  "poppy_wheel_sha256": "6409479e6d2d5d0be826fcfdd9524e0df8e9e0ff85d0f9f70fe5b5032f04d11a"
+}

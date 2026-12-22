@@ -1,0 +1,151 @@
+{
+  "case": "crowded_field",
+  "detector_shape_yx": [
+    21,
+    21
+  ],
+  "development_history": "Split tag 1 was retired after a development rehearsal. A 2-px isolation aperture left one rehearsal field below 4%; the 2.5-px aperture was frozen before generating the evaluation fields with tag 2.",
+  "fields_per_split": {
+    "calibration": 12,
+    "evaluation": 8
+  },
+  "generator": "NumPy PCG64 SeedSequence([seed, split tag, field index]); simulate_field in bench_psf_crowded.py",
+  "held_out_dither_index": 4,
+  "isolation_rule": {
+    "aperture_radius_px": 2.5,
+    "expression": "neighbor expected electrons / (source + neighbor expected electrons) in the target's native pixel-center aperture, separately for every dither",
+    "minimum_fraction": 0.04
+  },
+  "limitations": [
+    "A known two-source postage stamp is a cardinality prior. This benchmark measures restricted pixel-seeded deblending and PSF calibration.",
+    "Common, spatially constant PSF and additive sky across dithers; deterministic astrometric translations and Gaussian sky noise.",
+    "Photutils EPSFBuilder is given estimated neighbour-subtracted stamps; both methods use the same downstream SciPy least-squares backend.",
+    "The fitted PSF is shared across all evaluation blocks. The scorer's paired field jackknife is conditional on this calibration split."
+  ],
+  "methods": {
+    "photutils_epsf": {
+      "builder_iterations_max": 4,
+      "builder_oversampling": 3,
+      "builder_refinement_iterations": 2,
+      "calibration": "Photutils EPSFBuilder alternated with the same downstream native multiplestar SciPy least-squares fit; supply the builder only sky- and neighbour-subtracted calibration pixels and pixel-fitted centers and fluxes",
+      "native_stamp_size_px": 11,
+      "outer_iterations": 3
+    },
+    "torchsky": {
+      "calibration": "one sparse joint least-squares optimization of native blended pixels with installed GaussianPixelResponse core and halo",
+      "initial_core_sigmas_xy_halo_sigma_halo_fraction": [
+        1.0,
+        1.0,
+        2.4,
+        0.25
+      ],
+      "shape_box_bounds": [
+        [
+          0.52,
+          0.52,
+          1.25,
+          0.005
+        ],
+        [
+          1.2,
+          1.2,
+          3.4,
+          0.6
+        ]
+      ]
+    }
+  },
+  "native_dithers_xy_px": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.59,
+      0.19
+    ],
+    [
+      -0.28,
+      0.61
+    ],
+    [
+      0.13,
+      -0.61
+    ],
+    [
+      -0.61,
+      -0.24
+    ]
+  ],
+  "noise": {
+    "family": "independent sky-limited Gaussian",
+    "sigma_electrons": 7.0
+  },
+  "seed": 20261128,
+  "shared_fit": {
+    "centre_search_bounds_px": [
+      5.0,
+      15.0
+    ],
+    "encircled_energy": "sum the already pixel-integrated effective response on a 1/8-pixel grid to each fixed aperture; no post hoc renormalization",
+    "energy_radii_px": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "fit": "bounded joint Gaussian least squares for two positions, nonnegative per-source fluxes and additive constant sky; all field parameters tied across dithers",
+    "match_radius_px": 0.75,
+    "pixel_seed_sigma_px": 0.95,
+    "position_and_flux_export": "sort by fitted flux; validate both positions against ordered references only after fitting",
+    "source_initialization": "known two-source postage stamp, interface receives pixels only; fixed Gaussian matched pursuit and joint two-Gaussian fit on the four available dither frames",
+    "uncertainty": "local inverse Fisher matrix including fitted centers, fluxes and sky, conditional on a frozen PSF; excludes PSF estimation and model discrepancy",
+    "withheld_prediction": "reuse the fitted fluxes, sky and subpixel positions, applying the known fifth translation; zero withheld pixels are fit"
+  },
+  "simulated_psf": "unit-volume continuous Gaussian mixture integrated once over uniform square pixels: 81% elliptical (0.78,1.03) px at 32 degrees, 19% circular 2.02 px",
+  "source_count_prior": "two_sources_per_field",
+  "split_seed_tags": {
+    "calibration": 0,
+    "evaluation": 2
+  },
+  "track": "zero_isolation",
+  "truth_source_layout": {
+    "cardinality": 2,
+    "field_sky_electrons_uniform_range": [
+      23,
+      37
+    ],
+    "midpoint_axis_px_uniform_range": [
+      9.25,
+      10.75
+    ],
+    "orientation_rad_uniform_range": [
+      0,
+      6.283185307179586
+    ],
+    "primary_flux_electrons_uniform_range": {
+      "calibration": [
+        3500,
+        6500
+      ],
+      "evaluation": [
+        1000,
+        2900
+      ]
+    },
+    "secondary_to_primary_flux_uniform_range": [
+      0.68,
+      0.92
+    ],
+    "separation_strata_px": {
+      "moderate": [
+        2.65,
+        3.2
+      ],
+      "tight": [
+        1.85,
+        2.3
+      ]
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "protocol": {
+    "pupil_samples_per_axis": 32,
+    "detector_stamp_size": 21,
+    "integration_samples_per_detector_axis": 3,
+    "fft_size_at_0_72_um": 222,
+    "wavelength_nodes": 11,
+    "training_noise_per_normalized_pixel": 0.00015,
+    "throughput": "https://svo2.cab.inta-csic.es/theory/fps/fps.php?ID=Euclid/VIS.vis",
+    "finite_stamp_normalization": "normalize each monochromatic crop before photon integration",
+    "centers": "detector pixel centers",
+    "synthetic_optical_model": "obscured pupil with spatially varying even and odd OPD",
+    "rng_seed": 812010,
+    "train": 96,
+    "reserved": 42,
+    "throughput_sha256": "c4f9aedd15455adfea3c4598831f6c717f03382fab9c5dba82b5d23b90220468",
+    "input_sha256": "9bd7bddb303adb2fcf460c254fb613d336da387c3c8022dd3fd61010583c77ee",
+    "truth_sha256": "c8a82f0afffc9df7adabfef866d78daa92caa713fb5559db866fc30684746b91",
+    "wave_um": [
+      0.44290260293812495,
+      0.4679585456736363,
+      0.5110836180160366,
+      0.5690898984929936,
+      0.6376766633327915,
+      0.7117575,
+      0.7858383366672086,
+      0.8544251015070063,
+      0.9124313819839633,
+      0.9555564543263637,
+      0.980612397061875
+    ],
+    "phase_size": [
+      136,
+      144,
+      158,
+      176,
+      196,
+      220,
+      242,
+      264,
+      282,
+      294,
+      302
+    ]
+  },
+  "optimizer_seed": 63352,
+  "calibration_noise_variance": 2.2499999999999996e-08,
+  "calibration_mse_over_noise_variance": 0.9943696074171526,
+  "metrics": {
+    "relative_pixel_rms": 0.001552650777214938,
+    "fractional_size_rms": 0.00050526541604237,
+    "ellipticity_rms": 0.0005300514225129695
+  },
+  "fit": {
+    "source": "/private/tmp/torchsky-psf-20261210-subject/lib/python3.13/site-packages/torchsky/__init__.py",
+    "version": "0.6.0",
+    "subject": {
+      "install_record": {
+        "requested": "/Users/fabbros/src/astroai/torchsky",
+        "kind": "source_tree",
+        "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+        "dirty": true,
+        "tracked_diff_sha256": "f948ff8fe0759534e30be9b2f32bb002494ba1f8fc653969d90c116b8098f0ad",
+        "import_path": "/private/tmp/torchsky-psf-20261210-subject/lib/python3.13/site-packages/torchsky/__init__.py",
+        "version": "0.6.0"
+      },
+      "distribution": "torchsky",
+      "version": "0.6.0",
+      "import_path": "/private/tmp/torchsky-psf-20261210-subject/lib/python3.13/site-packages/torchsky/__init__.py",
+      "package_content_sha256": "be293ab86de47b744bdcbf3a62f14971722791e0c828786d0ed7588848712f4c",
+      "direct_url": {
+        "dir_info": {},
+        "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-ood4_b2b/src"
+      },
+      "source": {
+        "requested": "/Users/fabbros/src/astroai/torchsky",
+        "kind": "source_tree",
+        "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+        "dirty": true,
+        "tracked_diff_sha256": "f948ff8fe0759534e30be9b2f32bb002494ba1f8fc653969d90c116b8098f0ad"
+      },
+      "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+      "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+    },
+    "pupil_modes": "14 non-piston orthogonal polynomial modes through degree four",
+    "spatial_degree": 2,
+    "smooth_opd_residual": true,
+    "training_mse": [
+      3.568733575320948e-08,
+      2.6533333752354338e-08
+    ],
+    "focus_initializations_um_rms": [
+      0.0,
+      -0.07,
+      0.07
+    ],
+    "warmup_steps_per_initialization": 30,
+    "selected_initial_focus_um_rms": 0.0,
+    "physical_updates": 150,
+    "residual_updates": 150,
+    "polish_max_iterations": 16,
+    "calibration_mse_before_polish": 2.361850567243519e-08,
+    "calibration_mse_after_polish": 2.237331616688593e-08,
+    "warmup_calibration_mse": [
+      3.1172560368388613e-07,
+      5.071303849963814e-07,
+      6.837034068712352e-07
+    ]
+  },
+  "predictions_sha256": "d764e10c6b9bc46bc8e42aa144fa55ae8210026814d292c09eedac031d995ee0",
+  "torch": "2.14.1",
+  "torch_cpu_threads": 2,
+  "wall_seconds": 687.8455078750849
+}

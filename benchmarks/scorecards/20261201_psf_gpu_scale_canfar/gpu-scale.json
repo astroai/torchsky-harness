@@ -1,0 +1,273 @@
+{
+  "profile": "scale",
+  "device": "cuda",
+  "torch": "2.14.0+cu130",
+  "torch_cuda": "13.0",
+  "gpu": "NVIDIA H100 NVL MIG 1g.12gb",
+  "device_memory_bytes": 11542724608,
+  "subject": {
+    "install_record": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-gpu-20261202-014200-scale/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "e10674004ffcaa3bd9897abc45e9c2c3a28a56b859bd7049cf8d1f6519dd375a",
+      "import_path": "/scratch/src/psf-gpu-20261202-014200-scale/harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/scratch/src/psf-gpu-20261202-014200-scale/harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "44c6395528822ab3d82e5b2b6f2e330db7307c6aedb8799ace59e81438ee5502",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=e10674004ffcaa3bd9897abc45e9c2c3a28a56b859bd7049cf8d1f6519dd375a",
+        "hashes": {
+          "sha256": "e10674004ffcaa3bd9897abc45e9c2c3a28a56b859bd7049cf8d1f6519dd375a"
+        }
+      },
+      "url": "file:///arc/projects/ots/torchsky-runs/psf-gpu-20261202-014200-scale/torchsky.tar.gz"
+    },
+    "source": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-gpu-20261202-014200-scale/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "e10674004ffcaa3bd9897abc45e9c2c3a28a56b859bd7049cf8d1f6519dd375a"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+    "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+  },
+  "generator_sha256": "be8bc444f199b306b87b8d3dd4762e14d5f23106945f7c9b2f0f1ac5d81b482a",
+  "warmups": 1,
+  "repeats": 3,
+  "numerical_parity": [
+    {
+      "dtype": "torch.float32",
+      "optical_max_pixel_error": 2.3283064365386963e-09,
+      "optical_max_gradient_error": 8.381903171539307e-09
+    },
+    {
+      "dtype": "torch.float64",
+      "optical_max_pixel_error": 3.469446951953614e-18,
+      "optical_max_gradient_error": 1.9081958235744878e-17
+    }
+  ],
+  "coherent": [
+    {
+      "pupil_size": 256,
+      "wavefronts": 32,
+      "wavefront_batch": 8,
+      "coronagraph": false,
+      "dtype": "torch.float32",
+      "minimum_retained_energy": 0.9999998211860657,
+      "maximum_retained_energy": 1.0,
+      "forward": {
+        "seconds_median": 0.004402999999001622,
+        "seconds_all": [
+          0.004402999999001622,
+          0.004418481839820743,
+          0.004364873049780726
+        ],
+        "torch_peak_allocated_bytes": 97522176,
+        "torch_peak_reserved_bytes": 113246208,
+        "wavefronts_per_second": 7267.77197530229
+      },
+      "forward_backward": {
+        "seconds_median": 0.017359446035698056,
+        "seconds_all": [
+          0.015113360015675426,
+          0.017359446035698056,
+          0.019892060896381736
+        ],
+        "torch_peak_allocated_bytes": 101719552,
+        "torch_peak_reserved_bytes": 113246208,
+        "wavefronts_per_second": 1843.3767952154137
+      }
+    },
+    {
+      "pupil_size": 512,
+      "wavefronts": 64,
+      "wavefront_batch": 8,
+      "coronagraph": true,
+      "dtype": "torch.float32",
+      "minimum_retained_energy": 0.12843984365463257,
+      "maximum_retained_energy": 0.1639261394739151,
+      "forward": {
+        "seconds_median": 0.02909902296960354,
+        "seconds_all": [
+          0.029240135801956058,
+          0.029088483890518546,
+          0.02909902296960354
+        ],
+        "torch_peak_allocated_bytes": 259007488,
+        "torch_peak_reserved_bytes": 270532608,
+        "wavefronts_per_second": 2199.3865590213654
+      },
+      "forward_backward": {
+        "seconds_median": 0.0592025809455663,
+        "seconds_all": [
+          0.0587303729262203,
+          0.0592025809455663,
+          0.05975918099284172
+        ],
+        "torch_peak_allocated_bytes": 275789824,
+        "torch_peak_reserved_bytes": 287309824,
+        "wavefronts_per_second": 1081.0339511860925
+      }
+    },
+    {
+      "pupil_size": 1024,
+      "wavefronts": 128,
+      "wavefront_batch": 8,
+      "coronagraph": true,
+      "dtype": "torch.float32",
+      "minimum_retained_energy": 0.12894251942634583,
+      "maximum_retained_energy": 0.16436535120010376,
+      "forward": {
+        "seconds_median": 0.20242302608676255,
+        "seconds_all": [
+          0.20239149290136993,
+          0.20245996885932982,
+          0.20242302608676255
+        ],
+        "torch_peak_allocated_bytes": 830490112,
+        "torch_peak_reserved_bytes": 864026624,
+        "wavefronts_per_second": 632.3391289740755
+      },
+      "forward_backward": {
+        "seconds_median": 0.4281684171874076,
+        "seconds_all": [
+          0.4281684171874076,
+          0.4280942229088396,
+          0.4290257510729134
+        ],
+        "torch_peak_allocated_bytes": 897608192,
+        "torch_peak_reserved_bytes": 998244352,
+        "wavefronts_per_second": 298.94778517485776
+      }
+    },
+    {
+      "pupil_size": 2048,
+      "wavefronts": 96,
+      "wavefront_batch": 4,
+      "coronagraph": true,
+      "dtype": "torch.float32",
+      "minimum_retained_energy": 0.12915904819965363,
+      "maximum_retained_energy": 0.1645859032869339,
+      "forward": {
+        "seconds_median": 0.6331451688893139,
+        "seconds_all": [
+          0.6331088119186461,
+          0.6331451688893139,
+          0.6332039688713849
+        ],
+        "torch_peak_allocated_bytes": 1644193280,
+        "torch_peak_reserved_bytes": 1700790272,
+        "wavefronts_per_second": 151.62399512327744
+      },
+      "forward_backward": {
+        "seconds_median": 1.344121062895283,
+        "seconds_all": [
+          1.344121062895283,
+          1.3442139208782464,
+          1.3441059100441635
+        ],
+        "torch_peak_allocated_bytes": 1778424320,
+        "torch_peak_reserved_bytes": 1969225728,
+        "wavefronts_per_second": 71.42213796814752
+      }
+    }
+  ],
+  "native_chromatic": [
+    {
+      "sources": 2048,
+      "pixels": 9409,
+      "interaction_edges": 51200,
+      "wavelength_nodes": 8,
+      "dtype": "torch.float32",
+      "edge_batch": 16384,
+      "relative_flux_error": 0.0,
+      "forward": {
+        "seconds_median": 0.004625969100743532,
+        "seconds_all": [
+          0.0046099110040813684,
+          0.0046568268444389105,
+          0.004625969100743532
+        ],
+        "torch_peak_allocated_bytes": 75016192,
+        "torch_peak_reserved_bytes": 75497472,
+        "edge_wavelength_pairs_per_second": 88543609.1508188
+      },
+      "forward_backward": {
+        "seconds_median": 0.0073912490624934435,
+        "seconds_all": [
+          0.007273589028045535,
+          0.0073912490624934435,
+          0.007616997929289937
+        ],
+        "torch_peak_allocated_bytes": 76102656,
+        "torch_peak_reserved_bytes": 77594624,
+        "edge_wavelength_pairs_per_second": 55416885.09436064
+      }
+    },
+    {
+      "sources": 16384,
+      "pixels": 68121,
+      "interaction_edges": 409600,
+      "wavelength_nodes": 12,
+      "dtype": "torch.float32",
+      "edge_batch": 16384,
+      "relative_flux_error": 0.0,
+      "forward": {
+        "seconds_median": 0.02522253105416894,
+        "seconds_all": [
+          0.025126498891040683,
+          0.02522253105416894,
+          0.025247494922950864
+        ],
+        "torch_peak_allocated_bytes": 85559296,
+        "torch_peak_reserved_bytes": 102760448,
+        "edge_wavelength_pairs_per_second": 194873384.8099509
+      },
+      "forward_backward": {
+        "seconds_median": 0.04292462905868888,
+        "seconds_all": [
+          0.04292462905868888,
+          0.041432631900534034,
+          0.043420505011454225
+        ],
+        "torch_peak_allocated_bytes": 104706560,
+        "torch_peak_reserved_bytes": 130023424,
+        "edge_wavelength_pairs_per_second": 114507687.25991021
+      }
+    },
+    {
+      "sources": 65536,
+      "pixels": 267289,
+      "interaction_edges": 1638400,
+      "wavelength_nodes": 16,
+      "dtype": "torch.float32",
+      "edge_batch": 32768,
+      "relative_flux_error": 0.0,
+      "forward": {
+        "seconds_median": 0.053748682141304016,
+        "seconds_all": [
+          0.053748682141304016,
+          0.0538357540499419,
+          0.05368622508831322
+        ],
+        "torch_peak_allocated_bytes": 141863424,
+        "torch_peak_reserved_bytes": 178257920,
+        "edge_wavelength_pairs_per_second": 487721725.5500881
+      },
+      "forward_backward": {
+        "seconds_median": 0.07811302714981139,
+        "seconds_all": [
+          0.07811302714981139,
+          0.07976138102822006,
+          0.07617040886543691
+        ],
+        "torch_peak_allocated_bytes": 233001472,
+        "torch_peak_reserved_bytes": 241172480,
+        "edge_wavelength_pairs_per_second": 335595750.8819103
+      }
+    }
+  ]
+}

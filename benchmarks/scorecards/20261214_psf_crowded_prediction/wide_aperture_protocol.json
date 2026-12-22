@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "parent_prediction_sha256": "5caaaa91ec4d6e44784ca03a6cc875522cdd1cd7a80bdc50bae2fc220001d995",
+  "parent_runner_sha256": "6c2cc1719638489394bd98eb19461eb9ea892810d515b01b46383330c2e8b29a",
+  "aperture_half_width_px": 15,
+  "seed": 20261214,
+  "bootstrap_draws": 2000,
+  "scope": "Development ablation on the exact 153 previously scored 47 Tuc patches. Use the same two native visit-001 exposures for training and visit 002 for prediction. Use the same integrated template, catalogue-free reference detections, WCS positions, signed flux convention and held pixel mask. Do not read visit 002 scores to set thresholds or choose the aperture.",
+  "wide_arm": "Fit one flux per source on the two 31 by 31 native training windows with separate residual sky planes. Include every known source centered in either broad window and every previous modeled source whose PSF reaches the 15 by 15 target stamp in any visit. Hold fluxes fixed on visit 002 and fit its plane only on the same disjoint live outer annulus. Score the unchanged core. Count detector-edge, rank and numerical failures individually.",
+  "endpoints": "Report median and P90 held core RMS and changes relative to both archived narrow arms with in-stamp or full PSF support. Resample common successful rows in paired 128-pixel sky tiles. Give separate crowded, off-stamp and saturation-masked denominators, plus signed and nonpositive flux diagnostics. A result on these inspected patches serves model selection and requires untouched visits for confirmation."
+}

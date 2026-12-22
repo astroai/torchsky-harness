@@ -4,8 +4,8 @@
 #
 # Jobs clone TORCHSKY_COMMIT from GitHub (must already be pushed), run
 # scripts/run_canfar_wcs_sphere.sh from that clone, write
-# ${TORCHSKY_ARC_ROOT:-/arc/projects/ots}/torchsky-runs/<run_id>/, and copy artifacts to
-# vos:sfabbro/torchsky-runs/<run_id>/ (plus a gist fallback).
+# ${TORCHSKY_ARC_ROOT:-/arc/projects/astroai/torchsky}/runs/<run_id>/, and copy artifacts to
+# vos:astroai/torchsky/runs/<run_id>/ (plus a gist fallback).
 # suite: parallel spectral, sphere, sparse, spin, geometry, and cuHPX jobs.
 # sht: spectral + sparse + spin only.
 # world: paper2/tpv/spectral/tabular WCS, moc, catalog, observed-place, world-cuda.
@@ -76,7 +76,7 @@ launch_one() {
   local job_mode=$1
   local gpu_flag=$2
   local run_id="${3:-wcs-sphere-${job_mode}-${STAMP}}"
-  local vos_dest="vos:sfabbro/torchsky-runs/${run_id}"
+  local vos_dest="vos:astroai/torchsky/runs/${run_id}"
   local name
   name="$(printf 'torchsky-%s-%s' "${job_mode}" "${STAMP}" | tr '_.' '--' | tr -cd '[:alnum:]-')"
   local local_out="${ROOT_DIR}/benchmarks_results/canfar_${run_id}"
@@ -290,7 +290,7 @@ fi
 launch_depth() {
   local run_id="depth-${STAMP}"
   local depth_mode="${DEPTH_MODE:-full}"
-  local vos_dest="vos:sfabbro/torchsky-runs/${run_id}"
+  local vos_dest="vos:astroai/torchsky/runs/${run_id}"
   local map_compat_env="${TORCHSKY_MAP_COMPAT_ENV:-map-compat-cuda}"
   if [[ "${TORCHSKY_DEVICE:-auto}" == "cpu" && -z "${TORCHSKY_MAP_COMPAT_ENV:-}" ]]; then
     map_compat_env=map-compat
@@ -344,7 +344,7 @@ launch_depth() {
     --env "SCENE_INITIALIZATION=${SCENE_INITIALIZATION:-common_product}"
     --env "SCENE_INITIALIZATION_STEPS=${SCENE_INITIALIZATION_STEPS:-32}"
     --env "SCENE_INITIALIZATION_LR=${SCENE_INITIALIZATION_LR:-0.05}"
-    --env "PASSBAND_OUTPUT_DIR=${PASSBAND_OUTPUT_DIR:-${TORCHSKY_ARC_ROOT:-/arc/projects/ots}/jwst_smacs0723/data/calibration/svo}"
+    --env "PASSBAND_OUTPUT_DIR=${PASSBAND_OUTPUT_DIR:-${TORCHSKY_ARC_ROOT:-/arc/projects/astroai/torchsky}/calib/svo_cache}"
     --env "PASSBAND_BANDS=${PASSBAND_BANDS:-F090W,F150W,F200W,F277W,F356W,F444W}"
     --env "PASSBAND_CACHE_DIR=${PASSBAND_CACHE_DIR:-}"
     --env "PSF_MODEL=${PSF_MODEL:-fitted_gaussian}"
@@ -412,14 +412,14 @@ fi
 
 # backend-matrix-cuda: benchmarks/backend_matrix/ and this checkout's runner are
 # staged from the working tree (they need not be committed or pushed): tarball
-# + runner copied with vcp to arc:projects/ots/torchsky-runs/<run_id>-inputs/,
+# + runner copied with vcp to arc:projects/astroai/torchsky/runs/<run_id>-inputs/,
 # read by the job from /arc. The job builds torchsky@TORCHSKY_COMMIT from
 # TORCHSKY_SUBJECT_REPO and torchfits@TORCHFITS_COMMIT from TORCHFITS_REPO into a
 # plain venv with a download.pytorch.org CUDA torch wheel.
 launch_backend_matrix() {
   local run_id="backend-matrix-cuda-${STAMP}"
-  local vos_dest="vos:sfabbro/torchsky-runs/${run_id}"
-  local arc_rel="projects/ots/torchsky-runs/${run_id}-inputs"
+  local vos_dest="vos:astroai/torchsky/runs/${run_id}"
+  local arc_rel="projects/astroai/torchsky/runs/${run_id}-inputs"
   local arc_dir="/arc/${arc_rel}"
   local torchfits_commit="${TORCHFITS_COMMIT:?set exact torchfits SHA}"
   if [[ ! "${torchfits_commit}" =~ ^[0-9a-f]{40}$ ]]; then

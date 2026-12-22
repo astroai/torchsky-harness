@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # In-container CANFAR runner for torchsky WCS + sphere tests, healpy parity, and benches.
-# Writes ${TORCHSKY_ARC_ROOT:-/arc/projects/ots}/torchsky-runs/<run_id>/ and copies the same tree to
-# vos:sfabbro/torchsky-runs/<run_id>/.
+# Writes ${TORCHSKY_ARC_ROOT:-/arc/projects/astroai/torchsky}/runs/<run_id>/ and copies the same tree to
+# vos:astroai/torchsky/runs/<run_id>/.
 set -euo pipefail
 
 mode=${1:?usage: run_canfar_wcs_sphere.sh MODE RUN_ID}
 run_id=${2:?usage: run_canfar_wcs_sphere.sh MODE RUN_ID}
 commit=${TORCHSKY_HARNESS_COMMIT:?set TORCHSKY_HARNESS_COMMIT to an exact pushed SHA}
 container_image=${CONTAINER_IMAGE:-images.canfar.net/astroai/notebook:latest}
-artifact_root=${TORCHSKY_ARC_ROOT:-/arc/projects/ots}/torchsky-runs/${run_id}
+artifact_root=${TORCHSKY_ARC_ROOT:-/arc/projects/astroai/torchsky}/runs/${run_id}
 source_root=${TORCHSKY_SOURCE_ROOT:-/scratch/${run_id}-src}
-vos_dest=${TORCHSKY_VOS_DEST:-vos:sfabbro/torchsky-runs/${run_id}}
+vos_dest=${TORCHSKY_VOS_DEST:-vos:astroai/torchsky/runs/${run_id}}
 
 case "${container_image}" in
   images.canfar.net/astroai/* | astroai/*) ;;
@@ -105,8 +105,8 @@ vos_upload() {
   # hung catalog jobs for 15h after JSON was already on /arc. Tarball only,
   # 3 min ceiling, then the bench continues.
   tar -C "$(dirname "${artifact_root}")" -czf "/scratch/${run_id}.tar.gz" "$(basename "${artifact_root}")" || return 1
-  vos_run 180 vcp "/scratch/${run_id}.tar.gz" "vos:sfabbro/torchsky-runs/${run_id}.tar.gz" || return 1
-  echo "vos_tarball=vos:sfabbro/torchsky-runs/${run_id}.tar.gz"
+  vos_run 180 vcp "/scratch/${run_id}.tar.gz" "vos:astroai/torchsky/runs/${run_id}.tar.gz" || return 1
+  echo "vos_tarball=vos:astroai/torchsky/runs/${run_id}.tar.gz"
 }
 
 on_exit() {
@@ -1003,8 +1003,8 @@ PY
       vos_upload after_sht_reference || echo "after_sht_reference VOS upload failed; continuing job" >&2
     fi
     if command -v vcp >/dev/null; then
-      vos_run 180 vcp "${out_jsonl}" "vos:sfabbro/torchsky-runs/${run_id}.backend_matrix_cuda.jsonl" \
-        && echo "vos_jsonl=vos:sfabbro/torchsky-runs/${run_id}.backend_matrix_cuda.jsonl" \
+      vos_run 180 vcp "${out_jsonl}" "vos:astroai/torchsky/runs/${run_id}.backend_matrix_cuda.jsonl" \
+        && echo "vos_jsonl=vos:astroai/torchsky/runs/${run_id}.backend_matrix_cuda.jsonl" \
         || echo "jsonl VOS upload failed" >&2
     fi
     if [[ "${bm_rc}" -ne 0 ]]; then

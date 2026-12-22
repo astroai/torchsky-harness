@@ -1,0 +1,149 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "13cbfb6ad40ec2643fb2499be7e47a8be3ccbeb15448774a3a5310b2aff66cdf",
+      "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/r-repeat/shape/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/r-repeat/shape/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "ee2ae29db8361fbdee6fba9ab787e85409e85f707286b012e9965894cbfe53f4",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-0fjtweb9/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "13cbfb6ad40ec2643fb2499be7e47a8be3ccbeb15448774a3a5310b2aff66cdf"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "script_sha256": "06c3282f05aba93ab0b98e8eb71bfc5d5fb67a210944e886d3a5346c5fc5f3e7",
+  "stellar_photometry_sha256": "5b81a62ee14924a73cd2461a95eef083189fb54bd7d4f1bfdc7c922d7b80448a",
+  "seed": 92716,
+  "stars_per_case": 512,
+  "sky_electrons": 400.0,
+  "read_sigma_electrons": 5.0,
+  "pixel_sigma_range": [
+    1.45,
+    2.1
+  ],
+  "stamp_width": 21,
+  "weights": "nominal isolated flux and profile plus sky and read variance",
+  "cases": {
+    "exact": "Same integrated pixel profile.",
+    "offset_and_width": "Independent signs for 0.1 pixel per axis and 5% changes in both Gaussian widths.",
+    "neighbor": "Additional 20% flux in an unmodeled star 5 pixels away."
+  },
+  "estimates": {
+    "5000": {
+      "exact": {
+        "fixed": {
+          "rms_fraction": 0.031027763078706635,
+          "mean_bias_fraction": 0.0004715433761199257,
+          "median_abs_fraction": 0.020247052744534904,
+          "formal_sigma_fraction": 0.031086391308213404,
+          "rms_standardized": 0.9989752713729603
+        },
+        "shift_shape": {
+          "rms_fraction": 0.042049226021954406,
+          "mean_bias_fraction": -0.00011314758928452057,
+          "median_abs_fraction": 0.027957724627162225,
+          "formal_sigma_fraction": 0.04167087400026003,
+          "rms_standardized": 1.009800368144104
+        }
+      },
+      "offset_and_width": {
+        "fixed": {
+          "rms_fraction": 0.044946641983802174,
+          "mean_bias_fraction": -0.0027572939167604276,
+          "median_abs_fraction": 0.030793593491451974,
+          "formal_sigma_fraction": 0.031086391308213404,
+          "rms_standardized": 1.4482951644982638
+        },
+        "shift_shape": {
+          "rms_fraction": 0.04199166623959147,
+          "mean_bias_fraction": -0.003554592681846157,
+          "median_abs_fraction": 0.029064724755836324,
+          "formal_sigma_fraction": 0.04167087400026003,
+          "rms_standardized": 1.0150930008546093
+        }
+      },
+      "neighbor": {
+        "fixed": {
+          "rms_fraction": 0.04408397443961933,
+          "mean_bias_fraction": 0.029280845264393885,
+          "median_abs_fraction": 0.03061877218745458,
+          "formal_sigma_fraction": 0.031086391308213404,
+          "rms_standardized": 1.3988390186090918
+        },
+        "shift_shape": {
+          "rms_fraction": 0.09754848919613321,
+          "mean_bias_fraction": 0.08569949906644383,
+          "median_abs_fraction": 0.08500062719162452,
+          "formal_sigma_fraction": 0.04167087400026003,
+          "rms_standardized": 2.3121352727889364
+        }
+      }
+    },
+    "500000": {
+      "exact": {
+        "fixed": {
+          "rms_fraction": 0.0014422021219599591,
+          "mean_bias_fraction": -6.37010107292117e-05,
+          "median_abs_fraction": 0.0009836441675021197,
+          "formal_sigma_fraction": 0.001469090307214985,
+          "rms_standardized": 0.9817923346557663
+        },
+        "shift_shape": {
+          "rms_fraction": 0.00144964717387414,
+          "mean_bias_fraction": -4.953480983152417e-05,
+          "median_abs_fraction": 0.0010045930647185888,
+          "formal_sigma_fraction": 0.001484379162389061,
+          "rms_standardized": 0.9767470806929405
+        }
+      },
+      "offset_and_width": {
+        "fixed": {
+          "rms_fraction": 0.007760632854490644,
+          "mean_bias_fraction": -0.0011677634774733413,
+          "median_abs_fraction": 0.003733584478378587,
+          "formal_sigma_fraction": 0.001469090307214985,
+          "rms_standardized": 5.2808106136926165
+        },
+        "shift_shape": {
+          "rms_fraction": 0.001681085154561079,
+          "mean_bias_fraction": -0.0006278521214655653,
+          "median_abs_fraction": 0.0011648651054710498,
+          "formal_sigma_fraction": 0.001484379162389061,
+          "rms_standardized": 1.1320956943481566
+        }
+      },
+      "neighbor": {
+        "fixed": {
+          "rms_fraction": 0.09060244704651452,
+          "mean_bias_fraction": 0.0897836860941043,
+          "median_abs_fraction": 0.090725907490675,
+          "formal_sigma_fraction": 0.001469090307214985,
+          "rms_standardized": 61.60529729762217
+        },
+        "shift_shape": {
+          "rms_fraction": 0.12116894232533923,
+          "mean_bias_fraction": 0.12029637934932322,
+          "median_abs_fraction": 0.12157983991966513,
+          "formal_sigma_fraction": 0.001484379162389061,
+          "rms_standardized": 81.52078326871384
+        }
+      }
+    }
+  }
+}

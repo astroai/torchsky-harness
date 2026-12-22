@@ -1,0 +1,759 @@
+{
+  "case": "crowded_field",
+  "track": "blind_source_search",
+  "input_sha256": "de7f8eb158ae6b6d8a0f9ae2c536ea5cbe4aa9723afb4fe439b8128f7f65eb70",
+  "split_sha256": "70281a0bd915a0056263227f9ff5c2c93842f537f7940bf75fdcf90efb945b22",
+  "protocol_sha256": "8ab6dc2d07aaade300b5e14813cf294c58cb67da3fc305245a793b938975fc65",
+  "match_radius_px": 0.8,
+  "false_sources_per_field_limit": 0.1,
+  "thresholds": {
+    "torchsky": 256,
+    "photutils_epsf": 256
+  },
+  "encircled_energy": {
+    "radii_px": [
+      1.0,
+      2.0,
+      3.0,
+      5.0
+    ],
+    "values": [
+      0.3612274080155079,
+      0.7880181355703053,
+      0.9274010324966618,
+      0.9905492651919376
+    ]
+  },
+  "rows": {
+    "evaluation-000": {
+      "stratum": "single",
+      "block": "blind-evaluation-00",
+      "sources": [
+        {
+          "x_px": 14.023772248006003,
+          "y_px": 19.474289366244882,
+          "flux": 2163.366310547537
+        }
+      ],
+      "background": 31.4377360984297,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "edge"
+    },
+    "evaluation-001": {
+      "stratum": "close_bright",
+      "block": "blind-evaluation-01",
+      "sources": [
+        {
+          "x_px": 7.262403594652136,
+          "y_px": 11.696441335609792,
+          "flux": 2409.836061963566
+        },
+        {
+          "x_px": 7.99912516386542,
+          "y_px": 13.79017582611421,
+          "flux": 2020.242984967901
+        }
+      ],
+      "background": 34.79299313662805,
+      "separation_px": 2.219568153328903,
+      "flux_ratio": 0.8383321242698064,
+      "placement": "interior"
+    },
+    "evaluation-002": {
+      "stratum": "three_or_more",
+      "block": "blind-evaluation-02",
+      "sources": [
+        {
+          "x_px": 4.581083421668907,
+          "y_px": 7.36233828962623,
+          "flux": 2514.4784862637853
+        },
+        {
+          "x_px": 5.562442196061461,
+          "y_px": 8.457912458914095,
+          "flux": 886.3030606742997
+        },
+        {
+          "x_px": 6.142796158436129,
+          "y_px": 4.224429494825085,
+          "flux": 1462.4101441928035
+        },
+        {
+          "x_px": 4.00072945929424,
+          "y_px": 11.59582125371524,
+          "flux": 1112.9525930752936
+        }
+      ],
+      "background": 27.606417542544634,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "interior"
+    },
+    "evaluation-003": {
+      "stratum": "three_or_more",
+      "block": "blind-evaluation-03",
+      "sources": [
+        {
+          "x_px": 4.320530537317842,
+          "y_px": 17.210118978045564,
+          "flux": 1478.8907161154657
+        },
+        {
+          "x_px": 5.99593476414545,
+          "y_px": 15.778107454219926,
+          "flux": 559.027733505422
+        },
+        {
+          "x_px": 8.360508786572307,
+          "y_px": 19.49829616820197,
+          "flux": 506.6975750016861
+        }
+      ],
+      "background": 28.466864656778764,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "edge"
+    },
+    "evaluation-004": {
+      "stratum": "wide_faint",
+      "block": "blind-evaluation-04",
+      "sources": [
+        {
+          "x_px": 7.817079103534793,
+          "y_px": 12.870236614072496,
+          "flux": 2172.170906195958
+        },
+        {
+          "x_px": 8.856457657142586,
+          "y_px": 10.20864897028665,
+          "flux": 400.1954036581783
+        }
+      ],
+      "background": 32.319467252068556,
+      "separation_px": 2.8573338207590173,
+      "flux_ratio": 0.18423753053530467,
+      "placement": "interior"
+    },
+    "evaluation-005": {
+      "stratum": "wide_faint",
+      "block": "blind-evaluation-05",
+      "sources": [
+        {
+          "x_px": 12.667458693542956,
+          "y_px": 16.306636922168117,
+          "flux": 1885.6554189658693
+        },
+        {
+          "x_px": 13.171074370397312,
+          "y_px": 19.494180148389084,
+          "flux": 333.8601271910616
+        }
+      ],
+      "background": 25.798647040256267,
+      "separation_px": 3.227082361669848,
+      "flux_ratio": 0.17705256423475138,
+      "placement": "edge"
+    },
+    "evaluation-006": {
+      "stratum": "three_or_more",
+      "block": "blind-evaluation-06",
+      "sources": [
+        {
+          "x_px": 12.964710953123474,
+          "y_px": 5.585394462397105,
+          "flux": 1494.295800747203
+        },
+        {
+          "x_px": 14.66511173478147,
+          "y_px": 5.056922776652959,
+          "flux": 682.6516184112606
+        },
+        {
+          "x_px": 15.388429415789064,
+          "y_px": 9.11130582926023,
+          "flux": 405.8186254586156
+        }
+      ],
+      "background": 29.27625835798841,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "interior"
+    },
+    "evaluation-007": {
+      "stratum": "single",
+      "block": "blind-evaluation-07",
+      "sources": [
+        {
+          "x_px": 13.122021429976089,
+          "y_px": 14.569819293832223,
+          "flux": 1314.1114130189856
+        }
+      ],
+      "background": 25.123682710408858,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "interior"
+    },
+    "evaluation-008": {
+      "stratum": "wide_bright",
+      "block": "blind-evaluation-08",
+      "sources": [
+        {
+          "x_px": 3.6305795206435443,
+          "y_px": 17.39525831425073,
+          "flux": 1302.6748785702723
+        },
+        {
+          "x_px": 3.0862776540193035,
+          "y_px": 14.798145613380054,
+          "flux": 1095.3297057120444
+        }
+      ],
+      "background": 26.535904064356018,
+      "separation_px": 2.65353705514628,
+      "flux_ratio": 0.8408312186953387,
+      "placement": "interior"
+    },
+    "evaluation-009": {
+      "stratum": "close_faint",
+      "block": "blind-evaluation-09",
+      "sources": [
+        {
+          "x_px": 8.583685193422939,
+          "y_px": 8.057627864051671,
+          "flux": 2836.419460674544
+        },
+        {
+          "x_px": 10.576833890356381,
+          "y_px": 7.726307592685931,
+          "flux": 459.90978290107233
+        }
+      ],
+      "background": 35.07186536448809,
+      "separation_px": 2.020498663772224,
+      "flux_ratio": 0.16214448859820568,
+      "placement": "interior"
+    },
+    "evaluation-010": {
+      "stratum": "wide_faint",
+      "block": "blind-evaluation-10",
+      "sources": [
+        {
+          "x_px": 8.43105706422197,
+          "y_px": 10.457119506470836,
+          "flux": 1520.5241207258725
+        },
+        {
+          "x_px": 7.869145691475037,
+          "y_px": 7.825634717137503,
+          "flux": 364.6385202585739
+        }
+      ],
+      "background": 27.232030064721638,
+      "separation_px": 2.6908096527467413,
+      "flux_ratio": 0.23981107256917544,
+      "placement": "interior"
+    },
+    "evaluation-011": {
+      "stratum": "asymmetric_single",
+      "block": "blind-evaluation-11",
+      "sources": [
+        {
+          "x_px": 19.080507706003242,
+          "y_px": 19.07843994303943,
+          "flux": 2410.679058518697
+        }
+      ],
+      "background": 35.45722904003128,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "corner"
+    },
+    "evaluation-012": {
+      "stratum": "asymmetric_single",
+      "block": "blind-evaluation-12",
+      "sources": [
+        {
+          "x_px": 13.607440599735622,
+          "y_px": 9.53275409296488,
+          "flux": 1998.0957055736023
+        }
+      ],
+      "background": 32.85018493578567,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "interior"
+    },
+    "evaluation-013": {
+      "stratum": "close_bright",
+      "block": "blind-evaluation-13",
+      "sources": [
+        {
+          "x_px": 10.206779657581244,
+          "y_px": 10.614890165374181,
+          "flux": 1053.8321890797295
+        },
+        {
+          "x_px": 10.649251105787076,
+          "y_px": 12.523386518858445,
+          "flux": 870.7319211896285
+        }
+      ],
+      "background": 27.63925887002224,
+      "separation_px": 1.9591169729600375,
+      "flux_ratio": 0.8262529178862952,
+      "placement": "interior"
+    },
+    "evaluation-014": {
+      "stratum": "blank",
+      "block": "blind-evaluation-14",
+      "sources": [],
+      "background": 23.284755312220874,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "blank"
+    },
+    "evaluation-015": {
+      "stratum": "blank",
+      "block": "blind-evaluation-15",
+      "sources": [],
+      "background": 36.302207033155156,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "blank"
+    },
+    "evaluation-016": {
+      "stratum": "wide_bright",
+      "block": "blind-evaluation-16",
+      "sources": [
+        {
+          "x_px": 16.695445065730876,
+          "y_px": 6.063860849067565,
+          "flux": 1091.2999445019263
+        },
+        {
+          "x_px": 13.559738430959905,
+          "y_px": 4.373313210327284,
+          "flux": 987.9268221049872
+        }
+      ],
+      "background": 30.8546236948251,
+      "separation_px": 3.562387881491433,
+      "flux_ratio": 0.9052752426885543,
+      "placement": "interior"
+    },
+    "evaluation-017": {
+      "stratum": "single",
+      "block": "blind-evaluation-17",
+      "sources": [
+        {
+          "x_px": 15.311704492246259,
+          "y_px": 13.185130537192926,
+          "flux": 2142.175448286274
+        }
+      ],
+      "background": 36.08132024598643,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "interior"
+    },
+    "evaluation-018": {
+      "stratum": "asymmetric_single",
+      "block": "blind-evaluation-18",
+      "sources": [
+        {
+          "x_px": 12.070381936683798,
+          "y_px": 10.037738021737628,
+          "flux": 1319.9555726558829
+        }
+      ],
+      "background": 33.52237197426368,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "interior"
+    },
+    "evaluation-019": {
+      "stratum": "wide_bright",
+      "block": "blind-evaluation-19",
+      "sources": [
+        {
+          "x_px": 12.681541661152542,
+          "y_px": 16.912992713187556,
+          "flux": 1191.3102476934725
+        },
+        {
+          "x_px": 9.631206618844738,
+          "y_px": 19.43569331412089,
+          "flux": 770.8967778374996
+        }
+      ],
+      "background": 29.772028171541987,
+      "separation_px": 3.958353469850863,
+      "flux_ratio": 0.6470999299553188,
+      "placement": "edge"
+    },
+    "evaluation-020": {
+      "stratum": "blank",
+      "block": "blind-evaluation-20",
+      "sources": [],
+      "background": 32.25138982250362,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "blank"
+    },
+    "evaluation-021": {
+      "stratum": "close_faint",
+      "block": "blind-evaluation-21",
+      "sources": [
+        {
+          "x_px": 4.33878449267686,
+          "y_px": 3.1474295835388006,
+          "flux": 2499.2700877251004
+        },
+        {
+          "x_px": 6.22094769542017,
+          "y_px": 3.5174518755967035,
+          "flux": 309.3884855114288
+        }
+      ],
+      "background": 31.49429457255729,
+      "separation_px": 1.9181905062794835,
+      "flux_ratio": 0.12379153698952246,
+      "placement": "interior"
+    },
+    "evaluation-022": {
+      "stratum": "close_faint",
+      "block": "blind-evaluation-22",
+      "sources": [
+        {
+          "x_px": 18.716504016111397,
+          "y_px": 2.300655001435552,
+          "flux": 1644.4754718974164
+        },
+        {
+          "x_px": 19.696588879349665,
+          "y_px": 0.48573947780727145,
+          "flux": 239.8491221948189
+        }
+      ],
+      "background": 24.716089181759063,
+      "separation_px": 2.0626402248224704,
+      "flux_ratio": 0.1458514439975672,
+      "placement": "corner"
+    },
+    "evaluation-023": {
+      "stratum": "three_or_more",
+      "block": "blind-evaluation-23",
+      "sources": [
+        {
+          "x_px": 0.7942560961578626,
+          "y_px": 5.013326104550478,
+          "flux": 2006.1062530837244
+        },
+        {
+          "x_px": 3.124566711823965,
+          "y_px": 5.259561789363881,
+          "flux": 1502.584427775743
+        },
+        {
+          "x_px": 1.8197852225719635,
+          "y_px": 9.566848854939426,
+          "flux": 1055.1429495271575
+        },
+        {
+          "x_px": 2.099037585409864,
+          "y_px": 0.7060390389749323,
+          "flux": 1296.8051703295364
+        }
+      ],
+      "background": 33.51377330899068,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "corner"
+    },
+    "evaluation-024": {
+      "stratum": "wide_faint",
+      "block": "blind-evaluation-24",
+      "sources": [
+        {
+          "x_px": 4.633554184988405,
+          "y_px": 7.037700514480898,
+          "flux": 2640.9895258627453
+        },
+        {
+          "x_px": 7.473247130921738,
+          "y_px": 8.70811414790538,
+          "flux": 428.7509964965208
+        }
+      ],
+      "background": 36.246722631493334,
+      "separation_px": 3.294561842478285,
+      "flux_ratio": 0.16234483033644695,
+      "placement": "interior"
+    },
+    "evaluation-025": {
+      "stratum": "wide_bright",
+      "block": "blind-evaluation-25",
+      "sources": [
+        {
+          "x_px": 9.752197383577172,
+          "y_px": 10.029241569464698,
+          "flux": 2629.230481914799
+        },
+        {
+          "x_px": 7.194169487317897,
+          "y_px": 7.940085756957131,
+          "flux": 2024.449806671096
+        }
+      ],
+      "background": 32.07573558223543,
+      "separation_px": 3.3027380651475844,
+      "flux_ratio": 0.7699780679542186,
+      "placement": "interior"
+    },
+    "evaluation-026": {
+      "stratum": "close_bright",
+      "block": "blind-evaluation-26",
+      "sources": [
+        {
+          "x_px": 0.9867745846774283,
+          "y_px": 1.9925643290063424,
+          "flux": 2216.9038796925233
+        },
+        {
+          "x_px": 2.839415194652291,
+          "y_px": 0.8966718581357466,
+          "flux": 1930.259122576251
+        }
+      ],
+      "background": 28.51987384762124,
+      "separation_px": 2.152500299056632,
+      "flux_ratio": 0.8707004125248637,
+      "placement": "corner"
+    },
+    "evaluation-027": {
+      "stratum": "close_faint",
+      "block": "blind-evaluation-27",
+      "sources": [
+        {
+          "x_px": 7.230222512036038,
+          "y_px": 17.06367178287542,
+          "flux": 1368.7017113473628
+        },
+        {
+          "x_px": 6.920894357233655,
+          "y_px": 19.080971110871804,
+          "flux": 286.10132963167206
+        }
+      ],
+      "background": 32.75107619297088,
+      "separation_px": 2.040877381443604,
+      "flux_ratio": 0.20903117696114462,
+      "placement": "edge"
+    },
+    "evaluation-028": {
+      "stratum": "asymmetric_single",
+      "block": "blind-evaluation-28",
+      "sources": [
+        {
+          "x_px": 19.325308042628365,
+          "y_px": 9.208240666671886,
+          "flux": 2419.140125854686
+        }
+      ],
+      "background": 26.1513734572802,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "edge"
+    },
+    "evaluation-029": {
+      "stratum": "close_bright",
+      "block": "blind-evaluation-29",
+      "sources": [
+        {
+          "x_px": 13.069783333729719,
+          "y_px": 18.280435042451288,
+          "flux": 2078.2768659951466
+        },
+        {
+          "x_px": 14.614941488720879,
+          "y_px": 19.66580660899148,
+          "flux": 1628.0892342109557
+        }
+      ],
+      "background": 26.15110845831622,
+      "separation_px": 2.0752754278200567,
+      "flux_ratio": 0.783384187568952,
+      "placement": "edge"
+    },
+    "evaluation-030": {
+      "stratum": "single",
+      "block": "blind-evaluation-30",
+      "sources": [
+        {
+          "x_px": 2.7898310935801733,
+          "y_px": 13.94841079451225,
+          "flux": 2807.697080227183
+        }
+      ],
+      "background": 25.809760593202267,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "interior"
+    },
+    "evaluation-031": {
+      "stratum": "wide_faint",
+      "block": "blind-evaluation-31",
+      "sources": [
+        {
+          "x_px": 2.5946553746696814,
+          "y_px": 0.7261244486469174,
+          "flux": 2093.146947953627
+        },
+        {
+          "x_px": 0.8805666015453995,
+          "y_px": 2.7942182449924298,
+          "flux": 581.4550716254422
+        }
+      ],
+      "background": 26.095028715869635,
+      "separation_px": 2.6860961026429226,
+      "flux_ratio": 0.2777898953505887,
+      "placement": "corner"
+    },
+    "evaluation-032": {
+      "stratum": "close_bright",
+      "block": "blind-evaluation-32",
+      "sources": [
+        {
+          "x_px": 10.90146352901883,
+          "y_px": 4.03731543196375,
+          "flux": 1141.23460960685
+        },
+        {
+          "x_px": 9.591818471188578,
+          "y_px": 3.8955120898957833,
+          "flux": 828.8967692520489
+        }
+      ],
+      "background": 24.13188551156849,
+      "separation_px": 1.3172996490247952,
+      "flux_ratio": 0.7263158357400324,
+      "placement": "interior"
+    },
+    "evaluation-033": {
+      "stratum": "three_or_more",
+      "block": "blind-evaluation-33",
+      "sources": [
+        {
+          "x_px": 9.393852911815307,
+          "y_px": 8.45565025154858,
+          "flux": 2532.679606798682
+        },
+        {
+          "x_px": 9.08557700140661,
+          "y_px": 10.639226216882019,
+          "flux": 653.6721301334624
+        },
+        {
+          "x_px": 6.0101529356729415,
+          "y_px": 8.745695235810764,
+          "flux": 851.5852117934277
+        }
+      ],
+      "background": 35.697861353656776,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "interior"
+    },
+    "evaluation-034": {
+      "stratum": "asymmetric_single",
+      "block": "blind-evaluation-34",
+      "sources": [
+        {
+          "x_px": 16.52517654990353,
+          "y_px": 11.058859066114714,
+          "flux": 1765.0511800207305
+        }
+      ],
+      "background": 25.172771769020542,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "interior"
+    },
+    "evaluation-035": {
+      "stratum": "wide_bright",
+      "block": "blind-evaluation-35",
+      "sources": [
+        {
+          "x_px": 17.896227827095036,
+          "y_px": 18.99034483788112,
+          "flux": 1405.017523280898
+        },
+        {
+          "x_px": 19.224799636024958,
+          "y_px": 15.915316467705265,
+          "flux": 898.2393152316281
+        }
+      ],
+      "background": 27.109682492334485,
+      "separation_px": 3.349761562987687,
+      "flux_ratio": 0.6393082650913299,
+      "placement": "corner"
+    },
+    "evaluation-036": {
+      "stratum": "single",
+      "block": "blind-evaluation-36",
+      "sources": [
+        {
+          "x_px": 0.7003464158811263,
+          "y_px": 0.9191131198139031,
+          "flux": 2438.263869401602
+        }
+      ],
+      "background": 28.24182427302079,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "corner"
+    },
+    "evaluation-037": {
+      "stratum": "close_faint",
+      "block": "blind-evaluation-37",
+      "sources": [
+        {
+          "x_px": 13.473974257455833,
+          "y_px": 6.109548295904197,
+          "flux": 1969.318366513986
+        },
+        {
+          "x_px": 12.598773954046564,
+          "y_px": 7.550157167791729,
+          "flux": 414.24526584592155
+        }
+      ],
+      "background": 29.24865934543483,
+      "separation_px": 1.6856243629138559,
+      "flux_ratio": 0.21034956708356053,
+      "placement": "interior"
+    },
+    "evaluation-038": {
+      "stratum": "blank",
+      "block": "blind-evaluation-38",
+      "sources": [],
+      "background": 30.258247394333754,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "blank"
+    },
+    "evaluation-039": {
+      "stratum": "blank",
+      "block": "blind-evaluation-39",
+      "sources": [],
+      "background": 32.831060793396745,
+      "separation_px": null,
+      "flux_ratio": null,
+      "placement": "blank"
+    }
+  }
+}

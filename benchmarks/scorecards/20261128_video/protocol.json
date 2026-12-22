@@ -1,0 +1,90 @@
+{
+  "case": "low_photon_video",
+  "generator": "NumPy PCG64 SeedSequence([seed, split tag, block index])",
+  "limitations": [
+    "Synthetic circular Gaussian responses, common translation-only pointing, known uniform sky, independent Poisson detector counts.",
+    "One isolated target per injected field, observed with a simultaneous bright guide and a known forced-photometry ephemeris.",
+    "Two local classical controls only; observed bursts, reconstruction transfer, DanceCam and other video specialists are untested here.",
+    "Finite sample and integer search grid; inference is confined to this simulation and these baselines."
+  ],
+  "methods": {
+    "lucky_imaging": {
+      "search": "same registration, coadd and extraction on the sharpest guide-selected frames",
+      "selection_fraction": 0.3,
+      "variability_fit": "same per-frame registered photometry and cosine fit on the selected times"
+    },
+    "registered_stack": {
+      "search": "bilinear guide registration, mean of all frames, guide-PSF matched filter",
+      "variability_fit": "per-frame registered guide matched photometry and least-squares cosine fit"
+    },
+    "torchsky": {
+      "flux_bound_e_per_frame": 8.0,
+      "search": "torchsky GaussianPixelResponse on all native pixels; sparse-event nonnegative Poisson likelihood ratio",
+      "variability_fit": "two nonnegative phase-extrema fluxes by native Poisson maximum likelihood"
+    }
+  },
+  "seed": 20261128,
+  "shared": {
+    "forced_amplitude": "known independent roster position and fixed phase template for every field; only injected fields evaluated",
+    "fp_per_field_limit": 0.1,
+    "guide_observations": "dedicated simultaneous calibration channel, one known bright isolated star",
+    "guide_state": "background-subtracted centroid and circular covariance in fixed 15-pixel stamp with 1/12 pixel variance correction",
+    "match_radius_px": 1.5,
+    "peaks": "3-by-3 local maxima computed only inside the search grid",
+    "search_xy_integer_pixels": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "threshold_calibration": "freeze a per-method order statistic from development blanks; cap both triggered fields and all peaks at the empirical budget",
+    "thresholds": {
+      "lucky_imaging": 0.18614376263813104,
+      "registered_stack": 0.11652237326733099,
+      "torchsky": 4.001652648481369
+    }
+  },
+  "simulation": {
+    "amplitude_fraction_of_mean": 0.5,
+    "background_e_per_pixel_per_frame": 0.018,
+    "blocks": {
+      "development": 10,
+      "evaluation": 12
+    },
+    "detector_shape_yx": [
+      23,
+      23
+    ],
+    "elapsed_observing_seconds_per_field": 1.6,
+    "evaluation_layout": "one blank and one variable per flux level; uniform subpixel roster positions",
+    "fields_per_block": 4,
+    "frames_per_field": 160,
+    "gaussian_sigma_uniform_range_px": [
+      0.56,
+      1.65
+    ],
+    "guide_e_per_frame": 3000,
+    "noise": "independent Poisson sky and source electrons, zero read noise",
+    "period_frames": 40,
+    "phase": "cos(2*pi*frame_index/period_frames), phase angle zero at frame 0",
+    "pointing_xy_uniform_range_px": [
+      -1.2,
+      1.2
+    ],
+    "seconds_per_frame": 0.01,
+    "source_levels_e_per_frame": [
+      0.35,
+      1.2
+    ]
+  },
+  "split_seed_tags": {
+    "development": 0,
+    "evaluation": 1
+  },
+  "track": "simulated_bursts"
+}

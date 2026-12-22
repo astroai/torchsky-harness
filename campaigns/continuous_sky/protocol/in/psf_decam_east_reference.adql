@@ -1,0 +1,7 @@
+SELECT obj_id, ra, dec, mean_cmag_g, mean_cmag_r, mean_cmag_i, mean_cmag_z,
+       nmag_ok_g, nmag_ok_r, nmag_ok_i, nmag_ok_z
+FROM decaps_dr2.object
+WHERE ra BETWEEN 269.35 AND 272.43
+  AND dec BETWEEN -30.85 AND -28.21
+  AND nmag_ok_r >= 2
+  AND mean_cmag_r BETWEEN 15 AND 22

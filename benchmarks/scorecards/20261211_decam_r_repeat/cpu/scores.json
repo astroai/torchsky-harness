@@ -1,0 +1,616 @@
+{
+  "coverage": {
+    "expected": 122,
+    "extracted": 122,
+    "training": 11712,
+    "held": 4880,
+    "failures": {},
+    "complete": true,
+    "jointly_scored": 122
+  },
+  "matched": {
+    "pairs": 296,
+    "median_separation_arcsec": 0.05290923084133507,
+    "max_separation_arcsec": 0.14969198929779248,
+    "changed_ccd": 0,
+    "pairs_by_ccd": {
+      "975928": {
+        "1": 8,
+        "2": 5,
+        "3": 5,
+        "4": 5,
+        "5": 4,
+        "6": 2,
+        "7": 3,
+        "8": 1,
+        "9": 5,
+        "10": 4,
+        "11": 0,
+        "12": 4,
+        "13": 1,
+        "14": 3,
+        "15": 4,
+        "16": 3,
+        "17": 1,
+        "18": 7,
+        "19": 3,
+        "20": 9,
+        "21": 2,
+        "22": 6,
+        "23": 3,
+        "24": 9,
+        "25": 9,
+        "26": 9,
+        "27": 7,
+        "28": 3,
+        "29": 6,
+        "30": 3,
+        "31": 2,
+        "32": 9,
+        "33": 7,
+        "34": 8,
+        "35": 7,
+        "36": 5,
+        "37": 4,
+        "38": 3,
+        "39": 10,
+        "40": 7,
+        "41": 0,
+        "42": 3,
+        "43": 5,
+        "44": 1,
+        "45": 9,
+        "46": 2,
+        "47": 4,
+        "48": 0,
+        "49": 5,
+        "50": 10,
+        "51": 3,
+        "52": 0,
+        "53": 3,
+        "54": 9,
+        "55": 13,
+        "56": 9,
+        "57": 2,
+        "58": 4,
+        "59": 6,
+        "60": 4,
+        "62": 8
+      },
+      "1179801": {
+        "1": 8,
+        "2": 5,
+        "3": 5,
+        "4": 5,
+        "5": 4,
+        "6": 2,
+        "7": 3,
+        "8": 1,
+        "9": 5,
+        "10": 4,
+        "11": 0,
+        "12": 4,
+        "13": 1,
+        "14": 3,
+        "15": 4,
+        "16": 3,
+        "17": 1,
+        "18": 7,
+        "19": 3,
+        "20": 9,
+        "21": 2,
+        "22": 6,
+        "23": 3,
+        "24": 9,
+        "25": 9,
+        "26": 9,
+        "27": 7,
+        "28": 3,
+        "29": 6,
+        "30": 3,
+        "31": 2,
+        "32": 9,
+        "33": 7,
+        "34": 8,
+        "35": 7,
+        "36": 5,
+        "37": 4,
+        "38": 3,
+        "39": 10,
+        "40": 7,
+        "41": 0,
+        "42": 3,
+        "43": 5,
+        "44": 1,
+        "45": 9,
+        "46": 2,
+        "47": 4,
+        "48": 0,
+        "49": 5,
+        "50": 10,
+        "51": 3,
+        "52": 0,
+        "53": 3,
+        "54": 9,
+        "55": 13,
+        "56": 9,
+        "57": 2,
+        "58": 4,
+        "59": 6,
+        "60": 4,
+        "62": 8
+      }
+    },
+    "all_ccds_represented": false,
+    "matched_sha256": "834fed9ba2ea74c47842baa4030cdeb7d7e870a710578bd5304a33e3f04ac1f3"
+  },
+  "scores": {
+    "gaussian": {
+      "methods": {
+        "psfex": {
+          "median_offset_mag": 0.10125901181071192,
+          "rms_mag": 0.054088078354321896,
+          "median_abs_mag": 0.017460083730325475,
+          "p90_abs_mag": 0.06746710456527183,
+          "by_ccd": {
+            "first": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.05851952251192537,
+              "worst_ccd_rms_mag": 0.2731266614063116
+            },
+            "second": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.05851952251192537,
+              "worst_ccd_rms_mag": 0.2731266614063116
+            }
+          }
+        },
+        "piff": {
+          "median_offset_mag": 0.0775185795120798,
+          "rms_mag": 0.052508189008047525,
+          "median_abs_mag": 0.016162642776510187,
+          "p90_abs_mag": 0.06717545230351984,
+          "by_ccd": {
+            "first": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.05655754495942323,
+              "worst_ccd_rms_mag": 0.2669623426913444
+            },
+            "second": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.05655754495942323,
+              "worst_ccd_rms_mag": 0.2669623426913444
+            }
+          }
+        },
+        "torchsky_mesh": {
+          "median_offset_mag": 0.0686461345495785,
+          "rms_mag": 0.05499155240645581,
+          "median_abs_mag": 0.01839263532402069,
+          "p90_abs_mag": 0.06434373280225839,
+          "by_ccd": {
+            "first": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.058618328969446305,
+              "worst_ccd_rms_mag": 0.2744111257146599
+            },
+            "second": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.058618328969446305,
+              "worst_ccd_rms_mag": 0.2744111257146599
+            }
+          }
+        },
+        "torchsky_plane": {
+          "median_offset_mag": 0.05706268096591705,
+          "rms_mag": 0.056262971676810165,
+          "median_abs_mag": 0.019692387000050892,
+          "p90_abs_mag": 0.06698145263892022,
+          "by_ccd": {
+            "first": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.05973468482191648,
+              "worst_ccd_rms_mag": 0.27578721421490926
+            },
+            "second": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.05973468482191648,
+              "worst_ccd_rms_mag": 0.27578721421490926
+            }
+          }
+        },
+        "torchsky_plane_blocks": {
+          "median_offset_mag": 0.05796804059886336,
+          "rms_mag": 0.05608880984221093,
+          "median_abs_mag": 0.01938977002884603,
+          "p90_abs_mag": 0.06702979283130342,
+          "by_ccd": {
+            "first": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.059579435840683787,
+              "worst_ccd_rms_mag": 0.2758956604011571
+            },
+            "second": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.059579435840683787,
+              "worst_ccd_rms_mag": 0.2758956604011571
+            }
+          }
+        },
+        "stamp_sum": {
+          "median_offset_mag": 0.08439529611928574,
+          "rms_mag": 0.045240093139942414,
+          "median_abs_mag": 0.011542057468063117,
+          "p90_abs_mag": 0.036809071247066893,
+          "by_ccd": {
+            "first": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.04866474650775436,
+              "worst_ccd_rms_mag": 0.26408201000233456
+            },
+            "second": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.04866474650775436,
+              "worst_ccd_rms_mag": 0.26408201000233456
+            }
+          }
+        }
+      },
+      "minus_psfex": {
+        "piff": {
+          "rms_difference_mag": -0.0015798893462743713,
+          "blocks": 57,
+          "jackknife_se_mag": 0.0008291200755527552,
+          "leave_one_ccd_out_range_mag": [
+            -0.001849647120866868,
+            -0.0012404799033818928
+          ]
+        },
+        "torchsky_mesh": {
+          "rms_difference_mag": 0.0009034740521339166,
+          "blocks": 57,
+          "jackknife_se_mag": 0.0007597497693416184,
+          "leave_one_ccd_out_range_mag": [
+            0.0005608494497241004,
+            0.0011693482231807106
+          ]
+        },
+        "torchsky_plane": {
+          "rms_difference_mag": 0.0021748933224882694,
+          "blocks": 57,
+          "jackknife_se_mag": 0.0009952013936339037,
+          "leave_one_ccd_out_range_mag": [
+            0.0018009158398367697,
+            0.0025026214584584344
+          ]
+        },
+        "torchsky_plane_blocks": {
+          "rms_difference_mag": 0.0020007314878890334,
+          "blocks": 57,
+          "jackknife_se_mag": 0.0008818779189300334,
+          "leave_one_ccd_out_range_mag": [
+            0.001581383085907044,
+            0.0023300636596427712
+          ]
+        },
+        "stamp_sum": {
+          "rms_difference_mag": -0.008847985214379482,
+          "blocks": 57,
+          "jackknife_se_mag": 0.0019322065301802759,
+          "leave_one_ccd_out_range_mag": [
+            -0.009812949195435745,
+            -0.008100805406926384
+          ]
+        }
+      }
+    },
+    "huber": {
+      "methods": {
+        "psfex": {
+          "median_offset_mag": 0.08649322059020459,
+          "rms_mag": 0.0609830026141883,
+          "median_abs_mag": 0.029746521136763474,
+          "p90_abs_mag": 0.08526537873843679,
+          "by_ccd": {
+            "first": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.0640855784930749,
+              "worst_ccd_rms_mag": 0.23853596619792214
+            },
+            "second": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.0640855784930749,
+              "worst_ccd_rms_mag": 0.23853596619792214
+            }
+          }
+        },
+        "piff": {
+          "median_offset_mag": 0.07001852629876285,
+          "rms_mag": 0.06105639230270197,
+          "median_abs_mag": 0.026389031011010568,
+          "p90_abs_mag": 0.0862582656145165,
+          "by_ccd": {
+            "first": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.06422372962633263,
+              "worst_ccd_rms_mag": 0.2246877700270766
+            },
+            "second": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.06422372962633263,
+              "worst_ccd_rms_mag": 0.2246877700270766
+            }
+          }
+        },
+        "torchsky_mesh": {
+          "median_offset_mag": 0.06904564455316167,
+          "rms_mag": 0.055171692887203146,
+          "median_abs_mag": 0.021862746431173728,
+          "p90_abs_mag": 0.08085982224046237,
+          "by_ccd": {
+            "first": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.057040371434488736,
+              "worst_ccd_rms_mag": 0.22480993092001306
+            },
+            "second": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.057040371434488736,
+              "worst_ccd_rms_mag": 0.22480993092001306
+            }
+          }
+        },
+        "torchsky_plane": {
+          "median_offset_mag": 0.06162565558859739,
+          "rms_mag": 0.05441256440176641,
+          "median_abs_mag": 0.019707729234648932,
+          "p90_abs_mag": 0.07204663183533411,
+          "by_ccd": {
+            "first": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.056754068137883716,
+              "worst_ccd_rms_mag": 0.23332767248927902
+            },
+            "second": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.056754068137883716,
+              "worst_ccd_rms_mag": 0.23332767248927902
+            }
+          }
+        },
+        "torchsky_plane_blocks": {
+          "median_offset_mag": 0.061204679434372466,
+          "rms_mag": 0.05409125215741326,
+          "median_abs_mag": 0.01963768629138159,
+          "p90_abs_mag": 0.06831234644441724,
+          "by_ccd": {
+            "first": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.05650023716287821,
+              "worst_ccd_rms_mag": 0.2361822186804367
+            },
+            "second": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.05650023716287821,
+              "worst_ccd_rms_mag": 0.2361822186804367
+            }
+          }
+        },
+        "stamp_sum": {
+          "median_offset_mag": 0.08439529611928574,
+          "rms_mag": 0.045240093139942414,
+          "median_abs_mag": 0.011542057468063117,
+          "p90_abs_mag": 0.036809071247066893,
+          "by_ccd": {
+            "first": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.04866474650775436,
+              "worst_ccd_rms_mag": 0.26408201000233456
+            },
+            "second": {
+              "represented": 57,
+              "equal_ccd_rms_mag": 0.04866474650775436,
+              "worst_ccd_rms_mag": 0.26408201000233456
+            }
+          }
+        }
+      },
+      "minus_psfex": {
+        "piff": {
+          "rms_difference_mag": 7.338968851366978e-05,
+          "blocks": 57,
+          "jackknife_se_mag": 0.0015432600975126354,
+          "leave_one_ccd_out_range_mag": [
+            -0.0006161639135063152,
+            0.0005516170582314239
+          ]
+        },
+        "torchsky_mesh": {
+          "rms_difference_mag": -0.005811309726985153,
+          "blocks": 57,
+          "jackknife_se_mag": 0.0015239364837979657,
+          "leave_one_ccd_out_range_mag": [
+            -0.006554969478481783,
+            -0.005353433109501031
+          ]
+        },
+        "torchsky_plane": {
+          "rms_difference_mag": -0.0065704382124218905,
+          "blocks": 57,
+          "jackknife_se_mag": 0.0017358939282597862,
+          "leave_one_ccd_out_range_mag": [
+            -0.0071917030553783,
+            -0.005850343130096705
+          ]
+        },
+        "torchsky_plane_blocks": {
+          "rms_difference_mag": -0.0068917504567750365,
+          "blocks": 57,
+          "jackknife_se_mag": 0.0016988807264940807,
+          "leave_one_ccd_out_range_mag": [
+            -0.007588288857248937,
+            -0.00625624051257509
+          ]
+        },
+        "stamp_sum": {
+          "rms_difference_mag": -0.015742909474245885,
+          "blocks": 57,
+          "jackknife_se_mag": 0.0035750399157077075,
+          "leave_one_ccd_out_range_mag": [
+            -0.018091821555968342,
+            -0.014831377182361896
+          ]
+        }
+      }
+    }
+  },
+  "huber_8_vs_16_fractional_flux_change": {
+    "psfex": {
+      "median": 0.00010765715794973477,
+      "p99": 0.01702002329517901,
+      "maximum": 0.04463632873120176
+    },
+    "piff": {
+      "median": 0.00048509281387400715,
+      "p99": 0.01416191618185241,
+      "maximum": 0.032894623308949524
+    },
+    "torchsky_mesh": {
+      "median": 0.00021299696364382098,
+      "p99": 0.013198174892968149,
+      "maximum": 0.04101977410842872
+    },
+    "torchsky_plane": {
+      "median": 0.00010972904107134625,
+      "p99": 0.017992967683241348,
+      "maximum": 0.04748859574359262
+    },
+    "torchsky_plane_blocks": {
+      "median": 0.00011674538950704041,
+      "p99": 0.01693903242046218,
+      "maximum": 0.04695877398522731
+    }
+  },
+  "protocol_sha256": "8292f328962579ca65aa806a809f3243664b1834e24d328c13fbc5ad7b0405f5",
+  "script_sha256": "f21c7fed6327f1e6f155a685a1e7f8a71107d33379250f2a708c95604466c9d4",
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "368e3a375796997d106514a2cc7eb44068a234820a59f9c7f110d0b05b8ce476",
+      "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/r-repeat/fit/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/r-repeat/fit/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "f8bb7615265278ffa768ee7f2e276c314504f68eff170dd766316713c2c88af5",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-1lm24uld/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "368e3a375796997d106514a2cc7eb44068a234820a59f9c7f110d0b05b8ce476"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "preparation": {
+    "manifest_sha256": "a06a08f6e978f06416b8d656bfa33be8d4fd05b2e16728522794d1f6e09731ca",
+    "subject": {
+      "install_record": {
+        "requested": "/Users/fabbros/src/astroai/torchsky",
+        "kind": "source_tree",
+        "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+        "dirty": true,
+        "tracked_diff_sha256": "b2da53408b75519818e8bec9fa29bc7a5060b7f9ca385c64a1bff21884b307a7",
+        "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+        "version": "0.6.0"
+      },
+      "distribution": "torchsky",
+      "version": "0.6.0",
+      "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+      "package_content_sha256": "a65b02d9d4e3c69d83a55cd107cb68c9da15203c3907449504e6211a63ceed92",
+      "direct_url": {
+        "dir_info": {},
+        "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-pth727n2/src"
+      },
+      "source": {
+        "requested": "/Users/fabbros/src/astroai/torchsky",
+        "kind": "source_tree",
+        "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+        "dirty": true,
+        "tracked_diff_sha256": "b2da53408b75519818e8bec9fa29bc7a5060b7f9ca385c64a1bff21884b307a7"
+      },
+      "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+      "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+    },
+    "scripts": {
+      "prepare_psf_decam_repeats.py": "4ef1dcd09124d6111efe737245ab07cc604c5eb7fc35745f1fe0ebc14834f959",
+      "bench_psf_decam_multiband.py": "f6f26e5501420a7f49c3ad8ce980428df46a2ac38f73ba1220426b8a3c1fc5ff",
+      "stage_psf_decam_mosaic.py": "1ebb2772b328cec026eec27a345d7867ec609e406d2aab447023c37787b5bd73",
+      "_psfex.py": "af22246c12a30a4d09992cf5c95eb3d130a9e8e9155cab962ac2b07764fdaf9a",
+      "bench_psf_matched_shapes.py": "42ceec05a374ca573c6b4da48ef9327cf54304f9d164e2a8a8cd318722bf3b4b",
+      "bench_piff_reserved_stars.py": "38f974a320eb2701e3c91f05dce7785176341833309778761451315cabbf1e9f",
+      "_psf_decam_model.py": "1f44d5a363fdd97fe5e9bb4d248a484c8516b4526e1b66ddfdea869644422ac7"
+    },
+    "piff": "1.7.0",
+    "galsim": "2.8.5",
+    "torchfits": "1.3.3",
+    "torch": "2.14.1",
+    "numpy": "2.5.4",
+    "psfex": "PSFEx version 3.24.2 (2026-05-16)",
+    "extractor": "SExtractor version 2.28.2 (2026-05-04)"
+  },
+  "common_module_sha256": {
+    "empirical_psf.py": "49909c22794208f8f1735a4d105d4758c4f0632f9c842342047f1b76bad7f084",
+    "epsf.py": "5a487d5397e4f62591bb1f8ed5bbb542fc30a3be3a9f6db226a84d571d4530b7",
+    "background.py": "18461d24eed7c731ff5e6e0fbb1f12d8698161bebe1507c3eeae18ce69bb0ee0"
+  },
+  "detector_sha256": "6af92df1d5a5b1431a7aaee6f6fbab1c1213f9e806dd87007a7c0af2d1a122ed",
+  "torch": "2.14.1",
+  "threads": 2,
+  "device": "cpu",
+  "joint": {
+    "torchsky_mesh": {
+      "training": 11712,
+      "held": 4885,
+      "epochs": 20,
+      "batch_size": 192,
+      "coherent": false,
+      "initial_epoch_loss": 0.0055335210636258125,
+      "final_epoch_loss": 0.005140341818332672,
+      "stack_noise": 1.6608377961802034e-07,
+      "seconds": 117.73523058299907
+    },
+    "torchsky_plane": {
+      "training": 11712,
+      "held": 4885,
+      "epochs": 20,
+      "batch_size": 192,
+      "coherent": false,
+      "initial_epoch_loss": 0.005838380660861731,
+      "final_epoch_loss": 0.005399675574153662,
+      "stack_noise": 1.7468882163029775e-07,
+      "seconds": 143.07390825008042
+    },
+    "torchsky_plane_blocks": {
+      "training": 11712,
+      "held": 4885,
+      "epochs": 20,
+      "batch_size": 192,
+      "coherent": true,
+      "initial_epoch_loss": 0.023022187873721123,
+      "final_epoch_loss": 0.021453291177749634,
+      "stack_noise": 1.7468882163029775e-07,
+      "seconds": 81.91139775002375
+    }
+  },
+  "minimum_split_distance_arcsec": 3.356683748985428
+}

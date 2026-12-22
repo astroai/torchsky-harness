@@ -1,0 +1,145 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-gpu-20261205-223330-motion/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "e2b7e4daa9aa961d07258e4353531637e0df565516d3ed684af53261e358ae9a",
+      "import_path": "/scratch/src/psf-gpu-20261205-223330-motion/harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/scratch/src/psf-gpu-20261205-223330-motion/harness/.pixi/envs/cuda-bench/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "331864d235157e1040e3878b67852da05560825e4c71c89387ea12db3ef5cd89",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=e2b7e4daa9aa961d07258e4353531637e0df565516d3ed684af53261e358ae9a",
+        "hashes": {
+          "sha256": "e2b7e4daa9aa961d07258e4353531637e0df565516d3ed684af53261e358ae9a"
+        }
+      },
+      "url": "file:///arc/projects/ots/torchsky-runs/psf-gpu-20261205-223330-motion/torchsky.tar.gz"
+    },
+    "source": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-gpu-20261205-223330-motion/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "e2b7e4daa9aa961d07258e4353531637e0df565516d3ed684af53261e358ae9a"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+    "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+  },
+  "device": "cuda",
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "gpu": "NVIDIA H100 NVL MIG 3g.47gb",
+  "profile": "scale",
+  "parity_absolute_differences": {
+    "torch.float32": [
+      1.9073486328125e-06,
+      0.0,
+      2.9802322387695312e-08,
+      0.0
+    ],
+    "torch.float64": [
+      0.0,
+      0.0,
+      5.551115123125783e-17,
+      1.3877787807814457e-17
+    ]
+  },
+  "cases": [
+    {
+      "sources": 512,
+      "shutter_nodes": 12,
+      "native_pixels_per_source": 81,
+      "source_pixel_node_values": 497664,
+      "source_chunk": 4096,
+      "mean_captured_fraction": 0.5632139444351196,
+      "maximum_flux_above_full_plane": 0.0,
+      "forward": {
+        "seconds_median": 0.007847311004297808,
+        "seconds_all": [
+          0.010722648003138602,
+          0.007847311004297808,
+          0.006362022017128766
+        ],
+        "torch_peak_allocated_bytes": 36563456,
+        "torch_peak_reserved_bytes": 37748736,
+        "source_pixel_node_values_per_second": 63418411.69891697
+      },
+      "forward_backward": {
+        "seconds_median": 0.03507466899463907,
+        "seconds_all": [
+          0.025296882027760148,
+          0.03507466899463907,
+          0.038526352000189945
+        ],
+        "torch_peak_allocated_bytes": 51051520,
+        "torch_peak_reserved_bytes": 52428800,
+        "source_pixel_node_values_per_second": 14188701.25548625
+      }
+    },
+    {
+      "sources": 8192,
+      "shutter_nodes": 12,
+      "native_pixels_per_source": 81,
+      "source_pixel_node_values": 7962624,
+      "source_chunk": 4096,
+      "mean_captured_fraction": 0.6219935417175293,
+      "maximum_flux_above_full_plane": 0.0,
+      "forward": {
+        "seconds_median": 0.010797000024467707,
+        "seconds_all": [
+          0.011343719001160935,
+          0.010797000024467707,
+          0.010715652984799817
+        ],
+        "torch_peak_allocated_bytes": 58917376,
+        "torch_peak_reserved_bytes": 79691776,
+        "source_pixel_node_values_per_second": 737484855.2334386
+      },
+      "forward_backward": {
+        "seconds_median": 0.07572018800419755,
+        "seconds_all": [
+          0.07274652097839862,
+          0.07572018800419755,
+          0.08151920398813672
+        ],
+        "torch_peak_allocated_bytes": 174791680,
+        "torch_peak_reserved_bytes": 211812352,
+        "source_pixel_node_values_per_second": 105158534.46584934
+      }
+    },
+    {
+      "sources": 131072,
+      "shutter_nodes": 12,
+      "native_pixels_per_source": 81,
+      "source_pixel_node_values": 127401984,
+      "source_chunk": 4096,
+      "mean_captured_fraction": 0.6221244931221008,
+      "maximum_flux_above_full_plane": 0.0,
+      "forward": {
+        "seconds_median": 0.16802564400131814,
+        "seconds_all": [
+          0.16802564400131814,
+          0.16736801899969578,
+          0.1687409020087216
+        ],
+        "torch_peak_allocated_bytes": 59900416,
+        "torch_peak_reserved_bytes": 81788928,
+        "source_pixel_node_values_per_second": 758229404.5485138
+      },
+      "forward_backward": {
+        "seconds_median": 1.267864791007014,
+        "seconds_all": [
+          1.2020691040088423,
+          1.2767204370175023,
+          1.267864791007014
+        ],
+        "torch_peak_allocated_bytes": 175774720,
+        "torch_peak_reserved_bytes": 213909504,
+        "source_pixel_node_values_per_second": 100485465.72447187
+      }
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Download one CANFAR WCS/sphere run from vos:sfabbro/torchsky-runs/<run_id>/.
+# Download one CANFAR WCS/sphere run from vos:astroai/torchsky/runs/<run_id>/.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT_DIR}"
 
 RUN_ID="${1:?usage: $0 <run-id>}"
-VOS_BASE="${TORCHSKY_VOS_BASE:-vos:sfabbro/torchsky-runs}"
+VOS_BASE="${TORCHSKY_VOS_BASE:-vos:astroai/torchsky/runs}"
 VOS_URI="${VOS_BASE}/${RUN_ID}"
 LOCAL_DIR="${ROOT_DIR}/benchmarks_results/${RUN_ID}"
 

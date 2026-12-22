@@ -1,0 +1,825 @@
+# Required comparisons, grouped by scientific use. A row is a requirement for
+# a paired evaluation on common inputs. Execution status belongs to scorecards.
+# science_peer includes any shared downstream estimator named in observable.
+# component_reference compares named response products on a matched grid.
+# transfer_method measures the original research task before cross-domain claims.
+schema_version = 1
+measured_runs = [
+    "../../benchmarks/scorecards/20261129_blind_crowded/runs.json",
+    "../../benchmarks/scorecards/20261128_crowded/runs.json",
+    "../../benchmarks/scorecards/20261128_trails/runs.json",
+    "../../benchmarks/scorecards/20261128_video/runs.json",
+    "../../benchmarks/scorecards/20261201_poppy_fraunhofer_canfar/comparison/runs.json",
+    "../../benchmarks/scorecards/20261201_poppy_fresnel/runs.json",
+    "../../benchmarks/scorecards/20261202_galsim_chromatic/runs.json",
+    "../../benchmarks/scorecards/20261205_weak_lensing_piff/runs.json",
+    "../../benchmarks/scorecards/20261205_hcipy_ao/runs.json",
+    "../../benchmarks/scorecards/20261205_p3_ao/runs.json",
+    "../../benchmarks/scorecards/20261205_psf_direct_imaging/runs.json",
+    "../../benchmarks/scorecards/20261206_wavediff/runs.json",
+    "../../benchmarks/scorecards/20261206_mccd_synthetic/runs.json",
+    "../../benchmarks/scorecards/20261211_psf_galaxies/runs.json",
+]
+
+[[comparison]]
+case = "weak_lensing"
+tool = "piff"
+label = "Piff (DES Y6 colour-aware fit)"
+role = "science_peer"
+observable = "Shear a common galaxy sample using the fitted colour-dependent PSF and a fixed selection and shear estimator."
+reference = "https://arxiv.org/abs/2501.05781"
+
+[[comparison]]
+case = "weak_lensing"
+tool = "psfex"
+label = "PSFEx"
+role = "science_peer"
+observable = "Fit the same training stars and propagate the interpolated PSF through the shared shear estimator."
+reference = "https://psfex.readthedocs.io/en/latest/Working.html"
+
+[[comparison]]
+case = "weak_lensing"
+tool = "mccd"
+label = "MCCD"
+role = "science_peer"
+observable = "Fit across CCDs on the shared focal plane and propagate predictions for reserved positions into the same shear estimator."
+reference = "https://arxiv.org/abs/2011.09835"
+
+[[comparison]]
+case = "weak_lensing"
+tool = "wavediff"
+label = "WaveDiff"
+role = "science_peer"
+observable = "Fit broadband stars with their SEDs and supply the integrated galaxy responses to the shared shear estimator."
+reference = "https://doi.org/10.1051/0004-6361/202558730"
+
+[[comparison]]
+case = "weak_lensing"
+tool = "rca"
+label = "Resolved Components Analysis (RCA)"
+role = "science_peer"
+observable = "Reconstruct the spatial PSF on shared star inputs and use it in the common shear estimator on the achromatic fixture."
+reference = "https://arxiv.org/abs/1608.08104"
+
+[[comparison]]
+case = "weak_lensing"
+tool = "hsc_autoencoder_gp"
+label = "HSC autoencoder with Gaussian-process interpolation"
+role = "science_peer"
+observable = "Predict the PSF at reserved locations and use it with the same galaxy selection and shear estimator."
+reference = "https://arxiv.org/abs/2602.15780"
+
+[[comparison]]
+case = "extragalactic"
+tool = "astrophot"
+label = "AstroPhot joint galaxy, point source and sky models"
+role = "science_peer"
+tracks = ["single_band_galaxy_measurements", "forced_galaxy_measurements", "reserved_galaxy_diagnostics"]
+observable = "Compare native galaxy fits with a common supplied PSF and separately with a jointly fitted stellar PSF. Measure flux, centroid, half-light radius, ellipticity, colour and interval coverage on held galaxies."
+reference = "https://astrophot.readthedocs.io/en/stable/tutorials/AdvancedPSFModels.html"
+
+[[comparison]]
+case = "extragalactic"
+tool = "sourcextractorpp"
+label = "SourceXtractor++ multiband model fitting"
+role = "science_peer"
+observable = "Compare native galaxy flux, astrometry, and morphology with an upstream .psf product on the single-band simulation. Require separate multiband fits using a shared PSF and each pipeline's production PSF."
+reference = "https://arxiv.org/abs/2209.12906"
+
+[[comparison]]
+case = "extragalactic"
+tool = "piff"
+label = "Piff with common galaxy fitter"
+role = "science_peer"
+observable = "Feed a spatial Piff PSF into the common single-band galaxy fit. Separately require a colour-aware Piff PSF on held native wide-field exposures. Score flux, astrometry, size, and ellipticity."
+reference = "https://arxiv.org/abs/2501.05781"
+
+[[comparison]]
+case = "extragalactic"
+tool = "psfex"
+label = "PSFEx with common galaxy fitter"
+role = "science_peer"
+observable = "Train PSFEx on the shared calibration stars and quantify the impact of its PSF on common galaxy flux, astrometry, size, and ellipticity estimates."
+reference = "https://psfex.readthedocs.io/en/latest/Working.html"
+
+[[comparison]]
+case = "extragalactic"
+tool = "mccd"
+label = "MCCD with common galaxy fitter"
+role = "science_peer"
+tracks = ["forced_galaxy_measurements", "reserved_galaxy_diagnostics"]
+observable = "Use MCCD and torchsky PSFs from the complete focal plane with identical galaxy fitting and masks. Score by CCD, flux and galaxy size."
+reference = "https://arxiv.org/abs/2011.09835"
+
+[[comparison]]
+case = "extragalactic"
+tool = "wavediff"
+label = "WaveDiff with common galaxy fitter"
+role = "science_peer"
+tracks = ["forced_galaxy_measurements", "reserved_galaxy_diagnostics"]
+observable = "Compare broadband galaxy measurements with optical PSFs from shared star pixels, passband and spectra, including galaxies with colour gradients."
+reference = "https://doi.org/10.1051/0004-6361/202558730"
+
+[[comparison]]
+case = "crowded_field"
+tool = "astrophot"
+label = "AstroPhot simultaneous point-source fitting"
+role = "science_peer"
+tracks = ["forced_blends"]
+observable = "Fit overlapping point sources and sky with the same starting candidates and calibration information. Compare recovered flux ratio, centroid and separation, splitting supplied and jointly inferred PSFs."
+reference = "https://astrophot.readthedocs.io/en/stable/tutorials/AdvancedPSFModels.html"
+
+[[comparison]]
+case = "crowded_field"
+tool = "dolphot"
+label = "Andrew Dolphin's DOLPHOT"
+role = "science_peer"
+observable = "Recover positions and fluxes of crowded stars with artificial-star truth, both forced at supplied positions and with detection where supported."
+reference = "https://arxiv.org/abs/2402.03504"
+
+[[comparison]]
+case = "crowded_field"
+tool = "photutils_epsf"
+label = "Photutils EPSFBuilder and PSFPhotometry"
+role = "science_peer"
+observable = "Build from the allowed calibration stars and fit common fields. Record where no candidates meet the selected-star criterion."
+reference = "https://docs.astropy.org/projects/photutils/en/stable/user_guide/epsf_building.html"
+
+[[comparison]]
+case = "crowded_field"
+tool = "shopt"
+label = "ShOpt.jl"
+role = "science_peer"
+observable = "Fit detector-dependent PSF models and use a common downstream flux and centroid fitter on held-out blends."
+reference = "https://arxiv.org/abs/2401.11625"
+
+[[comparison]]
+case = "crowded_field"
+tool = "hst1pass"
+label = "hst1pass with STScI library ePSFs (STDPSF)"
+role = "science_peer"
+observable = "Fit HST exposures, measuring flux and centroid biases against independent positions and injections."
+reference = "https://www.stsci.edu/hst/instrumentation/acs/data-analysis/psf"
+
+[[comparison]]
+case = "crowded_field"
+tool = "empirical_epsf"
+label = "Dithered empirical ePSF (Anderson and King)"
+role = "science_peer"
+observable = "Fit from the supplied dithered training frames and use a common flux and centroid fitter on the withheld blends."
+reference = "https://arxiv.org/abs/astro-ph/0006325"
+
+[[comparison]]
+case = "crowded_field"
+tool = "magain"
+label = "Magain et al. joint PSF and crowded-field photometry"
+role = "science_peer"
+observable = "Jointly infer the PSF and point sources with zero isolated training stars, using the same dithered images."
+reference = "https://arxiv.org/abs/astro-ph/0609600"
+
+[[comparison]]
+case = "crowded_field"
+tool = "crowded_dictionary"
+label = "Convolutional dictionary learning"
+role = "science_peer"
+observable = "Estimate a PSF directly from crowded pixels, including a zero-isolated-star arm, then use the common continuous-position blend fitter."
+reference = "https://arxiv.org/abs/2101.01268"
+
+[[comparison]]
+case = "crowded_field"
+tool = "scarlet"
+label = "scarlet"
+role = "science_peer"
+observable = "Use the same supplied per-band PSFs, noise and candidate list to measure the deblending contribution to flux-ratio and position recovery."
+reference = "https://github.com/pmelchior/scarlet"
+
+[[comparison]]
+case = "crowded_field"
+tool = "sourcextractorpp"
+label = "SourceXtractor++ with supplied PSF"
+role = "science_peer"
+tracks = ["blind_source_search"]
+observable = "Compare native point-source detection and model fits on blended scenes given the same allowed PSF and measurement images; measure photometry, astrometry and false splits."
+reference = "https://sourcextractorplusplus.readthedocs.io/en/stable/Model.html"
+
+[[comparison]]
+case = "crowded_field"
+tool = "daophot"
+label = "Stetson DAOPHOT and ALLSTAR (standalone)"
+role = "science_peer"
+tracks = ["forced_blends", "blind_source_search"]
+observable = "Measure blended stars from common input positions with ALLSTAR and separately run native FIND, PSF and ALLSTAR with residual searches. Record recentering, sky, aperture corrections and PSF-star selection. Keep any ALLFRAME multi-visit follow-up separate."
+reference = "https://doi.org/10.1086/131977"
+
+[[comparison]]
+case = "crowded_field"
+tool = "dophot"
+label = "DoPHOT (Alonso-García distribution)"
+role = "science_peer"
+tracks = ["blind_source_search"]
+observable = "Run pixel discovery and PSF fitting on the matched crowded fields. Record the build, sky model, PSF law and object-class selection. Score the complete search footprint, including missed or merged stars."
+reference = "https://astro.uc.cl/en/software-y-computacion/"
+
+[[comparison]]
+case = "crowded_field"
+tool = "iraf_daophot"
+label = "IRAF DAOPHOT and ALLSTAR"
+role = "science_peer"
+optional = true
+tracks = ["forced_blends", "blind_source_search"]
+observable = "Measure PSF photometry and centroids in the supported selected-star regime using PSF/ALLSTAR and ADDSTAR or frozen independent injections."
+reference = "https://iraf.readthedocs.io/en/latest/tasks/noao/digiphot/daophot/index.html"
+
+[[comparison]]
+case = "crowded_field"
+tool = "piff"
+label = "Piff with common native blend fitter"
+role = "science_peer"
+tracks = ["forced_blends"]
+observable = "Predict native PSFs from the common allowed calibration stars for held blends, with one downstream flux and centroid fit."
+reference = "https://arxiv.org/abs/2501.05781"
+
+[[comparison]]
+case = "crowded_field"
+tool = "psfex"
+label = "PSFEx with common native blend fitter"
+role = "science_peer"
+tracks = ["forced_blends"]
+observable = "Predict native PSFs for held blends from the common calibration sample and apply the same flux and centroid fit."
+reference = "https://psfex.readthedocs.io/en/latest/Working.html"
+
+[[comparison]]
+case = "crowded_field"
+tool = "crowdsource"
+label = "crowdsource native DECam pipeline"
+role = "science_peer"
+tracks = ["blind_source_search"]
+observable = "Compare complete native crowded-field catalogues on matched DECam pixels, injection truth, and repeated measurements."
+reference = "https://github.com/schlafly/crowdsource"
+
+[[comparison]]
+case = "surface_brightness_fluctuations"
+tool = "fast_sbf"
+label = "FAST-SBF"
+role = "science_peer"
+observable = "Compare fluctuation flux and masked power on held galaxies with common galaxy, mask, PSF, contaminant and noise information. Identify native pipeline and shared-input reductions separately."
+reference = "https://arxiv.org/abs/2510.20373"
+
+[[comparison]]
+case = "adaptive_optics"
+tool = "tiptorch"
+label = "TipTorch"
+role = "science_peer"
+observable = "Predict off-axis long-exposure core and halo by wavelength, at identical access to metadata, calibrators and reduced telemetry."
+reference = "https://doi.org/10.1051/0004-6361/202557297"
+
+[[comparison]]
+case = "adaptive_optics"
+tool = "prime"
+label = "PRIME (P3)"
+role = "science_peer"
+observable = "Compare focal-plane plus telemetry reconstruction with matched inputs, including on-axis and held off-axis SPHERE/ZIMPOL extreme-AO stars."
+reference = "https://academic.oup.com/mnras/article/494/1/775/5815805"
+
+[[comparison]]
+case = "adaptive_optics"
+tool = "veran"
+label = "Véran et al. telemetry reconstruction"
+role = "science_peer"
+tracks = ["withheld_ao_stars", "telemetry_tiers"]
+observable = "Reconstruct long-exposure PSFs in a compatible AO control mode and measure withheld star profiles and fluxes."
+reference = "https://opg.optica.org/josaa/abstract.cfm?uri=josaa-14-11-3057"
+
+[[comparison]]
+case = "direct_imaging"
+tool = "pyklip"
+label = "pyKLIP with KLIP forward modelling"
+role = "science_peer"
+observable = "Apply reductions to the common ADI sequence before measuring recovered throughput, false detections and companion contrasts at matched separation."
+reference = "https://pyklip.readthedocs.io/en/stable/"
+
+[[comparison]]
+case = "direct_imaging"
+tool = "paco"
+label = "PACO"
+role = "science_peer"
+observable = "Score detection maps on identically injected sequences with the same field search area, blind nulls and selection threshold protocol."
+reference = "https://olivier-flasseur.github.io/int-conf-publication/2018-icip-autopaco/"
+
+[[comparison]]
+case = "trails"
+tool = "trippy_tsf"
+label = "TRIPPy trailed-source fitting"
+role = "science_peer"
+observable = "Fit a trailed PSF on the common shutter, tracking and ephemeris inputs. Recover flux and midpoint on stationary and trailed scenes."
+reference = "https://doi.org/10.3847/0004-6256/151/6/158"
+
+[[comparison]]
+case = "trails"
+tool = "trippy_pill"
+label = "TRIPPy pill apertures"
+role = "science_peer"
+observable = "Recover aperture-corrected trailed-source photometry given the same track, and count only fitted outputs as measurements."
+reference = "https://doi.org/10.3847/0004-6256/151/6/158"
+
+[[comparison]]
+case = "low_photon_video"
+tool = "dancecam"
+label = "DanceCam"
+role = "science_peer"
+observable = "Use the published video-to-image model on native bursts, compare matched photons and windows, and infer light curves from the same downstream photometry."
+reference = "https://github.com/DanceCam/dancelibpublic"
+
+[[comparison]]
+case = "low_photon_video"
+tool = "registered_stack"
+label = "Registered stack"
+role = "science_peer"
+observable = "Shift and sum every usable frame in the common window and run the same downstream source extraction."
+reference = "https://arxiv.org/abs/2405.05250"
+
+[[comparison]]
+case = "low_photon_video"
+tool = "lucky_imaging"
+label = "Lucky imaging"
+role = "science_peer"
+observable = "Register and combine selected frames from the same stream. record the selection fraction, accepted photons and total elapsed observing time."
+reference = "https://arxiv.org/abs/astro-ph/0507299"
+
+[[comparison]]
+case = "low_photon_video"
+tool = "torchmfbd"
+label = "torchmfbd (multi-frame blind deconvolution)"
+role = "science_peer"
+observable = "Reconstruct the shared burst and run the same source extraction. declare the camera noise model, patch size and evolving aberration modes."
+reference = "https://doi.org/10.1051/0004-6361/202555530"
+
+[[comparison]]
+case = "optical_propagation"
+tool = "dlux"
+label = "dLux"
+role = "component_reference"
+observable = "Compare propagated field intensities for the same pupil, OPD units, wavelength and sampling."
+reference = "https://arxiv.org/abs/2406.08703"
+channels = ["pixel_flux_fraction"]
+
+[[comparison]]
+case = "optical_propagation"
+tool = "torchoptics"
+label = "TorchOptics"
+role = "component_reference"
+observable = "Compare monochromatic angular intensity using the same aperture, propagation distance, plane and pixel measure."
+reference = "https://torchoptics.readthedocs.io/en/latest/user-guide/propagation.html"
+channels = ["pixel_flux_fraction"]
+
+[[comparison]]
+case = "optical_propagation"
+tool = "poppy"
+label = "POPPY"
+role = "component_reference"
+observable = "Compare Fraunhofer and Fresnel intensities on identical planes over aperture and coronagraph fixtures."
+reference = "https://poppy-optics.readthedocs.io/"
+channels = ["pixel_flux_fraction"]
+tracks = ["fraunhofer_common_grid", "fresnel_common_grid"]
+
+[[comparison]]
+case = "optical_propagation"
+tool = "stpsf"
+label = "STPSF (successor to WebbPSF)"
+role = "component_reference"
+observable = "Compare NIRCam/JWST optical and detector-sampled stamp profiles at common OPD, subpixel phase, filter, field point and normalization."
+reference = "https://stpsf.readthedocs.io/en/stable/intro.html"
+channels = ["pixel_flux_fraction", "encircled_energy_fraction"]
+
+[[comparison]]
+case = "optical_propagation"
+tool = "tiny_tim"
+label = "Tiny Tim (HST)"
+role = "component_reference"
+observable = "Compare HST detector PSF stamps at matched instrument, focus, wavelength weights, detector position and sampling."
+reference = "https://www.stsci.edu/hst/instrumentation/focus-and-pointing/focus/tiny-tim-hst-psf-modeling"
+channels = ["pixel_flux_fraction", "encircled_energy_fraction"]
+
+[[comparison]]
+case = "optical_propagation"
+tool = "amigo"
+label = "AMIGO"
+role = "component_reference"
+observable = "Compare calibrated NIRISS aperture-masking fringe observables with matched filter, pupil mask and OPD."
+reference = "https://arxiv.org/abs/2510.09806"
+channels = ["squared_visibility", "closure_phase_sin", "closure_phase_cos"]
+
+[[comparison]]
+case = "chromatic_response"
+tool = "galsim"
+label = "GalSim chromatic profiles"
+role = "component_reference"
+observable = "Integrate known SEDs through a common tabulated instrument passband and compare native galaxy and point-source responses against an independent wavelength integral."
+reference = "https://galsim-developers.github.io/GalSim/_build/html/chromatic.html"
+channels = ["expected_electrons"]
+
+[[comparison]]
+case = "chromatic_response"
+tool = "chroma"
+label = "DESC Chroma"
+role = "component_reference"
+observable = "Compare differential refraction and seeing predictions for identical SED, bandpass, zenith angle and parallactic direction."
+reference = "https://lsstdesc.org/chroma/"
+channels = ["centroid_x_arcsec", "centroid_y_arcsec", "moment_trace_arcsec2"]
+
+[[comparison]]
+case = "chromatic_response"
+tool = "lambda_rca"
+label = "λRCA (wavelength-dependent RCA)"
+role = "component_reference"
+observable = "Compare recovered monochromatic slices from broadband star mixtures with known SEDs. Record the implementation and its agreement with the authors' preliminary demonstration."
+reference = "https://www.cosmostat.org/wp-content/uploads/2017/11/CosmoStatDayML.pdf"
+channels = ["pixel_flux_fraction"]
+
+[[comparison]]
+case = "atmospheric_field"
+tool = "psfent"
+label = "PSFENT"
+role = "component_reference"
+observable = "Compare interpolated PSF ellipticity components for the same short exposures, positions and samples of calibration stars."
+reference = "https://arxiv.org/abs/1206.1383"
+channels = ["ellipticity_e1", "ellipticity_e2"]
+
+[[comparison]]
+case = "atmospheric_field"
+tool = "hcipy"
+label = "HCIPy"
+role = "component_reference"
+observable = "Compare AO/coronagraph intensity from common atmospheric screens, wavefront sensor, aperture and control sequence."
+reference = "https://github.com/ehpor/hcipy"
+channels = ["pixel_flux_fraction"]
+
+[[comparison]]
+case = "atmospheric_field"
+tool = "p3"
+label = "P3"
+role = "component_reference"
+observable = "Evaluate Fourier-domain AO PSF forward predictions for common atmospheric, telescope and control parameters."
+reference = "https://github.com/astro-tiptop/P3"
+channels = ["pixel_flux_fraction"]
+
+[[comparison]]
+case = "atmospheric_field"
+tool = "oopao"
+label = "OOPAO"
+role = "component_reference"
+observable = "Compare simulated AO intensities under matched phase screens, pupil, guide geometry, wavefront compensation and exposure times."
+reference = "https://cheritier.github.io/OOPAO/"
+channels = ["pixel_flux_fraction"]
+
+[[comparison]]
+case = "detector_response"
+tool = "galsim"
+label = "GalSim SiliconSensor"
+role = "component_reference"
+observable = "Compare low-to-high-fluence flats and spot widths for compatible CCD charge transport parameters, including matched noise ensembles."
+reference = "https://galsim-developers.github.io/GalSim/_build/html/sensor.html"
+channels = ["spot_moment_trace_pix2", "flat_covariance_electron2"]
+
+[[comparison]]
+case = "detector_response"
+tool = "stpsf"
+label = "STPSF detector effects"
+role = "component_reference"
+observable = "Compare detector effects in their documented instrument, band and sampling domains with optical and detector-integrated products separately."
+reference = "https://stpsf.readthedocs.io/en/stable/jwst_detector_effects.html"
+channels = ["pixel_flux_fraction"]
+
+[[comparison]]
+case = "detector_response"
+tool = "calacs_cte"
+label = "HST CALACS pixel-based CTE correction"
+role = "component_reference"
+tracks = ["ccd_transfer_correction"]
+observable = "Compare correction of CCD trails, aperture flux and centroid as a function of transfer distance, source charge and sky level, with identical calibration product levels."
+reference = "https://www.stsci.edu/hst/instrumentation/acs/performance/pixel-based-cte-corrections"
+channels = ["trail_charge_fraction", "aperture_flux_fraction", "centroid_offset_pix"]
+
+[[comparison]]
+case = "detector_response"
+tool = "jwst_detector1"
+label = "JWST Detector1 pipeline and reference files"
+role = "component_reference"
+tracks = ["infrared_read_ramps"]
+observable = "Compare corrected native slopes and source observables from the same raw ramps and calibration files as a function of signal, history, and usable read groups."
+reference = "https://jwst-docs.stsci.edu/jwst-science-calibration-pipeline/stages-of-jwst-data-processing/calwebb_detector1"
+channels = ["corrected_rate_electron_per_s", "centroid_offset_pix", "aperture_flux_fraction"]
+
+[[comparison]]
+case = "detector_response"
+tool = "pyxel"
+label = "Pyxel detector simulation"
+role = "component_reference"
+tracks = ["detector_defects_and_charge_history"]
+observable = "Compare documented CCD/CMOS charge transfer, diffusion and history-dependent response on matched illumination sequences and detector settings."
+reference = "https://esa.gitlab.io/pyxel/doc/stable/tutorials/overview.html"
+channels = ["pixel_charge_electron", "trail_charge_fraction", "flat_covariance_electron2"]
+
+[[comparison]]
+case = "stellar_psf"
+tool = "astrophot"
+label = "AstroPhot analytical and flexible PSF fits"
+role = "component_reference"
+tracks = ["native_calibration_stars", "acs_wfc_f814w"]
+channels = ["pixel_flux_fraction", "encircled_energy_fraction"]
+observable = "Fit a Moffat control and a separately declared flexible PSF using only allowed stars. Predict held native stellar fractions and aperture growth on a common grid, including masked cores."
+reference = "https://astrophot.readthedocs.io/en/stable/tutorials/AdvancedPSFModels.html"
+
+[[comparison]]
+case = "stellar_psf"
+tool = "autoprof"
+label = "AutoProf PSF_Image stellar stack"
+role = "component_reference"
+tracks = ["native_calibration_stars"]
+channels = ["pixel_flux_fraction", "encircled_energy_fraction"]
+observable = "Build the normalized median stellar stack from the permitted calibration image in each detector region. Evaluate held stars on the same native footprint and aperture radii. Record FWHM and failed star selections."
+reference = "https://autoprof.readthedocs.io/en/stable/autoprof.pipeline_steps.html#autoprof.pipeline_steps.PSF.PSF_Image"
+
+[[comparison]]
+case = "galaxy_profiles"
+tool = "autoprof"
+label = "AutoProf forced isophotal photometry"
+role = "component_reference"
+tracks = ["forced_isophotes"]
+channels = ["surface_brightness_electron_per_arcsec2", "enclosed_flux_electron"]
+observable = "On identical PSF-convolved galaxy images, fix the same ellipses and masks. Compare linear surface brightness and cumulative flux to injected profiles after convolution, varying sky gradients, PSF wings and neighbor contrast."
+reference = "https://autoprof.readthedocs.io/en/stable/defaultpipeline.html"
+
+[[comparison]]
+case = "stellar_psf"
+tool = "hstpsf"
+label = "HSTPSF posterior mean (Stone et al.)"
+role = "component_reference"
+tracks = ["acs_wfc_f814w"]
+channels = ["pixel_flux_fraction", "encircled_energy_fraction"]
+observable = "Render the posterior draws for ACS/WFC F814W stars at common native pixel phase, support and normalization. Compare their mean stellar response and aperture growth against injection truth."
+reference = "https://github.com/Ciela-Institute/HSTPSF"
+
+[[comparison]]
+case = "psf_posterior"
+tool = "hstpsf"
+label = "HSTPSF diffusion posterior (Stone et al.)"
+role = "component_reference"
+tracks = ["acs_wfc_f814w_injections", "acs_wfc_f814w_withheld_pixels"]
+channels = ["native_pixel_electrons"]
+observable = "Compare predictions against noiseless injection truth and independently withheld HST ACS/WFC F814W FLT pixels. Score both direct forecasts and HSTPSF draws on mean error, 90% interval score, coverage and width by signal and mask fraction. Report empirical CRPS for draws."
+reference = "https://arxiv.org/abs/2511.19594"
+
+[[comparison]]
+case = "structured_background"
+tool = "astro_background_modeling"
+label = "Patrón and Regier simulation-based EM"
+role = "component_reference"
+tracks = ["fixed_map_injections", "refit_blended_injections"]
+channels = ["background_electrons", "annular_power", "recovered_flux_fraction"]
+observable = "On semi-synthetic structured skies with hidden truth, measure native sky residuals, power and flux recovery. Freeze the sky before injection in the first track. In the second, inject into blends before fitting all sky estimators. Use a common downstream photometry fit."
+reference = "https://arxiv.org/abs/2612.12707"
+
+[[comparison]]
+case = "extended_wings"
+tool = "elderflower"
+label = "elderflower"
+role = "component_reference"
+observable = "Compare the sky-subtracted radial wing profile and finite-aperture energy on the same NGVS/Dragonfly-like fields and masks."
+reference = "https://doi.org/10.3847/1538-4357/ac32c6"
+channels = ["wing_surface_brightness_per_arcsec2", "encircled_energy_fraction"]
+
+[[comparison]]
+case = "spectrograph"
+tool = "specter"
+label = "DESI specter"
+role = "component_reference"
+observable = "Forward-project unresolved spectral lines through the supplied spectrograph PSF onto identical native detector pixels."
+reference = "https://desi-specter.readthedocs.io/en/latest/api.html"
+channels = ["expected_electrons"]
+
+[[comparison]]
+case = "scanning_beams"
+tool = "febecop"
+label = "FEBeCoP with Planck scanning beams"
+role = "component_reference"
+observable = "Compare the map-domain effective beam from the same measured scanning beam, pointing, orientation, sample weights and pixelization."
+reference = "https://arxiv.org/abs/1005.1929"
+channels = ["effective_beam_response"]
+
+[[comparison]]
+case = "radio_interferometry"
+tool = "casa"
+label = "CASA"
+role = "component_reference"
+observable = "Grid identical visibilities, flagging, weights and image normalization and compare the dirty response to off-axis injected point sources."
+reference = "https://casadocs.readthedocs.io/en/stable/api/tt/casatasks.imaging.tclean.html"
+channels = ["dirty_beam"]
+
+[[comparison]]
+case = "radio_interferometry"
+tool = "wsclean"
+label = "WSClean"
+role = "component_reference"
+observable = "Compare wideband dirty point responses at matched weighting, w-term, grid and normalization."
+reference = "https://wsclean.readthedocs.io/en/latest/"
+channels = ["dirty_beam"]
+
+[[comparison]]
+case = "radio_interferometry"
+tool = "ddfacet"
+label = "DDFacet"
+role = "component_reference"
+observable = "Compare direction-dependent faceted response to local delta sources with matched gains and field directions."
+reference = "https://arxiv.org/abs/1712.02078"
+channels = ["dirty_beam"]
+
+[[comparison]]
+case = "radio_interferometry"
+tool = "everybeam"
+label = "EveryBeam"
+role = "component_reference"
+observable = "Compare polarized station Jones entries on identical directions, times, frequencies, beam-normalization and basis."
+reference = "https://everybeam.readthedocs.io/en/latest/"
+channels = ["jones_real", "jones_imag"]
+
+[[comparison]]
+case = "radio_interferometry"
+tool = "eidos"
+label = "EIDOS"
+role = "component_reference"
+observable = "Compare MeerKAT holography-derived beam Jones entries at common sky offsets and L-band frequencies."
+reference = "https://academic.oup.com/mnras/article/502/2/2970/6101231"
+channels = ["jones_real", "jones_imag"]
+
+[[comparison]]
+case = "radio_interferometry"
+tool = "codex_africanus"
+label = "Codex Africanus"
+role = "component_reference"
+observable = "Compare complex polarized RIME visibilities with identical Jones chains, coordinate frames and Fourier signs."
+reference = "https://codex-africanus.readthedocs.io/en/latest/"
+channels = ["visibility_real_jy", "visibility_imag_jy"]
+
+[[comparison]]
+case = "radio_interferometry"
+tool = "rascil"
+label = "RASCIL"
+role = "component_reference"
+observable = "Compare predicted complex visibilities of the same sky, phase centre and instrument configuration."
+reference = "https://ska-telescope.gitlab.io/external/rascil-main/"
+channels = ["visibility_real_jy", "visibility_imag_jy"]
+
+[[comparison]]
+case = "radio_interferometry"
+tool = "wgridder"
+label = "WGridder (ducc0 wgridder)"
+role = "component_reference"
+observable = "Compare direct and adjoint gridding of the same non-coplanar baselines against matched direct Fourier evaluation."
+reference = "https://arxiv.org/abs/2010.10122"
+channels = ["visibility_real_jy", "visibility_imag_jy", "dirty_beam"]
+
+[[comparison]]
+case = "radio_interferometry"
+tool = "purify"
+label = "PURIFY"
+role = "component_reference"
+observable = "Compare held-out complex visibility predictions from reconstructed images using the same uv coverage and noise weights."
+reference = "https://basp-group.github.io/purify/"
+channels = ["visibility_real_jy", "visibility_imag_jy"]
+
+[[comparison]]
+case = "radio_interferometry"
+tool = "resolve"
+label = "RESOLVE"
+role = "component_reference"
+observable = "Compare reconstructed-sky predictions on held-out complex visibilities and flux uncertainty on matched injected sources."
+reference = "https://arxiv.org/abs/1311.5282"
+channels = ["visibility_real_jy", "visibility_imag_jy", "source_flux_sigma_jy"]
+
+[[comparison]]
+case = "radio_interferometry"
+tool = "aim_resolve"
+label = "aim-resolve"
+role = "component_reference"
+observable = "Compare component inference and uncertainty for point and extended radio emission on common simulated fields."
+reference = "https://doi.org/10.1051/0004-6361/202558408"
+channels = ["source_flux_jy", "source_flux_sigma_jy"]
+
+[[comparison]]
+case = "radio_interferometry"
+tool = "polyclean"
+label = "PolyCLEAN"
+role = "component_reference"
+observable = "Compare reconstructed flux and super-resolution on a common injected scene and held-out visibility predictions."
+reference = "https://arxiv.org/abs/2406.01342"
+channels = ["source_flux_jy", "visibility_real_jy", "visibility_imag_jy"]
+
+[[comparison]]
+case = "event_response"
+tool = "marx"
+label = "MARX"
+role = "component_reference"
+observable = "Compare Chandra event distributions in direction and pulse height against the same off-axis position, spectrum, aspect, grade and calibration."
+reference = "https://chandra-marx.github.io/tests/PSF.html"
+channels = ["encircled_energy_fraction", "pulse_height_probability"]
+
+[[comparison]]
+case = "event_response"
+tool = "saotrace_chart"
+label = "SAOTrace / ChaRT"
+role = "component_reference"
+observable = "Compare mirror ray-traced encircled energy by input energy and off-axis angle before detector redistribution."
+reference = "https://chandra-marx.github.io/examples/simobs/simobs.html"
+channels = ["encircled_energy_fraction"]
+
+[[comparison]]
+case = "event_response"
+tool = "sixte"
+label = "SIXTE"
+role = "component_reference"
+observable = "Compare event direction and pulse-height distributions for matched detector configuration, vignetting and incident spectrum."
+reference = "https://arxiv.org/abs/1908.00781"
+channels = ["encircled_energy_fraction", "pulse_height_probability"]
+
+[[comparison]]
+case = "event_response"
+tool = "fermitools"
+label = "Fermitools and LAT instrument response functions"
+role = "component_reference"
+observable = "Compare exposure-weighted PSF containment and energy-bin response under identical pointing history, event type and IRF version."
+reference = "https://fermi.gsfc.nasa.gov/ssc/data/analysis/lat_irfs/irf_overview.html"
+channels = ["containment_fraction", "energy_bin_probability"]
+
+[[comparison]]
+case = "microscopy_transfer"
+tool = "uipsf"
+label = "uiPSF"
+role = "transfer_method"
+observable = "Compare empirical 3D PSF calibration on matched bead stacks with known sampling and independent emitter locations."
+reference = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12330227/"
+channels = ["voxel_flux_fraction"]
+
+[[comparison]]
+case = "microscopy_transfer"
+tool = "chromatix"
+label = "Chromatix"
+role = "transfer_method"
+observable = "Compare scalar or vector propagation on the same optical geometry and refractive-index convention."
+reference = "https://github.com/chromatix-team/chromatix"
+channels = ["voxel_flux_fraction"]
+
+[[comparison]]
+case = "microscopy_transfer"
+tool = "psf_generator"
+label = "PSF Generator"
+role = "transfer_method"
+observable = "Compare scalar and vectorial reference PSFs on the same numerical aperture, wavelength, interfaces and polarization."
+reference = "https://github.com/Biomedical-Imaging-Group/psf_generator"
+channels = ["voxel_flux_fraction"]
+
+[[comparison]]
+case = "microscopy_transfer"
+tool = "neural_aberration_fields"
+label = "Neural aberration fields (vision simulation)"
+role = "transfer_method"
+observable = "Compare field interpolation on independently withheld locations using aberration truth and a common PSF convention."
+reference = "https://opg.optica.org/josaa/abstract.cfm?uri=josaa-43-8-1302"
+channels = ["pixel_flux_fraction"]
+
+[[comparison]]
+case = "microscopy_transfer"
+tool = "blind_neural_field"
+label = "Blind neural-field aberration correction"
+role = "transfer_method"
+observable = "Compare spatially varying PSF recovery using common volumetric image and independent calibration targets."
+reference = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12871265/"
+channels = ["voxel_flux_fraction"]
+
+[[comparison]]
+case = "microscopy_transfer"
+tool = "lunar"
+label = "LUNAR"
+role = "transfer_method"
+observable = "Compare self-supervised calibration and emitter localization on the same photon-limited microscopy data and calibration targets."
+reference = "https://github.com/Li-Lab-SUSTech/LUNAR"
+channels = ["localization_x_nm", "localization_y_nm", "localization_z_nm"]
+
+[[comparison]]
+case = "microscopy_transfer"
+tool = "deepblur"
+label = "DeepBlur"
+role = "transfer_method"
+observable = "Compare blind 2D local PSF predictions on withheld microscopy image regions with independent optical references."
+reference = "https://arxiv.org/abs/2611.34607"
+channels = ["pixel_flux_fraction"]
+
+[[comparison]]
+case = "epsf_gaussian_contract"
+tool = "photutils"
+scorecard = "../../benchmarks/scorecards/20261127_photutils_epsf.json"
+label = "Photutils integrated Gaussian and ePSF benchmark"
+role = "component_reference"
+observable = "Compare recovered centroids and flux ratios on the shared analytic pixel-integrated Gaussian blend fixture."
+reference = "https://docs.astropy.org/projects/photutils/en/stable/user_guide/epsf_building.html"
+channels = ["centroid_error_pix", "flux_ratio_fractional_bias"]

@@ -1,0 +1,66 @@
+{
+  "passed": true,
+  "fixtures": [
+    {
+      "fixture": "round_j",
+      "torchsky_retained_fraction": 1.0,
+      "poppy_retained_fraction": 1.0,
+      "torchsky_poppy_max_absolute_difference": 2.7755575615628914e-17,
+      "torchsky_dft_max_absolute_difference": 4.163336342344337e-17,
+      "poppy_dft_max_absolute_difference": 4.163336342344337e-17
+    },
+    {
+      "fixture": "aberrated_k",
+      "torchsky_retained_fraction": 1.0000000000000002,
+      "poppy_retained_fraction": 1.0,
+      "torchsky_poppy_max_absolute_difference": 4.163336342344337e-17,
+      "torchsky_dft_max_absolute_difference": 6.938893903907228e-17,
+      "poppy_dft_max_absolute_difference": 5.551115123125783e-17
+    },
+    {
+      "fixture": "coronagraph_star",
+      "torchsky_retained_fraction": 0.05373021517302855,
+      "poppy_retained_fraction": 0.05373021517302856,
+      "torchsky_poppy_max_absolute_difference": 1.3010426069826053e-18,
+      "torchsky_dft_max_absolute_difference": 3.469446951953614e-18,
+      "poppy_dft_max_absolute_difference": 2.168404344971009e-18
+    },
+    {
+      "fixture": "coronagraph_companion",
+      "torchsky_retained_fraction": 0.7207815341854826,
+      "poppy_retained_fraction": 0.7207815341854829,
+      "torchsky_poppy_max_absolute_difference": 3.469446951953614e-17,
+      "torchsky_dft_max_absolute_difference": 2.7755575615628914e-17,
+      "poppy_dft_max_absolute_difference": 3.469446951953614e-17
+    }
+  ],
+  "subject": {
+    "install_record": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-poppy-20261202-012900/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "e10674004ffcaa3bd9897abc45e9c2c3a28a56b859bd7049cf8d1f6519dd375a",
+      "import_path": "/scratch/src/psf-poppy-20261202-012900/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/scratch/src/psf-poppy-20261202-012900/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "9552113337a08f049c2c73211c607d7e60f62764c4200b3919af21ccfc603a89",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=e10674004ffcaa3bd9897abc45e9c2c3a28a56b859bd7049cf8d1f6519dd375a",
+        "hashes": {
+          "sha256": "e10674004ffcaa3bd9897abc45e9c2c3a28a56b859bd7049cf8d1f6519dd375a"
+        }
+      },
+      "url": "file:///arc/projects/ots/torchsky-runs/psf-poppy-20261202-012900/torchsky.tar.gz"
+    },
+    "source": {
+      "requested": "/arc/projects/ots/torchsky-runs/psf-poppy-20261202-012900/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "e10674004ffcaa3bd9897abc45e9c2c3a28a56b859bd7049cf8d1f6519dd375a"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+    "platform": "Linux-5.14.0-741.22.1.el9_9.x86_64-x86_64-with-glibc2.41"
+  }
+}

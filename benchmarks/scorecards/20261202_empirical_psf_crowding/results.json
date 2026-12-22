@@ -1,0 +1,878 @@
+{
+  "case": "synthetic-empirical-psf-crowding-v2",
+  "diagnostic_sha256": "43b99fc2382b8b5b16bdff836f5612a7b0dd67f0ff54a7b6fe790f816684f14f",
+  "environment": {
+    "numpy": "2.5.4",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O",
+    "python": "3.13.14",
+    "scipy": "1.18.1",
+    "torch": "2.14.1",
+    "torch_threads": 2
+  },
+  "evidence_scope": "four independent synthetic crowded patches and one blank on one reserved detector; descriptive estimates without statistical uncertainty",
+  "fields": [
+    {
+      "field": "tight_pair_blue",
+      "injected_pair_separation_pixels": 1.25,
+      "patch_center_xy_pixels": [
+        18,
+        23
+      ],
+      "results": {
+        "adapted": {
+          "flux_electrons": [
+            5971.505859375,
+            3698.00732421875
+          ],
+          "heldout_signal_rmse_electrons": 6.314255855518127,
+          "matches": [
+            {
+              "centroid_error_pixels": 0.009919543201532951,
+              "detection_index": 0,
+              "fractional_flux_error": 0.029569975754310418,
+              "truth_index": 0
+            },
+            {
+              "centroid_error_pixels": 0.016591039590431927,
+              "detection_index": 1,
+              "fractional_flux_error": -0.026840177837171075,
+              "truth_index": 1
+            }
+          ],
+          "positions_xy_pixels": [
+            [
+              17.434356689453125,
+              23.636985778808594
+            ],
+            [
+              18.082077026367188,
+              22.559825897216797
+            ]
+          ],
+          "stop_reason": "topology_stable",
+          "topology_moves": [],
+          "training_chi2_per_pixel": 1.2155992984771729,
+          "unmatched_detections": 0,
+          "unmatched_truth": 0
+        },
+        "scratch": {
+          "flux_electrons": [
+            3651.654541015625,
+            1382.8060302734375,
+            3744.072265625,
+            823.65869140625,
+            163.7097625732422
+          ],
+          "heldout_signal_rmse_electrons": 13.813123378839638,
+          "matches": [
+            {
+              "centroid_error_pixels": 0.17692689054286928,
+              "detection_index": 2,
+              "fractional_flux_error": -0.35447029903017246,
+              "truth_index": 0
+            },
+            {
+              "centroid_error_pixels": 0.08749147716737457,
+              "detection_index": 1,
+              "fractional_flux_error": -0.6361036762438322,
+              "truth_index": 1
+            }
+          ],
+          "positions_xy_pixels": [
+            [
+              17.759708404541016,
+              23.09650421142578
+            ],
+            [
+              18.146028518676758,
+              22.52476692199707
+            ],
+            [
+              17.340576171875,
+              23.798255920410156
+            ],
+            [
+              18.193641662597656,
+              21.896591186523438
+            ],
+            [
+              17.643085479736328,
+              25.59908103942871
+            ]
+          ],
+          "stop_reason": "topology_stable",
+          "topology_moves": [],
+          "training_chi2_per_pixel": 2.0697133541107178,
+          "unmatched_detections": 3,
+          "unmatched_truth": 0
+        },
+        "zero_shot": {
+          "flux_electrons": [
+            3357.391357421875,
+            4800.3642578125,
+            1593.89501953125
+          ],
+          "heldout_signal_rmse_electrons": 5.867993653637062,
+          "matches": [
+            {
+              "centroid_error_pixels": 0.19250537372863996,
+              "detection_index": 1,
+              "fractional_flux_error": -0.17235099003232757,
+              "truth_index": 0
+            },
+            {
+              "centroid_error_pixels": 0.08648853875420874,
+              "detection_index": 0,
+              "fractional_flux_error": -0.11647595857319082,
+              "truth_index": 1
+            }
+          ],
+          "positions_xy_pixels": [
+            [
+              18.160202026367188,
+              22.579477310180664
+            ],
+            [
+              17.53750228881836,
+              23.486173629760742
+            ],
+            [
+              17.148414611816406,
+              23.784534454345703
+            ]
+          ],
+          "stop_reason": "topology_limit",
+          "topology_moves": [
+            "split"
+          ],
+          "training_chi2_per_pixel": 1.1131508350372314,
+          "unmatched_detections": 1,
+          "unmatched_truth": 0
+        }
+      },
+      "scene_seed": 3931,
+      "true_flux_electrons": [
+        5800.0,
+        3800.0
+      ],
+      "true_positions_xy_pixels": [
+        [
+          17.427500285273634,
+          23.644154255568306
+        ],
+        [
+          18.073871845714915,
+          22.574245939004353
+        ]
+      ],
+      "wavelength_nm": 555.0
+    },
+    {
+      "field": "tight_pair_red",
+      "injected_pair_separation_pixels": 1.5,
+      "patch_center_xy_pixels": [
+        39,
+        44
+      ],
+      "results": {
+        "adapted": {
+          "flux_electrons": [
+            1855.849853515625,
+            2969.355712890625,
+            4252.0791015625
+          ],
+          "heldout_signal_rmse_electrons": 4.428995712019645,
+          "matches": [
+            {
+              "centroid_error_pixels": 0.23432410082096455,
+              "detection_index": 1,
+              "fractional_flux_error": -0.5568125801655783,
+              "truth_index": 0
+            },
+            {
+              "centroid_error_pixels": 0.16280228683905437,
+              "detection_index": 0,
+              "fractional_flux_error": -0.2102766580784574,
+              "truth_index": 1
+            }
+          ],
+          "positions_xy_pixels": [
+            [
+              38.02153396606445,
+              44.52354431152344
+            ],
+            [
+              39.72611618041992,
+              43.695682525634766
+            ],
+            [
+              39.25229263305664,
+              43.93557357788086
+            ]
+          ],
+          "stop_reason": "topology_limit",
+          "topology_moves": [
+            "split"
+          ],
+          "training_chi2_per_pixel": 1.2593132257461548,
+          "unmatched_detections": 1,
+          "unmatched_truth": 0
+        },
+        "scratch": {
+          "flux_electrons": [
+            2694.796142578125,
+            1854.85205078125,
+            3098.848876953125,
+            798.9327392578125,
+            451.5613098144531
+          ],
+          "heldout_signal_rmse_electrons": 13.33920114671298,
+          "matches": [
+            {
+              "centroid_error_pixels": 0.40083528142895003,
+              "detection_index": 2,
+              "fractional_flux_error": -0.5374852422458023,
+              "truth_index": 0
+            },
+            {
+              "centroid_error_pixels": 0.08441817256250547,
+              "detection_index": 1,
+              "fractional_flux_error": -0.2107012549867021,
+              "truth_index": 1
+            }
+          ],
+          "positions_xy_pixels": [
+            [
+              39.913352966308594,
+              43.95565414428711
+            ],
+            [
+              38.24213790893555,
+              44.42021942138672
+            ],
+            [
+              39.1343994140625,
+              43.908111572265625
+            ],
+            [
+              39.71199035644531,
+              43.186309814453125
+            ],
+            [
+              37.25334548950195,
+              44.53076171875
+            ]
+          ],
+          "stop_reason": "topology_stable",
+          "topology_moves": [],
+          "training_chi2_per_pixel": 2.104942798614502,
+          "unmatched_detections": 3,
+          "unmatched_truth": 0
+        },
+        "zero_shot": {
+          "flux_electrons": [
+            6917.34375,
+            2458.600830078125
+          ],
+          "heldout_signal_rmse_electrons": 9.052854351998509,
+          "matches": [
+            {
+              "centroid_error_pixels": 0.025774887935151182,
+              "detection_index": 0,
+              "fractional_flux_error": 0.03243936567164174,
+              "truth_index": 0
+            },
+            {
+              "centroid_error_pixels": 0.08350379491210543,
+              "detection_index": 1,
+              "fractional_flux_error": 0.04621311918218085,
+              "truth_index": 1
+            }
+          ],
+          "positions_xy_pixels": [
+            [
+              39.548221588134766,
+              43.82371520996094
+            ],
+            [
+              38.112037658691406,
+              44.368167877197266
+            ]
+          ],
+          "stop_reason": "topology_stable",
+          "topology_moves": [],
+          "training_chi2_per_pixel": 2.1027684211730957,
+          "unmatched_detections": 0,
+          "unmatched_truth": 0
+        }
+      },
+      "scene_seed": 3943,
+      "true_flux_electrons": [
+        6700.0,
+        2350.0
+      ],
+      "true_positions_xy_pixels": [
+        [
+          39.52415035141239,
+          43.814499982848986
+        ],
+        [
+          38.15939327766729,
+          44.43694526531381
+        ]
+      ],
+      "wavelength_nm": 835.0
+    },
+    {
+      "field": "moderate_pair",
+      "injected_pair_separation_pixels": 2.3,
+      "patch_center_xy_pixels": [
+        46,
+        18
+      ],
+      "results": {
+        "adapted": {
+          "flux_electrons": [
+            5208.1806640625,
+            3479.248291015625
+          ],
+          "heldout_signal_rmse_electrons": 3.0135508604122325,
+          "matches": [
+            {
+              "centroid_error_pixels": 0.00294955282670893,
+              "detection_index": 0,
+              "fractional_flux_error": 0.0015732046274039568,
+              "truth_index": 0
+            },
+            {
+              "centroid_error_pixels": 0.021378565195623474,
+              "detection_index": 1,
+              "fractional_flux_error": -0.005929059709821383,
+              "truth_index": 1
+            }
+          ],
+          "positions_xy_pixels": [
+            [
+              46.75342559814453,
+              19.09615135192871
+            ],
+            [
+              45.50667190551758,
+              17.172582626342773
+            ]
+          ],
+          "stop_reason": "topology_stable",
+          "topology_moves": [],
+          "training_chi2_per_pixel": 1.0545518398284912,
+          "unmatched_detections": 0,
+          "unmatched_truth": 0
+        },
+        "scratch": {
+          "flux_electrons": [
+            3909.1962890625,
+            2161.6015625,
+            1238.37939453125,
+            1145.3809814453125,
+            193.50927734375
+          ],
+          "heldout_signal_rmse_electrons": 17.11476240059823,
+          "matches": [
+            {
+              "centroid_error_pixels": 0.16932796685323737,
+              "detection_index": 0,
+              "fractional_flux_error": -0.2482314828725961,
+              "truth_index": 0
+            },
+            {
+              "centroid_error_pixels": 0.22973442217860987,
+              "detection_index": 1,
+              "fractional_flux_error": -0.3823995535714285,
+              "truth_index": 1
+            }
+          ],
+          "positions_xy_pixels": [
+            [
+              46.769981384277344,
+              19.267148971557617
+            ],
+            [
+              45.6785774230957,
+              16.98954200744629
+            ],
+            [
+              45.205177307128906,
+              17.555496215820312
+            ],
+            [
+              46.878971099853516,
+              18.39034080505371
+            ],
+            [
+              45.224552154541016,
+              19.574207305908203
+            ]
+          ],
+          "stop_reason": "topology_stable",
+          "topology_moves": [],
+          "training_chi2_per_pixel": 2.945115566253662,
+          "unmatched_detections": 3,
+          "unmatched_truth": 0
+        },
+        "zero_shot": {
+          "flux_electrons": [
+            5412.75048828125,
+            3599.484130859375
+          ],
+          "heldout_signal_rmse_electrons": 6.0392452607163625,
+          "matches": [
+            {
+              "centroid_error_pixels": 0.021360394663806022,
+              "detection_index": 0,
+              "fractional_flux_error": 0.0409135554387019,
+              "truth_index": 0
+            },
+            {
+              "centroid_error_pixels": 0.019723274191572618,
+              "detection_index": 1,
+              "fractional_flux_error": 0.02842403738839283,
+              "truth_index": 1
+            }
+          ],
+          "positions_xy_pixels": [
+            [
+              46.77320098876953,
+              19.086872100830078
+            ],
+            [
+              45.516326904296875,
+              17.17629623413086
+            ]
+          ],
+          "stop_reason": "topology_stable",
+          "topology_moves": [],
+          "training_chi2_per_pixel": 1.5753979682922363,
+          "unmatched_detections": 0,
+          "unmatched_truth": 0
+        }
+      },
+      "scene_seed": 3947,
+      "true_flux_electrons": [
+        5200.0,
+        3500.0
+      ],
+      "true_positions_xy_pixels": [
+        [
+          46.75525847081196,
+          19.098462291058706
+        ],
+        [
+          45.521616783232396,
+          17.15729558346612
+        ]
+      ],
+      "wavelength_nm": 685.0
+    },
+    {
+      "field": "moderate_triple",
+      "injected_pair_separation_pixels": 2.05,
+      "patch_center_xy_pixels": [
+        23,
+        44
+      ],
+      "results": {
+        "adapted": {
+          "flux_electrons": [
+            4947.59130859375,
+            3063.410888671875,
+            2082.32470703125
+          ],
+          "heldout_signal_rmse_electrons": 4.12797043580793,
+          "matches": [
+            {
+              "centroid_error_pixels": 0.005632022956702878,
+              "detection_index": 0,
+              "fractional_flux_error": 0.009712511957908232,
+              "truth_index": 0
+            },
+            {
+              "centroid_error_pixels": 0.02160507970282422,
+              "detection_index": 1,
+              "fractional_flux_error": 0.021136962890625055,
+              "truth_index": 1
+            },
+            {
+              "centroid_error_pixels": 0.03279939439810603,
+              "detection_index": 2,
+              "fractional_flux_error": -0.00841680617559526,
+              "truth_index": 2
+            }
+          ],
+          "positions_xy_pixels": [
+            [
+              21.852561950683594,
+              44.12067413330078
+            ],
+            [
+              23.848644256591797,
+              44.55820083618164
+            ],
+            [
+              22.388303756713867,
+              46.4511833190918
+            ]
+          ],
+          "stop_reason": "topology_stable",
+          "topology_moves": [],
+          "training_chi2_per_pixel": 1.0845320224761963,
+          "unmatched_detections": 0,
+          "unmatched_truth": 0
+        },
+        "scratch": {
+          "flux_electrons": [
+            1489.75244140625,
+            1978.7125244140625,
+            3386.0927734375,
+            2812.497314453125
+          ],
+          "heldout_signal_rmse_electrons": 12.136603329864005,
+          "matches": [
+            {
+              "centroid_error_pixels": 0.13398206277477095,
+              "detection_index": 2,
+              "fractional_flux_error": -0.3089606584821428,
+              "truth_index": 0
+            },
+            {
+              "centroid_error_pixels": 0.04425063422521743,
+              "detection_index": 3,
+              "fractional_flux_error": -0.06250089518229163,
+              "truth_index": 1
+            },
+            {
+              "centroid_error_pixels": 0.03476540283152789,
+              "detection_index": 1,
+              "fractional_flux_error": -0.05775594075520829,
+              "truth_index": 2
+            }
+          ],
+          "positions_xy_pixels": [
+            [
+              22.20052146911621,
+              44.37437057495117
+            ],
+            [
+              22.392351150512695,
+              46.45946502685547
+            ],
+            [
+              21.738828659057617,
+              44.05778503417969
+            ],
+            [
+              23.898147583007812,
+              44.57051467895508
+            ]
+          ],
+          "stop_reason": "topology_limit",
+          "topology_moves": [
+            "merge"
+          ],
+          "training_chi2_per_pixel": 3.312903881072998,
+          "unmatched_detections": 1,
+          "unmatched_truth": 0
+        },
+        "zero_shot": {
+          "flux_electrons": [
+            2981.64306640625,
+            2058.04296875,
+            4128.23974609375,
+            1179.41650390625
+          ],
+          "heldout_signal_rmse_electrons": 8.80017042794896,
+          "matches": [
+            {
+              "centroid_error_pixels": 0.0917250320889578,
+              "detection_index": 2,
+              "fractional_flux_error": -0.15750209263392856,
+              "truth_index": 0
+            },
+            {
+              "centroid_error_pixels": 0.05889863143806953,
+              "detection_index": 0,
+              "fractional_flux_error": -0.006118977864583375,
+              "truth_index": 1
+            },
+            {
+              "centroid_error_pixels": 0.04633540584496532,
+              "detection_index": 1,
+              "fractional_flux_error": -0.019979538690476195,
+              "truth_index": 2
+            }
+          ],
+          "positions_xy_pixels": [
+            [
+              23.920551300048828,
+              44.558170318603516
+            ],
+            [
+              22.41608428955078,
+              46.48082733154297
+            ],
+            [
+              21.767818450927734,
+              44.102142333984375
+            ],
+            [
+              22.42656135559082,
+              44.21112060546875
+            ]
+          ],
+          "stop_reason": "topology_limit",
+          "topology_moves": [
+            "split"
+          ],
+          "training_chi2_per_pixel": 1.817168951034546,
+          "unmatched_detections": 1,
+          "unmatched_truth": 0
+        }
+      },
+      "scene_seed": 3967,
+      "true_flux_electrons": [
+        4900.0,
+        3000.0,
+        2100.0
+      ],
+      "true_positions_xy_pixels": [
+        [
+          21.857965142651256,
+          44.119085045781034
+        ],
+        [
+          23.86371517004147,
+          44.54272029882799
+        ],
+        [
+          22.41653976900444,
+          46.43449416444547
+        ]
+      ],
+      "wavelength_nm": 750.0
+    },
+    {
+      "field": "blank",
+      "injected_pair_separation_pixels": null,
+      "patch_center_xy_pixels": [
+        31,
+        31
+      ],
+      "results": {
+        "adapted": {
+          "flux_electrons": [],
+          "heldout_signal_rmse_electrons": 0.0,
+          "matches": [],
+          "positions_xy_pixels": [],
+          "stop_reason": "topology_stable",
+          "topology_moves": [],
+          "training_chi2_per_pixel": 0.9858065247535706,
+          "unmatched_detections": 0,
+          "unmatched_truth": 0
+        },
+        "scratch": {
+          "flux_electrons": [],
+          "heldout_signal_rmse_electrons": 0.0,
+          "matches": [],
+          "positions_xy_pixels": [],
+          "stop_reason": "topology_stable",
+          "topology_moves": [],
+          "training_chi2_per_pixel": 0.9858065247535706,
+          "unmatched_detections": 0,
+          "unmatched_truth": 0
+        },
+        "zero_shot": {
+          "flux_electrons": [],
+          "heldout_signal_rmse_electrons": 0.0,
+          "matches": [],
+          "positions_xy_pixels": [],
+          "stop_reason": "topology_stable",
+          "topology_moves": [],
+          "training_chi2_per_pixel": 0.9858065247535706,
+          "unmatched_detections": 0,
+          "unmatched_truth": 0
+        }
+      },
+      "scene_seed": 3989,
+      "true_flux_electrons": [],
+      "true_positions_xy_pixels": [],
+      "wavelength_nm": 650.0
+    }
+  ],
+  "protocol": {
+    "backgrounds_electrons": [
+      41.0,
+      53.0,
+      47.0
+    ],
+    "detector_seed": 1801,
+    "fitted_exposures": [
+      0,
+      1
+    ],
+    "heldout_signal_exposure": 2,
+    "heldout_signal_scoring": "compare the predicted stellar signal with the noiseless synthetic signal, using no held-out pixel data in the fit",
+    "matching": "one-to-one maximum cardinality within radius, then minimum sum of centroid distances",
+    "matching_radius_pixels": 0.6,
+    "native_dithers_xy_pixels": [
+      [
+        -0.3,
+        0.35
+      ],
+      [
+        0.23,
+        -0.18
+      ],
+      [
+        0.48,
+        0.53
+      ]
+    ],
+    "patch_radius_pixels": 6,
+    "pixel_noise_std_electrons": 8.0,
+    "pixel_truth": "SciPy Gaussian CDF integrals with independent homoscedastic Gaussian noise",
+    "search": {
+      "candidate_batch_size": 32,
+      "max_refinement_steps": 22,
+      "max_sources": 5,
+      "max_topology_steps": 1,
+      "max_trial_seeds": 2,
+      "min_delta_chi2": 30.0
+    },
+    "search_grid_step_pixels": 0.5,
+    "search_radius_pixels": 3
+  },
+  "results": {
+    "adapted": {
+      "detections": 10,
+      "false_detections": 1,
+      "heldout_signal_rmse_electrons": 4.137812434928122,
+      "matched_centroid_radial_rmse_pixels": 0.09650910785673804,
+      "matched_fractional_flux_rmse": 0.1990256478202821,
+      "matched_sources": 9,
+      "missed_sources": 0,
+      "truth_sources": 9
+    },
+    "scratch": {
+      "detections": 19,
+      "false_detections": 10,
+      "heldout_signal_rmse_electrons": 12.719661136421143,
+      "matched_centroid_radial_rmse_pixels": 0.18538879385175064,
+      "matched_fractional_flux_rmse": 0.3611877891150007,
+      "matched_sources": 9,
+      "missed_sources": 0,
+      "truth_sources": 9
+    },
+    "zero_shot": {
+      "detections": 11,
+      "false_detections": 2,
+      "heldout_signal_rmse_electrons": 6.786796067625071,
+      "matched_centroid_radial_rmse_pixels": 0.0863137616167377,
+      "matched_fractional_flux_rmse": 0.09078965645988943,
+      "matched_sources": 9,
+      "missed_sources": 0,
+      "truth_sources": 9
+    }
+  },
+  "subject": {
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-5lymysjg/src"
+    },
+    "distribution": "torchsky",
+    "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+    "install_record": {
+      "dirty": true,
+      "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+      "kind": "source_tree",
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "revision": "4626af208bb61f4e9ed86192dc54ab02546b30c6",
+      "tracked_diff_sha256": "05416d6b1acbebb63f18b991e87f60b5bea148761eef7e6feda95fc013f433ab",
+      "version": "0.6.0"
+    },
+    "package_content_sha256": "39c0f1554f2d187c1a238fb2cb102f9af6f0dfe5d8bdc5b7c40faba5d5aac37b",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O",
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "source": {
+      "dirty": true,
+      "kind": "source_tree",
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "revision": "4626af208bb61f4e9ed86192dc54ab02546b30c6",
+      "tracked_diff_sha256": "05416d6b1acbebb63f18b991e87f60b5bea148761eef7e6feda95fc013f433ab"
+    },
+    "version": "0.6.0"
+  },
+  "transfer_protocol": {
+    "blind_centroid_initialization": "independent uniform [-0.2, 0.2] pixel error per axis",
+    "blind_fit_learning_rate": 0.022,
+    "blind_fit_steps": 65,
+    "conditioning": "measured source coordinates and wavelength in nm, scaled by (wavelength-700)/200",
+    "each_target_fit_steps": 70,
+    "learning_rate": 0.025,
+    "loss": "unweighted residual sum of squares with nonnegative stellar flux and a constant background profiled per stamp",
+    "model_config": {
+      "hidden_features": 24,
+      "knot_shape": [
+        17,
+        17
+      ],
+      "oversampling": 3
+    },
+    "model_seed": 3023,
+    "pretrain_detectors": [
+      {
+        "detector_seed": 1709,
+        "noise_seed": 2401,
+        "sky_seed": 2309,
+        "stamps": 48
+      },
+      {
+        "detector_seed": 1733,
+        "noise_seed": 2411,
+        "sky_seed": 2341,
+        "stamps": 48
+      },
+      {
+        "detector_seed": 1777,
+        "noise_seed": 2437,
+        "sky_seed": 2351,
+        "stamps": 48
+      },
+      {
+        "detector_seed": 1789,
+        "noise_seed": 2447,
+        "sky_seed": 2377,
+        "stamps": 48
+      }
+    ],
+    "pretrain_steps": 180,
+    "target_calibration": {
+      "noise_seed": 2719,
+      "phase_interval_pixels": [
+        0.04,
+        0.45
+      ],
+      "sky_seed": 2711,
+      "stamps": 12
+    },
+    "target_detector_seed": 1801,
+    "target_reserved": {
+      "noise_seed": 2833,
+      "phase_interval_pixels": [
+        0.55,
+        0.96
+      ],
+      "sky_seed": 2819,
+      "stamps": 72
+    },
+    "truth": "SciPy ndtr exact integrals of a wavelength-, field- and detector-dependent two-component Gaussian mixture; Poisson plus 3-electron Gaussian read noise"
+  },
+  "transfer_runner_sha256": "d2a9e9f4afa8f8359334c3b8f83c9c1d5d32d30917ec12f7eb6f51415dd82e66"
+}

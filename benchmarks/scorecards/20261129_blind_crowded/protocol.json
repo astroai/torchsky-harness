@@ -1,0 +1,270 @@
+{
+  "case": "crowded_field",
+  "track": "blind_source_search",
+  "fixture": {
+    "generator": {
+      "bit_generator": "NumPy PCG64",
+      "seed_by_partition_decimal": {
+        "development": "18087666377118690870",
+        "evaluation": "14268515918460051961"
+      },
+      "schedule": "Permute placement-major stratum indices with SeedSequence([seed, 0]).",
+      "field_rng": "SeedSequence([seed, index, 1]) with a zero-based field index."
+    },
+    "fields_per_partition": {
+      "development": 32,
+      "evaluation": 40
+    },
+    "strata": [
+      "blank",
+      "single",
+      "asymmetric_single",
+      "close_bright",
+      "close_faint",
+      "wide_bright",
+      "wide_faint",
+      "three_or_more"
+    ],
+    "placements_by_partition": {
+      "development": [
+        "edge",
+        "interior",
+        "corner",
+        "interior"
+      ],
+      "evaluation": [
+        "edge",
+        "interior",
+        "corner",
+        "interior",
+        "interior"
+      ]
+    },
+    "block": "An independent noise draw and field constitute one block.",
+    "detector": {
+      "shape_dither_yx": [
+        5,
+        21,
+        21
+      ],
+      "dithers_xy_px": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.59,
+          0.19
+        ],
+        [
+          -0.28,
+          0.61
+        ],
+        [
+          0.13,
+          -0.61
+        ],
+        [
+          -0.61,
+          -0.24
+        ]
+      ],
+      "pixel_centers": "Integer x,y on [0, 20], dither added to source centers.",
+      "native_footprint_xy_px": [
+        -0.5,
+        20.5
+      ],
+      "mask": "All pixels are valid. The native footprints truncate any PSF tails beyond their edges.",
+      "centroid_margin_px": 0.2,
+      "center_placement": "Translate the source configuration uniformly within the all-dither centroid footprint, applying the stated margin. Apply the interior inset on both axes, edge inset on a random axis and side, or corner inset on both axes with independent sides.",
+      "edge_and_corner_inset_range_px": [
+        0.0,
+        0.7
+      ],
+      "interior_inset_px": 2.0
+    },
+    "sky": {
+      "constant_across_pixels_and_dithers": true,
+      "background_range_electrons": [
+        23.0,
+        37.0
+      ],
+      "noise": "Independent, additive zero-mean Gaussian detector noise.",
+      "noise_sigma_electrons": 7.0
+    },
+    "sources": {
+      "blank_count": 0,
+      "singleton_count": 1,
+      "pair_count": 2,
+      "three_or_more_count": "Four on placement indices 2 and 3, else three.",
+      "anchor_flux_range_electrons": [
+        1000.0,
+        2900.0
+      ],
+      "pair_separation_bins_px": {
+        "close": [
+          1.25,
+          2.3
+        ],
+        "wide": [
+          2.65,
+          4.25
+        ]
+      },
+      "pair_secondary_to_primary_flux_ratio_bins": {
+        "bright": [
+          0.6,
+          0.92
+        ],
+        "faint": [
+          0.12,
+          0.3
+        ]
+      },
+      "crowded_cloud": {
+        "inner_pair_separation_range_px": [
+          1.45,
+          2.35
+        ],
+        "outer_radius_from_inner_midpoint_range_px": [
+          3.3,
+          4.5
+        ],
+        "outer_angle_from_inner_pair_axis_range_deg": [
+          75.0,
+          140.0
+        ],
+        "orientation": "Uniform inner-pair angle and random sign for the outer angle. The fourth source is opposite the third.",
+        "other_to_anchor_flux_ratio_range": [
+          0.2,
+          0.8
+        ]
+      }
+    },
+    "psf": {
+      "ordinary": {
+        "core_fraction": 0.81,
+        "core_sigma_along_axes_px": [
+          0.78,
+          1.03
+        ],
+        "core_rotation_deg": 32.0,
+        "halo_sigma_px": 2.02,
+        "pixel_integral": "8x8 Gauss-Legendre core quadrature and analytic circular halo integral."
+      },
+      "asymmetric_single": {
+        "description": "One source with a displaced circular PSF lobe exclusive to this stratum.",
+        "lobe_fraction": 0.09,
+        "lobe_displacement_from_core_xy_px": [
+          2.1,
+          -1.05
+        ],
+        "lobe_sigma_px": 0.65,
+        "photocenter_preserved": true
+      },
+      "flux_units": "Electrons over the full PSF before detector truncation."
+    }
+  },
+  "pixel_roles": [
+    "parameter fit",
+    "parameter fit",
+    "parameter fit",
+    "catalogue selection",
+    "withheld prediction only"
+  ],
+  "selection_objective": "minimize selection_dither_chi2 + penalty * source_count",
+  "penalties": [
+    0,
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024,
+    4096,
+    16384,
+    1000000000.0
+  ],
+  "count_cap": 5,
+  "search": {
+    "footprint": "from first to last pixel centre in each image axis, including both ends",
+    "grid_step_px": 0.5,
+    "training_residual_screen_sigma": 2.8,
+    "split_separation_px": 1.8,
+    "split_directions": 8,
+    "merge_radius_px": 3.0,
+    "max_fit_evaluations": 45,
+    "shared_fitter": "fit positions, nonnegative fluxes and a constant background on native pixels using Gaussian least squares",
+    "flux_error": "local covariance conditional on the selected scene and frozen PSF; unidentified or boundary uncertainties are null"
+  },
+  "calibration": "Axis-aligned and rotated core plus halo, and Photutils empirical PSF fitted on the same 12 blended two-star calibration fields. New evaluation fields supply no counts or positions.",
+  "torchsky_psf": "rotated",
+  "torchsky_psf_selection_rule": "Compare the eligible operating point of each calibration on development: most true matches, fewest spurious, least matched centroid RMSE, then axis-aligned for an exact tie.",
+  "threshold_rule": "Maximize matched development sources subject to <=0.10 false sources per field overall, on blanks and on asymmetric single stars. Break ties by fewer false sources, then lower penalty.",
+  "match_radius_px": 0.8,
+  "false_sources_per_field_limit": 0.1,
+  "thresholds": {
+    "torchsky": 256,
+    "photutils_epsf": 256
+  },
+  "method_versions": {
+    "torchsky": "0.4.0",
+    "photutils_epsf": "3.1.1"
+  },
+  "runtime": {
+    "code_sha256": {
+      "bench_psf_blind.py": "acefc49269f0489a94469fcb8315427779ff7ab563ef887773b8612c3c88432b",
+      "_psf_blind_fixture.py": "5a978a7722db6df0dc93e19e13f9994b39cb7ca43d64da0bd89651dcdda1b5b9",
+      "_psf_blind_rotated.py": "4fd9411b3a52fc385d0943998af61468381c0f92e7220fc0c1fe557071e2417a",
+      "_psf_blind_search.py": "fa4ac3af10be4f9f535a955ce8994c65940399e73c34eff4054e56f3a708c41c",
+      "bench_psf_crowded.py": "41810bc497fc84d7128048360099015ec2005f0a70d584c428fa0af60f829eee",
+      "score_psf_blind_catalog.py": "ce62f47b88cb3e48f21f8fabc49603bb20202c63288e8cdd5cbc413fb0df849f"
+    },
+    "rotated_calibration_sha256": "31dc103ae980bd24a7949ae4ae983ba5b35b79f5e0a4d50e5d4c91d50e2f89f7",
+    "calibration_sha256": {
+      "torchsky.json": "dc495a3bfd741d87f7f057880d36d839517507e2021982bbaf47c47de93bbad9",
+      "photutils_epsf.json": "5c993039948c819dfd86db72cd8685a0ac61ad6457f0c9c655b4b307a6cff7ca",
+      "reference.json": "163449b8718853fa1c98f2050f4c09fb7ff90c1a9ff940ab66ae6822ed10a80a"
+    },
+    "software": {
+      "torchsky": "0.4.0",
+      "photutils": "3.1.1",
+      "torch": "2.14.1",
+      "scipy": "1.18.1",
+      "numpy": "2.5.4",
+      "astropy": "8.0.2"
+    },
+    "subject": {
+      "install_record": null,
+      "distribution": "torchsky",
+      "version": "0.4.0",
+      "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/phase0-astrometry-portable/lib/python3.13/site-packages/torchsky/__init__.py",
+      "package_content_sha256": "f182892daa1e09d9dfc688e0c757f99053bd1600e3121406393fb7ec828767cd",
+      "direct_url": {
+        "archive_info": {
+          "hash": "sha256=bb5bc562732668b2daf90c64e5f904dd5c6c638d672191361a1e5f3847c2b2bc",
+          "hashes": {
+            "sha256": "bb5bc562732668b2daf90c64e5f904dd5c6c638d672191361a1e5f3847c2b2bc"
+          }
+        },
+        "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/kilo/torchsky-wheel/torchsky-0.4.0-cp313-cp313-macosx_11_0_arm64.whl"
+      },
+      "source": {
+        "kind": "archive",
+        "revision": null,
+        "dirty": null,
+        "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/kilo/torchsky-wheel/torchsky-0.4.0-cp313-cp313-macosx_11_0_arm64.whl",
+        "sha256": "bb5bc562732668b2daf90c64e5f904dd5c6c638d672191361a1e5f3847c2b2bc"
+      },
+      "python": "3.13.18 | packaged by conda-forge | (main, Oct 26 2026, 11:32:30) [Clang 21.1.8 ]",
+      "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+    }
+  },
+  "encircled_energy_reference": "nominal calibrated optical profile before any singleton stress perturbation",
+  "development_sha256": "21a2c29e0972c512f47df75eca74efc3a844fb54332b804184f8d59f9f2851d6"
+}

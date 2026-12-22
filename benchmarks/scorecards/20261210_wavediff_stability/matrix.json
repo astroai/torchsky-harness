@@ -1,0 +1,149 @@
+{
+  "protocol": {
+    "training_stars_per_draw": 96,
+    "held_stars_per_draw": 42,
+    "optimizer_seed_controls": [
+      "initial coefficient perturbation",
+      "minibatch order"
+    ],
+    "fixture_seed_controls": [
+      "positions",
+      "photon spectra",
+      "calibration pixel noise"
+    ],
+    "physical_updates": 150,
+    "residual_updates": 150,
+    "polish_max_iterations": 16,
+    "relative_pixel_rms": "Frobenius norm of prediction minus truth divided by Frobenius norm of truth over all held stars and native pixels",
+    "calibration_pixel_noise_sigma": 0.00015,
+    "calibration_noise_mse": "Gaussian noise samples replayed in the original generator order after exactly reproducing frozen positions and spectra",
+    "interpretation": "Optimizer seeds are paired within a fixture. The fresh catalogue draws fix the optical field and independently change calibration and held sources. The original catalogue used an earlier installed torchsky build."
+  },
+  "draws": [
+    {
+      "fixture_seed": 63351,
+      "input_sha256": "3646ac7a7208c5e5acabc32bbfacd0c008e8c1fb907848abc79a1994c797722f",
+      "truth_sha256": "4356ecd12cb013a52f3bbfed28809604e8b81fe0a057f0a5065e948b4c76f7dc",
+      "realized_calibration_noise_mse": 2.247108968652096e-08,
+      "wavediff_relative_pixel_rms": 0.015319010139073563,
+      "empirical_torchsky_relative_pixel_rms": 0.05519883252092361,
+      "historical_hybrid_fits": [
+        {
+          "optimizer_seed": 63351,
+          "scorecard": "../20261210_wavediff_pupil_ablation/polished-score.json",
+          "subject_package_content_sha256": "4eed86f80c868c33b5505efb4a873658086d74ad4fb7951e94fc9e1579d8012b",
+          "selected_initial_focus_um_rms": 0.0,
+          "warmup_calibration_mse": [
+            5.273284048362243e-07,
+            5.943126634987478e-07,
+            5.45163597312889e-07
+          ],
+          "calibration_mse_after_polish": 9.640969414523017e-08,
+          "calibration_mse_over_realized_noise_mse": 4.290388027023917,
+          "metrics": {
+            "relative_pixel_rms": 0.043590332058827105,
+            "fractional_size_rms": 0.010659064628441397,
+            "ellipticity_rms": 0.019113189683384036
+          },
+          "wall_seconds": 193.48236775002442
+        }
+      ]
+    },
+    {
+      "fixture_seed": 812009,
+      "input_sha256": "95fff3af18f8b354c68b763247dd3633cdcabfb2549902924e45d7de0bce4ffb",
+      "truth_sha256": "bf9a240cee7bd606f004c2fcc4f748134e1f801fca9457e0a517ad8d795bd8ea",
+      "realized_calibration_noise_mse": 2.2553640318080703e-08,
+      "wavediff_relative_pixel_rms": 0.01238499172759842,
+      "empirical_torchsky_relative_pixel_rms": 0.0497284493458343,
+      "historical_hybrid_fits": [
+        {
+          "optimizer_seed": 63351,
+          "scorecard": "../20261210_wavediff_fresh/seed-812009/score.json",
+          "subject_package_content_sha256": "be293ab86de47b744bdcbf3a62f14971722791e0c828786d0ed7588848712f4c",
+          "selected_initial_focus_um_rms": 0.0,
+          "warmup_calibration_mse": [
+            4.3401826038525124e-07,
+            6.556129418732352e-07,
+            6.348730254290416e-07
+          ],
+          "calibration_mse_after_polish": 2.2575555856565602e-08,
+          "calibration_mse_over_realized_noise_mse": 1.0009717073685587,
+          "metrics": {
+            "relative_pixel_rms": 0.0018065437098890792,
+            "fractional_size_rms": 0.0007211172896853718,
+            "ellipticity_rms": 0.0007268883466176284
+          },
+          "wall_seconds": 191.45156066608615
+        },
+        {
+          "optimizer_seed": 63352,
+          "scorecard": "seed-812009-optimizer-63352.json",
+          "subject_package_content_sha256": "be293ab86de47b744bdcbf3a62f14971722791e0c828786d0ed7588848712f4c",
+          "selected_initial_focus_um_rms": -0.07,
+          "warmup_calibration_mse": [
+            6.745098082074868e-07,
+            3.784359470154113e-07,
+            7.242823079195315e-07
+          ],
+          "calibration_mse_after_polish": 2.2636085203784105e-08,
+          "calibration_mse_over_realized_noise_mse": 1.0036555023730385,
+          "metrics": {
+            "relative_pixel_rms": 0.002013523967911113,
+            "fractional_size_rms": 0.0008272963105941386,
+            "ellipticity_rms": 0.0008257766316392974
+          },
+          "wall_seconds": 569.0395665839314
+        }
+      ]
+    },
+    {
+      "fixture_seed": 812010,
+      "input_sha256": "9bd7bddb303adb2fcf460c254fb613d336da387c3c8022dd3fd61010583c77ee",
+      "truth_sha256": "c8a82f0afffc9df7adabfef866d78daa92caa713fb5559db866fc30684746b91",
+      "realized_calibration_noise_mse": 2.2343356542808456e-08,
+      "wavediff_relative_pixel_rms": 0.011752112681605996,
+      "empirical_torchsky_relative_pixel_rms": 0.04987994792529553,
+      "historical_hybrid_fits": [
+        {
+          "optimizer_seed": 63351,
+          "scorecard": "../20261210_wavediff_fresh/seed-812010/score.json",
+          "subject_package_content_sha256": "be293ab86de47b744bdcbf3a62f14971722791e0c828786d0ed7588848712f4c",
+          "selected_initial_focus_um_rms": 0.0,
+          "warmup_calibration_mse": [
+            4.030857447477428e-07,
+            7.672108043173858e-07,
+            5.219863285609745e-07
+          ],
+          "calibration_mse_after_polish": 1.0787919090229396e-07,
+          "calibration_mse_over_realized_noise_mse": 4.828244614707027,
+          "metrics": {
+            "relative_pixel_rms": 0.032279496281172285,
+            "fractional_size_rms": 0.00906394960177092,
+            "ellipticity_rms": 0.013653774650872079
+          },
+          "wall_seconds": 199.47668308392167
+        },
+        {
+          "optimizer_seed": 63352,
+          "scorecard": "seed-812010-optimizer-63352.json",
+          "subject_package_content_sha256": "be293ab86de47b744bdcbf3a62f14971722791e0c828786d0ed7588848712f4c",
+          "selected_initial_focus_um_rms": 0.0,
+          "warmup_calibration_mse": [
+            3.1172560368388613e-07,
+            5.071303849963814e-07,
+            6.837034068712352e-07
+          ],
+          "calibration_mse_after_polish": 2.237331616688593e-08,
+          "calibration_mse_over_realized_noise_mse": 1.0013408739201772,
+          "metrics": {
+            "relative_pixel_rms": 0.001552650777214938,
+            "fractional_size_rms": 0.00050526541604237,
+            "ellipticity_rms": 0.0005300514225129695
+          },
+          "wall_seconds": 687.8455078750849
+        }
+      ]
+    }
+  ]
+}

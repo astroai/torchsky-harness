@@ -1,0 +1,54 @@
+{
+  "fixture": "synthetic-two-node-single-detector-v1",
+  "implementation_sha256": "93d1bae91b62d724112d703a2701e8fd0d9886180e07366ae52f89af8d6cbde8",
+  "seed": 412152,
+  "rings": 32,
+  "colour": "red-node fraction of detected photons, one value per source",
+  "applied_reduced_shears": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      -0.04,
+      0.0
+    ],
+    [
+      0.04,
+      0.0
+    ],
+    [
+      0.0,
+      -0.04
+    ],
+    [
+      0.0,
+      0.04
+    ]
+  ],
+  "galaxy_morphology": "two concentric elliptical Gaussians",
+  "intrinsic_distortion_modulus": 0.35,
+  "ring_rotation_degrees": [
+    0.0,
+    45.0,
+    90.0,
+    135.0
+  ],
+  "noise_std_electrons": {
+    "noiseless": 0.0,
+    "sky_noise": 3.5
+  },
+  "training_stellar_noise_std_per_unit_flux": 4e-05,
+  "estimator": "GalSim HSM REGAUSS, average four ring distortions, divide by fixed responsivity",
+  "responsivity": 1.8775,
+  "selection": "Force a measurement on every preassigned isolated stamp. A measurement failure invalidates the run.",
+  "jackknife": "Omit whole galaxy rings. Intervals condition on the single stellar calibration and detector.",
+  "piff_model": "PixelGrid 17x17 at 0.6 pix, Lanczos(3), colour and spatial terms plus bilinear interactions",
+  "torchsky_model": "EmpiricalNeuralPSF 19x19 at 0.5 pix, conditioned on colour and field position",
+  "reserved_diagnostics": "True minus predicted HSM adaptive-moment trace (fractional), distortion and radial fourth moment. Real xi+ correlations rho1\u2013rho5 in predeclared detector separation bins.",
+  "controls": [
+    "exact galaxy-colour PSF",
+    "exact PSF at colour 0.5",
+    "exact PSF at detector centre and true colour"
+  ]
+}

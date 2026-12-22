@@ -1,0 +1,835 @@
+{
+  "scope": "Matched real M92 CAL backgrounds with a shared artificial mask in the control and injected variants.",
+  "reference": {
+    "url": "https://stsci.app.box.com/v/jwst-simulated-psf-library/file/1025332264870",
+    "sha256": "dd052a1133672cbaab4e245733850e44338186b8a4dfa7af67516f8c4b1dcfb1",
+    "asset": "PSF_NIRCam_in_flight_opd_filter_F277W.fits",
+    "hdu": "OVERDIST",
+    "version": "1.1.0",
+    "opd": "JWST_OTE_OPD_cycle1_example_2022-07-30.fits",
+    "pixel_scale_arcsec": 0.01575,
+    "oversampling": 4
+  },
+  "seed": 846917,
+  "geometry_sha256": "cc6054c331915fc1344dfc0b8ea52620faf717619d0290b376aa7a3b5c1e273a",
+  "noise": "Independent Poisson electrons using FITS EFFEXPTM, PHOTMJSR, and nominal 1.80 e-/DN gain. Add variances to original ERR and VAR_POISSON; no ramp-level effects.",
+  "torchfits_version": "1.4.0rc4",
+  "sources": [
+    {
+      "source_id": "m92-00-primary",
+      "patch_index": 0,
+      "component": "primary",
+      "separation_pixel": 1.2,
+      "contrast": 0.08,
+      "boundary_case": false,
+      "primary_core_mask_radius_pixel": 0,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          232.69608580536635,
+          1045.7698873471347
+        ],
+        [
+          234.66358691341424,
+          1054.4983683458922
+        ],
+        [
+          243.46239121061168,
+          1051.5329371504224
+        ]
+      ],
+      "ra_dec_deg": [
+        259.29426002165064,
+        43.136633912181885
+      ],
+      "total_flux_ujy": 20.0,
+      "aperture10_flux_ujy_by_dither": [
+        18.47245230676079,
+        18.470485651834846,
+        18.468717954053176
+      ]
+    },
+    {
+      "source_id": "m92-00-companion",
+      "patch_index": 0,
+      "component": "companion",
+      "separation_pixel": 1.2,
+      "contrast": 0.08,
+      "boundary_case": false,
+      "primary_core_mask_radius_pixel": 0,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          233.89608580448902,
+          1045.769887347511
+        ],
+        [
+          235.86373846503898,
+          1054.498398775518
+        ],
+        [
+          244.66262493965067,
+          1051.5328396772165
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2942884249641,
+        43.1366377153056
+      ],
+      "total_flux_ujy": 1.6,
+      "aperture10_flux_ujy_by_dither": [
+        1.4778560216978005,
+        1.477761545133084,
+        1.477580723307912
+      ]
+    },
+    {
+      "source_id": "m92-01-primary",
+      "patch_index": 1,
+      "component": "primary",
+      "separation_pixel": 1.8,
+      "contrast": 0.18,
+      "boundary_case": true,
+      "primary_core_mask_radius_pixel": 1.5,
+      "component_core_mask_radius_pixel": 1.5,
+      "native_xy_zero_based_by_dither": [
+        [
+          279.82157191806056,
+          848.1841115031269
+        ],
+        [
+          281.78934682391167,
+          856.885913160692
+        ],
+        [
+          290.5696815710991,
+          853.9133277352025
+        ]
+      ],
+      "ra_dec_deg": [
+        259.294504385896,
+        43.1402072704177
+      ],
+      "total_flux_ujy": 35.0,
+      "aperture10_flux_ujy_by_dither": [
+        32.32913262852194,
+        32.328605241009846,
+        32.326401583237285
+      ]
+    },
+    {
+      "source_id": "m92-01-companion",
+      "patch_index": 1,
+      "component": "companion",
+      "separation_pixel": 1.8,
+      "contrast": 0.18,
+      "boundary_case": true,
+      "primary_core_mask_radius_pixel": 1.5,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          279.8215719163871,
+          849.9841115025957
+        ],
+        [
+          281.78940033726485,
+          858.6861823606664
+        ],
+        [
+          290.56993708126555,
+          855.7136108252483
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2945123282799,
+        43.140176029113945
+      ],
+      "total_flux_ujy": 6.3,
+      "aperture10_flux_ujy_by_dither": [
+        5.819349653571584,
+        5.818689904295654,
+        5.818437092049205
+      ]
+    },
+    {
+      "source_id": "m92-02-primary",
+      "patch_index": 2,
+      "component": "primary",
+      "separation_pixel": 3.2,
+      "contrast": 0.35,
+      "boundary_case": true,
+      "primary_core_mask_radius_pixel": 0,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          195.62447030504433,
+          1147.291539286521
+        ],
+        [
+          197.59030006308146,
+          1156.032059307473
+        ],
+        [
+          206.39704823506037,
+          1153.0724531561352
+        ]
+      ],
+      "ra_dec_deg": [
+        259.29383176163503,
+        43.13475998271991
+      ],
+      "total_flux_ujy": 60.0,
+      "aperture10_flux_ujy_by_dither": [
+        55.41540424000534,
+        55.41780452679278,
+        55.422304756442664
+      ]
+    },
+    {
+      "source_id": "m92-02-companion",
+      "patch_index": 2,
+      "component": "companion",
+      "separation_pixel": 3.2,
+      "contrast": 0.35,
+      "boundary_case": true,
+      "primary_core_mask_radius_pixel": 0,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          192.42447030588843,
+          1147.2915392862465
+        ],
+        [
+          194.3899037923485,
+          1156.03197567526
+        ],
+        [
+          203.1964180317694,
+          1153.0727221221737
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2937560904514,
+        43.13474978964369
+      ],
+      "total_flux_ujy": 21.0,
+      "aperture10_flux_ujy_by_dither": [
+        19.397057250132974,
+        19.397901452122877,
+        19.398565613152172
+      ]
+    },
+    {
+      "source_id": "m92-03-primary",
+      "patch_index": 3,
+      "component": "primary",
+      "separation_pixel": 1.2,
+      "contrast": 0.18,
+      "boundary_case": false,
+      "primary_core_mask_radius_pixel": 2.5,
+      "component_core_mask_radius_pixel": 2.5,
+      "native_xy_zero_based_by_dither": [
+        [
+          149.79454110420025,
+          1018.0625637723897
+        ],
+        [
+          151.75061719657253,
+          1026.785117979888
+        ],
+        [
+          160.54050471766817,
+          1023.8280603541789
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2921738130346,
+        43.13685027002816
+      ],
+      "total_flux_ujy": 35.0,
+      "aperture10_flux_ujy_by_dither": [
+        32.32940545266507,
+        32.327498999823135,
+        32.32550541850206
+      ]
+    },
+    {
+      "source_id": "m92-03-companion",
+      "patch_index": 3,
+      "component": "companion",
+      "separation_pixel": 1.2,
+      "contrast": 0.18,
+      "boundary_case": false,
+      "primary_core_mask_radius_pixel": 2.5,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          149.79454110396912,
+          1016.8625637730009
+        ],
+        [
+          151.75057880248167,
+          1025.5849555724128
+        ],
+        [
+          160.54033917527084,
+          1022.6278772957473
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2921684789302,
+        43.13687105619404
+      ],
+      "total_flux_ujy": 6.3,
+      "aperture10_flux_ujy_by_dither": [
+        5.819116793821382,
+        5.818290604100634,
+        5.818106313705371
+      ]
+    },
+    {
+      "source_id": "m92-04-primary",
+      "patch_index": 4,
+      "component": "primary",
+      "separation_pixel": 1.8,
+      "contrast": 0.35,
+      "boundary_case": false,
+      "primary_core_mask_radius_pixel": 0,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          91.93135681012842,
+          941.349674016357
+        ],
+        [
+          93.87731054209317,
+          950.0598856476398
+        ],
+        [
+          102.65448439059753,
+          947.1076310625391
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2904594946709,
+        43.137995481836356
+      ],
+      "total_flux_ujy": 60.0,
+      "aperture10_flux_ujy_by_dither": [
+        55.42049480960437,
+        55.4229714790818,
+        55.418569689720854
+      ]
+    },
+    {
+      "source_id": "m92-04-companion",
+      "patch_index": 4,
+      "component": "companion",
+      "separation_pixel": 1.8,
+      "contrast": 0.35,
+      "boundary_case": false,
+      "primary_core_mask_radius_pixel": 0,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          93.73135680855037,
+          941.3496740168109
+        ],
+        [
+          95.67754924222466,
+          950.0599401632948
+        ],
+        [
+          104.45486742455472,
+          947.1074977406467
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2905022238357,
+        43.13800122618123
+      ],
+      "total_flux_ujy": 21.0,
+      "aperture10_flux_ujy_by_dither": [
+        19.395935288129454,
+        19.396845423647147,
+        19.39745758696478
+      ]
+    },
+    {
+      "source_id": "m92-05-primary",
+      "patch_index": 5,
+      "component": "primary",
+      "separation_pixel": 3.2,
+      "contrast": 0.08,
+      "boundary_case": true,
+      "primary_core_mask_radius_pixel": 1.5,
+      "component_core_mask_radius_pixel": 1.5,
+      "native_xy_zero_based_by_dither": [
+        [
+          385.8785026940257,
+          929.9183482946073
+        ],
+        [
+          387.86221991462185,
+          938.6345154820375
+        ],
+        [
+          396.65781832349137,
+          935.6518337250462
+        ]
+      ],
+      "ra_dec_deg": [
+        259.29737673223383,
+        43.1391226291105
+      ],
+      "total_flux_ujy": 20.0,
+      "aperture10_flux_ujy_by_dither": [
+        18.473989319862106,
+        18.47155827056096,
+        18.471050155053096
+      ]
+    },
+    {
+      "source_id": "m92-05-companion",
+      "patch_index": 5,
+      "component": "companion",
+      "separation_pixel": 3.2,
+      "contrast": 0.08,
+      "boundary_case": true,
+      "primary_core_mask_radius_pixel": 1.5,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          385.8785026964463,
+          933.1183482946968
+        ],
+        [
+          387.862301556984,
+          941.8349686153946
+        ],
+        [
+          396.65825417936765,
+          938.852309414395
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2973907284492,
+        43.13906718226094
+      ],
+      "total_flux_ujy": 1.6,
+      "aperture10_flux_ujy_by_dither": [
+        1.4779368118368248,
+        1.477877198110043,
+        1.4778064201739376
+      ]
+    },
+    {
+      "source_id": "m92-06-primary",
+      "patch_index": 6,
+      "component": "primary",
+      "separation_pixel": 1.2,
+      "contrast": 0.35,
+      "boundary_case": true,
+      "primary_core_mask_radius_pixel": 0,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          273.1762389265529,
+          1147.0852612961614
+        ],
+        [
+          275.1516041450344,
+          1155.8276813874957
+        ],
+        [
+          283.9637146789749,
+          1152.859552320843
+        ]
+      ],
+      "ra_dec_deg": [
+        259.29566400617614,
+        43.135009887010135
+      ],
+      "total_flux_ujy": 60.0,
+      "aperture10_flux_ujy_by_dither": [
+        55.424434898524794,
+        55.42120831768698,
+        55.42184025674687
+      ]
+    },
+    {
+      "source_id": "m92-06-companion",
+      "patch_index": 6,
+      "component": "companion",
+      "separation_pixel": 1.2,
+      "contrast": 0.35,
+      "boundary_case": true,
+      "primary_core_mask_radius_pixel": 0,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          271.97623892558937,
+          1147.0852612962815
+        ],
+        [
+          273.95145742597686,
+          1155.8276530720161
+        ],
+        [
+          282.76348884549185,
+          1152.859655434459
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2956356511896,
+        43.135006085328364
+      ],
+      "total_flux_ujy": 21.0,
+      "aperture10_flux_ujy_by_dither": [
+        19.398463211607893,
+        19.39739652117838,
+        19.396929249168462
+      ]
+    },
+    {
+      "source_id": "m92-07-primary",
+      "patch_index": 7,
+      "component": "primary",
+      "separation_pixel": 1.8,
+      "contrast": 0.08,
+      "boundary_case": false,
+      "primary_core_mask_radius_pixel": 2.5,
+      "component_core_mask_radius_pixel": 2.5,
+      "native_xy_zero_based_by_dither": [
+        [
+          164.86624539250843,
+          981.958133192631
+        ],
+        [
+          166.82311835046468,
+          990.6761679062799
+        ],
+        [
+          175.61028717846375,
+          987.7169250706668
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2923706124273,
+        43.13752375835154
+      ],
+      "total_flux_ujy": 20.0,
+      "aperture10_flux_ujy_by_dither": [
+        18.47416551993814,
+        18.471987805044957,
+        18.47149533589497
+      ]
+    },
+    {
+      "source_id": "m92-07-companion",
+      "patch_index": 7,
+      "component": "companion",
+      "separation_pixel": 1.8,
+      "contrast": 0.08,
+      "boundary_case": false,
+      "primary_core_mask_radius_pixel": 2.5,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          164.86624539293607,
+          980.1581331928996
+        ],
+        [
+          166.82306097943007,
+          988.8759185858016
+        ],
+        [
+          175.61003676487442,
+          985.9166478122294
+        ]
+      ],
+      "ra_dec_deg": [
+        259.29236261610936,
+        43.13755495176987
+      ],
+      "total_flux_ujy": 1.6,
+      "aperture10_flux_ujy_by_dither": [
+        1.4779255131266116,
+        1.4778844301826461,
+        1.477801878369244
+      ]
+    },
+    {
+      "source_id": "m92-08-primary",
+      "patch_index": 8,
+      "component": "primary",
+      "separation_pixel": 3.2,
+      "contrast": 0.18,
+      "boundary_case": false,
+      "primary_core_mask_radius_pixel": 0,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          152.7727774009304,
+          901.9263544196856
+        ],
+        [
+          154.72546424103652,
+          910.6326811823966
+        ],
+        [
+          163.5030591500141,
+          907.6735406156453
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2917278624274,
+        43.138873095618735
+      ],
+      "total_flux_ujy": 35.0,
+      "aperture10_flux_ujy_by_dither": [
+        32.32885840144187,
+        32.32458333019881,
+        32.32327731779453
+      ]
+    },
+    {
+      "source_id": "m92-08-companion",
+      "patch_index": 8,
+      "component": "companion",
+      "separation_pixel": 3.2,
+      "contrast": 0.18,
+      "boundary_case": false,
+      "primary_core_mask_radius_pixel": 0,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          155.97277740260301,
+          901.9263544193282
+        ],
+        [
+          157.9258884357315,
+          910.6327726413306
+        ],
+        [
+          166.7037211417822,
+          907.6733034644778
+        ]
+      ],
+      "ra_dec_deg": [
+        259.29180381491415,
+        43.13888325660295
+      ],
+      "total_flux_ujy": 6.3,
+      "aperture10_flux_ujy_by_dither": [
+        5.819433596543533,
+        5.818572916916448,
+        5.81853439505877
+      ]
+    },
+    {
+      "source_id": "m92-09-primary",
+      "patch_index": 9,
+      "component": "primary",
+      "separation_pixel": 1.2,
+      "contrast": 0.08,
+      "boundary_case": true,
+      "primary_core_mask_radius_pixel": 1.5,
+      "component_core_mask_radius_pixel": 1.5,
+      "native_xy_zero_based_by_dither": [
+        [
+          215.2765067145343,
+          909.121500806976
+        ],
+        [
+          217.23766227750875,
+          917.8305998336566
+        ],
+        [
+          226.0205261937775,
+          914.8651373755589
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2932428085154,
+        43.13894637600938
+      ],
+      "total_flux_ujy": 20.0,
+      "aperture10_flux_ujy_by_dither": [
+        18.47462831039519,
+        18.473682711951437,
+        18.47409075972284
+      ]
+    },
+    {
+      "source_id": "m92-09-companion",
+      "patch_index": 9,
+      "component": "companion",
+      "separation_pixel": 1.2,
+      "contrast": 0.08,
+      "boundary_case": true,
+      "primary_core_mask_radius_pixel": 1.5,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          215.276506714833,
+          910.3215008081527
+        ],
+        [
+          217.23769952810926,
+          919.0307733285657
+        ],
+        [
+          226.02069530301003,
+          916.0653248193107
+        ]
+      ],
+      "ra_dec_deg": [
+        259.29324812477967,
+        43.13892556276476
+      ],
+      "total_flux_ujy": 1.6,
+      "aperture10_flux_ujy_by_dither": [
+        1.4779154173910525,
+        1.477989413267211,
+        1.47798901997996
+      ]
+    },
+    {
+      "source_id": "m92-10-primary",
+      "patch_index": 10,
+      "component": "primary",
+      "separation_pixel": 1.8,
+      "contrast": 0.18,
+      "boundary_case": true,
+      "primary_core_mask_radius_pixel": 0,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          264.2129452534096,
+          1106.1958728820425
+        ],
+        [
+          266.1860957925352,
+          1114.9329669109347
+        ],
+        [
+          274.99337410224734,
+          1111.9651172028375
+        ]
+      ],
+      "ra_dec_deg": [
+        259.29527213482146,
+        43.13568836527565
+      ],
+      "total_flux_ujy": 35.0,
+      "aperture10_flux_ujy_by_dither": [
+        32.33067552836495,
+        32.33028083979717,
+        32.33075283136428
+      ]
+    },
+    {
+      "source_id": "m92-10-companion",
+      "patch_index": 10,
+      "component": "companion",
+      "separation_pixel": 1.8,
+      "contrast": 0.18,
+      "boundary_case": true,
+      "primary_core_mask_radius_pixel": 0,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          262.41294525240835,
+          1106.1958728814975
+        ],
+        [
+          264.3858730343874,
+          1114.9329235372015
+        ],
+        [
+          273.1930319188069,
+          1111.9652687248158
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2952295760919,
+        43.13568266438502
+      ],
+      "total_flux_ujy": 6.3,
+      "aperture10_flux_ujy_by_dither": [
+        5.819263002571573,
+        5.819235230496611,
+        5.819521233621294
+      ]
+    },
+    {
+      "source_id": "m92-11-primary",
+      "patch_index": 11,
+      "component": "primary",
+      "separation_pixel": 3.2,
+      "contrast": 0.35,
+      "boundary_case": false,
+      "primary_core_mask_radius_pixel": 2.5,
+      "component_core_mask_radius_pixel": 2.5,
+      "native_xy_zero_based_by_dither": [
+        [
+          57.30732876523874,
+          1071.3009168842277
+        ],
+        [
+          59.25324433032461,
+          1080.0278304806516
+        ],
+        [
+          68.04128300248408,
+          1077.0817635775807
+        ]
+      ],
+      "ra_dec_deg": [
+        259.29021900420656,
+        43.135632536302126
+      ],
+      "total_flux_ujy": 60.0,
+      "aperture10_flux_ujy_by_dither": [
+        55.42179788236702,
+        55.42455877417362,
+        55.42450637495874
+      ]
+    },
+    {
+      "source_id": "m92-11-companion",
+      "patch_index": 11,
+      "component": "companion",
+      "separation_pixel": 3.2,
+      "contrast": 0.35,
+      "boundary_case": false,
+      "primary_core_mask_radius_pixel": 2.5,
+      "component_core_mask_radius_pixel": 0,
+      "native_xy_zero_based_by_dither": [
+        [
+          57.307328765333594,
+          1068.1009168836881
+        ],
+        [
+          59.25313374153941,
+          1076.8274111170304
+        ],
+        [
+          68.0408417772561,
+          1073.881273943613
+        ]
+      ],
+      "ra_dec_deg": [
+        259.2902046960858,
+        43.1356879497733
+      ],
+      "total_flux_ujy": 21.0,
+      "aperture10_flux_ujy_by_dither": [
+        19.398227159370464,
+        19.3973154873642,
+        19.397890036808498
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1435 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "b1ff21c095e2a811e79c327047d1369b355c9dd8",
+      "dirty": true,
+      "tracked_diff_sha256": "6052355050447113c15bf94284655104ed3d5251a185580cc8c4962d6c022a80",
+      "import_path": "/private/tmp/sky-bridge.blEPCBVS/installed/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/sky-bridge.blEPCBVS/installed/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "0d9d95e992122f62369fbe1a676b0c3abe5d796b380c3070839683117459bcba",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-h483uka0/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "b1ff21c095e2a811e79c327047d1369b355c9dd8",
+      "dirty": true,
+      "tracked_diff_sha256": "6052355050447113c15bf94284655104ed3d5251a185580cc8c4962d6c022a80"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "train_phase": [
+    0.0,
+    0.07,
+    0.2,
+    0.31,
+    0.42,
+    0.56,
+    0.69,
+    0.79,
+    0.91
+  ],
+  "held_phase": [
+    0.11,
+    0.28,
+    0.62,
+    0.86
+  ],
+  "discovery_delta_chi2": 25.0,
+  "discovery_source_cap": 4,
+  "match_radius_px": 0.45,
+  "seeds": [
+    {
+      "scene_seed": 20261213,
+      "cases": [
+        {
+          "separation_px": null,
+          "scenes": 16,
+          "cases": [
+            {
+              "max_topology_steps": 0,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.010691753752789735,
+                    "relative_flux_rmse": 0.03837086001003532,
+                    "mean_relative_amplitude_error": 0.01646679011922371,
+                    "conditional_95_covered_visits": 62,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 16,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.010732791812678187,
+                    "relative_flux_rmse": 0.038369568367197696,
+                    "mean_relative_amplitude_error": 0.01675488772519044,
+                    "conditional_95_covered_visits": 62,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 16,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -1.26533674844868e-05,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.00010521544586820663,
+                      7.268504995204355e-05
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "max_topology_steps": 1,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.010691753752789735,
+                    "relative_flux_rmse": 0.03837086001003532,
+                    "mean_relative_amplitude_error": 0.01646679011922371,
+                    "conditional_95_covered_visits": 62,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 16,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "topology_stable": 16
+                },
+                "topology_moves": {}
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.010732791812678187,
+                    "relative_flux_rmse": 0.038369568367197696,
+                    "mean_relative_amplitude_error": 0.01675488772519044,
+                    "conditional_95_covered_visits": 62,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 16,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "topology_stable": 16
+                },
+                "topology_moves": {}
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -1.26533674844868e-05,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.00010521544586820663,
+                      7.268504995204355e-05
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "separation_px": 0.95,
+          "scenes": 16,
+          "cases": [
+            {
+              "max_topology_steps": 0,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.315681943176028,
+                    "relative_flux_rmse": 0.32052414933058276,
+                    "mean_relative_amplitude_error": 0.009226289404202422,
+                    "conditional_95_covered_visits": 0,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 0,
+                    "scored_visits": 0
+                  }
+                },
+                "detections": 16,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.3155726586746746,
+                    "relative_flux_rmse": 0.3204313660860674,
+                    "mean_relative_amplitude_error": 0.01011197401236865,
+                    "conditional_95_covered_visits": 0,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 0,
+                    "scored_visits": 0
+                  }
+                },
+                "detections": 16,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -9.240430946065928e-05,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.00017183006425071384,
+                      -1.7193641113506704e-05
+                    ]
+                  }
+                },
+                "constant_companion": {
+                  "matched_scenes": {
+                    "both": 0,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 16
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 0
+                  }
+                }
+              }
+            },
+            {
+              "max_topology_steps": 1,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.2916522341211323,
+                    "relative_flux_rmse": 0.3162559636607373,
+                    "mean_relative_amplitude_error": 0.0009465934996284258,
+                    "conditional_95_covered_visits": 3,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 1,
+                    "mean_relative_bias": 0.35373600527425547,
+                    "relative_flux_rmse": 0.4570620570545724,
+                    "mean_relative_amplitude_error": 0.4403442179278321,
+                    "conditional_95_covered_visits": 2,
+                    "scored_visits": 4
+                  }
+                },
+                "detections": 17,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "topology_stable": 15,
+                  "topology_limit": 1
+                },
+                "topology_moves": {
+                  "split": 1
+                }
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.20758172422857857,
+                    "relative_flux_rmse": 0.3064794360163586,
+                    "mean_relative_amplitude_error": 0.005273854628026163,
+                    "conditional_95_covered_visits": 3,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 3,
+                    "mean_relative_bias": 0.486205489351425,
+                    "relative_flux_rmse": 0.6970976491633821,
+                    "mean_relative_amplitude_error": 0.21372628719386125,
+                    "conditional_95_covered_visits": 4,
+                    "scored_visits": 12
+                  }
+                },
+                "detections": 19,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "topology_stable": 13,
+                  "topology_limit": 3
+                },
+                "topology_moves": {
+                  "split": 3
+                }
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -0.012888564688471325,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.055977382276400305,
+                      0.029480922568083205
+                    ]
+                  }
+                },
+                "constant_companion": {
+                  "matched_scenes": {
+                    "both": 0,
+                    "temporal_only": 3,
+                    "static_only": 1,
+                    "neither": 12
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "separation_px": 1.65,
+          "scenes": 16,
+          "cases": [
+            {
+              "max_topology_steps": 0,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.015818148125157305,
+                    "relative_flux_rmse": 0.09583961640243463,
+                    "mean_relative_amplitude_error": 0.012300462423432326,
+                    "conditional_95_covered_visits": 44,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 14,
+                    "mean_relative_bias": 0.0067620387436830845,
+                    "relative_flux_rmse": 0.21529153665376893,
+                    "mean_relative_amplitude_error": 0.13709532051738438,
+                    "conditional_95_covered_visits": 43,
+                    "scored_visits": 56
+                  }
+                },
+                "detections": 31,
+                "unmatched_detections": 1,
+                "scenes_with_unmatched_detections": 1,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.010471584699718914,
+                    "relative_flux_rmse": 0.08227856241374042,
+                    "mean_relative_amplitude_error": 0.01563518113691449,
+                    "conditional_95_covered_visits": 49,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 14,
+                    "mean_relative_bias": 0.007480321971813804,
+                    "relative_flux_rmse": 0.16990493671527288,
+                    "mean_relative_amplitude_error": 0.13451557577504758,
+                    "conditional_95_covered_visits": 47,
+                    "scored_visits": 56
+                  }
+                },
+                "detections": 31,
+                "unmatched_detections": 1,
+                "scenes_with_unmatched_detections": 1,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -0.010389977601326783,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.023007127391711762,
+                      0.001546812239801606
+                    ]
+                  }
+                },
+                "constant_companion": {
+                  "matched_scenes": {
+                    "both": 14,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 2
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 14,
+                    "mean_relative_rmse_difference": -0.03243611262902728,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.07459653814953471,
+                      0.005662929969963131
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "max_topology_steps": 1,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.00017756332536314132,
+                    "relative_flux_rmse": 0.08767877304754677,
+                    "mean_relative_amplitude_error": 0.00884578050334309,
+                    "conditional_95_covered_visits": 45,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 15,
+                    "mean_relative_bias": 0.025825218831235213,
+                    "relative_flux_rmse": 0.2257472089290964,
+                    "mean_relative_amplitude_error": 0.14575449084566997,
+                    "conditional_95_covered_visits": 46,
+                    "scored_visits": 60
+                  }
+                },
+                "detections": 32,
+                "unmatched_detections": 1,
+                "scenes_with_unmatched_detections": 1,
+                "stop_reasons": {
+                  "topology_stable": 15,
+                  "topology_limit": 1
+                },
+                "topology_moves": {
+                  "split": 1
+                }
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.0030704952585155444,
+                    "relative_flux_rmse": 0.07040608265984635,
+                    "mean_relative_amplitude_error": 0.012982687010845316,
+                    "conditional_95_covered_visits": 52,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 15,
+                    "mean_relative_bias": 0.017373700460010685,
+                    "relative_flux_rmse": 0.17208929675221565,
+                    "mean_relative_amplitude_error": 0.13896108997110843,
+                    "conditional_95_covered_visits": 51,
+                    "scored_visits": 60
+                  }
+                },
+                "detections": 32,
+                "unmatched_detections": 1,
+                "scenes_with_unmatched_detections": 1,
+                "stop_reasons": {
+                  "topology_stable": 15,
+                  "topology_limit": 1
+                },
+                "topology_moves": {
+                  "split": 1
+                }
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -0.012417354074293308,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.024959989536123682,
+                      -0.00026455981297311145
+                    ]
+                  }
+                },
+                "constant_companion": {
+                  "matched_scenes": {
+                    "both": 15,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 1
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 15,
+                    "mean_relative_rmse_difference": -0.03958706653887021,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.07760228693870797,
+                      -0.002432821184585118
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "separation_px": 2.6,
+          "scenes": 16,
+          "cases": [
+            {
+              "max_topology_steps": 0,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.007648194713195947,
+                    "relative_flux_rmse": 0.044954689272492715,
+                    "mean_relative_amplitude_error": 0.013572215335517725,
+                    "conditional_95_covered_visits": 59,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.02146465285852859,
+                    "relative_flux_rmse": 0.1188713745886862,
+                    "mean_relative_amplitude_error": 0.12313722572715226,
+                    "conditional_95_covered_visits": 61,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 32,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.007077750392890181,
+                    "relative_flux_rmse": 0.043842214007501254,
+                    "mean_relative_amplitude_error": 0.015172826552339681,
+                    "conditional_95_covered_visits": 60,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.019339276399367788,
+                    "relative_flux_rmse": 0.11427681341326869,
+                    "mean_relative_amplitude_error": 0.1220047768638192,
+                    "conditional_95_covered_visits": 62,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 32,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -0.0005450108806095821,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.0033759953371272564,
+                      0.0019805063128011295
+                    ]
+                  }
+                },
+                "constant_companion": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -0.0032693059821826847,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.012759071396916377,
+                      0.0039007131805545527
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "max_topology_steps": 1,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.007648194713195947,
+                    "relative_flux_rmse": 0.044954689272492715,
+                    "mean_relative_amplitude_error": 0.013572215335517725,
+                    "conditional_95_covered_visits": 59,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.02146465285852859,
+                    "relative_flux_rmse": 0.1188713745886862,
+                    "mean_relative_amplitude_error": 0.12313722572715226,
+                    "conditional_95_covered_visits": 61,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 32,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "topology_stable": 16
+                },
+                "topology_moves": {}
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.007077750392890181,
+                    "relative_flux_rmse": 0.043842214007501254,
+                    "mean_relative_amplitude_error": 0.015172826552339681,
+                    "conditional_95_covered_visits": 60,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.019339276399367788,
+                    "relative_flux_rmse": 0.11427681341326869,
+                    "mean_relative_amplitude_error": 0.1220047768638192,
+                    "conditional_95_covered_visits": 62,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 32,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "topology_stable": 16
+                },
+                "topology_moves": {}
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -0.0005450108806095821,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.0033759953371272564,
+                      0.0019805063128011295
+                    ]
+                  }
+                },
+                "constant_companion": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -0.0032693059821826847,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.012759071396916377,
+                      0.0039007131805545527
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene_seed": 2026121301,
+      "cases": [
+        {
+          "separation_px": null,
+          "scenes": 16,
+          "cases": [
+            {
+              "max_topology_steps": 0,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.003378687257844827,
+                    "relative_flux_rmse": 0.03495905461880446,
+                    "mean_relative_amplitude_error": 0.006447346407282313,
+                    "conditional_95_covered_visits": 64,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 16,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.0034087396400557706,
+                    "relative_flux_rmse": 0.035077367732014635,
+                    "mean_relative_amplitude_error": 0.006987428216922336,
+                    "conditional_95_covered_visits": 64,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 16,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": 0.00011401864837096761,
+                    "paired_scene_bootstrap_95_interval": [
+                      -3.8443265625999e-05,
+                      0.00032211297645592864
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "max_topology_steps": 1,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.003378687257844827,
+                    "relative_flux_rmse": 0.03495905461880446,
+                    "mean_relative_amplitude_error": 0.006447346407282313,
+                    "conditional_95_covered_visits": 64,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 16,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "topology_stable": 16
+                },
+                "topology_moves": {}
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.0034087396400557706,
+                    "relative_flux_rmse": 0.035077367732014635,
+                    "mean_relative_amplitude_error": 0.006987428216922336,
+                    "conditional_95_covered_visits": 64,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 16,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "topology_stable": 16
+                },
+                "topology_moves": {}
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": 0.00011401864837096761,
+                    "paired_scene_bootstrap_95_interval": [
+                      -3.8443265625999e-05,
+                      0.00032211297645592864
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "separation_px": 0.95,
+          "scenes": 16,
+          "cases": [
+            {
+              "max_topology_steps": 0,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.32065531147167026,
+                    "relative_flux_rmse": 0.3279793251972975,
+                    "mean_relative_amplitude_error": -0.0009492142414329265,
+                    "conditional_95_covered_visits": 0,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 0,
+                    "scored_visits": 0
+                  }
+                },
+                "detections": 16,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.2892205023113255,
+                    "relative_flux_rmse": 0.3103596225801027,
+                    "mean_relative_amplitude_error": 0.022247743198383955,
+                    "conditional_95_covered_visits": 5,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 2,
+                    "mean_relative_bias": -0.19296446079557972,
+                    "relative_flux_rmse": 0.463735642397192,
+                    "mean_relative_amplitude_error": 0.6244286533779277,
+                    "conditional_95_covered_visits": 3,
+                    "scored_visits": 8
+                  }
+                },
+                "detections": 18,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -0.023413227181255297,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.06043949792982244,
+                      -5.937742455714369e-06
+                    ]
+                  }
+                },
+                "constant_companion": {
+                  "matched_scenes": {
+                    "both": 0,
+                    "temporal_only": 2,
+                    "static_only": 0,
+                    "neither": 14
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 0
+                  }
+                }
+              }
+            },
+            {
+              "max_topology_steps": 1,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.2542947411408938,
+                    "relative_flux_rmse": 0.31795711834867135,
+                    "mean_relative_amplitude_error": -0.01248666687647489,
+                    "conditional_95_covered_visits": 1,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 2,
+                    "mean_relative_bias": 0.534416189747359,
+                    "relative_flux_rmse": 0.5970974100904214,
+                    "mean_relative_amplitude_error": 0.30223608301648547,
+                    "conditional_95_covered_visits": 2,
+                    "scored_visits": 8
+                  }
+                },
+                "detections": 18,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "topology_stable": 14,
+                  "topology_limit": 2
+                },
+                "topology_moves": {
+                  "split": 2
+                }
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.15743575985177402,
+                    "relative_flux_rmse": 0.2418700783834622,
+                    "mean_relative_amplitude_error": 0.019974873972833988,
+                    "conditional_95_covered_visits": 14,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 7,
+                    "mean_relative_bias": 0.0342801956760405,
+                    "relative_flux_rmse": 0.4312959668035298,
+                    "mean_relative_amplitude_error": 0.3482837906755683,
+                    "conditional_95_covered_visits": 12,
+                    "scored_visits": 28
+                  }
+                },
+                "detections": 23,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "topology_stable": 11,
+                  "topology_limit": 5
+                },
+                "topology_moves": {
+                  "split": 5
+                }
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -0.08637838258472887,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.1365728755230472,
+                      -0.03615010138426112
+                    ]
+                  }
+                },
+                "constant_companion": {
+                  "matched_scenes": {
+                    "both": 1,
+                    "temporal_only": 6,
+                    "static_only": 1,
+                    "neither": 8
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 1,
+                    "mean_relative_rmse_difference": -0.30460645196794855,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.30460645196794855,
+                      -0.30460645196794855
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "separation_px": 1.65,
+          "scenes": 16,
+          "cases": [
+            {
+              "max_topology_steps": 0,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.018415021409980036,
+                    "relative_flux_rmse": 0.0954701300177713,
+                    "mean_relative_amplitude_error": 0.012314911004138472,
+                    "conditional_95_covered_visits": 44,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 13,
+                    "mean_relative_bias": 0.05262238961387954,
+                    "relative_flux_rmse": 0.21297560862260825,
+                    "mean_relative_amplitude_error": 0.18074412683946053,
+                    "conditional_95_covered_visits": 40,
+                    "scored_visits": 52
+                  }
+                },
+                "detections": 30,
+                "unmatched_detections": 1,
+                "scenes_with_unmatched_detections": 1,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.0012128614024791754,
+                    "relative_flux_rmse": 0.07612388211439723,
+                    "mean_relative_amplitude_error": 0.018328027736853065,
+                    "conditional_95_covered_visits": 49,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.016045189485973242,
+                    "relative_flux_rmse": 0.2454280067142624,
+                    "mean_relative_amplitude_error": 0.19906269327231485,
+                    "conditional_95_covered_visits": 50,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 33,
+                "unmatched_detections": 1,
+                "scenes_with_unmatched_detections": 1,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -0.018527813198156225,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.04796021213203081,
+                      0.00781874322073264
+                    ]
+                  }
+                },
+                "constant_companion": {
+                  "matched_scenes": {
+                    "both": 13,
+                    "temporal_only": 3,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 13,
+                    "mean_relative_rmse_difference": 0.013118406759768898,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.04588852248625186,
+                      0.08186142612387293
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "max_topology_steps": 1,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.016718774446957123,
+                    "relative_flux_rmse": 0.11986964810867018,
+                    "mean_relative_amplitude_error": 0.004619860123456747,
+                    "conditional_95_covered_visits": 44,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 13,
+                    "mean_relative_bias": 0.05262238961387954,
+                    "relative_flux_rmse": 0.21297560862260825,
+                    "mean_relative_amplitude_error": 0.18074412683946053,
+                    "conditional_95_covered_visits": 40,
+                    "scored_visits": 52
+                  }
+                },
+                "detections": 32,
+                "unmatched_detections": 3,
+                "scenes_with_unmatched_detections": 3,
+                "stop_reasons": {
+                  "topology_stable": 14,
+                  "topology_limit": 2
+                },
+                "topology_moves": {
+                  "split": 2
+                }
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.0012128614024791754,
+                    "relative_flux_rmse": 0.07612388211439723,
+                    "mean_relative_amplitude_error": 0.018328027736853065,
+                    "conditional_95_covered_visits": 49,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.016045189485973242,
+                    "relative_flux_rmse": 0.2454280067142624,
+                    "mean_relative_amplitude_error": 0.19906269327231485,
+                    "conditional_95_covered_visits": 50,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 33,
+                "unmatched_detections": 1,
+                "scenes_with_unmatched_detections": 1,
+                "stop_reasons": {
+                  "topology_stable": 16
+                },
+                "topology_moves": {}
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -0.02704007882868133,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.06270124115970456,
+                      0.0035415605180020037
+                    ]
+                  }
+                },
+                "constant_companion": {
+                  "matched_scenes": {
+                    "both": 13,
+                    "temporal_only": 3,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 13,
+                    "mean_relative_rmse_difference": 0.013118406759768898,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.04588852248625186,
+                      0.08186142612387293
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "separation_px": 2.6,
+          "scenes": 16,
+          "cases": [
+            {
+              "max_topology_steps": 0,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.001799665314347357,
+                    "relative_flux_rmse": 0.037649489353579126,
+                    "mean_relative_amplitude_error": 0.00888865750432747,
+                    "conditional_95_covered_visits": 63,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.000412752461208591,
+                    "relative_flux_rmse": 0.11632069976401799,
+                    "mean_relative_amplitude_error": 0.12599693442906995,
+                    "conditional_95_covered_visits": 60,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 32,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.0022547601186591625,
+                    "relative_flux_rmse": 0.0366727464813318,
+                    "mean_relative_amplitude_error": 0.011105700543625955,
+                    "conditional_95_covered_visits": 62,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.008656483381291704,
+                    "relative_flux_rmse": 0.17010518189757098,
+                    "mean_relative_amplitude_error": 0.16279790507319974,
+                    "conditional_95_covered_visits": 59,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 33,
+                "unmatched_detections": 1,
+                "scenes_with_unmatched_detections": 1,
+                "stop_reasons": {
+                  "threshold": 16
+                },
+                "topology_moves": {}
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": -0.001496820044846347,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.006299212471328896,
+                      0.003465117823348577
+                    ]
+                  }
+                },
+                "constant_companion": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": 0.02504729106008961,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.005326679697579077,
+                      0.0802278170479692
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "max_topology_steps": 1,
+              "static_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": 0.001799665314347357,
+                    "relative_flux_rmse": 0.037649489353579126,
+                    "mean_relative_amplitude_error": 0.00888865750432747,
+                    "conditional_95_covered_visits": 63,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.000412752461208591,
+                    "relative_flux_rmse": 0.11632069976401799,
+                    "mean_relative_amplitude_error": 0.12599693442906995,
+                    "conditional_95_covered_visits": 60,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 32,
+                "unmatched_detections": 0,
+                "scenes_with_unmatched_detections": 0,
+                "stop_reasons": {
+                  "topology_stable": 16
+                },
+                "topology_moves": {}
+              },
+              "temporal_discovery": {
+                "models": {
+                  "variable": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.009741557262964558,
+                    "relative_flux_rmse": 0.3103374218733798,
+                    "mean_relative_amplitude_error": 0.07112670334594409,
+                    "conditional_95_covered_visits": 59,
+                    "scored_visits": 64
+                  },
+                  "constant_companion": {
+                    "matched_scenes": 16,
+                    "mean_relative_bias": -0.00503870880671801,
+                    "relative_flux_rmse": 0.17046116537276448,
+                    "mean_relative_amplitude_error": 0.16311015279272006,
+                    "conditional_95_covered_visits": 59,
+                    "scored_visits": 64
+                  }
+                },
+                "detections": 34,
+                "unmatched_detections": 2,
+                "scenes_with_unmatched_detections": 2,
+                "stop_reasons": {
+                  "topology_stable": 15,
+                  "topology_limit": 1
+                },
+                "topology_moves": {
+                  "split": 1
+                }
+              },
+              "pairing_by_source": {
+                "variable": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": 0.07448468740208923,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.005541820304517329,
+                      0.22809279666280968
+                    ]
+                  }
+                },
+                "constant_companion": {
+                  "matched_scenes": {
+                    "both": 16,
+                    "temporal_only": 0,
+                    "static_only": 0,
+                    "neither": 0
+                  },
+                  "temporal_minus_static_relative_rmse": {
+                    "paired_scenes": 16,
+                    "mean_relative_rmse_difference": 0.026447362453142945,
+                    "paired_scene_bootstrap_95_interval": [
+                      -0.0042676107474286405,
+                      0.08157488771473058
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

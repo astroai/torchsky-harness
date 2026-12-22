@@ -1,0 +1,122 @@
+{
+  "case": "photutils-epsf-dithered-binary-v1",
+  "status": "OK",
+  "subject": {
+    "install_record": null,
+    "distribution": "torchsky",
+    "version": "0.4.0",
+    "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/phase0-astrometry-portable/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "f182892daa1e09d9dfc688e0c757f99053bd1600e3121406393fb7ec828767cd",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=bb5bc562732668b2daf90c64e5f904dd5c6c638d672191361a1e5f3847c2b2bc",
+        "hashes": {
+          "sha256": "bb5bc562732668b2daf90c64e5f904dd5c6c638d672191361a1e5f3847c2b2bc"
+        }
+      },
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/kilo/torchsky-wheel/torchsky-0.4.0-cp313-cp313-macosx_11_0_arm64.whl"
+    },
+    "source": {
+      "kind": "archive",
+      "revision": null,
+      "dirty": null,
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/kilo/torchsky-wheel/torchsky-0.4.0-cp313-cp313-macosx_11_0_arm64.whl",
+      "sha256": "bb5bc562732668b2daf90c64e5f904dd5c6c638d672191361a1e5f3847c2b2bc"
+    },
+    "python": "3.13.18 | packaged by conda-forge | (main, Oct 26 2026, 11:32:30) [Clang 21.1.8 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "peer": {
+    "name": "photutils",
+    "version": "3.1.1",
+    "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/phase0-astrometry-portable/lib/python3.13/site-packages/photutils/__init__.py",
+    "method": "EPSFBuilder"
+  },
+  "subject_method": "GaussianPixelResponse, fitted sigma",
+  "fixture": {
+    "sha256": "8d270f64e211922948117c5e648bd178c9bb1687bbe5cd96b783a22b0703428e",
+    "shape": [
+      17,
+      17
+    ],
+    "calibration_stars": 16,
+    "truth_xy_pix": [
+      [
+        7.42,
+        8.19
+      ],
+      [
+        9.11,
+        8.74
+      ]
+    ],
+    "truth_flux_electrons": [
+      1000.0,
+      270.0
+    ],
+    "initial_xy_pix": [
+      [
+        7.25,
+        8.35
+      ],
+      [
+        9.34,
+        8.58
+      ]
+    ],
+    "sky_electrons_per_pixel": 3.0
+  },
+  "absolute_error_limits": {
+    "flux_ratio_fractional_bias": 0.05,
+    "separation_bias_pix": 0.05,
+    "max_centroid_error_pix": 0.05
+  },
+  "results": {
+    "torchsky": {
+      "fixture_sha256": "8d270f64e211922948117c5e648bd178c9bb1687bbe5cd96b783a22b0703428e",
+      "centers_xy_pix": [
+        [
+          7.4200000015333885,
+          8.190000000454122
+        ],
+        [
+          9.110000004200128,
+          8.740000001501407
+        ]
+      ],
+      "flux_electrons": [
+        1000.0000033233721,
+        269.9999988078258
+      ],
+      "separation_bias_pix": 2.8599302925869097e-09,
+      "flux_ratio_fractional_bias": -7.738832019654751e-09,
+      "max_centroid_error_pix": 4.4604148071643624e-09,
+      "pixel_rms_electrons": 3.751973596555721e-08,
+      "calibration_ms": 24.543291074223816,
+      "binary_fit_ms": 7.833624957129359
+    },
+    "photutils": {
+      "fixture_sha256": "8d270f64e211922948117c5e648bd178c9bb1687bbe5cd96b783a22b0703428e",
+      "centers_xy_pix": [
+        [
+          7.41999375822214,
+          8.189911428761777
+        ],
+        [
+          9.110090914782095,
+          8.740244478846323
+        ]
+      ],
+      "flux_electrons": [
+        999.9865614898185,
+        269.9797495258045
+      ],
+      "separation_bias_pix": 0.00019547850534529232,
+      "flux_ratio_fractional_bias": -6.156407342761128e-05,
+      "max_centroid_error_pix": 0.00026083597125949043,
+      "pixel_rms_electrons": 0.002839111709349004,
+      "calibration_ms": 865.3890000423416,
+      "binary_fit_ms": 3.1947499373927712
+    }
+  }
+}

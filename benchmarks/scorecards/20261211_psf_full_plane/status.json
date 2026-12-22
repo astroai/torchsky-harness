@@ -1,0 +1,75 @@
+{
+  "checked_utc": "2026-12-12T13:31:24Z",
+  "source": "canfar ps --all and canfar events",
+  "scheduler": "FailedScheduling for both replacements. No available eligible node with the requested resources. No scientific output yet.",
+  "sessions": [
+    {
+      "id": "e1vgn297",
+      "name": "psf-decam-griz-full-r2",
+      "status": "Pending"
+    },
+    {
+      "id": "o3gvad47",
+      "name": "psf-megacam-cohort-r2",
+      "status": "Pending"
+    }
+  ],
+  "expected_detector_visits": {
+    "e1vgn297": 305,
+    "o3gvad47": 240
+  },
+  "submitted_receipts": [
+    "decam-griz-r2.json",
+    "megacam-checkpointed-r2.json"
+  ],
+  "complete_science_scores": [],
+  "earlier_sessions": [
+    {
+      "id": "ch3js5nz",
+      "receipt": "decam-griz.json",
+      "outcome": "Unknown. No session, log or recoverable ARC summary on recheck. Excluded."
+    },
+    {
+      "id": "ou1spby1",
+      "receipt": "megacam-checkpointed.json",
+      "outcome": "Unknown. No session, log or recoverable ARC summary on recheck. Excluded."
+    },
+    {
+      "id": "fq4217em",
+      "mode": "mosaic-ablation",
+      "exit": 1,
+      "reason": "Pixi GPU solve lacked __cuda"
+    },
+    {
+      "id": "sf7ld5o4",
+      "mode": "mosaic-accuracy",
+      "exit": 1,
+      "reason": "Pixi GPU solve lacked __cuda"
+    },
+    {
+      "id": "cejedxup",
+      "mode": "mosaic-ablation",
+      "receipt": "megacam-retry.json",
+      "outcome": "Unknown. Absent from session listing and no retrievable score. Excluded."
+    }
+  ],
+  "local_repeat": {
+    "source": "../20261211_decam_r_repeat/README.md",
+    "scope": "Separate CPU r-only two-visit study including an exploratory local shape replay. The submitted multiband pilot retains its original common estimator.",
+    "detector_visits": 122,
+    "primary_pairs": 296,
+    "supplemented_pairs": 301
+  },
+  "local_check": {
+    "source": "native-g-smoke.json",
+    "exposure": 975918,
+    "verified_detectors": 61,
+    "fitted_ccds": [
+      1,
+      31,
+      62
+    ],
+    "held_stars": 120,
+    "scope": "One g-band exposure. Comparison to stamp sum, with no known flux truth."
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "case": "synthetic-empirical-psf-detector-transfer-v1",
+  "environment": {
+    "numpy": "2.5.4",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O",
+    "python": "3.13.14",
+    "scipy": "1.18.1",
+    "torch": "2.14.1",
+    "torch_threads": 2
+  },
+  "evidence_scope": "synthetic detector transfer, one reserved detector, no external pretraining corpus",
+  "protocol": {
+    "blind_centroid_initialization": "independent uniform [-0.2, 0.2] pixel error per axis",
+    "blind_fit_learning_rate": 0.022,
+    "blind_fit_steps": 65,
+    "conditioning": "measured source coordinates and wavelength in nm, scaled by (wavelength-700)/200",
+    "each_target_fit_steps": 70,
+    "learning_rate": 0.025,
+    "loss": "unweighted residual sum of squares with nonnegative stellar flux and a constant background profiled per stamp",
+    "model_config": {
+      "hidden_features": 24,
+      "knot_shape": [
+        17,
+        17
+      ],
+      "oversampling": 3
+    },
+    "model_seed": 3023,
+    "pretrain_detectors": [
+      {
+        "detector_seed": 1709,
+        "noise_seed": 2401,
+        "sky_seed": 2309,
+        "stamps": 48
+      },
+      {
+        "detector_seed": 1733,
+        "noise_seed": 2411,
+        "sky_seed": 2341,
+        "stamps": 48
+      },
+      {
+        "detector_seed": 1777,
+        "noise_seed": 2437,
+        "sky_seed": 2351,
+        "stamps": 48
+      },
+      {
+        "detector_seed": 1789,
+        "noise_seed": 2447,
+        "sky_seed": 2377,
+        "stamps": 48
+      }
+    ],
+    "pretrain_steps": 180,
+    "target_calibration": {
+      "noise_seed": 2719,
+      "phase_interval_pixels": [
+        0.04,
+        0.45
+      ],
+      "sky_seed": 2711,
+      "stamps": 12
+    },
+    "target_detector_seed": 1801,
+    "target_reserved": {
+      "noise_seed": 2833,
+      "phase_interval_pixels": [
+        0.55,
+        0.96
+      ],
+      "sky_seed": 2819,
+      "stamps": 72
+    },
+    "truth": "SciPy ndtr exact integrals of a wavelength-, field- and detector-dependent two-component Gaussian mixture; Poisson plus 3-electron Gaussian read noise"
+  },
+  "results": {
+    "adapted": {
+      "blind_background_rmse_electrons": 6.5007528334733955,
+      "blind_centroid_radial_rms_pixels": 0.02250962403480647,
+      "blind_flux_fractional_rmse": 0.01968895744829696,
+      "fractional_trace_rmse_at_true_center": 0.04029680879113278,
+      "pixel_fraction_rmse_at_true_center": 0.0017451990542933827
+    },
+    "scratch": {
+      "blind_background_rmse_electrons": 29.582632333688494,
+      "blind_centroid_radial_rms_pixels": 0.05526168694528816,
+      "blind_flux_fractional_rmse": 0.08168098383673797,
+      "fractional_trace_rmse_at_true_center": 0.18813327508242172,
+      "pixel_fraction_rmse_at_true_center": 0.005776976695573764
+    },
+    "zero_shot": {
+      "blind_background_rmse_electrons": 13.892281591172237,
+      "blind_centroid_radial_rms_pixels": 0.015237849165123581,
+      "blind_flux_fractional_rmse": 0.0389943790501705,
+      "fractional_trace_rmse_at_true_center": 0.12260742361123353,
+      "pixel_fraction_rmse_at_true_center": 0.002498657906546569
+    }
+  },
+  "subject": {
+    "actual_import": "/private/tmp/torchsky-piff-1.7-20261202/lib/python3.13/site-packages/torchsky/__init__.py",
+    "dirty": true,
+    "empirical_psf_module": "/private/tmp/torchsky-piff-1.7-20261202/lib/python3.13/site-packages/torchsky/map/operators/empirical_psf.py",
+    "empirical_psf_sha256": "d8beab4031a856e865b2e5aba1030501179c16ce30c9716071a671a7ad3fcfb5",
+    "import_path": "/tmp/torchsky-piff-1.7-20261202/lib/python3.13/site-packages/torchsky/__init__.py",
+    "kind": "source_tree",
+    "requested": "/Users/fabbros/src/astroai/torchsky",
+    "revision": "4626af208bb61f4e9ed86192dc54ab02546b30c6",
+    "tracked_diff_sha256": "1b69d96a9dd0a9c8ed13610f9121b895671dac1f171a310ef0cb999c49dc3ea4",
+    "version": "0.6.0"
+  }
+}

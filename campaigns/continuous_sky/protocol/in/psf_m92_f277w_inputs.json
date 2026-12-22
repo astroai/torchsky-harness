@@ -1,0 +1,171 @@
+{
+  "scope": "Verified public M92 native F277W inputs for the planned matched DOLPHOT and STPSF comparison",
+  "target": "M92",
+  "program": "01334",
+  "mast_obsid": 87622493,
+  "filter": "F277W",
+  "detector": "NRCBLONG",
+  "pupil": "CLEAR",
+  "footprint": {
+    "box": {
+      "ra": 259.293816442285,
+      "dec": 43.1375374185785,
+      "size_arcsec": 20.48
+    },
+    "boundary_radec_min_deg": [259.28991823706536, 43.134692907984146],
+    "boundary_radec_max_deg": [259.2977146475046, 43.14038186302059],
+    "first_dither_center_xy_zero_based": [224, 992],
+    "distance_from_nominal_target_arcsec": 36.85167030301126,
+    "minimum_crop_detector_edge_clearance_px": 16,
+    "selection": "Use only SCI celestial WCS geometry. In the first nominal NRCBLONG dither, round the nominal target detector y to the nearest pixel, then try x = 32, 64, ... inward from the detector edge. Select the first centre for which all three exposures contain the 20.48 arcsec east/north TAN square, sampled at 129 positions per edge, and each guarded cutout leaves at least 16 pixels before the detector boundary."
+  },
+  "nominal_dithers": [
+    {
+      "archive_uri": "mast:JWST/product/jw01334001001_02101_00001_nrcblong_cal.fits",
+      "bytes": 117576000,
+      "sha256": "51f5fd8d5d82732f7def602a5aad3117a50c8ee372e21a1ed63374e5f29fc9b0",
+      "calibration": {
+        "CAL_VER": "3.0.0",
+        "CRDS_CTX": "jwst_1584.pmap",
+        "R_AREA": "crds://jwst_nircam_area_0223.fits",
+        "R_PHOTOM": "crds://jwst_nircam_photom_0171.fits",
+        "R_FLAT": "crds://jwst_nircam_flat_0755.fits"
+      },
+      "verified_hdus": [
+        "SCI",
+        "ERR",
+        "DQ",
+        "AREA"
+      ]
+    },
+    {
+      "archive_uri": "mast:JWST/product/jw01334001001_02101_00002_nrcblong_cal.fits",
+      "bytes": 117576000,
+      "sha256": "2f9d11280b58fe4342863e133a9c345b07b696c593c36b5936861436901e6925",
+      "calibration": {
+        "CAL_VER": "3.0.0",
+        "CRDS_CTX": "jwst_1584.pmap",
+        "R_AREA": "crds://jwst_nircam_area_0223.fits",
+        "R_PHOTOM": "crds://jwst_nircam_photom_0171.fits",
+        "R_FLAT": "crds://jwst_nircam_flat_0755.fits"
+      },
+      "verified_hdus": [
+        "SCI",
+        "ERR",
+        "DQ",
+        "AREA"
+      ]
+    },
+    {
+      "archive_uri": "mast:JWST/product/jw01334001001_02101_00004_nrcblong_cal.fits",
+      "bytes": 117576000,
+      "sha256": "97c8ee09d143daf713d1565620180e3b52ca2dcc79949d9a29ebd2b2d2cc80b5",
+      "calibration": {
+        "CAL_VER": "3.0.0",
+        "CRDS_CTX": "jwst_1584.pmap",
+        "R_AREA": "crds://jwst_nircam_area_0223.fits",
+        "R_PHOTOM": "crds://jwst_nircam_photom_0171.fits",
+        "R_FLAT": "crds://jwst_nircam_flat_0755.fits"
+      },
+      "verified_hdus": [
+        "SCI",
+        "ERR",
+        "DQ",
+        "AREA"
+      ]
+    }
+  ],
+  "reserved_stress_product": "mast:JWST/product/jw01334001001_02101_00003_nrcblong_cal.fits",
+  "published_reduction": {
+    "release": "https://archive.stsci.edu/hlsp/jwststars",
+    "doi": "10.17909/cn6n-xg90",
+    "archived_original_products": "https://doi.org/10.17909/71kb-ga31",
+    "calibration": {
+      "CAL_VER": "1.11.4",
+      "CRDS_CTX": "jwst_p1147.pmap"
+    }
+  },
+  "nominal_target_check": {
+    "source": "SCI celestial WCS at primary-header TARG_RA and TARG_DEC",
+    "dithers": [
+      {
+        "product": "jw01334001001_02101_00001_nrcalong_cal.fits",
+        "header_only": true,
+        "target_radec_deg": [
+          259.2800254166667,
+          43.135663888888885
+        ],
+        "target_pixel_xy_zero_based": [
+          2419.275495412325,
+          1026.8725931182523
+        ],
+        "target_covered": false
+      },
+      {
+        "product": "jw01334001001_02101_00001_nrcblong_cal.fits",
+        "header_only": false,
+        "target_radec_deg": [
+          259.2800254166667,
+          43.135663888888885
+        ],
+        "target_pixel_xy_zero_based": [
+          -356.1487689521965,
+          991.9661253410164
+        ],
+        "target_covered": false
+      },
+      {
+        "product": "jw01334001001_02101_00002_nrcalong_cal.fits",
+        "header_only": true,
+        "target_radec_deg": [
+          259.2800254166667,
+          43.135663888888885
+        ],
+        "target_pixel_xy_zero_based": [
+          2421.4359821724693,
+          1035.5429496755785
+        ],
+        "target_covered": false
+      },
+      {
+        "product": "jw01334001001_02101_00002_nrcblong_cal.fits",
+        "header_only": false,
+        "target_radec_deg": [
+          259.2800254166667,
+          43.135663888888885
+        ],
+        "target_pixel_xy_zero_based": [
+          -354.26177891254474,
+          1000.6667559942188
+        ],
+        "target_covered": false
+      },
+      {
+        "product": "jw01334001001_02101_00004_nrcalong_cal.fits",
+        "header_only": true,
+        "target_radec_deg": [
+          259.2800254166667,
+          43.135663888888885
+        ],
+        "target_pixel_xy_zero_based": [
+          2430.0987657561122,
+          1032.4323640053863
+        ],
+        "target_covered": false
+      },
+      {
+        "product": "jw01334001001_02101_00004_nrcblong_cal.fits",
+        "header_only": false,
+        "target_radec_deg": [
+          259.2800254166667,
+          43.135663888888885
+        ],
+        "target_pixel_xy_zero_based": [
+          -345.52418634276455,
+          997.7634205656099
+        ],
+        "target_covered": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "case": "crowded_field",
+  "comparator": {
+    "path": "photutils_epsf.json",
+    "sha256": "5c993039948c819dfd86db72cd8685a0ac61ad6457f0c9c655b4b307a6cff7ca",
+    "source": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/phase0-astrometry-portable/lib/python3.13/site-packages/photutils/__init__.py",
+    "tool": "photutils_epsf",
+    "version": "3.1.1"
+  },
+  "input_sha256": "f2f8ccbe592c2b0172406b853536d9b37d176b3b240e51b3f8d7a923c7fa14ab",
+  "overall": {
+    "independent_blocks": 8,
+    "metrics": {
+      "centroid_rmse_px": {
+        "difference": 0.035321225243239066,
+        "paired_cluster_jackknife_95": [
+          0.015243133767302134,
+          0.055399316719176
+        ],
+        "peer": 0.025030773027810694,
+        "torchsky": 0.06035199827104976
+      },
+      "flux_ratio_fractional_bias": {
+        "difference": 0.010545420979717574,
+        "paired_cluster_jackknife_95": [
+          -0.0023551845469795343,
+          0.023446026506414683
+        ],
+        "peer": 0.010168923433299976,
+        "torchsky": 0.02071434441301755
+      },
+      "separation_bias_px": {
+        "difference": 0.012500010122509203,
+        "paired_cluster_jackknife_95": [
+          -0.0006518539594783553,
+          0.02565187420449676
+        ],
+        "peer": 0.0016677746386389303,
+        "torchsky": 0.014167784761148133
+      }
+    },
+    "rows": 8
+  },
+  "protocol_sha256": "6dae35f0d4916d60bf31a9e61cbc67383c212ea8209f330b740dca31842f6584",
+  "psf_calibration": {
+    "photutils_epsf": {
+      "psf_fit": "alternating_joint_field_neighbor_subtraction_and_EPSFBuilder",
+      "psf_prior": "Photutils oversampled ImagePSF with automatic smoothing, recentering, and finite support",
+      "source_count_prior": "two_sources_per_field",
+      "source_initialization": "pixels"
+    },
+    "torchsky": {
+      "psf_fit": "joint_field",
+      "psf_prior": "pixel-integrated positive core+halo Gaussian mixture with free axis-aligned core widths, free circular halo width and free mixture weight",
+      "source_count_prior": "two_sources_per_field",
+      "source_initialization": "pixels"
+    }
+  },
+  "reference": {
+    "path": "reference.json",
+    "sha256": "163449b8718853fa1c98f2050f4c09fb7ff90c1a9ff940ab66ae6822ed10a80a"
+  },
+  "schema_version": 1,
+  "split_sha256": "e91ba8cf83a55fc0b417db2b19a02326fb56410bbef309aa734b0683001c876a",
+  "strata": {
+    "moderate": {
+      "independent_blocks": 4,
+      "metrics": {
+        "centroid_rmse_px": {
+          "difference": 0.003395650141763299,
+          "paired_cluster_jackknife_95": [
+            -0.015018780885081844,
+            0.02181008116860844
+          ],
+          "peer": 0.02482769901350745,
+          "torchsky": 0.02822334915527075
+        },
+        "flux_ratio_fractional_bias": {
+          "difference": -0.0017986745108575612,
+          "paired_cluster_jackknife_95": [
+            -0.005807587680444464,
+            0.0022102386587293417
+          ],
+          "peer": 0.01950584608159,
+          "torchsky": 0.017707171570732438
+        },
+        "separation_bias_px": {
+          "difference": 0.012476299582705797,
+          "paired_cluster_jackknife_95": [
+            -0.014537522837857846,
+            0.03949012200326944
+          ],
+          "peer": -0.011868074959209607,
+          "torchsky": 0.0006082246234961897
+        }
+      },
+      "rows": 4
+    },
+    "tight": {
+      "independent_blocks": 4,
+      "metrics": {
+        "centroid_rmse_px": {
+          "difference": 0.05531696452022245,
+          "paired_cluster_jackknife_95": [
+            0.04848019635732036,
+            0.062153732683124546
+          ],
+          "peer": 0.025232212713795672,
+          "torchsky": 0.08054917723401812
+        },
+        "flux_ratio_fractional_bias": {
+          "difference": 0.022889516470292717,
+          "paired_cluster_jackknife_95": [
+            0.003645435513424323,
+            0.04213359742716111
+          ],
+          "peer": 0.0008320007850099492,
+          "torchsky": 0.023721517255302665
+        },
+        "separation_bias_px": {
+          "difference": 0.01252372066231261,
+          "paired_cluster_jackknife_95": [
+            0.003723014650673267,
+            0.02132442667395195
+          ],
+          "peer": 0.015203624236487467,
+          "torchsky": 0.027727344898800077
+        }
+      },
+      "rows": 4
+    }
+  },
+  "subject": {
+    "path": "torchsky.json",
+    "sha256": "dc495a3bfd741d87f7f057880d36d839517507e2021982bbaf47c47de93bbad9",
+    "source": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/phase0-astrometry-portable/lib/python3.13/site-packages/torchsky/__init__.py",
+    "tool": "torchsky",
+    "version": "0.4.0"
+  },
+  "zero_isolated_calibrators": {
+    "independent_blocks": 8,
+    "metrics": {
+      "centroid_rmse_px": {
+        "difference": 0.035321225243239066,
+        "paired_cluster_jackknife_95": [
+          0.015243133767302134,
+          0.055399316719176
+        ],
+        "peer": 0.025030773027810694,
+        "torchsky": 0.06035199827104976
+      },
+      "flux_ratio_fractional_bias": {
+        "difference": 0.010545420979717574,
+        "paired_cluster_jackknife_95": [
+          -0.0023551845469795343,
+          0.023446026506414683
+        ],
+        "peer": 0.010168923433299976,
+        "torchsky": 0.02071434441301755
+      },
+      "separation_bias_px": {
+        "difference": 0.012500010122509203,
+        "paired_cluster_jackknife_95": [
+          -0.0006518539594783553,
+          0.02565187420449676
+        ],
+        "peer": 0.0016677746386389303,
+        "torchsky": 0.014167784761148133
+      }
+    },
+    "rows": 8
+  }
+}

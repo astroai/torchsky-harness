@@ -1,0 +1,1140 @@
+{
+  "scope": "Native pixel prediction with common pixel-discovered source topology and common final solver. No external catalogue or PSF truth.",
+  "held_background_convention": "Fit a constant using valid pixels with distance greater than 7.5 px from the patch center. Score the disjoint interior.",
+  "primary_endpoint": "Pooled whitened RMS on the independent visit",
+  "ingestion_sha256": "e9da362435aaeba57593b489cc768b6913202ee63d595b2bf0fff87b44cfbf37",
+  "source_sha256": "db178d08dbd364a054b86ffe41eb06cf103abae1caae31dec9c451324f71b782",
+  "training": [
+    "mast:JWST/product/jw01476001002_02101_00001_nrcblong_cal.fits",
+    "mast:JWST/product/jw01476001002_02101_00002_nrcblong_cal.fits"
+  ],
+  "same_visit": "mast:JWST/product/jw01476001002_02101_00003_nrcblong_cal.fits",
+  "independent_visit": "mast:JWST/product/jw01476001001_02101_00001_nrcblong_cal.fits",
+  "setup": {
+    "patches": 12,
+    "min_delta_chi2": 36,
+    "max_sources": 5,
+    "spline_basis": [
+      13,
+      13
+    ],
+    "oversampling": 2,
+    "photutils_rounds": 3
+  },
+  "torchsky": {
+    "subject": {
+      "install_record": {
+        "requested": "/arc/projects/ots/torchsky-runs/psf-lmc-20261202-233829-peer/torchsky.tar.gz",
+        "kind": "sdist",
+        "sha256": "59cd90a05238fff13e06e1b7301696d8067c46e0469ec47ac4afc70c74631cfe",
+        "import_path": "/scratch/src/psf-lmc-20261202-233829-peer/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+        "version": "0.6.0"
+      },
+      "distribution": "torchsky",
+      "version": "0.6.0",
+      "import_path": "/scratch/src/psf-lmc-20261202-233829-peer/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py",
+      "package_content_sha256": "486cd7ef96fa888d1dd8562befaed30769c5e563d7674a6deee6d1f47c6875e3",
+      "direct_url": {
+        "archive_info": {
+          "hash": "sha256=59cd90a05238fff13e06e1b7301696d8067c46e0469ec47ac4afc70c74631cfe",
+          "hashes": {
+            "sha256": "59cd90a05238fff13e06e1b7301696d8067c46e0469ec47ac4afc70c74631cfe"
+          }
+        },
+        "url": "file:///arc/projects/ots/torchsky-runs/psf-lmc-20261202-233829-peer/torchsky.tar.gz"
+      },
+      "source": {
+        "requested": "/arc/projects/ots/torchsky-runs/psf-lmc-20261202-233829-peer/torchsky.tar.gz",
+        "kind": "sdist",
+        "sha256": "59cd90a05238fff13e06e1b7301696d8067c46e0469ec47ac4afc70c74631cfe"
+      },
+      "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:50:25) [GCC 14.3.0]",
+      "platform": "Linux-5.14.0-741.27.1.el9_9.x86_64-x86_64-with-glibc2.41"
+    },
+    "spline_masses": [
+      [
+        6.088416165801125e-08,
+        5.221640488260626e-07,
+        3.0419258288076422e-06,
+        1.2220936712534768e-05,
+        3.470910411807946e-05,
+        7.005060179976046e-05,
+        9.099731015040145e-05,
+        7.067998183486138e-05,
+        3.506122311417524e-05,
+        1.2287972533546167e-05,
+        3.047805930638199e-06,
+        5.22158982717331e-07,
+        6.088365494767041e-08
+      ],
+      [
+        5.219431044285453e-07,
+        4.499648272203341e-06,
+        2.740467658592801e-05,
+        0.0001345269562813781,
+        0.0006308502370142712,
+        0.0030010117879622007,
+        0.0050212773726714625,
+        0.002965130606371581,
+        0.0006106445614381497,
+        0.00013775903019168736,
+        2.8087405538843288e-05,
+        4.508248163224354e-06,
+        5.221090812530059e-07
+      ],
+      [
+        3.0302390930069495e-06,
+        2.7159448427043655e-05,
+        0.00021736292717295988,
+        0.0016299030046055968,
+        0.0032737964648022356,
+        0.0025199123950381736,
+        0.0014003532950134232,
+        0.0030128189069352955,
+        0.0025456178439179516,
+        0.0015593719771485955,
+        0.00023149923139864618,
+        2.8081350654015746e-05,
+        3.048453692300861e-06
+      ],
+      [
+        1.1921339103416879e-05,
+        0.0001216397722878686,
+        0.0023045520133594044,
+        0.003512347818548939,
+        0.001052142003868359,
+        0.0012473096455037293,
+        0.0015780215444068369,
+        0.0017744560674392339,
+        0.000850701032981946,
+        0.001993714143201445,
+        0.002188406956898293,
+        0.00015322993944975955,
+        1.2456175256774068e-05
+      ],
+      [
+        3.208131146548349e-05,
+        0.0003800374856195499,
+        0.005966139703105049,
+        0.0026671562084492153,
+        0.0023300386143478872,
+        0.016105852636587356,
+        0.01783427441800123,
+        0.02332849028952364,
+        0.0011283025156773885,
+        0.0012690856551535023,
+        0.0058952609618410385,
+        0.0007645204056145681,
+        3.577320900997458e-05
+      ],
+      [
+        6.130525316075235e-05,
+        0.000933177019950047,
+        0.0035891385461204327,
+        0.002679787459418942,
+        0.007663932633270493,
+        0.07342194963000792,
+        0.016212294799591593,
+        0.07356217414502861,
+        0.004686681952700479,
+        0.0016236321089817525,
+        0.0013843101109833518,
+        0.0016693540563363907,
+        6.841308583456818e-05
+      ],
+      [
+        8.005947348966936e-05,
+        0.0017710153338703,
+        0.005813034524709782,
+        0.0032938277660818686,
+        0.015432932645839273,
+        0.06092115590282307,
+        0.08036386410390356,
+        0.06954870455776425,
+        0.019047583496417796,
+        0.01381968279254431,
+        0.0012054426784622444,
+        0.00200736083455635,
+        8.602852461347745e-05
+      ],
+      [
+        6.405487975370187e-05,
+        0.0011168596774901835,
+        0.004335159217975564,
+        0.0031849999510160025,
+        0.013837957524799816,
+        0.0793566690708631,
+        0.029697032406046663,
+        0.08992118088857154,
+        0.010069999362305213,
+        0.003875929027159024,
+        0.001863895913028455,
+        0.0014817595531984062,
+        6.763594988249822e-05
+      ],
+      [
+        3.275647168345876e-05,
+        0.0003611657460253385,
+        0.002788237463468763,
+        0.0026033856544719824,
+        0.003201539806581495,
+        0.03331930240074348,
+        0.030470021594029024,
+        0.04199812519190998,
+        0.002428951770141929,
+        0.0014389347892432363,
+        0.004631804902564046,
+        0.000694163147868651,
+        3.518743673034446e-05
+      ],
+      [
+        1.1843520158892885e-05,
+        0.0001072122410168199,
+        0.0009902593634484287,
+        0.0025156689101519802,
+        0.0015960350268689886,
+        0.0030614716849228945,
+        0.0025292807411783557,
+        0.0019337863135286005,
+        0.001177530429951581,
+        0.0032213331123779835,
+        0.0036672717792193233,
+        0.0001540581121064103,
+        1.2354239292320236e-05
+      ],
+      [
+        3.0170432452999587e-06,
+        2.6166104391106524e-05,
+        0.00017854285483312853,
+        0.0009373703262530455,
+        0.002599118772438791,
+        0.0036381018471470573,
+        0.0022150679827943427,
+        0.003093632309905561,
+        0.003428331278957703,
+        0.00269440511595876,
+        0.00025101557135085014,
+        2.7936702358193373e-05,
+        3.0426085919713365e-06
+      ],
+      [
+        5.21598418732473e-07,
+        4.480715776366987e-06,
+        2.699813996632627e-05,
+        0.00012635513067357058,
+        0.0006042660703459338,
+        0.002740673544369228,
+        0.004498914272887105,
+        0.003022459635445237,
+        0.0006655847598236698,
+        0.00014528011475534346,
+        2.8115176049850663e-05,
+        4.5084905485370326e-06,
+        5.219889331299273e-07
+      ],
+      [
+        6.08805354126284e-08,
+        5.21978116559748e-07,
+        3.040186045923201e-06,
+        1.2177441987176881e-05,
+        3.477317385197233e-05,
+        7.331880038712507e-05,
+        9.586679698064666e-05,
+        7.280172779955966e-05,
+        3.54882248777305e-05,
+        1.235408238672318e-05,
+        3.051722439901304e-06,
+        5.222958222537381e-07,
+        6.088416591377215e-08
+      ]
+    ],
+    "initial_chi2": 419658.75733062945,
+    "calibration_chi2": 367930.6487272436
+  },
+  "photutils": {
+    "version": "3.1.1",
+    "import_path": "/scratch/src/psf-lmc-20261202-233829-peer/harness/.pixi/envs/bench/lib/python3.13/site-packages/photutils/__init__.py",
+    "rounds": [
+      {
+        "stamps": 100,
+        "crop_or_invalid_skips": 0,
+        "iterations": 5,
+        "builder_converged": false,
+        "excluded_stars": 10,
+        "warnings": [
+          "The star at (2.67, 3.27) (index=38) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.74, 2.92) (index=12) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.87, 3.08) (index=27) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.93, 3.00) (index=63) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.07, 2.87) (index=98) has been excluded from ePSF fitting because its fitted position is outside the data cutout.",
+          "The star at (3.23, 2.61) (index=97) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.26, 2.56) (index=15) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.42, 3.00) (index=52) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.44, 3.02) (index=13) has been excluded from ePSF fitting because its fitted position is outside the data cutout.",
+          "The star at (3.50, 3.49) (index=68) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image."
+        ],
+        "training_chi2": 388172.37711930467
+      },
+      {
+        "stamps": 100,
+        "crop_or_invalid_skips": 0,
+        "iterations": 5,
+        "builder_converged": false,
+        "excluded_stars": 11,
+        "warnings": [
+          "The star at (2.58, 3.35) (index=38) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.67, 3.19) (index=27) has been excluded from ePSF fitting because its fitted position is outside the data cutout.",
+          "The star at (2.67, 3.49) (index=68) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.09, 2.79) (index=20) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.10, 3.00) (index=63) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.17, 2.89) (index=9) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.22, 2.83) (index=13) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.39, 3.00) (index=52) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.40, 2.71) (index=97) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.42, 3.10) (index=98) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.47, 2.80) (index=15) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image."
+        ],
+        "training_chi2": 372172.7487778069
+      },
+      {
+        "stamps": 100,
+        "crop_or_invalid_skips": 0,
+        "iterations": 5,
+        "builder_converged": false,
+        "excluded_stars": 11,
+        "warnings": [
+          "The star at (2.62, 3.49) (index=68) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.64, 3.38) (index=38) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (2.76, 3.17) (index=27) has been excluded from ePSF fitting because its fitted position is outside the data cutout.",
+          "The star at (2.85, 3.08) (index=13) has been excluded from ePSF fitting because its fitted position is outside the data cutout.",
+          "The star at (3.05, 3.00) (index=63) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.18, 3.26) (index=51) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.22, 2.51) (index=87) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.35, 3.00) (index=98) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.40, 2.71) (index=97) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.42, 3.00) (index=52) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image.",
+          "The star at (3.43, 2.55) (index=15) has been excluded from ePSF fitting because its fitting region extends beyond the star cutout image."
+        ],
+        "training_chi2": 370532.9717506567
+      }
+    ],
+    "epsf_shape": [
+      15,
+      15
+    ],
+    "epsf_origin": [
+      7.0,
+      7.0
+    ],
+    "epsf_samples": [
+      [
+        -0.0044160834133398184,
+        0.0016026137261231136,
+        0.0023267395358716717,
+        0.000895045660356451,
+        0.00290683896772876,
+        0.0038185301702142876,
+        0.0031602219816745866,
+        0.002658113460519912,
+        0.002104938398786966,
+        0.005196407663665929,
+        0.004858641446527163,
+        -0.00010420414178938302,
+        0.0016539258142448216,
+        0.0017944155252219212,
+        -0.0047541101898489774
+      ],
+      [
+        -0.0018993209093785153,
+        0.00013867918248965048,
+        5.9187627348287825e-06,
+        0.0010302733789936327,
+        0.0011341263316619612,
+        -0.0005878263928220637,
+        0.0020587681948415412,
+        0.006202597337945511,
+        0.004368446676390721,
+        0.0006943861299470077,
+        3.181148608577277e-05,
+        0.00025976729280249936,
+        0.0007209797386937893,
+        -0.00017352831284736598,
+        -0.0027073589852978533
+      ],
+      [
+        -0.00017783503144777117,
+        0.00022315737807452362,
+        0.0005938755879292692,
+        0.0028426672856096307,
+        0.004911643434013806,
+        0.005893437398487181,
+        0.007258859341282231,
+        0.00869546065020583,
+        0.007590902988507352,
+        0.0032516430314608897,
+        0.0010266510250130792,
+        0.0017333187556219352,
+        0.0015782362424957542,
+        0.0006165065818950388,
+        -0.0003053390338528587
+      ],
+      [
+        -0.000401618574270346,
+        0.003230912225415341,
+        0.003267070433020785,
+        0.003741499846884973,
+        0.007091209482871433,
+        0.007125152556764528,
+        0.0067185764275654695,
+        0.011074211958871694,
+        0.009813558822483076,
+        0.005021134500152003,
+        0.005841803830688338,
+        0.006343004576308298,
+        0.0052933163035140405,
+        0.0026434091280234176,
+        -0.0015293369971056414
+      ],
+      [
+        0.0015045391356257574,
+        0.0037826882305685735,
+        0.0082691800482111,
+        0.009859430119976661,
+        0.010357307159818856,
+        0.014856788970712874,
+        0.022349489004295987,
+        0.02840849802515877,
+        0.02473791140270867,
+        0.009541605484111324,
+        0.004508146065103704,
+        0.009287650174678953,
+        0.0056612809008987075,
+        0.0024104617441809886,
+        0.002737225103504204
+      ],
+      [
+        0.0010172885228148573,
+        0.0028510577205191926,
+        0.012652128013953778,
+        0.012219808914688336,
+        0.013801285231555525,
+        0.04897801382199373,
+        0.0860907961872446,
+        0.09237363809456192,
+        0.07571518675870917,
+        0.036494260133896596,
+        0.009196264340867748,
+        0.007099641480155413,
+        0.003007871896807393,
+        0.0028034545390851593,
+        0.005367492550155844
+      ],
+      [
+        -0.0012599693273830594,
+        0.005609315626876228,
+        0.011246519685466987,
+        0.012308892710100341,
+        0.026162873866434257,
+        0.08099290819277909,
+        0.16055530626009942,
+        0.20381650911926988,
+        0.1594179718101745,
+        0.07258050957836489,
+        0.022978744018826998,
+        0.0059707640256849845,
+        0.003297047898882983,
+        0.005038507567325286,
+        -0.0008803965419414993
+      ],
+      [
+        0.0005053105348471205,
+        0.008953544799166092,
+        0.01078508534219096,
+        0.020386524961851366,
+        0.03821695726415486,
+        0.08676244347868606,
+        0.19448640023071062,
+        0.2662219445581253,
+        0.1992437831543057,
+        0.08959783203384679,
+        0.0321603787239698,
+        0.004659484918763817,
+        0.002910094399387655,
+        0.004918541820743214,
+        -0.004516237506883804
+      ],
+      [
+        0.000502316222269585,
+        0.007284822556210799,
+        0.01271079877863738,
+        0.020239050970368624,
+        0.026624530818443376,
+        0.0660038882990474,
+        0.1604847594716315,
+        0.21004371752893072,
+        0.1537019972638536,
+        0.07597643227046719,
+        0.02755718502481402,
+        0.002716485499117181,
+        0.002482367227931923,
+        0.003356082870925382,
+        -0.0023856992145850076
+      ],
+      [
+        0.0005508229524694519,
+        0.005058806743463286,
+        0.011606426799099692,
+        0.014289015019440581,
+        0.012230090580164278,
+        0.03139357101814996,
+        0.07846965264452684,
+        0.10167893715697399,
+        0.07622566230762214,
+        0.03957515903054075,
+        0.015805167920298215,
+        0.005580444762309593,
+        0.005685590301245901,
+        0.00400538117634177,
+        -4.96114574262836e-05
+      ],
+      [
+        0.0016898570040494915,
+        0.004001124148585472,
+        0.009454378684213756,
+        0.014606624884813478,
+        0.01200765484903879,
+        0.011263442173695232,
+        0.02077800735745441,
+        0.029810458752073915,
+        0.022406577809323664,
+        0.011527648126572174,
+        0.010798496611903916,
+        0.008541995631264175,
+        0.005719463318668975,
+        0.0033571904766200263,
+        0.0002806978586038732
+      ],
+      [
+        -0.00012004687214506276,
+        0.002433106889201872,
+        0.007399376765084391,
+        0.010657924643867184,
+        0.009871191834230344,
+        0.009517169418538697,
+        0.009349910599300819,
+        0.009286606478351786,
+        0.006933008108162398,
+        0.006009502909058077,
+        0.00831967464174579,
+        0.0059220694169539985,
+        0.002866051145783619,
+        0.000889749991928983,
+        -0.0011586755995899973
+      ],
+      [
+        0.002751757784798583,
+        0.002272051482100882,
+        0.0034186655953361137,
+        0.0037486562879236853,
+        0.00249279695022774,
+        0.005400668752795144,
+        0.008302042354555311,
+        0.008029422177084241,
+        0.006002634684671591,
+        0.004882633211186168,
+        0.0035047627305939033,
+        0.0019522542479081804,
+        0.0017582055858932403,
+        -0.0006912440182158926,
+        -0.00027452198872422474
+      ],
+      [
+        0.005224055350253354,
+        0.0011787769497177327,
+        0.0005820189259118741,
+        0.0030118570616697576,
+        0.0022479011855026506,
+        0.0015875728637006871,
+        0.004610145820577896,
+        0.006182561684494921,
+        0.0037680943940855026,
+        0.0022994382725817623,
+        0.0007885195776469747,
+        0.00041570211093149267,
+        0.0006849298968648866,
+        -0.0008552981605660054,
+        0.0026756336448869006
+      ],
+      [
+        -0.0005975545916424026,
+        0.0007170699667323482,
+        0.002137110911029353,
+        0.0035835045482385456,
+        0.006459205806899297,
+        0.0062575340094188645,
+        0.004620772497302703,
+        0.003483855795682039,
+        0.0034318824627808204,
+        0.005463983443993322,
+        0.0032428757263864086,
+        -0.00011466077216719401,
+        0.0008454457846275746,
+        0.0013611914435695633,
+        0.0002761692940422382
+      ]
+    ],
+    "fits_converged": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "wheel_sha256": "f772814d8680fe240a9dd66e6c7d02e5c83256308d461d2cd9386b57eeb49115"
+  },
+  "common_final_solver_converged": {
+    "torchsky": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "photutils": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "totals": {
+    "same_visit": {
+      "torchsky": {
+        "pixels": 2093,
+        "rms_ujy_per_pixel": 0.28655668299580095,
+        "whitened_rms": 3.4809087466742907
+      },
+      "photutils": {
+        "pixels": 2093,
+        "rms_ujy_per_pixel": 0.29692224827169117,
+        "whitened_rms": 3.5052006553752317
+      }
+    },
+    "independent_visit": {
+      "torchsky": {
+        "pixels": 2108,
+        "rms_ujy_per_pixel": 0.26840987742363304,
+        "whitened_rms": 3.382932654760253
+      },
+      "photutils": {
+        "pixels": 2108,
+        "rms_ujy_per_pixel": 0.2080544401992441,
+        "whitened_rms": 3.2469123308517083
+      }
+    }
+  },
+  "patches": [
+    {
+      "first_dither_cutout_xy": [
+        269,
+        203
+      ],
+      "wcs_affine_validation_max_px": [
+        1.7438139821024379e-09,
+        0.0002509682728657481,
+        0.00025244964251669444,
+        0.00015517775585749405
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 175,
+            "ss_ujy2": 12.901793785796588,
+            "chi2": 2530.7724417633694
+          },
+          "photutils": {
+            "pixels": 175,
+            "ss_ujy2": 42.53148657836023,
+            "chi2": 3542.484016136217
+          }
+        },
+        "independent_visit": {
+          "torchsky": {
+            "pixels": 176,
+            "ss_ujy2": 68.77162700925899,
+            "chi2": 4610.469987287436
+          },
+          "photutils": {
+            "pixels": 176,
+            "ss_ujy2": 14.134419710193798,
+            "chi2": 2851.7425632907
+          }
+        }
+      }
+    },
+    {
+      "first_dither_cutout_xy": [
+        117,
+        229
+      ],
+      "wcs_affine_validation_max_px": [
+        4.058051672473084e-10,
+        0.00025207504262425573,
+        0.0002524617870278689,
+        0.00015405620479214122
+      ],
+      "source_count": 3,
+      "source_search_stop": "threshold",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 177,
+            "ss_ujy2": 1.114233974769316,
+            "chi2": 1382.0544731758114
+          },
+          "photutils": {
+            "pixels": 177,
+            "ss_ujy2": 0.9805887314939167,
+            "chi2": 1192.2539598223407
+          }
+        },
+        "independent_visit": {
+          "torchsky": {
+            "pixels": 175,
+            "ss_ujy2": 1.0016712600304654,
+            "chi2": 1153.2838079785738
+          },
+          "photutils": {
+            "pixels": 175,
+            "ss_ujy2": 0.9275857052588247,
+            "chi2": 1078.5722216552272
+          }
+        }
+      }
+    },
+    {
+      "first_dither_cutout_xy": [
+        34,
+        199
+      ],
+      "wcs_affine_validation_max_px": [
+        1.1242633490837761e-09,
+        0.00025209608463683253,
+        0.0002521333376250823,
+        0.00015333031481645776
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 176,
+            "ss_ujy2": 52.155430518634205,
+            "chi2": 3701.336357665513
+          },
+          "photutils": {
+            "pixels": 176,
+            "ss_ujy2": 29.63541734704739,
+            "chi2": 3026.1257971322043
+          }
+        },
+        "independent_visit": {
+          "torchsky": {
+            "pixels": 177,
+            "ss_ujy2": 18.057097714186515,
+            "chi2": 2373.6052785492843
+          },
+          "photutils": {
+            "pixels": 177,
+            "ss_ujy2": 16.214162002126244,
+            "chi2": 2431.3207977036527
+          }
+        }
+      }
+    },
+    {
+      "first_dither_cutout_xy": [
+        325,
+        115
+      ],
+      "wcs_affine_validation_max_px": [
+        2.6435031941218767e-10,
+        0.0002500899439752402,
+        0.00025212143789588026,
+        0.00015554721061050714
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 176,
+            "ss_ujy2": 1.4774944449410878,
+            "chi2": 1816.8201872076995
+          },
+          "photutils": {
+            "pixels": 176,
+            "ss_ujy2": 1.2882635714303863,
+            "chi2": 1587.5989955049256
+          }
+        },
+        "independent_visit": {
+          "torchsky": {
+            "pixels": 178,
+            "ss_ujy2": 2.034507109490198,
+            "chi2": 2325.0470522157916
+          },
+          "photutils": {
+            "pixels": 178,
+            "ss_ujy2": 1.8608479076258053,
+            "chi2": 2126.0320947126374
+          }
+        }
+      }
+    },
+    {
+      "first_dither_cutout_xy": [
+        154,
+        142
+      ],
+      "wcs_affine_validation_max_px": [
+        7.561311576864682e-10,
+        0.00025058917415776705,
+        0.0002515269447087576,
+        0.00015436563359116917
+      ],
+      "source_count": 2,
+      "source_search_stop": "threshold",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 176,
+            "ss_ujy2": 0.7605963461301598,
+            "chi2": 898.368352234121
+          },
+          "photutils": {
+            "pixels": 176,
+            "ss_ujy2": 0.789563774684226,
+            "chi2": 935.128291598106
+          }
+        },
+        "independent_visit": {
+          "torchsky": {
+            "pixels": 176,
+            "ss_ujy2": 0.7925429396891941,
+            "chi2": 889.7051572822506
+          },
+          "photutils": {
+            "pixels": 176,
+            "ss_ujy2": 0.8468189538650536,
+            "chi2": 948.4143790461776
+          }
+        }
+      }
+    },
+    {
+      "first_dither_cutout_xy": [
+        391,
+        240
+      ],
+      "wcs_affine_validation_max_px": [
+        6.755840331607033e-10,
+        0.000251266334828415,
+        0.0002535663506932906,
+        0.0001560181598847521
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 172,
+            "ss_ujy2": 13.450869446019926,
+            "chi2": 1867.9112020366247
+          },
+          "photutils": {
+            "pixels": 172,
+            "ss_ujy2": 16.72881525612796,
+            "chi2": 2124.716144943705
+          }
+        },
+        "independent_visit": {
+          "torchsky": {
+            "pixels": 176,
+            "ss_ujy2": 9.50707973572326,
+            "chi2": 1583.2276406176584
+          },
+          "photutils": {
+            "pixels": 176,
+            "ss_ujy2": 11.799853673771615,
+            "chi2": 1864.2132277971702
+          }
+        }
+      }
+    },
+    {
+      "first_dither_cutout_xy": [
+        185,
+        107
+      ],
+      "wcs_affine_validation_max_px": [
+        6.463380941568175e-10,
+        0.0002501724752903556,
+        0.0002513838963835724,
+        0.00015465426149319228
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 172,
+            "ss_ujy2": 9.457231095933064,
+            "chi2": 1448.1072362359591
+          },
+          "photutils": {
+            "pixels": 172,
+            "ss_ujy2": 12.126149433115925,
+            "chi2": 1821.9602310798055
+          }
+        },
+        "independent_visit": {
+          "torchsky": {
+            "pixels": 175,
+            "ss_ujy2": 6.584629228148065,
+            "chi2": 1514.0437950938353
+          },
+          "photutils": {
+            "pixels": 175,
+            "ss_ujy2": 7.856273985555928,
+            "chi2": 1853.7849768705728
+          }
+        }
+      }
+    },
+    {
+      "first_dither_cutout_xy": [
+        246,
+        263
+      ],
+      "wcs_affine_validation_max_px": [
+        5.832134775118902e-10,
+        0.0002520231912512827,
+        0.00025315120188906803,
+        0.00015512514869442384
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 174,
+            "ss_ujy2": 62.73981756503685,
+            "chi2": 7274.8203170750985
+          },
+          "photutils": {
+            "pixels": 174,
+            "ss_ujy2": 66.92200483971857,
+            "chi2": 7340.512120502651
+          }
+        },
+        "independent_visit": {
+          "torchsky": {
+            "pixels": 175,
+            "ss_ujy2": 34.55902186041993,
+            "chi2": 5639.753821599399
+          },
+          "photutils": {
+            "pixels": 175,
+            "ss_ujy2": 29.358960258234436,
+            "chi2": 4889.110829643874
+          }
+        }
+      }
+    },
+    {
+      "first_dither_cutout_xy": [
+        306,
+        196
+      ],
+      "wcs_affine_validation_max_px": [
+        7.837286375433905e-10,
+        0.00025079683035755806,
+        0.0002525548301548497,
+        0.00015541634729743237
+      ],
+      "source_count": 2,
+      "source_search_stop": "threshold",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 173,
+            "ss_ujy2": 0.8109741911575146,
+            "chi2": 952.3707282558846
+          },
+          "photutils": {
+            "pixels": 173,
+            "ss_ujy2": 0.7153527202800689,
+            "chi2": 855.1192655412153
+          }
+        },
+        "independent_visit": {
+          "torchsky": {
+            "pixels": 174,
+            "ss_ujy2": 0.6915499190132942,
+            "chi2": 905.1119988120602
+          },
+          "photutils": {
+            "pixels": 174,
+            "ss_ujy2": 0.6947320575805184,
+            "chi2": 941.4403009606694
+          }
+        }
+      }
+    },
+    {
+      "first_dither_cutout_xy": [
+        159,
+        220
+      ],
+      "wcs_affine_validation_max_px": [
+        2.901288098655641e-10,
+        0.00025166653261976535,
+        0.0002523570150572141,
+        0.0001543875783340809
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 173,
+            "ss_ujy2": 14.07292721367163,
+            "chi2": 1524.0874067834334
+          },
+          "photutils": {
+            "pixels": 173,
+            "ss_ujy2": 3.801752839859526,
+            "chi2": 1016.6625439561374
+          }
+        },
+        "independent_visit": {
+          "torchsky": {
+            "pixels": 177,
+            "ss_ujy2": 2.4448303787686996,
+            "chi2": 633.3504617362732
+          },
+          "photutils": {
+            "pixels": 177,
+            "ss_ujy2": 3.1060240237544545,
+            "chi2": 909.3579771059996
+          }
+        }
+      }
+    },
+    {
+      "first_dither_cutout_xy": [
+        215,
+        371
+      ],
+      "wcs_affine_validation_max_px": [
+        4.919229468214326e-10,
+        0.0002547791155507184,
+        0.0002552060840912418,
+        0.00015533588026528378
+      ],
+      "source_count": 5,
+      "source_search_stop": "source_limit",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 175,
+            "ss_ujy2": 1.7968998786948036,
+            "chi2": 643.2416661240064
+          },
+          "photutils": {
+            "pixels": 175,
+            "ss_ujy2": 7.9655487015035185,
+            "chi2": 1099.8977549096066
+          }
+        },
+        "independent_visit": {
+          "torchsky": {
+            "pixels": 172,
+            "ss_ujy2": 6.225918297523845,
+            "chi2": 952.8972857800107
+          },
+          "photutils": {
+            "pixels": 172,
+            "ss_ujy2": 3.3392542340247413,
+            "chi2": 905.8039689148508
+          }
+        }
+      }
+    },
+    {
+      "first_dither_cutout_xy": [
+        355,
+        291
+      ],
+      "wcs_affine_validation_max_px": [
+        1.4641727830166928e-09,
+        0.000252170767168991,
+        0.00025405632948150014,
+        0.0001559676145461708
+      ],
+      "source_count": 3,
+      "source_search_stop": "threshold",
+      "reserved": {
+        "same_visit": {
+          "torchsky": {
+            "pixels": 174,
+            "ss_ujy2": 1.1278668072954408,
+            "chi2": 1320.4165271382863
+          },
+          "photutils": {
+            "pixels": 174,
+            "ss_ujy2": 1.039841645050459,
+            "chi2": 1173.042289762192
+          }
+        },
+        "independent_visit": {
+          "torchsky": {
+            "pixels": 177,
+            "ss_ujy2": 1.19798627313246,
+            "chi2": 1543.9476077714062
+          },
+          "photutils": {
+            "pixels": 177,
+            "ss_ujy2": 1.1093258706053153,
+            "chi2": 1423.6695166697962
+          }
+        }
+      }
+    }
+  ]
+}

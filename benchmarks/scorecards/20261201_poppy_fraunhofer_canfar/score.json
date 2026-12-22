@@ -1,0 +1,67 @@
+{
+  "inventory_sha256": "ff9bf4073c0034135d85dc7bb035a4b6a80cb0402f96c788ad50762a7a2e8c85",
+  "counts": {
+    "scored": 1,
+    "missing": 0,
+    "invalid": 0
+  },
+  "all_selected_scored": true,
+  "comparisons": [
+    {
+      "case": "optical_propagation",
+      "tool": "poppy",
+      "role": "component_reference",
+      "track": "fraunhofer_common_grid",
+      "observable": "Compare Fraunhofer and Fresnel intensities on identical planes over aperture and coronagraph fixtures.",
+      "status": "scored",
+      "result": {
+        "case": "optical_propagation",
+        "channels": {
+          "pixel_flux_fraction": {
+            "unit": "1",
+            "sample_count": 16384,
+            "rmse": 7.075199802560893e-19,
+            "bias": -8.58403970446657e-21,
+            "max_absolute_difference": 4.163336342344337e-17,
+            "torchsky_vs_reference": {
+              "rmse": 1.0935741218425059e-18,
+              "bias": -2.4097457607798436e-20,
+              "max_absolute_difference": 6.938893903907228e-17
+            },
+            "peer_vs_reference": {
+              "rmse": 1.0099507987294324e-18,
+              "bias": -1.5513417903331866e-20,
+              "max_absolute_difference": 5.551115123125783e-17
+            }
+          }
+        },
+        "tools": [
+          {
+            "tool": "torchsky",
+            "version": "0.6.0",
+            "source": "/scratch/src/psf-poppy-20261202-012900/harness/.pixi/envs/bench/lib/python3.13/site-packages/torchsky/__init__.py"
+          },
+          {
+            "tool": "poppy",
+            "version": "1.2.1",
+            "source": "/scratch/src/psf-poppy-20261202-012900/harness/.pixi/envs/bench/lib/python3.13/site-packages/poppy/__init__.py"
+          }
+        ]
+      },
+      "files": {
+        "reference": {
+          "path": "/arc/projects/ots/torchsky-runs/psf-poppy-20261202-012900/canfar/comparison/reference.json",
+          "sha256": "60e2753174bd80539fd3479e47906054cddde917f9674ecd4755d6291501f992"
+        },
+        "subject": {
+          "path": "/arc/projects/ots/torchsky-runs/psf-poppy-20261202-012900/canfar/comparison/torchsky.json",
+          "sha256": "cd3d69a39355fa14103945af2cbb797a4f18f5dab3e10ddad5b174f92d2de50c"
+        },
+        "comparator": {
+          "path": "/arc/projects/ots/torchsky-runs/psf-poppy-20261202-012900/canfar/comparison/poppy.json",
+          "sha256": "777f620a5e872e047eaf96c6931db370b407b5142114b41e6aa39f11140abf6e"
+        }
+      }
+    }
+  ]
+}

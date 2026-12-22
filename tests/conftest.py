@@ -37,6 +37,8 @@ RELEASE_GATE_FILES = frozenset(
         "test_wcs_optional_extras_parity.py",  # sgp4, jplephem, DE440s kernel
         "test_multiorder_interchange_parity.py",  # mhealpy, cdshealpix
         "test_specutils_parity.py",  # specutils
+        "test_spectroscopy_parity.py",  # six upstream spectroscopy comparators
+        "test_spectroscopy_archive.py",  # released archival FITS and Gaia products
         "test_torch_harmonics_parity.py",  # torch-harmonics
         "test_sphere_s2fft.py",  # s2fft
         "test_pixwin_parity.py",  # healpy + healpy-data pixel-window tables (download)

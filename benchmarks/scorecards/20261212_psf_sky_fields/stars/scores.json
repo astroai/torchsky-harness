@@ -1,0 +1,513 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "a1f50461a176dca3a20be5d37f16b40ef963d1b34b3a01b6c546e757f344e283",
+      "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/u-hybrid/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-fullplane.NB8WWK/u-hybrid/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "e11239535576bf5b53f59709032556bcca92271a91d16e86164dde26fe8cf314",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-fd3lkdk1/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "bfeca6594d7f1ccc16205167e813e09641044cb8",
+      "dirty": true,
+      "tracked_diff_sha256": "a1f50461a176dca3a20be5d37f16b40ef963d1b34b3a01b6c546e757f344e283"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "script_sha256": "9f327f13fa53f6503151aeb8e65f8eebb5ebd7d39970910b27777658ba0462a6",
+  "sky_sha256": "9b59120909ae560395f6663d144f14ea0e4428a60d59fd96d0224e551d30967e",
+  "parent_sha256": "0baf89c6ee2d4d75785656a9dbec012bedb7a22b1a75a6de578ae3a02228a739",
+  "matched_sha256": "9a37f28c90bb2419e25380b2a5b60dd6cb7ea698adbdbdf72223fb4b246aa081",
+  "model_order": [
+    "mesh",
+    "level",
+    "separate",
+    "joint",
+    "nonnegative_level"
+  ],
+  "inputs": {
+    "bench_psf_decam_unresolved.py": "f2b3ed204ef6641ead9ed572ff0c6f0fc091a399cdc7a9a75d1226673478f745",
+    "bench_psf_decam_sky_cadence.py": "401cc183dde9ad926e6d4003057b6e7df741df76bbd5fff24425349b705d9c4d",
+    "bench_psf_decam_unresolved_transfer.py": "d18a56f24d4f0a16b93236dd02c9bf1451645f3d0b109333236921073a1289d3",
+    "crowded.py": "fc14bf06e051a2d078940139635cad18adee9e16a36ce2b5936bfccf2a904ab6",
+    "stellar_photometry.py": "961beb855dc4de6ce96f11c77fa3d2c005d1958a0ae32f7280c9e33e5db76187"
+  },
+  "pairs": 301,
+  "training_pairs": 925,
+  "weights": [
+    0.9329636751886624,
+    0.0,
+    0.0,
+    0.06703632481133759,
+    0.0
+  ],
+  "scores": {
+    "torchsky_mesh": {
+      "mesh": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.0668853308134773,
+        "rms_mag": 0.04655127962033368,
+        "median_abs_mag": 0.012140689558813922,
+        "p90_abs_mag": 0.03621538092756435,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05208295331887708,
+            "worst_ccd_rms_mag": 0.2699284403824508
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05208295331887708,
+            "worst_ccd_rms_mag": 0.2699284403824508
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.0,
+          "blocks": 61,
+          "jackknife_se_mag": 0.0,
+          "leave_one_ccd_out_range_mag": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "level": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.07389801489965189,
+        "rms_mag": 0.04803328045964384,
+        "median_abs_mag": 0.01285849573430363,
+        "p90_abs_mag": 0.040592495607365324,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.053284948098945656,
+            "worst_ccd_rms_mag": 0.27888523600474413
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.053284948098945656,
+            "worst_ccd_rms_mag": 0.27888523600474413
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.0014820008393101602,
+          "blocks": 61,
+          "jackknife_se_mag": 0.00041049493443891705,
+          "leave_one_ccd_out_range_mag": [
+            0.0013195017054921654,
+            0.0016122531383081506
+          ]
+        }
+      },
+      "separate": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.07610433625585807,
+        "rms_mag": 0.07270722307008241,
+        "median_abs_mag": 0.02743101317103186,
+        "p90_abs_mag": 0.09920540405779286,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.07454662931558376,
+            "worst_ccd_rms_mag": 0.29076248142733235
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.07454662931558376,
+            "worst_ccd_rms_mag": 0.29076248142733235
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.026155943449748732,
+          "blocks": 61,
+          "jackknife_se_mag": 0.005984524130585275,
+          "leave_one_ccd_out_range_mag": [
+            0.021609262475391605,
+            0.02801333889096788
+          ]
+        }
+      },
+      "joint": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.07472598528874821,
+        "rms_mag": 0.052297401788128695,
+        "median_abs_mag": 0.01641104443804514,
+        "p90_abs_mag": 0.05083691626156003,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05767067441254949,
+            "worst_ccd_rms_mag": 0.28995059151339136
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05767067441254949,
+            "worst_ccd_rms_mag": 0.28995059151339136
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.005746122167795013,
+          "blocks": 61,
+          "jackknife_se_mag": 0.0010295280193695557,
+          "leave_one_ccd_out_range_mag": [
+            0.005197695098869068,
+            0.006069157596881092
+          ]
+        }
+      },
+      "nonnegative_level": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.07389801489965124,
+        "rms_mag": 0.04803328045964371,
+        "median_abs_mag": 0.012858495734303359,
+        "p90_abs_mag": 0.0405924956073648,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05328494809894562,
+            "worst_ccd_rms_mag": 0.2788852360047453
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05328494809894562,
+            "worst_ccd_rms_mag": 0.2788852360047453
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.0014820008393100284,
+          "blocks": 61,
+          "jackknife_se_mag": 0.00041049493443887525,
+          "leave_one_ccd_out_range_mag": [
+            0.001319501705492096,
+            0.0016122531383080257
+          ]
+        }
+      },
+      "mixture": {
+        "median_offset_mag": 0.06771489987710788,
+        "rms_mag": 0.046686025395684866,
+        "median_abs_mag": 0.011872336135840107,
+        "p90_abs_mag": 0.03627731660286555,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.052193196259301446,
+            "worst_ccd_rms_mag": 0.2709254672930773
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.052193196259301446,
+            "worst_ccd_rms_mag": 0.2709254672930773
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.00013474577535118465,
+          "blocks": 61,
+          "jackknife_se_mag": 0.000130204244561027,
+          "leave_one_ccd_out_range_mag": [
+            6.264949842614553e-05,
+            0.00017305921051866818
+          ]
+        }
+      }
+    },
+    "psfex": {
+      "mesh": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.09634938501353967,
+        "rms_mag": 0.0470148629614793,
+        "median_abs_mag": 0.011057122313182871,
+        "p90_abs_mag": 0.03801730325730325,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05227480208429995,
+            "worst_ccd_rms_mag": 0.27067235476327134
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05227480208429995,
+            "worst_ccd_rms_mag": 0.27067235476327134
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.0,
+          "blocks": 61,
+          "jackknife_se_mag": 0.0,
+          "leave_one_ccd_out_range_mag": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "level": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.12277012910097156,
+        "rms_mag": 0.04870918647010905,
+        "median_abs_mag": 0.013718399440569254,
+        "p90_abs_mag": 0.04282832256993706,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05364241428392261,
+            "worst_ccd_rms_mag": 0.27780302295755016
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05364241428392261,
+            "worst_ccd_rms_mag": 0.27780302295755016
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.001694323508629747,
+          "blocks": 61,
+          "jackknife_se_mag": 0.00034389303915839014,
+          "leave_one_ccd_out_range_mag": [
+            0.0016075593201305,
+            0.0018554171919447152
+          ]
+        }
+      },
+      "separate": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.11190268257913806,
+        "rms_mag": 0.061968399102699426,
+        "median_abs_mag": 0.0230300797184579,
+        "p90_abs_mag": 0.07429696713446401,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.0669451865210325,
+            "worst_ccd_rms_mag": 0.2807459529048682
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.0669451865210325,
+            "worst_ccd_rms_mag": 0.2807459529048682
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.014953536141220122,
+          "blocks": 61,
+          "jackknife_se_mag": 0.002988497970974543,
+          "leave_one_ccd_out_range_mag": [
+            0.01332650785974411,
+            0.0161210576709621
+          ]
+        }
+      },
+      "joint": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.13251070077963006,
+        "rms_mag": 0.05406801568250424,
+        "median_abs_mag": 0.016909588800817305,
+        "p90_abs_mag": 0.05669185990501106,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05715059438117912,
+            "worst_ccd_rms_mag": 0.26775620664771455
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05715059438117912,
+            "worst_ccd_rms_mag": 0.26775620664771455
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.007053152721024934,
+          "blocks": 61,
+          "jackknife_se_mag": 0.001845263403555659,
+          "leave_one_ccd_out_range_mag": [
+            0.005736600423641956,
+            0.00798302545700811
+          ]
+        }
+      },
+      "nonnegative_level": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.12284109110723933,
+        "rms_mag": 0.048718133768509496,
+        "median_abs_mag": 0.013778530154605437,
+        "p90_abs_mag": 0.0427421461237701,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.0536431341508193,
+            "worst_ccd_rms_mag": 0.27776150234088964
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.0536431341508193,
+            "worst_ccd_rms_mag": 0.27776150234088964
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.0017032708070301925,
+          "blocks": 61,
+          "jackknife_se_mag": 0.00033665686293312644,
+          "leave_one_ccd_out_range_mag": [
+            0.0016192749611037283,
+            0.0018650120965628403
+          ]
+        }
+      }
+    },
+    "piff": {
+      "mesh": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.07853395427364267,
+        "rms_mag": 0.045840848441164504,
+        "median_abs_mag": 0.010175579187687675,
+        "p90_abs_mag": 0.03845099977846085,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05127987489133497,
+            "worst_ccd_rms_mag": 0.25673962265562167
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05127987489133497,
+            "worst_ccd_rms_mag": 0.25673962265562167
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.0,
+          "blocks": 61,
+          "jackknife_se_mag": 0.0,
+          "leave_one_ccd_out_range_mag": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "level": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.10207260117933174,
+        "rms_mag": 0.04896778011789921,
+        "median_abs_mag": 0.014875111086870119,
+        "p90_abs_mag": 0.04697120497699507,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05407844012197635,
+            "worst_ccd_rms_mag": 0.26159811670380406
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.05407844012197635,
+            "worst_ccd_rms_mag": 0.26159811670380406
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.0031269316767347025,
+          "blocks": 61,
+          "jackknife_se_mag": 0.0005071923049049245,
+          "leave_one_ccd_out_range_mag": [
+            0.002928289824615564,
+            0.003333278799998847
+          ]
+        }
+      },
+      "separate": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.08687864684220892,
+        "rms_mag": 0.08391745850039664,
+        "median_abs_mag": 0.0446522497579416,
+        "p90_abs_mag": 0.1264962443505148,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.08615333538062447,
+            "worst_ccd_rms_mag": 0.24292362808800308
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.08615333538062447,
+            "worst_ccd_rms_mag": 0.24292362808800308
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.03807661005923214,
+          "blocks": 61,
+          "jackknife_se_mag": 0.006583453036799162,
+          "leave_one_ccd_out_range_mag": [
+            0.033951580952682484,
+            0.04093329564602986
+          ]
+        }
+      },
+      "joint": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.10167009081836964,
+        "rms_mag": 0.05709647060525692,
+        "median_abs_mag": 0.020289213929888444,
+        "p90_abs_mag": 0.06965141128983868,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.06379806870975638,
+            "worst_ccd_rms_mag": 0.28749327921418844
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.06379806870975638,
+            "worst_ccd_rms_mag": 0.28749327921418844
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.011255622164092413,
+          "blocks": 61,
+          "jackknife_se_mag": 0.0028077010966258403,
+          "leave_one_ccd_out_range_mag": [
+            0.009224282564260167,
+            0.012726124814116342
+          ]
+        }
+      },
+      "nonnegative_level": {
+        "positive_pairs": 301,
+        "median_offset_mag": 0.10213048794109197,
+        "rms_mag": 0.04937651005063242,
+        "median_abs_mag": 0.015350765481917467,
+        "p90_abs_mag": 0.04859882001384197,
+        "by_ccd": {
+          "first": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.0543899919952234,
+            "worst_ccd_rms_mag": 0.2620673922082487
+          },
+          "second": {
+            "represented": 61,
+            "equal_ccd_rms_mag": 0.0543899919952234,
+            "worst_ccd_rms_mag": 0.2620673922082487
+          }
+        },
+        "minus_mesh": {
+          "rms_difference_mag": 0.003535661609467916,
+          "blocks": 61,
+          "jackknife_se_mag": 0.0005446071736384137,
+          "leave_one_ccd_out_range_mag": [
+            0.0033029193593497527,
+            0.0037772467406783083
+          ]
+        }
+      }
+    }
+  },
+  "scope": "Two r visits. Independent paired fluxes, independent shape coefficients, per-visit constants except for original mesh. Native empirical DCT covariance from disjoint raw sky. Separate and joint share identical within-visit covariance. Calibration-only convex combination for Torchsky."
+}

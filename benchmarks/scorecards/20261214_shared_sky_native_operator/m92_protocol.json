@@ -1,0 +1,82 @@
+{
+  "target": "M92",
+  "input_bytes": 117576000,
+  "primary": {
+    "TELESCOP": "JWST",
+    "INSTRUME": "NIRCAM",
+    "DETECTOR": "NRCBLONG",
+    "FILTER": "F277W",
+    "PUPIL": "CLEAR",
+    "OBSERVTN": "001",
+    "S_WCS": "COMPLETE",
+    "S_PHOTOM": "COMPLETE"
+  },
+  "products": [
+    {
+      "file": "jw01334001001_02101_00001_nrcblong_cal.fits",
+      "held": false,
+      "sha256": "51f5fd8d5d82732f7def602a5aad3117a50c8ee372e21a1ed63374e5f29fc9b0"
+    },
+    {
+      "file": "jw01334001001_02101_00002_nrcblong_cal.fits",
+      "held": false,
+      "sha256": "2f9d11280b58fe4342863e133a9c345b07b696c593c36b5936861436901e6925"
+    },
+    {
+      "file": "jw01334001001_02101_00004_nrcblong_cal.fits",
+      "held": true,
+      "sha256": "97c8ee09d143daf713d1565620180e3b52ca2dcc79949d9a29ebd2b2d2cc80b5"
+    }
+  ],
+  "seed": 921334,
+  "cpu_threads": 2,
+  "lattice_step_pixels": 128,
+  "number_of_patches": 24,
+  "calibration_guard_pixels": 32,
+  "train_half_side_pixels": 8,
+  "held_half_side_pixels": 6,
+  "reference_pixels_per_sky_unit": 3,
+  "minimum_live_fraction": 0.85,
+  "fit_grid_side": 96,
+  "held_grid_side": 144,
+  "psf_template_limit": 110,
+  "psf_snr_min": 12,
+  "psf_neighbor_min_pixels": 6,
+  "blank_stride_pixels": 17,
+  "blank_distance_from_peak_pixels": 5,
+  "pedestal_prior_in_median_pixel_sigma": 1,
+  "spline": {
+    "pitch": 0.5,
+    "side": 25,
+    "steps": 32,
+    "initial_sigma": 0.85,
+    "shift_limit": 1
+  },
+  "calibration_fit": {
+    "steps": 14,
+    "shift_limit": 1.25,
+    "position_tolerance": 0.003
+  },
+  "gaussian": {
+    "proposal_grid_side": 19,
+    "cap": 18,
+    "refine_steps": 42
+  },
+  "neural": {
+    "width": 24,
+    "adam_steps": 440,
+    "refine_steps": 90
+  },
+  "bootstrap_replicates": 2000,
+  "calibration_tile": 128,
+  "minimum_calibration_stars": 20,
+  "calibration_role_limit": 200,
+  "excluded_bounds_xyxy": [
+    [
+      2,
+      771,
+      447,
+      1215
+    ]
+  ]
+}

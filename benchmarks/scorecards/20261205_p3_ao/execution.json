@@ -1,0 +1,102 @@
+{
+  "passed": true,
+  "subject": {
+    "install_record": {
+      "requested": "/private/tmp/psf-transfer-20261204-032000/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0",
+      "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "4eed86f80c868c33b5505efb4a873658086d74ad4fb7951e94fc9e1579d8012b",
+    "direct_url": {
+      "archive_info": {
+        "hash": "sha256=954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0",
+        "hashes": {
+          "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0"
+        }
+      },
+      "url": "file:///private/tmp/psf-transfer-20261204-032000/torchsky.tar.gz"
+    },
+    "source": {
+      "requested": "/private/tmp/psf-transfer-20261204-032000/torchsky.tar.gz",
+      "kind": "sdist",
+      "sha256": "954ce10a7f42e34f4a4937fd6f24e9ecd37d700c8c3e0fa25a5cf238ddd631b0"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "trials": [
+    {
+      "condition": "clear_faster_loop",
+      "wavelength_m": 1.65e-06,
+      "psd_min_nm2": 0.0,
+      "residual_opd_rms_nm": 76.90552162401329,
+      "torchsky_vs_p3_max_abs": 8.326672684688674e-17,
+      "torchsky_vs_pupil_pairs_max_abs": 1.020098719037299e-16,
+      "p3_vs_pupil_pairs_max_abs": 1.0812206165111693e-16,
+      "flux_max_abs_error": 4.440892098500626e-16,
+      "minimum_pixel_flux_fraction": 1.8436003446817247e-06,
+      "sampled_strehl": {
+        "torchsky": 0.9189575416785379,
+        "p3": 0.9189575416785379,
+        "pupil_pairs": 0.9189575416785377
+      },
+      "p3_reported_strehl": 0.918957541678538
+    },
+    {
+      "condition": "clear_faster_loop",
+      "wavelength_m": 2.2e-06,
+      "psd_min_nm2": 0.0,
+      "residual_opd_rms_nm": 76.9629506179654,
+      "torchsky_vs_p3_max_abs": 8.326672684688674e-17,
+      "torchsky_vs_pupil_pairs_max_abs": 9.414262988963196e-17,
+      "p3_vs_pupil_pairs_max_abs": 9.404437406775046e-17,
+      "flux_max_abs_error": 6.661338147750939e-16,
+      "minimum_pixel_flux_fraction": 1.0032471273163828e-06,
+      "sampled_strehl": {
+        "torchsky": 0.9535124719544713,
+        "p3": 0.9535124719544712,
+        "pupil_pairs": 0.9535124719544711
+      },
+      "p3_reported_strehl": 0.9535124719544714
+    },
+    {
+      "condition": "blurred_slower_loop",
+      "wavelength_m": 1.65e-06,
+      "psd_min_nm2": 0.0,
+      "residual_opd_rms_nm": 224.84440923144507,
+      "torchsky_vs_p3_max_abs": 4.85722573273506e-17,
+      "torchsky_vs_pupil_pairs_max_abs": 5.551115123125783e-17,
+      "p3_vs_pupil_pairs_max_abs": 5.2719330637107653e-17,
+      "flux_max_abs_error": 2.220446049250313e-16,
+      "minimum_pixel_flux_fraction": 1.0437504933102297e-05,
+      "sampled_strehl": {
+        "torchsky": 0.4938053962257265,
+        "p3": 0.49380539622572667,
+        "pupil_pairs": 0.49380539622572667
+      },
+      "p3_reported_strehl": 0.4938053962257266
+    },
+    {
+      "condition": "blurred_slower_loop",
+      "wavelength_m": 2.2e-06,
+      "psd_min_nm2": 0.0,
+      "residual_opd_rms_nm": 224.91651943463245,
+      "torchsky_vs_p3_max_abs": 5.551115123125783e-17,
+      "torchsky_vs_pupil_pairs_max_abs": 6.938893903907228e-17,
+      "p3_vs_pupil_pairs_max_abs": 6.090505703937321e-17,
+      "flux_max_abs_error": 4.440892098500626e-16,
+      "minimum_pixel_flux_fraction": 5.476983005237836e-06,
+      "sampled_strehl": {
+        "torchsky": 0.6716780834754342,
+        "p3": 0.6716780834754342,
+        "pupil_pairs": 0.6716780834754339
+      },
+      "p3_reported_strehl": 0.6716780834754342
+    }
+  ]
+}

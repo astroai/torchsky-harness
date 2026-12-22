@@ -1,0 +1,127 @@
+{
+  "parent_sha256": "5c0e8475ed17b8f6679a2347539dc11ac36936876851c6c01b1516e115d687d7",
+  "script_sha256": "d739f91b5cc690e478268010a21dd32ca1b40e4aa63db40059972d3d0b6f98c1",
+  "seed": 78125,
+  "replicates": 2000,
+  "results": {
+    "core": {
+      "rms_change": -0.07760329795324208,
+      "rms_change_percentile95": [
+        -0.11970575940397217,
+        -0.03643543309721372
+      ],
+      "empirical_curve": [
+        {
+          "false": 1,
+          "independent": 15,
+          "shared": 40,
+          "change": 25,
+          "change_percentile95": [
+            -8.0,
+            53.0
+          ]
+        },
+        {
+          "false": 3,
+          "independent": 22,
+          "shared": 60,
+          "change": 38,
+          "change_percentile95": [
+            5.950000000000003,
+            55.0
+          ]
+        },
+        {
+          "false": 5,
+          "independent": 31,
+          "shared": 68,
+          "change": 37,
+          "change_percentile95": [
+            14.0,
+            54.024999999999864
+          ]
+        },
+        {
+          "false": 6,
+          "independent": 38,
+          "shared": 68,
+          "change": 30,
+          "change_percentile95": [
+            13.0,
+            54.0
+          ]
+        },
+        {
+          "false": 12,
+          "independent": 54,
+          "shared": 86,
+          "change": 32,
+          "change_percentile95": [
+            11.0,
+            51.024999999999864
+          ]
+        }
+      ]
+    },
+    "wings": {
+      "rms_change": -0.0852957728676807,
+      "rms_change_percentile95": [
+        -0.13360316663146762,
+        -0.03817772456052896
+      ],
+      "empirical_curve": [
+        {
+          "false": 1,
+          "independent": 16,
+          "shared": 37,
+          "change": 21,
+          "change_percentile95": [
+            -9.0,
+            52.0
+          ]
+        },
+        {
+          "false": 3,
+          "independent": 24,
+          "shared": 62,
+          "change": 38,
+          "change_percentile95": [
+            2.9750000000000014,
+            55.0
+          ]
+        },
+        {
+          "false": 5,
+          "independent": 33,
+          "shared": 69,
+          "change": 36,
+          "change_percentile95": [
+            11.0,
+            53.0
+          ]
+        },
+        {
+          "false": 6,
+          "independent": 41,
+          "shared": 69,
+          "change": 28,
+          "change_percentile95": [
+            11.0,
+            52.0
+          ]
+        },
+        {
+          "false": 12,
+          "independent": 55,
+          "shared": 86,
+          "change": 31,
+          "change_percentile95": [
+            9.0,
+            48.0
+          ]
+        }
+      ]
+    }
+  },
+  "scope": "Diagnostic only. Set cut on the evaluation null scores to match observed false alarms. Percentile intervals resample paired signal and paired null patches independently at fixed PSF and population calibration, with strict thresholding for ties."
+}

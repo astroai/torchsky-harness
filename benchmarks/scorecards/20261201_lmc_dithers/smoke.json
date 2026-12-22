@@ -1,0 +1,106 @@
+{
+  "scope": "Two training dithers and one withheld dither within the same fit visit. No external PSF or source truth.",
+  "ingestion_sha256": "a295fc082fffe1cb248ccaac55197b028eeab5828c25eec0dacaf8c1c663c7ab",
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "4626af208bb61f4e9ed86192dc54ab02546b30c6",
+      "dirty": true,
+      "tracked_diff_sha256": "26fa558774b86b19f465923ffa211db1a12c508cd7f903c2d9938914dc62f83d",
+      "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/Users/fabbros/src/astroai/torchsky-harness/.pixi/envs/test/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "e5f80b8008d8f0d9cb51446ce5b406703f1470e3f170760c257669135f7bbad6",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-r2477mw3/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "4626af208bb61f4e9ed86192dc54ab02546b30c6",
+      "dirty": true,
+      "tracked_diff_sha256": "26fa558774b86b19f465923ffa211db1a12c508cd7f903c2d9938914dc62f83d"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "train": [
+    "mast:JWST/product/jw01476001002_02101_00001_nrcblong_cal.fits",
+    "mast:JWST/product/jw01476001002_02101_00002_nrcblong_cal.fits"
+  ],
+  "held": "mast:JWST/product/jw01476001002_02101_00003_nrcblong_cal.fits",
+  "setup": {
+    "min_delta_chi2": 36,
+    "max_sources": 5,
+    "max_calibration_steps": 60,
+    "spline_shape_yx": [
+      9,
+      9
+    ],
+    "oversampling": 2,
+    "initial_width_pix": 0.8
+  },
+  "initial_chi2": 94824.9174237641,
+  "learned_chi2": 73279.21384853258,
+  "patches": [
+    {
+      "first_dither_cutout_xy": [
+        269,
+        203
+      ],
+      "wcs_affine_validation_max_px": [
+        1.6221406440308783e-09,
+        0.00025096816548852985,
+        0.00025244938660762273
+      ],
+      "n_sources": 5,
+      "initial_stop_reason": "source_limit",
+      "evaluation_pixels": 175,
+      "initial_heldout_rms_ujy": 0.9842301909255436,
+      "initial_heldout_whitened_rms": 6.226995877900005,
+      "learned_heldout_rms_ujy": 0.43159220319046987,
+      "learned_heldout_whitened_rms": 4.733282155028432
+    },
+    {
+      "first_dither_cutout_xy": [
+        117,
+        229
+      ],
+      "wcs_affine_validation_max_px": [
+        2.496562956366688e-10,
+        0.0002520750198868882,
+        0.0002524623138526749
+      ],
+      "n_sources": 3,
+      "initial_stop_reason": "threshold",
+      "evaluation_pixels": 177,
+      "initial_heldout_rms_ujy": 0.07446334659656076,
+      "initial_heldout_whitened_rms": 2.5996610798229307,
+      "learned_heldout_rms_ujy": 0.0813737422961299,
+      "learned_heldout_whitened_rms": 2.8344350352131733
+    },
+    {
+      "first_dither_cutout_xy": [
+        34,
+        199
+      ],
+      "wcs_affine_validation_max_px": [
+        1.122572257372667e-09,
+        0.0002520968307067051,
+        0.0002521337353016406
+      ],
+      "n_sources": 5,
+      "initial_stop_reason": "source_limit",
+      "evaluation_pixels": 176,
+      "initial_heldout_rms_ujy": 0.9394419558700239,
+      "initial_heldout_whitened_rms": 6.327192966091716,
+      "learned_heldout_rms_ujy": 0.7056585605197961,
+      "learned_heldout_whitened_rms": 5.127970718633359
+    }
+  ]
+}
