@@ -48,6 +48,9 @@ Every step draws new squares of sky. Each has its own place, angle, flip and cel
 split of the exposures. Some are given to the rule, and it must predict the others, pixel by pixel. One filter in five is
 hidden altogether. Seven training fields can be kept aside with `--dev` to follow the training.
 
+Several sessions can share one training (`--team FOLDER --member N`). Each draws its own squares, and every 40 steps they
+take the mean of their weights.
+
 ## Run it
 
 From a torchsky checkout next to this repository. `CADC_USERNAME` and `CADC_PASSWORD` hold the account.

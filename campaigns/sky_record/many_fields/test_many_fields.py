@@ -17,6 +17,7 @@ from one_rule import ABOUT, Bands, OneRule, walk, widen
 from prepare import FULL, Prepared, grid, lattice, pack
 from torchsky.experimental.record import Exposure, Response, Sky, gather
 from torchsky.experimental.render import PSFModes
+from train import Team
 
 RA, DEC, SIZE = 40.0, -30.0, 24.0
 FILTERS = {"F150W": (0.031, 2.2), "F277W": (0.063, 1.9)}  # arcsec per pixel, pixels
@@ -301,6 +302,21 @@ def test_the_check_finds_the_true_error(field, opened):
         assert real == pytest.approx((off / unit) ** 2, abs=4 * noise)
         assert noise < 0.05 * real
         assert float(found["stated"].mean()) == pytest.approx(stated / unit**2)
+
+
+def test_a_team_takes_the_mean_and_leaves_out_who_stopped(tmp_path, monkeypatch):
+    nets = [OneRule(8) for _ in range(3)]
+    team = [Team(tmp_path, i) for i in range(3)]
+    first = [n.out.bias.detach().clone() for n in nets]
+    with torch.no_grad():
+        for i, b in enumerate(first):
+            nets[i].out.bias.copy_(b.fill_(float(i)))
+    assert [t.meet(n, "cpu") for t, n in zip(team, nets, strict=True)] == [1, 2, 3]
+    # each goes on from the mean of its own weights and the last ones that the others left
+    assert [n.out.bias[0].item() for n in nets] == [0.0, 0.5, 1.0]
+    now = train.time.time()
+    monkeypatch.setattr(train.time, "time", lambda: now + 2 * Team.PATIENCE)
+    assert team[0].meet(nets[0], "cpu") == 1
 
 
 def test_a_sky_knows_its_error_after_learning(tmp_path, monkeypatch):

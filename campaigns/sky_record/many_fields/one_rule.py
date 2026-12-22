@@ -235,16 +235,17 @@ class OneRule(nn.Module):
             ],
             2,
         ).view(n * b, 6, rows, columns)
-        film = c["film"]
+        film = c["film"].to(
+            torch.bfloat16
+        )  # else the layers go to single precision and back
         with torch.autocast(sky.device.type, dtype=torch.bfloat16):
             z = self.inp(torch.cat([x.to(torch.bfloat16), h], 1))
             z = F.gelu(z * (1 + film[:, 0, 0]) + film[:, 0, 1])
             z = z + F.gelu(self.mid(z) * (1 + film[:, 1, 0]) + film[:, 1, 1])
             q = z
             if b > 1:
-                gate = torch.sigmoid(self.gate(z)) * (w / (w + 0.05)).view(
-                    n * b, 1, rows, columns
-                )
+                there = (w / (w + 0.05)).view(n * b, 1, rows, columns).to(z.dtype)
+                gate = torch.sigmoid(self.gate(z)) * there
                 value = (gate * self.val(z)).view(n, b, -1, rows, columns)
                 gate = gate.view(n, b, -1, rows, columns)
                 pooled = (value.sum(1, True) - value) / (0.1 + gate.sum(1, True) - gate)

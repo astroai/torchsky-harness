@@ -13,7 +13,10 @@ The loss has three parts.
 
 The fields may still be coming in: a thread reads those that are ready and adds new ones until ``--all`` of them are there.
 
-usage: train.py FIELDS_DIR OUT.pt [--hours 6] [--width 32] [--device cuda]
+Several trainings can work on one rule: with the same ``--team`` folder and a ``--member`` number each, they draw their
+own samples, and now and then take the mean of all their weights.
+
+usage: train.py FIELDS_DIR OUT.pt [--hours 6] [--width 32] [--device cuda] [--team FOLDER --member 0]
 """
 
 from __future__ import annotations
@@ -306,12 +309,52 @@ class Growing(Fields):
             time.sleep(1)
 
 
-def feed(fields: Fields, draw: Draw, seed: int, threads: int, pin: bool) -> queue.Queue:
+class Team:
+    """Trainings of one rule that meet in a folder. None waits for another, and one that stopped is soon left out."""
+
+    PATIENCE = (
+        300.0  # seconds after which the weights of another member no longer count
+    )
+
+    def __init__(self, folder: Path, member: int) -> None:
+        folder.mkdir(parents=True, exist_ok=True)
+        self.folder, self.name = folder, f"{member}.pt"
+
+    def others(self, device: str) -> list[dict[str, Tensor]]:
+        found = []
+        for path in sorted(self.folder.glob("*.pt")):
+            if path.name == self.name:
+                continue
+            try:
+                saved = torch.load(path, map_location=device, weights_only=True)
+            except (OSError, RuntimeError, EOFError):  # it is being replaced
+                continue
+            if time.time() - saved["time"] < self.PATIENCE:
+                found.append(saved["net"])
+        return found
+
+    @torch.no_grad()
+    def meet(self, net: OneRule, device: str) -> int:
+        """Leave these weights for the others, and go on from the mean of all."""
+        mine = net.state_dict()
+        part = self.folder / f"{self.name}.part"
+        torch.save({"net": mine, "time": time.time()}, part)
+        part.rename(self.folder / self.name)
+        everyone = [mine, *self.others(device)]
+        net.load_state_dict(
+            {k: torch.stack([m[k] for m in everyone]).mean(0) for k in mine}
+        )
+        return len(everyone)
+
+
+def feed(
+    fields: Fields, draw: Draw, seed: list[int], threads: int, pin: bool
+) -> queue.Queue:
     """Batches made by threads of their own."""
     ready: queue.Queue = queue.Queue(maxsize=2 * threads)
 
     def work(number: int) -> None:
-        rng = np.random.default_rng([seed, number])
+        rng = np.random.default_rng([*seed, number])
         while True:
             b = fields.batch(rng, draw)
             if pin:
@@ -354,6 +397,9 @@ def main() -> None:
     p.add_argument("--every", type=int, default=2000)
     p.add_argument("--all", type=int, default=0, help="fields to wait for, in all")
     p.add_argument("--least", type=int, default=30, help="fields to start with")
+    p.add_argument("--team", type=Path, help="folder where several trainings meet")
+    p.add_argument("--member", type=int, default=0)
+    p.add_argument("--meet", type=int, default=40, help="steps between two meetings")
     a = p.parse_args()
     torch.manual_seed(a.seed)
     aside = set(filter(None, a.dev.split(",")))
@@ -398,6 +444,11 @@ def main() -> None:
         history.append({"step": 0, "best coadd": base})
         print(json.dumps(history[-1]), flush=True)
 
+    team = Team(a.team, a.member) if a.team else None
+    if team and step == 0 and (ahead := team.others(a.device)):
+        net.load_state_dict(ahead[0])
+        mean = {k: v.detach().clone() for k, v in net.state_dict().items()}
+
     def save() -> None:
         part = a.out.with_suffix(".part")
         state = {
@@ -413,9 +464,10 @@ def main() -> None:
         )
         part.rename(a.out)
 
-    ready = feed(fields, draw, a.seed + 1000 * (step + 1), a.threads, a.device != "cpu")
+    seed = [a.seed, a.member, step]
+    ready = feed(fields, draw, seed, a.threads, a.device != "cpu")
     start = clock = time.time()
-    seen, waited, skipped, done = [], 0.0, 0, 0.0
+    seen, waited, skipped, done, members = [], 0.0, 0, 0.0, 1
     while done < 1:
         t = time.time()
         b = ready.get()
@@ -436,6 +488,8 @@ def main() -> None:
             opt.step()
         else:
             skipped += 1
+        if team and step % a.meet == 0:
+            members = team.meet(net, a.device)
         keep = min(0.999, step / (step + 10))
         with torch.no_grad():
             for k, v in net.state_dict().items():
@@ -449,7 +503,7 @@ def main() -> None:
             r = torch.stack(seen).median(0).values.tolist()
             pace = len(seen) / (time.time() - clock)
             print(
-                f"{step} fit {r[0]:.3f} levels {r[1]:.3f} errors {r[2]:.3f} gradient {r[3]:.2f}; {pace:.2f} steps/s, waited {waited / len(seen) * 1000:.0f} ms, skipped {skipped}, {len(fields.fields)} fields",
+                f"{step} fit {r[0]:.3f} levels {r[1]:.3f} errors {r[2]:.3f} gradient {r[3]:.2f}; {pace:.2f} steps/s, waited {waited / len(seen) * 1000:.0f} ms, skipped {skipped}, {len(fields.fields)} fields, {members} at work",
                 flush=True,
             )
             clock, seen, waited = time.time(), [], 0.0
