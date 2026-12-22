@@ -1,8 +1,8 @@
 # One rule, trained on many public fields
 
-One small network turns a sky record into a sky, for every filter and every kind of place. It learns from 106 public NIRCam
-fields and is tested on 18 others. Hubble saw 64 of these fields too, and its filters can be added. The record is
-`torchsky.experimental.record`.
+One small network turns a sky record into a sky, for every filter and every kind of place. It learned from 99 public NIRCam
+fields, 7 more followed the training, and 18 others test it. Hubble saw 64 of these fields too, and its filters can be added.
+The record is `torchsky.experimental.record`.
 
 | File | What it does |
 | --- | --- |
@@ -28,7 +28,7 @@ fields and is tested on 18 others. Hubble saw 64 of these fields too, and its fi
 
 ## The fields
 
-124 places with 4,613 exposures from 132 programs, in 28 filters:
+124 places with 4,613 exposures from 124 programs, in 28 filters:
 
 | Kind of sky | Training | Test |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ Three filters of two fields could not be aligned and are left out: F187N of `f03
 
 Every step draws new squares of sky. Each has its own place, angle, flip and cell size, one to five filters, and a random
 split of the exposures. Some are given to the rule, and it must predict the others, pixel by pixel. One filter in five is
-hidden altogether. Seven training fields can be kept aside with `--dev` to follow the training.
+hidden altogether. Seven training fields were kept aside with `--dev` to follow the training.
 
 From coarse cells to fine ones, the rule predicts how far the light of a cell may be from what the coarser cells say. It
 does so twice, for a quiet sky and for a cell with something in it, and the data of all filters decide between the two.
@@ -97,6 +97,130 @@ Pixels are sorted by brightness in two ways:
 The star cluster NGC 288, which no training read, shows the difference at signal-to-noise 3 to 10. The squared error of the
 rule is 1.7 times that of the best classical sky by the light there is, and 0.65 times (one exposure) or 0.46 times (three)
 by the light that is shown.
+
+## Results
+
+On four squares of 16 arcsec in each of the 18 test fields, one or three exposures of each filter make a sky, and the others
+check it. A square has two to eight filters. `../results/many_fields.json` holds the numbers behind the tables, and
+`../results/many_fields_weights.json` says where the weights are.
+
+![The final sky against the best classical one](../results/many_fields.png)
+
+**Against the best classical sky.** The final sky has less error in 736 of 816 cases, a case being one filter of one field in
+one class of brightness, for one number of exposures. The table divides its squared error by that of the best of eight
+coadds and seven positive fits. It gives the median over the 92 filters, by the light that the given exposures show:
+
+| Exposures | Sky | below 1 | 1 to 3 | 3 to 10 | 10 to 50 | 50 to 200 | above 200 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Rule, each filter alone | 0.58 | 0.59 | 0.79 | 0.87 | 1.06 | 0.59 |
+| 1 | Rule, all filters | 0.43 | 0.46 | 0.53 | 0.66 | 0.87 | 0.53 |
+| 1 | Final sky | 0.43 | 0.46 | 0.52 | 0.61 | 0.63 | 0.16 |
+| 1 | Final sky: less error in | 62 of 74 | 68 of 77 | 75 of 79 | 73 of 77 | 53 of 58 | 34 of 36 |
+| 3 | Rule, each filter alone | 0.73 | 0.71 | 0.72 | 0.74 | 1.03 | 1.02 |
+| 3 | Rule, all filters | 0.68 | 0.64 | 0.55 | 0.66 | 0.94 | 0.83 |
+| 3 | Final sky | 0.72 | 0.65 | 0.55 | 0.60 | 0.69 | 0.08 |
+| 3 | Final sky: less error in | 54 of 70 | 63 of 71 | 71 of 75 | 73 of 78 | 60 of 69 | 50 of 52 |
+
+By the light there is, the final sky has less error in 655 of 794 cases:
+
+| Exposures | Sky | below 1 | 1 to 3 | 3 to 10 | 10 to 50 | 50 to 200 | above 200 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Rule, each filter alone | 0.17 | 1.03 | 0.97 | 0.87 | 1.10 | 0.59 |
+| 1 | Rule, all filters | 0.09 | 0.89 | 0.77 | 0.73 | 1.00 | 0.53 |
+| 1 | Final sky | 0.10 | 0.88 | 0.79 | 0.69 | 0.65 | 0.17 |
+| 1 | Final sky: less error in | 62 of 70 | 47 of 74 | 66 of 78 | 71 of 77 | 47 of 58 | 35 of 37 |
+| 3 | Rule, each filter alone | 0.70 | 0.74 | 0.99 | 0.83 | 1.10 | 1.02 |
+| 3 | Rule, all filters | 0.60 | 0.70 | 0.90 | 0.69 | 0.96 | 0.83 |
+| 3 | Final sky | 0.57 | 0.70 | 0.85 | 0.63 | 0.70 | 0.10 |
+| 3 | Final sky: less error in | 47 of 60 | 50 of 68 | 51 of 75 | 72 of 78 | 59 of 69 | 48 of 50 |
+
+It is better in every kind of sky, and least so where stars or dust crowd. By the light shown:
+
+| Kind of sky | Fields | Less error in | Median ratio |
+| --- | --- | --- | --- |
+| Blank | 3 | 155 of 157 | 0.36 |
+| Compact galaxies and nuclei | 2 | 70 of 71 | 0.42 |
+| Galaxy clusters | 2 | 91 of 95 | 0.50 |
+| Stars | 2 | 92 of 108 | 0.65 |
+| Nebulae | 4 | 160 of 175 | 0.68 |
+| Dwarf galaxy | 1 | 37 of 40 | 0.75 |
+| Spiral galaxies | 3 | 107 of 134 | 0.79 |
+| Galactic centre | 1 | 24 of 36 | 0.87 |
+
+Hubble's filters are better in 45 of 57 cases from one exposure, and in only 13 of 24 from three.
+
+**The other filters help.** Squared error of the rule with all filters over that with fewer, median, by the light shown. JWST
+helps Hubble's filters. Hubble leaves JWST's as they were up to signal-to-noise 50, and costs them 3 to 11% above:
+
+| Exposures | Filter of | Over | below 1 | 1 to 3 | 3 to 10 | 10 to 50 | 50 to 200 | above 200 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | JWST | the filter alone | 0.94 | 0.83 | 0.74 | 0.82 | 0.84 | 0.88 |
+| 1 | JWST | all of JWST | 0.99 | 0.97 | 0.97 | 0.99 | 1.03 | 1.11 |
+| 1 | Hubble | the filter alone | 0.80 | 0.85 | 0.64 | 0.81 | 0.56 | 0.84 |
+| 1 | Hubble | all of Hubble | 0.91 | 0.91 | 0.94 | 0.94 | 0.74 | 0.89 |
+| 3 | JWST | the filter alone | 0.98 | 0.91 | 0.82 | 0.88 | 0.90 | 0.86 |
+| 3 | JWST | all of JWST | 1.00 | 0.99 | 0.99 | 0.99 | 1.03 | 1.05 |
+| 3 | Hubble | the filter alone | 1.04 | 0.98 | 0.81 | 0.96 | 0.72 | 0.86 |
+| 3 | Hubble | all of Hubble | 1.00 | 0.94 | 0.91 | 1.03 | 0.98 | 0.97 |
+
+**The stated errors are right on average, not for every filter.** The stated variance is within a factor of two of the squared
+error in 466 of 817 cases. At signal-to-noise 1 to 200 it is 1.13 times the squared error in the median. Before the last
+solve it is within a factor of two in 595 cases, so what needs work is the small network after that solve (`sure.py`).
+Stated over real squared error, median, by the light shown:
+
+| Exposures | Sky | below 1 | 1 to 3 | 3 to 10 | 10 to 50 | 50 to 200 | above 200 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Rule | 1.16 | 1.10 | 1.01 | 0.96 | 0.83 | 0.26 |
+| 1 | Rule: within a factor of two in | 50 of 74 | 65 of 77 | 66 of 79 | 59 of 78 | 40 of 58 | 13 of 36 |
+| 1 | Final sky | 2.30 | 1.80 | 1.11 | 1.07 | 1.07 | 1.68 |
+| 1 | Final sky: within a factor of two in | 26 of 74 | 40 of 77 | 57 of 79 | 47 of 78 | 23 of 58 | 7 of 36 |
+| 3 | Rule | 0.92 | 0.88 | 0.99 | 1.17 | 1.20 | 0.41 |
+| 3 | Rule: within a factor of two in | 46 of 69 | 55 of 70 | 63 of 75 | 69 of 79 | 53 of 69 | 16 of 53 |
+| 3 | Final sky | 1.59 | 1.45 | 1.16 | 0.98 | 0.81 | 1.43 |
+| 3 | Final sky: within a factor of two in | 43 of 69 | 45 of 71 | 61 of 75 | 62 of 79 | 40 of 69 | 15 of 52 |
+
+Little of this scatter is chance: at signal-to-noise 1 to 200 it is a factor of 2.25, and two halves of the squares share a
+factor of 2.0. After a first look at the test, `score.py` was changed to read the stated variance by straight lines between
+the cells, because the spline used before can swing below zero beside a bright star. It gave 461 cases in place of 466.
+
+**A filter with no exposure is still hard.** The other filters tell what it should show. Root of the squared error over the
+root of the squared light, median, by the light there is. The rule is better than the power law in 373 of 654 cases, and
+better than the nearest filter times the best constant, which is picked afterwards, in 174 of 654:
+
+| Exposures of the others | Told by | 1 to 3 | 3 to 10 | 10 to 50 | 50 to 200 | above 200 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Rule | 0.57 | 0.44 | 0.41 | 0.43 | 0.73 |
+| 1 | Power law | 0.65 | 0.51 | 0.49 | 0.56 | 0.72 |
+| 1 | Best constant | 0.51 | 0.37 | 0.35 | 0.35 | 0.43 |
+| 3 | Rule | 0.43 | 0.47 | 0.35 | 0.35 | 0.66 |
+| 3 | Power law | 0.55 | 0.54 | 0.39 | 0.42 | 0.67 |
+| 3 | Best constant | 0.33 | 0.38 | 0.30 | 0.33 | 0.37 |
+
+Two causes were found on the seven fields that followed the training. For a filter without exposures the rule adds the change of
+colour that its training fields had, which does harm in another kind of sky. And it takes its own guess, made from the
+other filters, for a measurement of that filter's colour.
+
+**Filters that no training field has.** These are Hubble's F658N, in the star cluster NGC 6397, and F547M, in NGC 253. With
+exposures in them, the final sky has less error than the best classical one in 12 of 16 cases, and 0.87 times its squared
+error in the median. The other filters of the same squares have 81 of 101 and 0.83 (`../results/many_fields_unseen_filters.json`).
+
+**How many fields it needs.** Four rules were trained in the same way for 2,000 steps, on 3, 12, 40 and all 99 fields. Where a
+filter has exposures, their squared errors on the seven fields that followed the training are 1, 0.90, 0.97 and 1.09 times
+that of the first, and the full training has 0.52. So the length of the training counts more so far than the number of
+fields. Long trainings on few fields were not tried (`../results/many_fields_diversity.json`).
+
+**Tried and left out**, on fields kept for development:
+
+- A state of its own for every filter, and messages between filters that depend on both. Neither lowers the error in trials of
+  1,200 to 2,000 steps.
+- A last solve that gives less weight to pixels that no sky explains. It helps at the brightest stars of one field, does harm
+  there in two, and changes the rest by about 1%.
+
+**What still fails:**
+
+- Crowded fields below signal-to-noise 3, such as M 51 and the Galactic centre. The best coadd is often better there.
+- An artefact that is left in a single exposure. The rule distrusts it, and the last solve brings it back.
+- A bright line in one filter, which misleads its neighbours when they have few exposures.
 
 ## Run it
 

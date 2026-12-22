@@ -51,6 +51,8 @@ def row(fields: Path, scratch: Path, net: OneRule, sure: Sure | None, what: str)
     size = float(rest[0]) if rest else 12.0
     middle = tuple(map(float, rest[1].split(","))) if len(rest) > 1 else (0.0, 0.0)
     about, field = open_field(fields / f"{name}.pt", scratch, "cpu")
+    if missing := [b for b in names if b not in field]:
+        raise ValueError(f"{name} has {', '.join(field)}, not {', '.join(missing)}")
     field = {b: field[b] for b in field if b in names}
     cell = min(f.fwhm for f in field.values()) / SHARP
     target = square(about, cell, size, middle)

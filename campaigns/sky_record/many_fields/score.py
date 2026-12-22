@@ -38,6 +38,7 @@ from learned import Learned, Sure, finish, lit, load, load_sure
 from one_rule import FWHM, OneRule, widen
 from prepare import grid
 from torch import Tensor
+from torch.nn import functional as F
 from torchsky.experimental.record import (
     Exposure,
     Positive,
@@ -175,12 +176,23 @@ def covering(f: Filter, target: Target, least: float = 0.6) -> list[int]:
 # ------------------------------------------------------------------ the check
 
 
+def between(maps: Tensor, place: Tensor) -> Tensor:
+    """The values ``(N,)`` of ``maps`` ``(1, H, W)`` at ``place`` ``(N, 2)``, x and y from -1 to 1, linearly between the
+    cells. The curve through the cells that serves the sky swings below zero beside a peak, which no variance may."""
+    grid = place[None, None].to(maps)
+    return (
+        F.grid_sample(maps[None], grid, padding_mode="border", align_corners=False)
+        .view(-1)
+        .double()
+    )
+
+
 class Check:
     """The exposures of one filter that check a sky, to be summed over the pixels of a square."""
 
     def __init__(self, f: Filter, held: list[int], target: Target, unit: float) -> None:
         self.unit, self.parts, self.shown = unit, [], None
-        side = _step(target) * target.shape[1]
+        side = self.side = _step(target) * target.shape[1]
         self.pixel = pixel = PIXEL[camera(f.exposures[0].band)]
         corner = [
             (0.5 - target.header[k]) * _step(target) for k in ("CRPIX1", "CRPIX2")
@@ -209,6 +221,7 @@ class Check:
                     bins,
                     1 / blank[inside].double(),
                     everything[inside],
+                    torch.stack([x[inside], y[inside]], -1),
                 )
             )
 
@@ -223,11 +236,7 @@ class Check:
         light, stated = (
             torch.zeros(n, dtype=torch.float64, device=device) for _ in range(2)
         )
-        spread = None
-        if sky.variance is not None:
-            spread = replace(sky, mean=torch.zeros_like(sky.mean), variance=None)
-            spread.mean[:, 0] = sky.variance
-        for half, e, inside, bins, weight, everything in self.parts:
+        for half, e, inside, bins, weight, everything, place in self.parts:
             miss = (e.data - predict(sky, e))[inside]
             ok = torch.isfinite(miss)
             bins, weight = bins[ok], weight[ok]
@@ -235,8 +244,9 @@ class Check:
             r[half].index_add_(0, bins, weight * miss[ok])
             seen[half].index_add_(0, bins, weight * e.data[inside][ok])
             light.index_add_(0, bins, weight * everything[ok])
-            if spread is not None:
-                stated.index_add_(0, bins, weight * predict(spread, e)[inside][ok])
+            if sky.variance is not None:
+                spread = between(sky.variance, 2 * place[ok] / self.side - 1)
+                stated.index_add_(0, bins, weight * spread)
         both = torch.nonzero((w > 0).all(0))[:, 0]
         w, square = w[:, both], self.unit**2
         total, left = w.sum(0), r[:, both] / w / self.unit
@@ -381,8 +391,10 @@ def skies(
     field: dict[str, Filter],
     made: dict[str, list[int]],
     target: Target,
+    brief: bool = False,
 ) -> Iterator[tuple[str, Sky]]:
-    """Every sky, by name, from the exposures ``made`` of each filter. The first is what they show."""
+    """Every sky, by name, from the exposures ``made`` of each filter. The first is what they show. ``brief`` ends after
+    the skies of the rule with all filters."""
     rule = rule_for(net, field)
     exposures = [field[b].exposures[k] for b, ks in made.items() for k in ks]
     # a sky can only predict exposures whose blur went into its record
@@ -392,6 +404,8 @@ def skies(
     first, final, _, _ = finish(exposures, blurs, target, rule, sure)
     yield "rule", first
     yield "rule, last solve", final
+    if brief:
+        return
     telescopes = [[b for b in made if is_hubble(b) == which] for which in (False, True)]
     for mine in telescopes if all(telescopes) else ():
         yield "rule, one telescope", infer(alone(record, *mine), rule)
@@ -445,6 +459,9 @@ def main() -> None:
         default="",
         help="fields, separated by commas; all test fields if empty",
     )
+    p.add_argument(
+        "--brief", action="store_true", help="only the rule with all filters"
+    )
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     a = p.parse_args()
     a.scratch.mkdir(parents=True, exist_ok=True)
@@ -482,9 +499,8 @@ def main() -> None:
                     )
                     for b in bands
                 }
-                for kind, sky in skies(
-                    net, sure, {b: field[b] for b in bands}, made, target
-                ):
+                part = {b: field[b] for b in bands}
+                for kind, sky in skies(net, sure, part, made, target, a.brief):
                     for b in sky.bands:
                         if kind == "shown":
                             checks[b].show(only(sky, b))

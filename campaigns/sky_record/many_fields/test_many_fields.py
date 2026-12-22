@@ -537,6 +537,26 @@ def test_the_check_finds_the_true_error(field, opened):
         assert more == pytest.approx(off / unit, rel=0.05)
 
 
+def test_a_stated_error_is_read_at_the_pixel_and_never_below_zero(opened):
+    about, filters = opened
+    f, target = filters["F277W"], score.square(about, 0.03, 4.0, (1.0, -2.0))
+    check, n = score.Check(f, [4, 5], target, 1.0), target.shape[0]
+    kernel = gather([score.empty(e) for e in f.exposures], target).kernel
+    sky = Sky(target, ("F277W",), torch.zeros(1, 1, n, n), None, kernel)
+    slope = ((torch.arange(n) + 0.5) / n).expand(1, n, n)
+    for variance, place in (
+        (slope, lambda bins: bins % check.count),
+        (slope.mT, lambda bins: bins // check.count),
+    ):
+        found = check.compare(replace(sky, variance=variance))
+        middle = (place(found["bin"]) + 0.5) * check.pixel / check.side
+        assert float((found["stated"] - middle).abs().max()) < check.pixel / check.side
+    peak = torch.zeros(1, n, n)
+    peak[0, n // 2, n // 2] = 1
+    found = check.compare(replace(sky, variance=peak))
+    assert float(found["stated"].min()) >= 0 < float(found["stated"].max())
+
+
 def test_pixels_are_also_sorted_by_what_the_exposures_show(field, opened):
     _, filters = opened
     target, _, truth = field[1]["F277W"]
@@ -674,6 +694,8 @@ def test_every_sky_is_scored_with_the_filters_that_made_it(opened, monkeypatch):
     assert {"rule", "rule, one telescope", "rule, one filter", "positive 5"} < set(
         found
     )
+    brief = score.skies(OneRule(8).eval(), None, filters, made, target, brief=True)
+    assert [name for name, _ in brief] == ["shown", "rule", "rule, last solve"]
 
 
 def test_a_power_law_takes_its_slope_from_filters_that_do_not_overlap():
