@@ -9,6 +9,7 @@
 #   canfar.sh learn SET NAME               sure.py learn, from all these rows; writes trained/NAME.sure.pt
 #   canfar.sh score SET NAME PART ARGS...  score.py, with the stated errors of the last step if they are there; writes
 #                                          trained/NAME.scores/PART.json
+#   canfar.sh picture SET NAME PART ARGS...  picture.py, in the same way; writes trained/NAME.scores/PART.png
 #
 # Everything lasting is in $MANY_FIELDS: this script and its code in code/ (see submit.py), SET.json with the fields, and
 # what the sessions add: SET/taken (one folder per field), SET/prepared, SET/logs, trained/ and logs/.
@@ -74,6 +75,13 @@ case $JOB in
     shift
     [ -e "$RULE.sure.pt" ] && set -- --sure "$RULE.sure.pt" "$@"
     exec "$python" score.py "$FIELDS" "$RULE.pt" "$RULE.scores/$part.json" "$WORK/blur" "$@"
+    ;;
+  picture)
+    part=${1:?a name for the picture}
+    shift
+    install matplotlib
+    [ -e "$RULE.sure.pt" ] && set -- --sure "$RULE.sure.pt" "$@"
+    exec "$python" picture.py --targets "$ROOT/nircam.json" "$FIELDS" "$RULE.pt" "$RULE.scores/$part.png" "$WORK/blur" "$@"
     ;;
 esac
 

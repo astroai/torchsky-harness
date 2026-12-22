@@ -116,6 +116,7 @@ $submit --torchsky . --name torchsky-rule-0 --cores 8 --ram 100 train -- nircam 
 $submit --torchsky . --name torchsky-sure sure -- nircam rule part1 --seed 1    # and part2, part3 ...
 $submit --torchsky . --name torchsky-learn learn -- nircam rule
 $submit --torchsky . --name torchsky-score score -- nircam rule part1 --names f009,f031
+$submit --torchsky . --name torchsky-picture picture -- nircam rule some f148:F115W,F200W,F444W:12
 ```
 
 The first of the two trainings runs on a GPU. The second runs on 8 processor cores with a quarter of the batch, at 1.3 steps
