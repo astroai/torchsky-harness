@@ -22,6 +22,7 @@ fields and is tested on 18 others. Hubble saw 64 of these fields too, and its fi
 | `summary.py` | Turns those scores into a few tables over all filters of the test fields |
 | `chart.py` | Draws the main result: the squared error of the final sky over that of the best classical sky, filter by filter |
 | `picture.py` | One exposure per filter, what the rule makes of it, and all the other exposures |
+| `speed.py` | Times every step from exposures to the final sky on one processor core |
 | `submit.py`, `canfar.sh` | Run these steps in sessions on CANFAR |
 | `test_many_fields.py` | Checks that need neither network nor real data |
 
@@ -111,14 +112,14 @@ $submit --torchsky . --sessions 3 prepare nircam                                
 $submit fields $many/hubble.json                                                # for both telescopes
 $submit --torchsky . --name torchsky-add --cores 16 --ram 96 add -- hubble nircam both   # one to two hours
 $submit --torchsky . --name torchsky-rule --gpus 1 --cores 8 --ram 96 train -- nircam rule --all 124
-$submit --torchsky . --name torchsky-rule-0 --ram 120 train -- nircam rule-0 --all 124 --cells 491520 --team TEAM --member 0
+$submit --torchsky . --name torchsky-rule-0 --cores 8 --ram 100 train -- nircam rule-0 --all 124 --cells 491520 --team TEAM --member 0
 $submit --torchsky . --name torchsky-sure sure -- nircam rule part1 --seed 1    # and part2, part3 ...
 $submit --torchsky . --name torchsky-learn learn -- nircam rule
 $submit --torchsky . --name torchsky-score score -- nircam rule part1 --names f009,f031
 ```
 
-The first of the two trainings runs on a GPU, the second on 16 processor cores with a quarter of the batch: 2.2 steps per
-second. Give each member of a team its own name and number.
+The first of the two trainings runs on a GPU. The second runs on 8 processor cores with a quarter of the batch, at 1.3 steps
+per second; 16 cores are no faster, so a team does more with the same cores. Give each member its own name and number.
 
 Everything lands in `/arc/projects/astroai/torchsky/onesky/many_fields/`: `nircam/prepared/` holds the fields, `both/prepared/`
 the same with Hubble's filters, `trained/` the rules and scores, and `logs/` one log per session. The other steps take

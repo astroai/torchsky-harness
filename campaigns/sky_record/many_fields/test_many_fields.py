@@ -179,7 +179,7 @@ def test_the_variance_of_a_colour_stays_above_zero():
     net, told = three_bands()
     sky, blank = 10 ** (8 * torch.rand(1, 3, 64, 64)), torch.zeros(1, 3, 64, 64)
     colour = net._hear(sky, blank + 1, blank, blank, told["spread"], told, None)[2]
-    assert float(colour[1].min()) > 0
+    assert float(colour[1].detach().min()) > 0
 
 
 def test_the_update_is_exact():
