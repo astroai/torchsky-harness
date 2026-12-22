@@ -1,17 +1,18 @@
 # Sky record: one small record per band, a small API on top, and a learned rule
 
-A prototype for the proposal "One Sky and the torchsky API: what limits us, and a stronger design" (21 December 2026).
-It is not a torchsky API. It exists so that every number in the proposal can be checked.
+The record and its small API are now `torchsky.experimental.record`. This folder holds what tests them on real data, and
+the learned rule. It started as a prototype for the proposal "One Sky and the torchsky API: what limits us, and a stronger
+design" (21 December 2026), and it keeps every number of the proposal checkable.
 
 | File | What it holds |
 | --- | --- |
-| `sky_record.py` | The small API: `Exposure`, `Response`, `Record`, `Sky`; `gather`, `infer`, `calibrate`, `predict`; the reads `coadd`, `detect`, `measure`, `residual`; the priors `Positive` and `Around` |
-| `rule.py` | The learned rule, and `Learned`, which makes it a prior for `infer` |
-| `test_sky_record.py`, `test_rule.py` | Seventeen checks on synthetic exposures: rotated, dithered, undersampled, masked, saturated, with a blur that varies, and with wrong pointing |
-| `tasks_smacs.py`, `tasks_smacs_today.py` | Everyday tasks on nine full JWST exposures, with the record and with torchsky's current functions |
+| `many_fields/` | The learned rule, trained on 106 public NIRCam fields and tested on 18 others, with the library's record |
+| `tasks_smacs.py`, `tasks_smacs_today.py` | Everyday tasks on nine full JWST exposures, with the library's record and with torchsky's current functions |
 | `exactness.py` | Chi-square differences between skies on the same exposures, from the pixels and from the record |
-| `two_epochs.py`, `two_epochs_motion.py`, `two_epochs_picture.py` | What changed and what moved in a deep field in a year, with the small API |
-| `rule_scripts/` | The scripts that prepared the data, trained the rule and scored it, as they ran. Only the paths were changed: they read `$SKY_RECORD_DATA` |
+| `two_epochs.py`, `two_epochs_motion.py`, `two_epochs_picture.py` | What changed and what moved in a deep field in a year, with the library's record |
+| `sky_record.py`, `test_sky_record.py` | The prototype of the record, which only the first rule still uses, and its checks |
+| `rule.py`, `test_rule.py` | The first rule, trained on one to three fields, and its checks |
+| `rule_scripts/` | The scripts that prepared the data, trained the first rule and scored it, as they ran. Only the paths were changed: they read `$SKY_RECORD_DATA` |
 | `rule_scripts/fields/` | The same steps on two other fields, each described by one small file (`deep.json`, `group.json`) |
 | `results/` | The scores and timings behind the proposal's tables and chart |
 
@@ -86,17 +87,19 @@ exposure are cross-fitted. One Sky's own prediction also cross-fits a blur code 
 per held-out exposure, the score is 1.074, 1.075 and 1.073 instead of 1.068. Pixels at signal-to-noise 5 to 50 get
 slightly better, and those above 200 get worse, from 3.59 to 5.19 (`box_blur_test.json`).
 
-**The record.** Nine full F277W exposures of 2048 by 2048 pixels, two threads.
+**The record.** Nine full F277W exposures of 2048 by 2048 pixels, two threads. The first three rows compare skies on the four
+that cover a square of 49 arcseconds.
 
-| Check | Pixels, or today's function | Record |
+| Check | Pixels, or today's function | Library's record |
 | --- | --- | --- |
-| Change of chi-square, 1% ripple of all fluxes | 34,194 | 34,177 (gathered about a zero sky: 33,547) |
-| Change of chi-square, 200 new points | 336,094 | 336,826 (gathered about a zero sky: 336,884) |
-| Change of chi-square, everything moved by 0.6 milliarcseconds | 27,112 | 26,843 (gathered about a zero sky: 27,036) |
-| One chi-square, box of 49 arcseconds, three threads | 0.87 s | 0.011 s |
-| Coadd of the nine exposures | 151 s (`torchsky.map.coadd`) | 18.1 s to gather once, then 2.44 s |
-| 18 blended sources solved together | 1.94 s (`torchsky.catalogs.profile_crowded_field`) | 0.03 s, equal to 0.2 sigma |
-| All 28,176 peaks above signal-to-noise 10 solved together | not run | 33 s |
+| Change of chi-square, 200 new points | 334,738 | 334,702 (gathered without a sky: 334,690) |
+| Change of chi-square, everything moved by 0.6 milliarcseconds | 12,794 | 12,411 (gathered without a sky: 11,786) |
+| Change of chi-square, 1% ripple of all fluxes | 696 | 669 (gathered without a sky: 2,032) |
+| One chi-square of that square | 10.8 s | 0.050 s |
+| Coadd of the nine exposures | 151 s (`torchsky.map.coadd`) | 33.7 s to gather once, then 6.8 s |
+| 18 sources solved together | 1.69 s (`torchsky.catalogs.profile_crowded_field`) | 0.30 s; the fluxes differ by 0.04 sigma, with a scatter of 0.19 |
+| 135 sources, in the crowded middle of the field | 14.1 s | 0.33 s; 0.08 sigma, with a scatter of 0.23 |
+| All 28,662 peaks above signal-to-noise 10 solved together | not run | 36 s |
 
 On one core, in millions per second: 1.1 pixels gathered, 0.21 cells of one band for the rule with three bands together (0.48 with
 one band alone), and 0.19 cells for the last solve (`speed_one_core.json`).
@@ -179,28 +182,36 @@ signal. The baseline is the other band's sky times one flux ratio per class, pic
   milliarcseconds.
 
 **What changed in a year.** Two visits of the NGDEEP parallel field, 2 February 2023 and 1 February 2024, each gathered into
-one record per filter, and subtracted. Six exposures per visit and filter, a square of 61 arcseconds. The archive positions
-of the visits differ by 0.69 arcseconds in F277W, which `calibrate` solves. The list of known transients (Transient Name
-Server, reported by the NGDEEP team) was read after the search.
+one record per filter, and subtracted with `Record.change`. Six exposures per visit and filter, a square of 76 arcseconds. The
+archive positions of the visits differ by 0.69 arcseconds in F277W, which `calibrate` solves. The list of known transients
+(Transient Name Server, reported by the NGDEEP team) was read after the first search.
 
 | Source | Reported magnitude | Change in F277W: magnitude, signal-to-noise | Change in F356W | Distance from the reported place |
 | --- | --- | --- | --- | --- |
-| AT 2024aihq | 25.92 (F200W) | 26.29, 303 | 26.43, 201 | 0.02 arcsec |
-| AT 2024aihy | 27.89 (F200W) | 28.15, 58 | 28.10, 44 | 0.02 |
-| AT 2024aiia | 28.12 (F200W) | 28.26, 51 | 28.26, 37 | 0.03 |
-| AT 2024aihz | 29.39 (F200W) | 28.79, 32 | 28.82, 23 | 0.01 |
-| AT 2024aihu | 28.81 (F200W) | 28.97, 26 | 29.53, 12 | 0.04 |
-| AT 2023aefb, faded | 29.04 (F200W) | 29.96, -11 | 29.49, -13 | 0.02 |
-| AT 2023aefa, faded | 29.88 (F277W) | 30.02, -10 | not found | 0.05 |
-| Nucleus at 53.237258, -27.815222 | not on the list | 28.60, 37 | 28.36, 36 |  |
+| AT 2024aihq | 25.92 (F200W) | 26.21, 322 | 26.33, 210 | 0.04 arcsec |
+| AT 2024aihy | 27.89 (F200W) | 28.11, 60 | 28.01, 45 | 0.02 |
+| AT 2024aiia | 28.12 (F200W) | 28.21, 52 | 28.14, 40 | 0.04 |
+| AT 2024aihz | 29.39 (F200W) | 28.70, 34 | 28.71, 24 | 0.02 |
+| AT 2024aihu | 28.81 (F200W) | 28.90, 28 | 29.46, 12 | 0.05 |
+| AT 2023aefb, faded | 29.04 (F200W) | 29.89, -11 | 29.37, -13 | 0.03 |
+| AT 2023aefa, faded | 29.88 (F277W) | 29.93, -11 | not found | 0.04 |
+| Nucleus at 53.237256, -27.815225 | not on the list | 28.51, 41 | 28.25, 36 |  |
+| Nucleus at 53.249599, -27.818848 | not on the list | 24.93, 1,116 | 24.47, 1,204 |  |
 
-- Signal alone does not select them. 530 places change by more than 8 sigma in F277W and 278 in F356W, mostly in the
-  spikes of bright stars and the cores of bright galaxies. Six changes in F277W are explained by a point source to more
-  than 60%, and all six repeat in F356W. The two that faded are too faint for this cut.
-- **Two stars moved.** At 53.247195, -27.810856 (308 nJy in F277W, 206 in F356W): 16.7 milliarcseconds east and 5.3 south.
-  At 53.246313, -27.810790 (147 and 332 nJy): 15.9 east and 5.2 south. The two filters differ by 0.5 and 3.3. Of the 44
-  other sources above 100 nJy, half moved by less than 0.9 and none by more than 4.8. The stars are 2.8 arcseconds apart
-  and move together, so they are probably a pair.
+- Signal alone does not select them. 1,547 places change by more than 8 sigma in F277W and 889 in F356W, mostly in the
+  spikes of bright stars and the cores of bright galaxies. Seven changes in F277W are explained by a point source to more
+  than 60%: the five new transients and the two nuclei. All seven repeat in F356W. The two that faded are too faint for this cut.
+- A point source explains 98% of the brightest new transient in F277W and 99% in F356W, and 91% and 92% of the second nucleus.
+- **The core of a bright galaxy rose by 9%.** The second nucleus of the table has 4.4 microjansky in F277W and 6.3 in F356W,
+  and gained 8.7% and 9.4%. The flux of the 102 compact sources above 50 nJy scatters by 1.1% and 1.0% between the visits. The 7 Ms
+  Chandra catalogue (HEASARC, `chandfs7ms`) has no source within 12 arcseconds of it, or within 18 arcseconds of the first.
+- **Two stars moved.** At 53.247195, -27.810858 (335 nJy in F277W, 232 in F356W): 16.6 milliarcseconds east and 5.0 south.
+  At 53.246310, -27.810789 (159 and 377 nJy): 15.8 east and 5.0 south. The two filters differ by 0.1 and 0.7. The stars are 2.8
+  arcseconds apart and move together, so they are probably a pair.
+- Half of the 66 sources above 100 nJy that a point source explains to 95% moved by less than 0.6 milliarcseconds. Apart from
+  the two stars, none moved by more than 3.9.
+- The prototype gave the same sources, with fluxes up to 11% lower: it took the blur table as it is, and the library scales it
+  to a sum of one (1.065 before, in F356W).
 
 ## Run
 
@@ -224,4 +235,5 @@ point-spread tables.
 | Speed on one core | `speed_one_core.py` |
 | Two other fields | In `rule_scripts/fields/`, with `SKY_FIELD` a folder that holds `field.json` (copied from `deep.json` or `group.json`) and the public `_cal.fits` files of programs 2079 and 2732: `prep.py`, `register.py`, `register_epochs.py` (two visits), `clean.py`, `maps.py` per band, then `align_bands.py` for the second band, `clean.py` and `maps.py` again, `train_fields.py`, `score.py`, `score_pair.py`, `score_missing_band.py`, `score_solve_width.py`. For the cluster strip after more training: `rule_scripts/score_pair_strip.py` |
 | Two epochs of a deep field | `two_epochs.py` per filter, then `two_epochs_motion.py` and `two_epochs_picture.py`. They read the public `_cal.fits` files of program 2079: visits 004002 and 001002 (F277W), 004003 and 001003 (F356W), module b |
-| Check that the small API gives the same sky | `api_check.py` |
+| Check that the prototype gives the same sky as these scripts | `api_check.py` |
+| Many fields | See `many_fields/README.md` |

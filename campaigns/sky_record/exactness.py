@@ -19,31 +19,60 @@ import torch.nn.functional as F
 import torchfits
 
 sys.path.insert(0, str(Path(__file__).parent))
-from sky_record import Grid, Positive, convolve, gather, infer, interpolate
-from tasks_smacs import PITCH, on_grid, open_nircam
+from tasks_smacs import BAND, PITCH, nircam_blur, open_nircam
+from torchsky.experimental.record import Positive, gather, infer, predict
+from torchsky.map import Target
 from torchsky.wcs import WCS
 
 N, MODEL_ERROR = 1536, 0.03
 
 
+def blur(image: torch.Tensor, kernel: torch.Tensor) -> torch.Tensor:
+    return F.conv2d(
+        image[None, None], kernel[None, None].flip(2, 3), padding=kernel.shape[-1] // 2
+    )[0, 0]
+
+
 def main(folder: str, table: str, out: str, threads: str) -> None:
     torch.set_num_threads(int(threads))
-    response = on_grid(torchfits.read(table).float().mean(0))
     paths = sorted(Path(folder).glob("jw02736001001_02101_*_nrcblong_cal.fits"))
-    exposures = [open_nircam(p, response) for p in paths]
-    wcs = WCS(exposures[0].wcs)
-    centre = [float(v) for v in wcs.pixel_to_world(*(torch.tensor([1023.5], dtype=torch.float64) for _ in range(2)))]
-    grid = Grid.like(wcs, *centre, PITCH, (N, N))
-    sky = infer(gather(exposures, grid), Positive(20))
-    places = []
+    first = dict(torchfits.read_header(str(paths[0]), 1))
+    middle = torch.tensor([1023.5], dtype=torch.float64)
+    ra, dec = (float(v) for v in WCS(first).pixel_to_world(middle, middle))
+    cards = {
+        "CTYPE1": "RA---TAN",
+        "CTYPE2": "DEC--TAN",
+        "CRVAL1": ra,
+        "CRVAL2": dec,
+        "NAXIS": 2,
+        "NAXIS1": N,
+        "NAXIS2": N,
+    }
+    target = Target(
+        cards
+        | {
+            "CRPIX1": (N + 1) / 2,
+            "CRPIX2": (N + 1) / 2,
+            "CDELT1": -PITCH / 3600,
+            "CDELT2": PITCH / 3600,
+        }
+    )
+    exposures = [open_nircam(p, nircam_blur(table)) for p in paths]
+    sky = infer(gather(exposures, target), Positive(20))
+    near = []
     for i, e in enumerate(exposures):
-        v, u = torch.nonzero(e.keep, as_tuple=True)
-        x, y = e.on(grid, u, v)
-        variance = e.variance.clone()
-        variance[v, u] += (MODEL_ERROR * interpolate(sky.mean[0], x, y)[0]) ** 2
-        exposures[i] = replace(e, variance=variance)
-        places.append((v, u, x, y))
-    record = gather(exposures, grid)
+        model = predict(sky, e)
+        noise = e.variance + (MODEL_ERROR * torch.nan_to_num(model)) ** 2
+        exposures[i] = replace(e, variance=noise)
+        v, u = torch.meshgrid(
+            *(torch.arange(n, dtype=torch.float64) for n in e.data.shape), indexing="ij"
+        )
+        x, y = target.wcs.world_to_pixel(
+            *WCS(e.wcs).pixel_to_world(u.reshape(-1), v.reshape(-1))
+        )
+        inside = (x > 8) & (x < N - 9) & (y > 8) & (y < N - 9)
+        near.append(inside.view(e.data.shape) & e.keep)
+    record = gather(exposures, target)
     s, k = sky.mean[0, 0], record.kernel[0, 0]
 
     # the copies equal the fitted sky near the border, so only pixels inside the box can tell them apart
@@ -51,36 +80,42 @@ def main(folder: str, table: str, out: str, threads: str) -> None:
     edge = torch.minimum(o, N - 1 - o).sub(40).div(40).clamp(0, 1)
     inside = edge[:, None] * edge
     g = torch.Generator().manual_seed(1)
-    ripple = F.interpolate(torch.randn(1, 1, N // 16, N // 16, generator=g), size=(N, N), mode="bicubic")[0, 0]
+    ripple = F.interpolate(
+        torch.randn(1, 1, N // 16, N // 16, generator=g), size=(N, N), mode="bicubic"
+    )[0, 0]
     points = torch.zeros(N, N)
-    points[torch.randint(100, N - 100, (200,), generator=g), torch.randint(100, N - 100, (200,), generator=g)] = 1.0
+    points[
+        torch.randint(100, N - 100, (200,), generator=g),
+        torch.randint(100, N - 100, (200,), generator=g),
+    ] = 1.0
     shift = 0.02 * (torch.roll(s, 1, 0) - s)
     changes = {
-        "1% ripple of all fluxes": 0.01 * convolve(ripple * inside, k) * s,
-        "200 new points": convolve(points, k),
+        "1% ripple of all fluxes": 0.01 * blur(ripple * inside, k) * s,
+        "200 new points": blur(points, k),
         "everything moved by 0.6 milliarcseconds": shift * inside,
     }
-    skies = {"fitted sky": sky} | {n: replace(sky, mean=(s + c)[None, None]) for n, c in changes.items()}
+    skies = {"fitted sky": sky} | {
+        n: replace(sky, mean=(s + c)[None, None]) for n, c in changes.items()
+    }
 
     pixels = dict.fromkeys(skies, 0.0)
-    seconds_pixels = 0.0
-    for e, (v, u, x, y) in zip(exposures, places, strict=True):
-        near = (x > 8) & (x < N - 9) & (y > 8) & (y < N - 9)
-        x, y, d, w = x[near], y[near], e.data[v, u][near].double(), 1 / e.variance[v, u][near].double()
-        since = time.time()
+    since = time.time()
+    for e, q in zip(exposures, near, strict=True):
+        d, w = e.data[q].double(), 1 / e.variance[q].double()
         for n, trial in skies.items():
-            pixels[n] += float((w * (d - interpolate(trial.mean[0], x, y)[0]) ** 2).sum())
-        seconds_pixels += (time.time() - since) / len(skies)
+            pixels[n] += float((w * (d - predict(trial, e)[q]) ** 2).sum())
+    seconds_pixels = (time.time() - since) / len(skies)
     double = lambda r: replace(r, data=r.data.double(), weight=r.weight.double())  # noqa: E731
-    first, second = double(record), double(gather(exposures, grid, sky=sky))
+    plain, about = double(record), double(gather(exposures, target, sky=sky))
     trials = {n: replace(v, mean=v.mean.double()) for n, v in skies.items()}
     since = time.time()
-    maps = {n: float(first.chi2(v)) for n, v in trials.items()}
+    maps = {n: float(plain.chi2(v)) for n, v in trials.items()}
     seconds_maps = (time.time() - since) / len(skies)
-    again = {n: float(second.chi2(v)) for n, v in trials.items()}
+    again = {n: float(about.chi2(v)) for n, v in trials.items()}
     result: dict[str, object] = {
         "seconds for one chi-square, pixels": round(seconds_pixels, 2),
         "seconds for one chi-square, record": round(seconds_maps, 4),
+        "error of reading a point source": round(record.read_error(BAND), 5),
     }
     base = "fitted sky"
     for n in changes:

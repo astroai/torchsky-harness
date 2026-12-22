@@ -14,27 +14,49 @@ from pathlib import Path
 
 import torch
 import torchfits
+from torchsky.experimental.record import (
+    Exposure,
+    Response,
+    gather,
+)
+from torchsky.experimental.render import PSFModes
+from torchsky.map import plan
 
-sys.path.insert(0, str(Path(__file__).parent))
-from sky_record import Exposure, Grid, Response, gather, interpolate
-from torchsky.wcs import WCS
-
-BAND, PIXEL, PITCH = "F277W", 0.0629, 0.032
-
-
-def open_nircam(path: Path, response: Response) -> Exposure:
-    """A calibrated NIRCam exposure: background removed, noise from the read and flat-field terms of a blank pixel."""
-    data, variance, readout, flags = (torchfits.read(str(path), hdu=i) for i in (1, 6, 5, 3))
-    keep = ((flags.long() & 1) == 0) & torch.isfinite(data) & (variance > 0) & torch.isfinite(readout)
-    data, noise = data.float(), variance.float() + readout.float()[keep].median()
-    return Exposure(data - data[keep].median(), noise, dict(torchfits.read_header(str(path), 1)), response, BAND, keep)
+BAND, PITCH = "F277W", 0.032
 
 
-def on_grid(table: torch.Tensor) -> Response:
-    """The library point-spread table (4 samples per pixel, pixel included) read on the grid."""
-    o = torch.arange(-24, 25) * PITCH / PIXEL
-    y, x = torch.meshgrid(o, o, indexing="ij")
-    return Response(interpolate(table, 50 + 4 * x, 50 + 4 * y)[None] * (PITCH / PIXEL) ** 2)
+def open_nircam(path: Path, response: Response, band: str = BAND) -> Exposure:
+    """A calibrated NIRCam exposure without its background; the noise is each pixel's read noise and a blank pixel's
+    photon noise."""
+    data, flags, photons, reads = (
+        torchfits.read(str(path), hdu=i) for i in (1, 3, 5, 6)
+    )
+    keep = (
+        ((flags.long() & 1) == 0)
+        & torch.isfinite(data)
+        & torch.isfinite(photons)
+        & (reads > 0)
+    )
+    data, noise = data.float(), reads.float() + photons.float()[keep].median()
+    return Exposure(
+        data - data[keep].median(),
+        noise,
+        dict(torchfits.read_header(str(path), 1)),
+        response,
+        band,
+        keep,
+    )
+
+
+def nircam_blur(table: str) -> Response:
+    """The library point-spread table (4 samples per pixel, pixel included), the mean over the detector."""
+    return Response(
+        PSFModes(
+            torchfits.read(table).float().mean(0, keepdim=True),
+            oversample=4,
+            pixel_integrated=True,
+        )
+    )
 
 
 def main(folder: str, table: str, out: str, threads: str) -> None:
@@ -46,17 +68,13 @@ def main(folder: str, table: str, out: str, threads: str) -> None:
         print(f"{name}: {seconds[name]} s", flush=True)
 
     t = time.time()
-    response = on_grid(torchfits.read(table).float().mean(0))
     paths = sorted(Path(folder).glob("jw02736001001_02101_*_nrcblong_cal.fits"))
-    exposures = [open_nircam(p, response) for p in paths]
+    exposures = [open_nircam(p, nircam_blur(table)) for p in paths]
+    target = plan(exposures, pixel_scale_arcsec=PITCH)
     clock("read", t)
 
-    wcs = WCS(exposures[0].wcs)
-    centre = [float(v) for v in wcs.pixel_to_world(*(torch.tensor([1023.5], dtype=torch.float64) for _ in range(2)))]
-    grid = Grid.like(wcs, *centre, PITCH, (4352, 4352))
-
     t = time.time()
-    record = gather(exposures, grid)
+    record = gather(exposures, target)
     clock("gather", t)
     t = time.time()
     image, variance = record.coadd(BAND, 0.064)
@@ -67,7 +85,16 @@ def main(folder: str, table: str, out: str, threads: str) -> None:
     t = time.time()
     fluxes = record.measure(BAND, found["ra_deg"], found["dec_deg"])
     clock(f"joint fluxes of all {fluxes.flux.numel()}", t)
-    torch.save({"record": record, "image": image, "variance": variance, "found": found, "seconds": seconds}, out)
+    torch.save(
+        {
+            "record": record,
+            "image": image,
+            "variance": variance,
+            "found": found,
+            "seconds": seconds,
+        },
+        out,
+    )
     Path(out).with_suffix(".json").write_text(json.dumps(seconds, indent=1))
 
 
