@@ -1,20 +1,25 @@
 """Checks of the training on many fields, on a small made-up field. Run with an environment that has torchsky installed."""
 
+import argparse
 import json
 import math
 from dataclasses import replace
 
 import numpy as np
 import pytest
+import score
+import sure
 import torch
 import train
 from batches import Draw, Fields, knots, lay, nodes, spline
-from one_rule import OneRule, walk, widen
-from prepare import FULL, Prepared, grid, pack
+from learned import NUMBERS, finish, load_sure
+from one_rule import ABOUT, OneRule, walk, widen
+from prepare import FULL, Prepared, grid, lattice, pack
 from torchsky.experimental.record import Exposure, Response, Sky, gather
 from torchsky.experimental.render import PSFModes
 
 RA, DEC, SIZE = 40.0, -30.0, 24.0
+FILTERS = {"F150W": (0.031, 2.2), "F277W": (0.063, 1.9)}  # arcsec per pixel, pixels
 
 
 def table(fwhm_pixels: float) -> PSFModes:
@@ -49,7 +54,7 @@ def field(tmp_path_factory):
         [24 * torch.rand(60, 2) - 12, torch.exp(1.5 * torch.randn(60, 1) + 1)], 1
     )
     folder, bands, exposures = tmp_path_factory.mktemp("fields"), {}, {}
-    for band, pixel, fwhm in (("F150W", 0.031, 2.2), ("F277W", 0.063, 1.9)):
+    for band, (pixel, fwhm) in FILTERS.items():
         n = 768 if pixel < 0.05 else 384
         target = grid(RA, DEC, pixel / 2, SIZE)
         truth = torch.zeros(1, 1, *target.shape)
@@ -92,6 +97,7 @@ def field(tmp_path_factory):
             SIZE,
         )
     about = {"name": "made", "kind": "stars", "test": False}
+    about |= {"ra": RA, "dec": DEC, "detector": "NRCB1"}
     seen = {"moved_arcsec": [0.0] * 6, "moved_again_arcsec": {}, "noise": [1.0] * 6}
     torch.save({"about": about, "size": SIZE, "bands": bands}, folder / "made.pt")
     (folder / "made.json").write_text(
@@ -218,6 +224,22 @@ def test_the_loss_is_least_at_the_true_sky_and_the_true_error(field, band):
     assert slopes(1.0, 0.5)[1] < 0 < slopes(1.0, 2.0)[1]
 
 
+def test_positions_between_the_corners_are_exact_enough(field):
+    _, exposures = field
+    target, clean, _ = exposures["F277W"]
+    e = next(iter(clean.values()))
+    place = lattice(e, target, SIZE)
+    x, y = _positions(e, target, target.shape[0])
+    cells = target.shape[0]
+    middle = (
+        place[:, :-1, :-1] + place[:, 1:, 1:] + place[:, :-1, 1:] + place[:, 1:, :-1]
+    )
+    for p, q in zip((x, y), middle / 4, strict=True):
+        exact = (p - (cells - 1) / 2) * SIZE / cells
+        block = exact.unfold(0, 32, 32).unfold(1, 32, 32).mean((-1, -2))
+        assert float((block - q).abs().max()) < 1e-3 * 0.063
+
+
 def test_every_weight_learns(field):
     torch.manual_seed(0)
     fields, net = Fields([field[0] / "made.pt"]), OneRule(8)
@@ -238,3 +260,67 @@ def test_the_stored_weights_keep_their_scale(field):
     d = torch.load(folder / "made.pt", weights_only=True)["bands"]["F277W"]
     assert int(d["weight"].max()) == FULL
     assert float((d["scale"] * FULL).min()) == pytest.approx(1, rel=1e-3)
+
+
+@pytest.fixture
+def opened(field, monkeypatch):
+    """The made field as ``score.py`` opens it, with the blur that its exposures have."""
+    monkeypatch.setattr(score, "blur", lambda b, *_: Response(table(FILTERS[b][1])))
+    return score.open_field(field[0] / "made.pt", None, "cpu")
+
+
+def test_the_check_finds_the_true_error(field, opened):
+    _, filters = opened
+    for band, (target, _, truth) in field[1].items():
+        f = filters[band]
+        off, stated, unit = 0.1, 0.03, 0.05
+        sky = Sky(
+            target,
+            (band,),
+            truth[None, None] + off,
+            torch.full((1, *target.shape), stated),
+            gather(f.exposures, target).kernel,
+        )
+        found = score.Check(f, [4, 5], target, unit).compare(sky)
+        noise = float(found["error2"].std()) / len(found["error2"]) ** 0.5
+        real = float(found["error2"].mean())
+        assert real == pytest.approx((off / unit) ** 2, abs=4 * noise)
+        assert noise < 0.05 * real
+        assert float(found["stated"].mean()) == pytest.approx(stated / unit**2)
+
+
+def test_a_sky_knows_its_error_after_learning(tmp_path, monkeypatch):
+    torch.manual_seed(0)
+    hidden, count = 4, 60_000
+    told = torch.randn(count, NUMBERS + hidden + ABOUT)
+    least = torch.exp(torch.randn(count))
+    real = least * torch.exp(told[:, 0])
+    information = 4 * torch.rand(2, count) / real
+    halves = real.sqrt() * torch.randn(count)
+    halves = halves + torch.randn(2, count) / information.sqrt()
+    row = {"told": told, "least": least, "error2": halves.prod(0), "class": 2}
+    torch.save([row | {"information": information}], tmp_path / "rows.pt")
+    monkeypatch.setattr(sure, "STEPS", 600)
+    out = tmp_path / "sure.pt"
+    sure.learn(argparse.Namespace(rows=[tmp_path / "rows.pt"], out=out))
+    ratio = load_sure(out)(told, least) / real
+    for part in (told[:, 0] < -1, told[:, 0].abs() < 1, told[:, 0] > 1):
+        assert float(ratio[part].log().mean().exp()) == pytest.approx(1, abs=0.15)
+
+
+def test_all_the_steps_from_exposures_to_a_sky(opened):
+    about, filters = opened
+    torch.manual_seed(0)
+    rule, target = score.rule_for(OneRule(8).eval(), filters), None
+    target = score.square(about, 0.03, 6.0, (1.0, -2.0))
+    exposures = [e for f in filters.values() for e in f.exposures[:3]]
+    blurs = [score.empty(e) for f in filters.values() for e in f.exposures]
+    first, final, record, seen = finish(exposures, blurs, target, rule)
+    again = finish(exposures, blurs, target, rule, sure.Sure(8))[1]
+    assert first.bands == final.bands == ("F150W", "F277W")
+    # the last solve goes towards the exposures from wherever the rule was
+    assert float(record.chi2(final).sum()) < float(record.chi2(first).sum())
+    # before it learns, the net states the variance of the formula and half a percent of the light
+    light = 0.005 * final.mean[:, 0]
+    assert torch.allclose(again.variance, final.variance + light**2, rtol=1e-3)
+    assert seen.hidden.shape == (2, 8, *target.shape)

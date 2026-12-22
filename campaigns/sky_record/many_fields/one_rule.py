@@ -308,6 +308,12 @@ class OneRule(nn.Module):
     def forward(self, data: Tensor, weight: Tensor, bands: Bands, levels: int = 7):
         """The blurred sky at the finest level, its variance over one value, and ``(level, mean, variance)`` for every
         level, coarsest first."""
+        sky, h, about, found = self.trunk(data, weight, bands, levels)
+        stated = self._error(sky, found[-1][2], weight.clamp(min=0), h, about)
+        return sky, stated, found
+
+    def trunk(self, data: Tensor, weight: Tensor, bands: Bands, levels: int = 7):
+        """The sky, the last hidden layer ``(N * B, C, H, W)``, the description of the bands, and all levels."""
         c = self._bands(bands)
         d, w = [data], [weight]
         for _ in range(levels - 1):
@@ -328,8 +334,7 @@ class OneRule(nn.Module):
         last = F.conv2d(
             sky.reshape(1, n * b, rows, columns), c["last"], padding=3, groups=n * b
         )
-        sky = sky + last.view_as(sky)
-        return sky, self._error(sky, variance, w[0].clamp(min=0), h, c["about"]), found
+        return sky + last.view_as(sky), h, c["about"], found
 
     def _error(
         self, sky: Tensor, variance: Tensor, w: Tensor, h: Tensor, about: Tensor

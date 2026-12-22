@@ -1,16 +1,22 @@
-"""The learned rule as a prior of ``torchsky.experimental.record``, and the last solve about its sky."""
+"""The learned rule as a prior of ``torchsky.experimental.record``, and all the steps from exposures to one sky.
+
+1. The exposures are gathered into a record.
+2. The rule turns the record into a sky with a variance (``Learned``).
+3. The last solve compares this sky with the exposures through their true blur (``solve``).
+4. A small network says how large the error of the result is (``Sure``).
+"""
 
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 import torch
 from filters import FILTERS
-from one_rule import FWHM, Bands, OneRule
-from torch import Tensor
+from one_rule import ABOUT, FWHM, Bands, OneRule
+from torch import Tensor, nn
 from torch.nn import functional as F
 from torchsky.experimental.record import (
     Around,
@@ -24,6 +30,7 @@ from torchsky.experimental.record import (
 from torchsky.map import Target
 
 LEVELS = 7
+NUMBERS = 10  # that describe the last solve in a cell
 
 
 def load(path: Path, device: str = "cpu") -> OneRule:
@@ -32,6 +39,33 @@ def load(path: Path, device: str = "cpu") -> OneRule:
     net = OneRule(saved["width"]).to(device)
     net.load_state_dict(saved["mean"])
     return net.eval().requires_grad_(False)
+
+
+def load_sure(path: Path, device: str = "cpu") -> Sure:
+    """The network that ``sure.py`` wrote."""
+    saved = torch.load(path, map_location=device, weights_only=True)
+    net = Sure(saved["hidden"]).to(device)
+    net.load_state_dict(saved["net"])
+    return net.eval().requires_grad_(False)
+
+
+def cell_of(target: Target) -> float:
+    """Side of a cell, arcsec."""
+    x = torch.tensor([0.0, 1.0], dtype=torch.float64) + target.shape[1] / 2
+    ra, dec = target.wcs.pixel_to_world(x, torch.full_like(x, target.shape[0] / 2))
+    across = float(ra.diff()) * math.cos(math.radians(float(dec[0])))
+    return math.hypot(across, float(dec.diff())) * 3600
+
+
+@dataclass(frozen=True)
+class Seen:
+    """What the rule makes of a record, per band of the record. Maps are ``(B, H, W)`` in the unit of the data."""
+
+    sky: Tensor
+    variance: Tensor
+    unit: Tensor  # (B,) noise of the record over one blur
+    hidden: Tensor  # (B, C, H, W), the last hidden layer
+    about: Tensor  # (B, 6), what the rule is told of a band
 
 
 @dataclass(frozen=True, eq=False)
@@ -50,9 +84,16 @@ class Learned:
     unit: Mapping[str, float]
 
     def __call__(self, record: Record) -> tuple[Tensor, Tensor]:
-        bands = record.bands
-        order = sorted(range(len(bands)), key=lambda b: FILTERS[bands[b]][0])
-        cell = _cell(record.target)
+        seen = self.look(record)
+        mean = torch.zeros_like(record.data)
+        mean[:, 0] = seen.sky
+        return mean, seen.variance
+
+    @torch.no_grad()
+    def look(self, record: Record) -> Seen:
+        names, device = record.bands, record.data.device
+        order = sorted(range(len(names)), key=lambda b: FILTERS[names[b]][0])
+        cell = cell_of(record.target)
         kernel = record.kernel[:, 0].double()
         area = kernel.sum((-1, -2)) ** 2 / (kernel**2).sum((-1, -2))  # cells
         fwhm = (area / (4 * math.pi)).sqrt() * FWHM  # cells
@@ -64,42 +105,39 @@ class Learned:
                 1 / (depth[b] * fwhm[b] ** 2).sqrt()
                 if int(seen[b])
                 else fwhm.new_tensor(self.unit[name])
-                for b, name in enumerate(bands)
+                for b, name in enumerate(names)
             ]
         )
 
-        def column(values: Iterable[float] | Tensor) -> Tensor:
-            values = torch.as_tensor(values, dtype=torch.float64, device=data.device)
+        def column(values: Sequence[float] | Tensor) -> Tensor:
+            values = torch.as_tensor(values, dtype=torch.float64, device=device)
             return values[order][None].to(data.dtype)
 
-        about = Bands(
-            wave=column([FILTERS[b][0] for b in bands]),
-            width=column([FILTERS[b][1] for b in bands]),
+        bands = Bands(
+            wave=column([FILTERS[b][0] for b in names]),
+            width=column([FILTERS[b][1] for b in names]),
             fwhm=column(fwhm * cell),
-            cell=column([cell] * len(bands)),
+            cell=column([cell] * len(names)),
             unit=column(unit),
-            light=column([self.light[b] for b in bands]) * column(unit),
+            light=column([self.light[b] for b in names]) * column(unit),
         )
         rows, columns = data.shape[-2:]
         whole = 2 ** (LEVELS - 1)
         room = 0, -columns % whole, 0, -rows % whole
-        scale = unit.to(data.dtype)[:, None, None]
-        maps = (F.pad(m[order], room)[None] for m in (data * scale, weight * scale**2))
-        with torch.no_grad():
-            sky, variance, _ = self.net(*maps, about, LEVELS)
-        back = torch.argsort(torch.tensor(order, device=data.device))
-        sky, variance = (m[0, back, :rows, :columns] for m in (sky, variance))
-        mean = torch.zeros_like(record.data)
-        mean[:, 0] = sky * scale
-        return mean, variance * scale**2
-
-
-def _cell(target: Target) -> float:
-    """Side of a cell, arcsec."""
-    x = torch.tensor([0.0, 1.0], dtype=torch.float64) + target.shape[1] / 2
-    ra, dec = target.wcs.pixel_to_world(x, torch.full_like(x, target.shape[0] / 2))
-    across = float(ra.diff()) * math.cos(math.radians(float(dec[0])))
-    return math.hypot(across, float(dec.diff())) * 3600
+        unit = unit.to(data.dtype)
+        scale = unit[:, None, None]
+        d, w = (F.pad(m[order], room)[None] for m in (data * scale, weight * scale**2))
+        sky, hidden, about, found = self.net.trunk(d, w, bands, LEVELS)
+        variance = self.net._error(sky, found[-1][2], w.clamp(min=0), hidden, about)
+        back = torch.argsort(torch.tensor(order, device=device))
+        cut = slice(0, rows), slice(0, columns)
+        return Seen(
+            sky[0, back][:, *cut] * scale,
+            variance[0, back][:, *cut] * scale**2,
+            unit,
+            hidden[back][:, :, *cut],
+            about[back, :, 0, 0],
+        )
 
 
 def lit(e: Exposure, light: float, sky: Sky) -> Exposure:
@@ -108,14 +146,100 @@ def lit(e: Exposure, light: float, sky: Sky) -> Exposure:
     return replace(e, variance=e.variance * (1 + light * bright))
 
 
-def solve(exposures: Iterable[Exposure], sky: Sky, passes: int = 2) -> Sky:
-    """The last solve, with the blur: the exposures decide wherever the rule is unsure.
+def solve(
+    exposures: Sequence[Exposure], sky: Sky, passes: int = 2
+) -> tuple[Sky, Record]:
+    """The last solve, with the blur: the exposures decide wherever the rule is unsure. Also returns their record.
 
     The rule's sky may be wrong by its stated error and by 3% of its light."""
-    exposures = list(exposures)
     prior = replace(sky, variance=sky.variance + (0.03 * sky.mean[:, 0]) ** 2)
     new = prior
     for _ in range(passes):
         record = gather(exposures, sky.target, sky=new)
         new = infer(record, Around(prior, start=new, iterations=20))
-    return new
+    return new, record
+
+
+class Sure(nn.Module):
+    """The variance of the final sky over one value: the one that the last solve leaves by formula, corrected."""
+
+    def __init__(self, hidden: int, width: int = 48) -> None:
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(NUMBERS + hidden + ABOUT, width),
+            nn.GELU(),
+            nn.Linear(width, width),
+            nn.GELU(),
+            nn.Linear(width, 1),
+        )
+        nn.init.zeros_(self.net[4].weight)
+        nn.init.zeros_(self.net[4].bias)
+
+    def forward(self, x: Tensor, least: Tensor) -> Tensor:
+        """The variances ``(N,)`` for the rows ``x`` of ``evidence``; ``least`` is what the formula says."""
+        return least * torch.exp(5 * torch.tanh(self.net(x)[:, 0] / 5))
+
+
+def evidence(
+    seen: Seen, final: Sky, record: Record, b: int, cells: Tensor
+) -> tuple[Tensor, Tensor]:
+    """What ``Sure`` is told of the flat ``cells`` of band ``b``, and the variance by formula, in units of the noise."""
+    unit, k2 = seen.unit[b], record.kernel[b, 0] ** 2
+    z, s = final.mean[b, 0] / unit, seen.sky[b] / unit
+    v, left = seen.variance[b] / unit**2, final.variance[b] / unit**2
+    w = record.weight[b, 0, 0].clamp(min=0) * unit**2
+    half = k2.shape[-1] // 2
+    size = [n + 2 * half for n in w.shape]
+    wide = torch.fft.rfft2(w, s=size) * torch.fft.rfft2(k2 / k2.sum(), s=size)
+    over = torch.fft.irfft2(wide, s=size)[half:-half, half:-half].clamp(min=0)
+    mean, square = (F.avg_pool2d(m[None, None], 3, 1, 1)[0, 0] for m in (z, z**2))
+    z, s, v, left, w, over, rough = (
+        m.flatten()[cells] for m in (z, s, v, left, w, over, (square - mean**2))
+    )
+    left, v = left.clamp(min=1e-7), v.clamp(min=1e-7)
+    w, over = w + 0.02, over + 0.02
+    least = left + (0.005 * z) ** 2
+    numbers = [
+        torch.asinh(z * over.sqrt()),
+        torch.asinh(z),
+        torch.log(left * over) / 3,
+        torch.log(over) / 2,
+        torch.log(w / over) / 2,
+        torch.log(left) / 3,
+        torch.log1p((0.005 * z) ** 2 / left) / 2,
+        torch.log(v / left) / 2,
+        torch.asinh((z - s) / least.sqrt()),
+        torch.log1p(rough.clamp(min=0) / least) / 3,
+    ]
+    hidden = seen.hidden[b].flatten(1)[:, cells].T.float()
+    about = seen.about[b].expand(len(z), -1)
+    return torch.cat([torch.stack(numbers, 1), hidden, about], 1), least
+
+
+def finish(
+    exposures: Sequence[Exposure],
+    blurs: Sequence[Exposure],
+    target: Target,
+    rule: Learned,
+    sure: Sure | None = None,
+) -> tuple[Sky, Sky, Record, Seen]:
+    """From exposures to one sky: the rule's sky, the final one, the record of the latter and what the rule saw.
+
+    ``blurs`` are exposures without a value, whose blur the sky shall hold."""
+    record = gather([*exposures, *blurs], target)
+    seen = rule.look(record)
+    mean = torch.zeros_like(record.data)
+    mean[:, 0] = seen.sky
+    first = Sky(target, record.bands, mean, seen.variance, record.kernel)
+    bright = [lit(e, rule.light[e.band], first) for e in exposures]
+    final, record = solve([*bright, *blurs], first)
+    if sure is not None:
+        variance = torch.empty_like(final.variance)
+        every = torch.arange(variance[0].numel(), device=variance.device)
+        for b in range(len(final.bands)):
+            for cells in every.split(1 << 20):
+                x, least = evidence(seen, final, record, b, cells)
+                with torch.no_grad():
+                    variance[b].view(-1)[cells] = sure(x, least) * seen.unit[b] ** 2
+        final = replace(final, variance=variance)
+    return first, final, record, seen
