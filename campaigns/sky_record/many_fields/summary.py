@@ -95,6 +95,32 @@ def middle(rows: list[np.ndarray]) -> list[str]:
     return out
 
 
+def again(rows: list[np.ndarray], fields: list[str], draws: int = 2000) -> list[str]:
+    """How far the median could be off, if other fields of the same kind had been picked: 68% interval, from drawing
+    whole fields again and again."""
+    rows, names = np.array(rows), sorted(set(fields))
+    of = [np.flatnonzero(np.array(fields) == name) for name in names]
+    pick = np.random.default_rng(0)
+    medians = []
+    for _ in range(draws):
+        drawn = pick.integers(len(of), size=len(of))
+        some = rows[np.concatenate([of[i] for i in drawn])]
+        medians.append(
+            [
+                np.median(c[np.isfinite(c)]) if np.isfinite(c).any() else np.nan
+                for c in some.T
+            ]
+        )
+    out = []
+    for column, values in zip(rows.T, np.array(medians).T, strict=True):
+        if np.isfinite(column).sum() < 5:
+            out.append("")
+            continue
+        low, high = np.nanquantile(values, [0.16, 0.84])
+        out.append(f"{low:.2f} to {high:.2f}")
+    return out
+
+
 def won(rows: list[np.ndarray]) -> list[str]:
     """In how many filters the ratio is below one, of those that have it."""
     rows = np.array(rows)
@@ -116,14 +142,18 @@ def table(title: str, first: list[str], rows: list[list[str]]) -> None:
 def against(scores: dict[tuple[str, str, int], Sums], way: str) -> None:
     """Every sky of ours against the best classical one."""
     ratios: dict[tuple[str, str], list[np.ndarray]] = {}
-    for (_, _, given), s in sorted(scores.items(), key=lambda i: i[0][2]):
+    fields: dict[tuple[str, str], list[str]] = {}
+    for (field, _, given), s in sorted(scores.items(), key=lambda i: i[0][2]):
         for k in OURS:
             if k in s:
                 row = ratio(error2(s, k), best(s, "coadd", "positive"))
                 ratios.setdefault((str(given), k), []).append(row)
+                fields.setdefault((str(given), k), []).append(field)
     first = ["Exposures", "Sky"]
     rows = [[*key, *middle(r)] for key, r in ratios.items()]
     table(f"Squared error over that of the best classical sky{way}", first, rows)
+    rows = [[*key, *again(r, fields[key])] for key, r in ratios.items()]
+    table(f"The same medians, if other fields had been picked{way}", first, rows)
     rows = [[*key, *won(r)] for key, r in ratios.items()]
     table(f"Filters where the rule has the smaller error{way}", first, rows)
 
@@ -151,26 +181,24 @@ def main() -> None:
             if rows:
                 apart.append([str(n), name, "ratio", *middle(rows)])
                 apart.append([str(n), name, "smaller in", *won(rows)])
-            rows = [
-                ratio(error2(s, "rule"), error2(s, "rule, one telescope"))
-                for (_, band, given), s in scores.items()
-                if given == n
-                and is_hubble(band) == which
-                and "rule, one telescope" in s
-            ]
-            if rows:
-                company.append([str(n), name, *middle(rows)])
-    if company:
-        table(
-            "The rule and the last solve, by telescope",
-            ["Exposures", "Telescope", "Error against the best classical sky"],
-            apart,
-        )
-        table(
-            "Squared error of the rule with both telescopes over that with one",
-            ["Exposures", "Telescope"],
-            company,
-        )
+            for alone in OURS[:2]:
+                rows = [
+                    ratio(error2(s, "rule"), error2(s, alone))
+                    for (_, band, given), s in scores.items()
+                    if given == n and is_hubble(band) == which and alone in s
+                ]
+                if rows:
+                    company.append([str(n), name, alone, *middle(rows)])
+    table(
+        "The rule and the last solve, by telescope",
+        ["Exposures", "Telescope", "Error against the best classical sky"],
+        apart,
+    )
+    table(
+        "Squared error of the rule with all filters over that with fewer",
+        ["Exposures", "Telescope", "Fewer"],
+        company,
+    )
     shares = []
     for n in counts:
         rows = [kept(s, *those(s, "coadd", "positive")) for s in every(n)]
