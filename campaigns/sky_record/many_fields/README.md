@@ -14,7 +14,7 @@ fields and is tested on 18 others. Hubble saw 64 of these fields too, and its fi
 | `prepare.py` | Makes a field ready: aligns its exposures, takes out backgrounds, stripes and cosmic rays, scales the noise |
 | `add_hubble.py` | Makes Hubble's filters ready and puts them on the frame of the NIRCam filters of a field |
 | `batches.py` | Draws training samples: place, angle, flip, cell size, filters, and which exposures are given |
-| `one_rule.py` | The network: 43,352 weights at width 32 |
+| `one_rule.py` | The network: 44,415 weights at width 32 |
 | `train.py` | Trains it to predict the exposures that it was not given |
 | `learned.py` | The rule as a prior of the record, and all the steps from exposures to one sky |
 | `sure.py` | Learns how much of the last solve to take, and how large the error of the final sky is |
@@ -67,6 +67,11 @@ Three filters of two fields could not be aligned and are left out: F187N of `f03
 Every step draws new squares of sky. Each has its own place, angle, flip and cell size, one to five filters, and a random
 split of the exposures. Some are given to the rule, and it must predict the others, pixel by pixel. One filter in five is
 hidden altogether. Seven training fields can be kept aside with `--dev` to follow the training.
+
+From coarse cells to fine ones, the rule predicts how far the light of a cell may be from what the coarser cells say. It
+does so twice, for a quiet sky and for a cell with something in it, and the data of all filters decide between the two.
+With one answer for both, a first training closed itself to faint stars: at signal-to-noise 10 a fifth of the light was
+left. The checks of the training therefore state the share of the light that the rule keeps in every class of brightness.
 
 Several sessions can share one training (`--team FOLDER --member N`). Each draws its own squares, and every 40 steps they
 take the mean of their weights.

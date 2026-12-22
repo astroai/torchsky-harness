@@ -21,16 +21,17 @@ CLASSES = "below 1", "1 to 3", "3 to 10", "10 to 50", "50 to 200", "above 200"
 LEAST = 200  # pixels of a class that a filter of a field needs to count
 OURS = "rule, one filter", "rule, one telescope", "rule", "rule, last solve"
 LAWS = "power law", "best constant"
-Sums = dict[str, np.ndarray]  # by sky: (pixels, squared error, stated, squared light)
+ROWS = "pixels", "error2", "stated", "light2", "light", "kept"
+Sums = dict[str, np.ndarray]  # by sky: one row each
 
 
 def read(paths: list[Path]) -> dict[tuple[str, str, int], Sums]:
     """By field, filter and number of exposures given: the sums over all squares."""
-    out: dict = defaultdict(lambda: defaultdict(lambda: np.zeros((4, 6))))
+    out: dict = defaultdict(lambda: defaultdict(lambda: np.zeros((6, 6))))
     for path in paths:
         for r in json.loads(path.read_text()):
-            rows = r["pixels"], r["error2"], r["stated"], r["light2"]
-            out[r["field"], r["band"], r["given"]][r["sky"]] += np.array(rows)
+            rows = np.array([r[k] for k in ROWS])
+            out[r["field"], r["band"], r["given"]][r["sky"]] += rows
     return out
 
 
@@ -44,10 +45,22 @@ def ratio(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.where(b > 0, a / np.where(b > 0, b, 1), np.nan)
 
 
+def those(sums: Sums, *kinds: str) -> list[str]:
+    """The skies of these kinds."""
+    return [k for k in sums if k.split()[0] in kinds and "not given" not in k]
+
+
 def best(sums: Sums, *kinds: str) -> np.ndarray:
     """The least squared error in every class, over all skies of these kinds."""
-    names = [k for k in sums if k.split()[0] in kinds and "not given" not in k]
-    return np.min([error2(sums, k) for k in names], axis=0)
+    return np.min([error2(sums, k) for k in those(sums, *kinds)], axis=0)
+
+
+def kept(sums: Sums, *skies: str) -> np.ndarray:
+    """The share of the light that a sky keeps: of several, the one with the least squared error in the class."""
+    pixels, light = sums[skies[0]][[0, 4]]
+    which = np.argmin([sums[k][1] for k in skies], axis=0)
+    has = np.array([sums[k][5] for k in skies])[which, np.arange(len(CLASSES))]
+    return np.where(pixels >= LEAST, ratio(has, light), np.nan)
 
 
 def relative(sums: Sums, sky: str) -> np.ndarray:
@@ -136,6 +149,13 @@ def main() -> None:
             ["Exposures", "Telescope"],
             company,
         )
+    shares = []
+    for n in counts:
+        rows = [kept(s, *those(s, "coadd", "positive")) for s in every(n)]
+        shares.append([str(n), "best classical sky", *middle(rows)])
+        for k in ("rule", "rule, last solve"):
+            shares.append([str(n), k, *middle([kept(s, k) for s in every(n)])])
+    table("Share of the light that the sky keeps", ["Exposures", "Sky"], shares)
     stated = []
     for n in counts:
         for k in ("rule", "rule, last solve"):

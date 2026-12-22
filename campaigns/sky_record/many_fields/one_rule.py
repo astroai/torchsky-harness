@@ -1,14 +1,17 @@
 """One learned rule for every place, scale, filter and telescope, trained on many fields.
 
 The record's maps are summed four by four into a tree. From the coarsest level to the finest, the rule reads what the
-data of a level add to the sky found so far, and predicts a Gaussian prior for the next one,
+data of a level add to the sky found so far, and predicts two Gaussian priors for the next one,
 
     s = m + U z + e,    z ~ N(0, 1) shared by all bands,    e ~ N(0, diag(L)),
 
-which the record then updates exactly. After each update a band also hears what the others say of it. The log of the
-brightness walks at random along the log of the wavelength; each other band is first blurred to the width of this one,
-if it is sharper; and the best guess of the walk is averaged with the band's own estimate, by their variances. A band
-that no exposure covers takes the guess.
+one for a quiet sky and one for a cell with something in it. The record updates both exactly, and the data of all bands
+decide between them: the odds that the rule expects, times the odds that the data give. So most of the sky can stay calm
+and a faint star still passes. A cell also knows whether the coarser one was quiet.
+
+After each update a band hears what the others say of it. The log of the brightness walks at random along the log of the
+wavelength; each other band is first blurred to the width of this one, if it is sharper; and the best guess of the walk
+is averaged with the band's own estimate, by their variances. A band that no exposure covers takes the guess.
 
 A walk is wrong for an emission line, or for a star among dust. So every band keeps its colour, the log of its light over
 the guess of the walk, from level to level: what the data of coarser cells made of it is where the finer ones start.

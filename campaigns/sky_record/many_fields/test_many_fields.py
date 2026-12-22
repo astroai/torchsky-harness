@@ -473,6 +473,8 @@ def test_the_check_finds_the_true_error(field, opened):
         assert real == pytest.approx((off / unit) ** 2, abs=4 * noise)
         assert noise < 0.05 * real
         assert float(found["stated"].mean()) == pytest.approx(stated / unit**2)
+        more = float((found["kept"] - found["light"]).mean())
+        assert more == pytest.approx(off / unit, rel=0.05)
 
 
 def test_a_few_training_fields_are_always_the_same(tmp_path):

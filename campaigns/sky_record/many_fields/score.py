@@ -206,8 +206,8 @@ class Check:
 
     def compare(self, sky: Sky) -> dict[str, Tensor]:
         """The pixels of the square that both halves see: which ones; what the sky leaves in each half; its squared error,
-        without noise; its stated variance; the squared light, without noise; the class of brightness; and the information
-        of each half. In units of the noise."""
+        without noise; its stated variance; the light, what the sky has of it, and the squared light, without noise; the
+        class of brightness; and the information of each half. In units of the noise."""
         n, device = self.count**2, sky.mean.device
         w, r, seen = (
             torch.zeros(2, n, dtype=torch.float64, device=device) for _ in range(3)
@@ -232,11 +232,14 @@ class Check:
         both = torch.nonzero((w > 0).all(0))[:, 0]
         w, square = w[:, both], self.unit**2
         total, left = w.sum(0), r[:, both] / w / self.unit
+        value = seen[:, both].sum(0) / total / self.unit
         return {
             "bin": both,
             "left": left,
             "error2": left.prod(0),
             "stated": stated[both] / total / square,
+            "light": value,
+            "kept": value - r[:, both].sum(0) / total / self.unit,
             "light2": (seen[:, both] / w).prod(0) / square,
             "class": torch.bucketize(
                 light[both] / total / self.unit, CLASSES.to(total)
@@ -246,12 +249,13 @@ class Check:
 
     def __call__(self, sky: Sky) -> dict[str, list[float]]:
         """Per class of brightness: the pixels of the square, and the sums over them of the squared error of the sky, of
-        its stated variance and of the squared light."""
+        its stated variance, of the light and what the sky has of it, and of the squared light."""
         found = self.compare(sky)
         sums = torch.zeros(
             len(CLASSES) + 1, dtype=torch.float64, device=sky.mean.device
         )
-        rows = {k: found[k] for k in ("error2", "stated", "light2")}
+        names = "error2", "stated", "light", "kept", "light2"
+        rows = {k: found[k] for k in names}
         rows["pixels"] = torch.ones_like(found["error2"])
         return {
             k: sums.index_add(0, found["class"], v).tolist() for k, v in rows.items()
