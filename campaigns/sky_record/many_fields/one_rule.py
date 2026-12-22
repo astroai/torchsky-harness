@@ -147,24 +147,18 @@ def update(
     own, (u1, u2) = spread**2, (loading * spread[:, :, None]).unbind(2)
     shrink = 1 / (1 + w * own)
     g, y = w * shrink, r - w * shift
-    a11 = 1 + (u1 * g * u1).sum(1, True)
-    a12 = (u1 * g * u2).sum(1, True)
-    a22 = 1 + (u2 * g * u2).sum(1, True)
-    det = a11 * a22 - a12 * a12
-    t1, t2 = (u1 * shrink * y).sum(1, True), (u2 * shrink * y).sum(1, True)
-    z1, z2 = (a22 * t1 - a12 * t2) / det, (a11 * t2 - a12 * t1) / det
-    shared = u1 * z1 + u2 * z2
+    # the second loading less what it shares with the first: sums of squares only, exact at any brightness
+    a1 = 1 + (g * u1**2).sum(1, True)
+    common = (g * u1 * u2).sum(1, True) / a1
+    u2 = u2 - common * u1
+    a2 = 1 + common**2 + (g * u2**2).sum(1, True)
+    t1, t2 = ((u * shrink * y).sum(1, True) for u in (u1, u2))
+    shared = u1 * t1 / a1 + u2 * t2 / a2
     mean = shift + shared + own * shrink * (y - w * shared)
-    variance = (
-        own * shrink
-        + shrink**2 * (a22 * u1 * u1 - 2 * a12 * u1 * u2 + a11 * u2 * u2) / det
-    )
+    variance = own * shrink + shrink**2 * (u1**2 / a1 + u2**2 / a2)
     fit = own * shrink * y * y + (2 * r - w * shift) * shift - torch.log1p(w * own)
-    return (
-        mean,
-        variance,
-        (fit.sum(1, True) + t1 * z1 + t2 * z2 - torch.log(det)) / 2,
-    )
+    both = t1**2 / a1 + t2**2 / a2 - torch.log(a1) - torch.log(a2)
+    return mean, variance, (fit.sum(1, True) + both) / 2
 
 
 class OneRule(nn.Module):
