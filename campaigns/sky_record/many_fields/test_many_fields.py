@@ -13,7 +13,7 @@ import torch
 import train
 from batches import Draw, Fields, knots, lay, nodes, spline
 from learned import NUMBERS, finish, load_sure
-from one_rule import ABOUT, OneRule, walk, widen
+from one_rule import ABOUT, Bands, OneRule, walk, widen
 from prepare import FULL, Prepared, grid, lattice, pack
 from torchsky.experimental.record import Exposure, Response, Sky, gather
 from torchsky.experimental.render import PSFModes
@@ -124,6 +124,20 @@ def _spline_read(image, x, y):
         .sum(1)
         .view(*(int(math.sqrt(len(x))),) * 2)
     )
+
+
+def test_light_of_one_band_alone_stays_there():
+    """An emission line, or a galaxy that is dark below some wavelength: no other band may take it away or copy it."""
+    one = torch.ones(1, 3)
+    bands = Bands(
+        torch.tensor([[1.6, 1.9, 2.1]]), 0.2 * one, 0.1 * one, 0.03 * one, one, 0 * one
+    )
+    net = OneRule(8)
+    sky = torch.zeros(1, 3, 8, 8)
+    sky[0, 1] = 300.0
+    told, blank = net._bands(bands), torch.zeros_like(sky)
+    heard, _ = net._hear(sky, torch.ones_like(sky), blank, blank, told["spread"], told)
+    assert (heard - sky).abs().max() < 3
 
 
 def test_the_walk_is_kriging_with_an_unknown_mean():

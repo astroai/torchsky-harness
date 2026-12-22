@@ -295,8 +295,11 @@ class OneRule(nn.Module):
         y = torch.log(widen(bright, spread).clamp(min=1e-5)) + c["unit"][:, None]
         guess, info = walk(y, 1 / (variance / bright**2 + c["scatter"]), c["step"])
         guess = torch.exp((guess - c["unit"]).clamp(-12, 12) + torch.tanh(shift))
+        # the walk is of the logarithm, so what it can miss is a share of the light: of what the others say, or of what
+        # the band itself has seen beyond its noise, which no other band may have
+        light = guess**2 + (sky.detach() ** 2 - variance.detach()).clamp(min=0)
         doubt = (
-            guess**2
+            light
             * (1 / info.clamp(min=1e-6) + c["scatter"])
             * torch.exp(1.0 + 3 * torch.tanh(distrust / 3))
         )

@@ -14,6 +14,7 @@ fields and is tested on 18 others. The record is `torchsky.experimental.record`.
 | `learned.py` | The rule as a prior of the record, and all the steps from exposures to one sky |
 | `sure.py` | Learns how large the error of the final sky is |
 | `score.py` | Compares the rule with classical skies on the test fields |
+| `summary.py` | Turns those scores into four tables over all filters of the test fields |
 | `submit.py`, `canfar.sh` | Run these steps in sessions on CANFAR |
 | `test_many_fields.py` | Checks that need neither network nor real data |
 

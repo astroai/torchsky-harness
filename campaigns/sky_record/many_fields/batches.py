@@ -138,6 +138,7 @@ class Blocks:
     pixel: Tensor  # (N, B) side of a pixel, arcsec
     about: Bands  # (N, B) each
     size: int  # cells along a side
+    names: tuple[str, ...]  # field and filter of every slot
 
     def to(self, device: torch.device | str) -> Blocks:
         def move(x):
@@ -241,11 +242,12 @@ class Fields:
         parts: dict[str, list] = {
             k: [] for k in ("data", "weight", "sky", "scale", "corners", "slot", "role")
         }
-        rows = []
+        rows, names = [], []
         for i in range(samples):
-            _, place, turn, cell, out = self.sample(rng, count, size, draw, given)
+            field, place, turn, cell, out = self.sample(rng, count, size, draw, given)
             row = []
             for j, (name, band, near, role, k) in enumerate(out):
+                names.append(f"{field.name} {name}")
                 owner = band.owner[near]
                 parts["data"].append(band.data[near])
                 parts["weight"].append(band.weight[near])
@@ -302,6 +304,7 @@ class Fields:
             given=table[9].long(),
             pixel=table[10].float(),
             size=size,
+            names=tuple(names),
         )
 
 

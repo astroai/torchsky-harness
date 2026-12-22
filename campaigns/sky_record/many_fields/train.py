@@ -201,8 +201,20 @@ class Table:
 
     def __init__(self) -> None:
         self.sums: dict[str, Tensor] = {}
+        self.places: dict[str, Tensor] = {}  # the first two, by field and filter
 
     def add(self, name: str, report: dict[str, Tensor], b: Blocks) -> None:
+        places = report["slot"] * 6 + report["class"]
+        for j, one in enumerate(
+            torch.stack([torch.ones_like(report["e2"]), report["e2"]]).double()
+        ):
+            sums = torch.zeros(6 * len(b.names), dtype=one.dtype, device=one.device)
+            sums = sums.index_add(0, places, one).view(-1, 6).cpu()
+            for slot, place in enumerate(b.names):
+                key = (
+                    f"{name}, {'some' if b.given.flatten()[slot] else 'none'}: {place}"
+                )
+                self.places.setdefault(key, sums.new_zeros(2, 6))[j] += sums[slot]
         given = b.given.flatten()[report["slot"]]
         for group, mine in (("none", given == 0), ("some", given > 0)):
             if not bool(mine.any()):
@@ -229,15 +241,28 @@ class Table:
 
 
 @torch.no_grad()
-def check(net: OneRule, sets: list[tuple[str, list[Blocks]]], device: str) -> dict:
-    """The noise-free squared error of the rule on fixed batches, and that of the best smoothed coadd."""
+def check(net: OneRule, sets: list[tuple[str, list[Blocks]]], device: str) -> Table:
+    """The noise-free squared error of the rule, or of a coadd, on fixed batches."""
     table = Table()
     for name, blocks in sets:
         for b in blocks:
             b = b.to(device)
             _, report = score(net, b)
-            table.add(f"{name}: rule", report, b)
-    return table.rows()
+            table.add(name, report, b)
+    return table
+
+
+def worst(mine: Table, coadds: list[Table], count: int = 6) -> str:
+    """Where the rule is furthest behind the best coadd, over 50 bins or more: filter, class and both squared errors."""
+    found = []
+    for key, (bins, error) in mine.places.items():
+        if "none" in key:
+            continue
+        best = torch.stack([t.places[key][1] for t in coadds]).amin(0)
+        for c in torch.nonzero((bins >= 50) & (best > 0))[:, 0].tolist():
+            a, b = float(error[c] / bins[c]), float(best[c] / bins[c])
+            found.append((a / b, f"{key} class {c}: {a:.3g} against {b:.3g}"))
+    return "; ".join(text for _, text in sorted(found, reverse=True)[:count])
 
 
 class Coadd(torch.nn.Module):
@@ -354,6 +379,7 @@ def main() -> None:
     )
     mean = {k: v.detach().clone() for k, v in net.state_dict().items()}
     step, spent, history = 0, 0.0, []
+    coadds = [check(Coadd(w), sets, a.device) for w in (0.7, 1.0, 1.5, 2.0, 3.0, 4.0)]
     if a.out.exists():  # go on after an interruption
         saved = torch.load(a.out, map_location=a.device, weights_only=True)
         net.load_state_dict(saved["net"])
@@ -363,12 +389,10 @@ def main() -> None:
         print("going on from step", step, flush=True)
     else:
         base = {}
-        for width in (0.7, 1.0, 1.5, 2.0, 3.0, 4.0):
-            for key, row in check(Coadd(width), sets, a.device).items():
-                best = base.setdefault(
-                    key.replace("rule", "best coadd"), [math.inf] * 6
-                )
-                base[key.replace("rule", "best coadd")] = [
+        for table in coadds:
+            for key, row in table.rows().items():
+                best = base.setdefault(key, [math.inf] * 6)
+                base[key] = [
                     min(x, y) for x, y in zip(best, row["error2"], strict=True)
                 ]
         history.append({"step": 0, "best coadd": base})
@@ -432,9 +456,11 @@ def main() -> None:
         if step % a.every == 0 or done >= 1:
             held = {k: v.detach().clone() for k, v in net.state_dict().items()}
             net.load_state_dict(mean)
-            history.append({"step": step, "rule": check(net, sets, a.device)})
+            table = check(net, sets, a.device)
+            history.append({"step": step, "rule": table.rows()})
             net.load_state_dict(held)
             print(json.dumps(history[-1]), flush=True)
+            print("worst:", worst(table, coadds), flush=True)
             save()
             clock = time.time()
 
