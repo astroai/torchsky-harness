@@ -13,8 +13,9 @@ The skies: the rule with one filter alone and with all of them, the last solve a
 Gaussian, and the classical fit of a positive sky. The widths and iterations of the last two are chosen afterwards, for
 every class by itself, which favours them.
 
-Every filter is also predicted from the others alone: by the rule; by a power law through the two nearest filters; and by
-the nearest filter times a constant, for constants of 0, 1 and 2, which give the error for any other.
+Every filter is also predicted from the others alone: by the rule; by a power law through the nearest filter and the next
+one that does not overlap it; and by the nearest filter times a constant, for constants of 0, 1 and 2, which give the
+error for any other.
 
 usage: score.py FIELDS_DIR RULE.pt OUT.json SCRATCH_DIR [--sure SURE.pt] [--given 1 3] [--size 20] [--device cuda]
 """
@@ -56,6 +57,7 @@ EDGE = 1.0  # arcsec along the border of a square that are not scored
 WIDTHS = (0.5, 0.7, 1.0, 1.4, 2.0, 2.8, 4.0, 5.6)  # cells
 ITERATIONS = (5, 10, 20, 40, 80, 160, 320)
 SHOWN = ", by what is shown"  # ends the names of the sums that sort the pixels so
+MOST = 40.0  # log of the light that a power law may give: its square still has a value in single precision
 
 
 @dataclass(frozen=True)
@@ -335,7 +337,8 @@ def without(record: Record, band: str) -> Record:
 def laws(
     sky: Sky, band: str, fwhm: dict[str, float], faint: float
 ) -> Iterator[tuple[str, Tensor]]:
-    """Simple guesses ``(H, W)`` of one filter from the others: from the two nearest in wavelength, and from the nearest.
+    """Simple guesses ``(H, W)`` of one filter from the others: from the nearest in wavelength, times a constant, and from
+    a power law through it and the next one that lets through other light.
 
     ``faint`` is the light below which a power law has no meaning."""
     cell = sky.target.header["CDELT2"] * 3600
@@ -349,13 +352,19 @@ def laws(
         spread = max(0.0, fwhm[band] ** 2 - fwhm[b] ** 2) / (FWHM * cell) ** 2
         return widen(sky[b][None, :1], sky.mean.new_tensor([[[spread]]]))[0, 0, 0]
 
+    def overlap(a: str, b: str) -> bool:
+        """Whether two filters let through some of the same light. Their ratio is mostly noise, so it gives no slope."""
+        (one, width), (other, wide) = FILTERS[a], FILTERS[b]
+        return abs(one - other) < (width + wide) / 2
+
     near = sorted(others, key=lambda b: abs(far(b)))
     for constant in (0, 1, 2):
         yield f"constant {constant}", constant * seen(near[0])
-    if len(near) > 1:
-        x, y = far(near[0]), far(near[1])
-        p, q = (seen(b).clamp(min=faint).log() for b in near[:2])
-        yield "power law", ((p * y - q * x) / (y - x)).exp()
+    if apart := [b for b in near if not overlap(near[0], b)]:
+        x, y = far(near[0]), far(apart[0])
+        p, q = (seen(b).clamp(min=faint).log() for b in (near[0], apart[0]))
+        guess = (p * y - q * x) / (y - x)
+        yield "power law", guess.clamp(max=MOST).exp()
 
 
 def rule_for(net: OneRule, field: dict[str, Filter]) -> Learned:

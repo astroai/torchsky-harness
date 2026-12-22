@@ -1,0 +1,46 @@
+{
+ "what": "The weights behind the results on many fields. The files are not in Git; these are their places and checksums.",
+ "rule": {
+  "path": "/arc/projects/astroai/torchsky/onesky/many_fields/trained/rule32h-0.pt",
+  "bytes": 770699,
+  "sha256": "1b94303ad7bcd408bb1b984e3f52c768b80bf90454f40b27b5dce90a93d795fe",
+  "use": "the weights under 'mean', a running mean over the training; learned.load reads them",
+  "weights": 44283,
+  "width": 32,
+  "code": "one_rule.py of commit 42da51f"
+ },
+ "small network after the last solve": {
+  "path": "/arc/projects/astroai/torchsky/onesky/many_fields/trained/rule32h-0.sure.pt",
+  "bytes": 22185,
+  "sha256": "3672c478ee70b1ccbfa49f8eae65dbc8689e47f989120f7dc66872e20d85f5aa",
+  "weights": 4802,
+  "code": "sure.py of commit 42da51f"
+ },
+ "training of the rule": [
+  {
+   "steps": 18000,
+   "fields": "99, JWST alone",
+   "sessions": "3 of 16 cores",
+   "structure": "one state per cell"
+  },
+  {
+   "steps": 2200,
+   "fields": "99, JWST alone",
+   "sessions": "3 of 16 cores",
+   "structure": "a quiet and a loud state per cell"
+  },
+  {
+   "steps": 6000,
+   "fields": "99, JWST and Hubble",
+   "sessions": "3 of 16 cores",
+   "structure": "the same"
+  },
+  {
+   "steps": 7229,
+   "fields": "99, JWST and Hubble",
+   "sessions": "6 of 8 cores",
+   "structure": "one part of the prior dropped, which did nothing"
+  }
+ ],
+ "kept aside": "Of the 106 training fields the rule learned from 99. The other 7 (f002, f033, f053, f110, f127, f128, f174) followed the training. The 18 test fields were not read before the final test."
+}

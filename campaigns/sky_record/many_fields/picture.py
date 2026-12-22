@@ -28,7 +28,7 @@ from torchsky.experimental.record import gather
 SOFT = 1.0  # cells, the window of the coadds
 TITLES = (
     "One exposure per filter",
-    "The rule, from the same exposures",
+    "The final sky, from the same exposures",
     "All the others",
 )
 INK = "#1a1a1a"

@@ -208,7 +208,8 @@ def test_the_last_filter_keeps_the_light():
     bands = Bands(one * torch.tensor([1.0, 2, 4]), *(one,) * 5)
     last = net._bands(bands)["last"].detach()
     assert last.shape == (6, 1, 7, 7) and float(last.abs().amax()) > 0.1
-    assert float(last.sum((-1, -2)).abs().amax()) < 1e-5
+    left = last.sum((-1, -2)).abs() / last.abs().sum((-1, -2))
+    assert float(left.amax()) < 1e-6
 
 
 def test_a_star_shows_on_a_quiet_sky_and_noise_does_not():
@@ -673,6 +674,32 @@ def test_every_sky_is_scored_with_the_filters_that_made_it(opened, monkeypatch):
     assert {"rule", "rule, one telescope", "rule, one filter", "positive 5"} < set(
         found
     )
+
+
+def test_a_power_law_takes_its_slope_from_filters_that_do_not_overlap():
+    names = ("F115W", "F150W", "IR F160W", "F277W")
+    light = [score.FILTERS[b][0] ** -2.0 for b in names]
+    light[1] *= (
+        1.3  # with F160W, which overlaps it, this would give a slope of -13, not -2
+    )
+    target = grid(RA, DEC, 0.05, 0.8)
+    mean = torch.tensor(light)[:, None, None, None].expand(-1, 1, 16, 16)
+    kernel = torch.zeros(4, 1, 9, 9)
+    kernel[:, :, 4, 4] = 1
+    fwhm = dict.fromkeys(names, 0.1)
+
+    def guess(band: str, *others: str) -> dict[str, torch.Tensor]:
+        b = [names.index(n) for n in (*others, band)]
+        sky = Sky(target, (*others, band), mean[b], None, kernel[b])
+        return dict(score.laws(sky, band, fwhm, 1e-6))
+
+    told = guess("F277W", "F115W", "F150W", "IR F160W")["power law"]
+    torch.testing.assert_close(told, mean[3, 0])
+    assert "power law" not in guess("F277W", "F150W", "IR F160W")
+    mean = mean.clone()
+    mean[0] = 1e30
+    told = guess("F277W", "F115W", "IR F160W")["power law"]
+    assert (told**2).isfinite().all()
 
 
 def test_the_summary_holds_the_rule_against_the_best_classical_sky(tmp_path):
