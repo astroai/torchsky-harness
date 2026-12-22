@@ -176,7 +176,8 @@ class Sure(nn.Module):
             nn.Linear(width, 2),
         )
         nn.init.zeros_(self.net[4].weight)
-        nn.init.zeros_(self.net[4].bias)
+        # it starts near the rule's sky, with the variance of the formula
+        self.net[4].bias.data = torch.tensor([-2.0, 0.0])
 
     def forward(self, x: Tensor, least: Tensor) -> tuple[Tensor, Tensor]:
         """The shares ``(N,)``, 0 to 1, and the variances ``(N,)`` for the rows ``x`` of ``evidence``. ``least`` is the

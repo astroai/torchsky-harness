@@ -375,8 +375,11 @@ def test_all_the_steps_from_exposures_to_a_sky(opened):
     assert first.bands == final.bands == ("F150W", "F277W")
     # the last solve goes towards the exposures from wherever the rule was
     assert float(record.chi2(final).sum()) < float(record.chi2(first).sum())
-    # before it learns, the net takes half the step, and states the variance of the formula and half a percent of the light
-    assert torch.allclose(again.mean, (first.mean + final.mean) / 2, atol=1e-6)
+    # before it learns, the net takes an eighth of the step, and states the variance of the formula and half a percent of
+    # the light
+    share = 1 / (1 + math.exp(2))
+    some = torch.lerp(first.mean, final.mean, share)
+    assert torch.allclose(again.mean, some, atol=1e-6)
     light = 0.005 * final.mean[:, 0]
     assert torch.allclose(again.variance, final.variance + light**2, rtol=1e-3)
     assert seen.hidden.shape == (2, 8, *target.shape)

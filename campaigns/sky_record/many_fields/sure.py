@@ -127,9 +127,11 @@ def learn(a: argparse.Namespace) -> None:
         some = torch.cat([i[torch.randint(len(i), (PER_CLASS,))] for i in classes])
         share, v = net(told[some].float(), least[some])
         error2 = torch.lerp(rule[:, some], solve[:, some], share).prod(0)
+        # a product is as noisy as (1 / w1 + v) (1 / w2 + v) says; every class counts the same
         t1, t2 = w1[some] * v.detach(), w2[some] * v.detach()
-        trust = (t1 * t2 / ((0.5 + t1) * (0.5 + t2) + t1 * t2)).sqrt()
-        loss = (trust * (torch.log(v) + error2 / v)).sum() / trust.sum()
+        weight = (t1 * t2 / ((1 + t1) * (1 + t2))).view(len(classes), PER_CLASS)
+        weight = (weight / weight.mean(1, keepdim=True)).flatten()
+        loss = (weight * (torch.log(v) + error2 / v)).mean()
         for g in opt.param_groups:
             g["lr"] = (
                 3e-3
@@ -152,9 +154,13 @@ def learn(a: argparse.Namespace) -> None:
             for m in zip(*(net(t.float(), v) for t, v in parts), strict=True)
         )
     final = torch.lerp(rule, solve, share).prod(0)
+    weight = 1 / ((1 / w1 + stated) * (1 / w2 + stated))
 
     def show(name: str, values: Tensor) -> None:
-        found = (float(values[kind == k].mean()) for k in range(6))
+        found = (
+            float((weight * values)[k == kind].sum() / weight[k == kind].sum())
+            for k in range(6)
+        )
         print(f"{name:28s}", " ".join(f"{v:9.3g}" for v in found))
 
     show("share taken", share)
