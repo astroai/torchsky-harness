@@ -1,6 +1,6 @@
 # PSF software comparisons
 
-Run these commands in the harness checkout. The [inventory](../campaigns/continuous_sky/psf_comparisons.toml) specifies the peer, scientific observable, and primary source for every comparison. The [torchsky research plan](../../torchsky/torchsky_psf_research_plan.md) sets the observing and validation strategy.
+Run these commands in the harness checkout. The [inventory](../campaigns/continuous_sky/psf_comparisons.toml) specifies the peer, scientific observable, and primary source for every comparison. The [torchsky research plan](https://github.com/sfabbro/torchsky/blob/main/torchsky_psf_research_plan.md) sets the observing and validation strategy.
 
 ## Check coverage
 
@@ -1031,7 +1031,7 @@ integrate against the photon spectrum and measured total transmission at
 each position. Score held-band interpolation with an entire filter removed
 from training. Broadband images constrain integrated shapes and can leave
 multiple monochromatic wavelength responses consistent with the data.
-[Native ePSF conventions](../../torchsky/docs/models/psf-conventions.md#learn-a-neural-epsf-from-pixels) ·
+[Native ePSF conventions](https://github.com/sfabbro/torchsky/blob/main/docs/models/psf-conventions.md#learn-a-neural-epsf-from-pixels) ·
 [Measured DECam passband variation](https://doi.org/10.3847/0004-6256/151/6/157)
 
 Run the same PSF test stars and source-flux solver with per-CCD,
