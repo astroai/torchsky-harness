@@ -1,8 +1,8 @@
 # Sky record: one small record per band, a small API on top, and a learned rule
 
-The record and its small API are now `torchsky.experimental.record`. This folder holds what tests them on real data, and
-the learned rule. It started as a prototype for the proposal "One Sky and the torchsky API: what limits us, and a stronger
-design" (21 December 2026), and it keeps every number of the proposal checkable.
+The record and its small API are in `torchsky.experimental.record`. This folder holds what tests them on real data, and
+the learned rule. It keeps every number of the proposal "One Sky and the torchsky API: what limits us, and a stronger
+design" (21 December 2026) checkable.
 
 | File | What it holds |
 | --- | --- |
@@ -10,9 +10,7 @@ design" (21 December 2026), and it keeps every number of the proposal checkable.
 | `tasks_smacs.py`, `tasks_smacs_today.py` | Everyday tasks on nine full JWST exposures, with the library's record and with torchsky's current functions |
 | `exactness.py` | Chi-square differences between skies on the same exposures, from the pixels and from the record |
 | `two_epochs.py`, `two_epochs_motion.py`, `two_epochs_picture.py` | What changed and what moved in a deep field in a year, with the library's record |
-| `sky_record.py`, `test_sky_record.py` | The prototype of the record, which only the first rule still uses, and its checks |
-| `rule.py`, `test_rule.py` | The first rule, trained on one to three fields, and its checks |
-| `rule_scripts/` | The scripts that prepared the data, trained the first rule and scored it, as they ran. Only the paths were changed: they read `$SKY_RECORD_DATA` |
+| `rule_scripts/` | The first rule, trained on one to three fields: the scripts that prepared the data, trained it and scored it, as they ran. Only the paths were changed: they read `$SKY_RECORD_DATA` |
 | `rule_scripts/fields/` | The same steps on two other fields, each described by one small file (`deep.json`, `group.json`) |
 | `rule_scripts/errors/`, `rule_scripts/colour/` | Two later networks for the first rule: one states the error of the final sky, one predicts a band with no exposure |
 | `results/` | The scores and timings behind the proposal's tables and chart |
@@ -249,7 +247,7 @@ archive positions of the visits differ by 0.69 arcseconds in F277W, which `calib
 From a torchsky checkout next to this repository:
 
 ```sh
-OMP_NUM_THREADS=2 pixi run -e test -- pytest -q ../torchsky-harness/campaigns/sky_record
+OMP_NUM_THREADS=2 pixi run -e test -- pytest -q ../torchsky-harness/campaigns/sky_record/many_fields
 ```
 
 The steps on real data, in order. Those in `rule_scripts/` take `SKY_RECORD_DATA`, a folder with the public `_cal.fits` files of JWST program
@@ -268,6 +266,5 @@ point-spread tables.
 | The stated error of the final sky | In `rule_scripts/errors/`: `collect_final.py`, `train_final.py`, `eval_final.py`. The error of the rule alone: `train_err.py`, `eval_err.py` |
 | A band with no exposure | In `rule_scripts/colour/`: `pre.py`, `train_colour.py`, `eval_colour.py` |
 | Two epochs of a deep field | `two_epochs.py` per filter, then `two_epochs_motion.py` and `two_epochs_picture.py`. They read the public `_cal.fits` files of program 2079: visits 004002 and 001002 (F277W), 004003 and 001003 (F356W), module b |
-| Check that the prototype gives the same sky as these scripts | `api_check.py` |
 | Many fields | See `many_fields/README.md` |
 | The rule of the many fields, on the three fields above | `new_rule.py`: the regions, exposures, last solve and scores of the first rule. The new one never saw any of the three |
