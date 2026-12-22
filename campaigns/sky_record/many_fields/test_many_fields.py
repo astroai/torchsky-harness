@@ -14,7 +14,7 @@ import torch
 import torchfits
 import train
 from archive import Opened
-from batches import Draw, Fields, knots, lay, nodes, spline
+from batches import Draw, Fields, knots, lay, loose, nodes, spline
 from learned import NUMBERS, Seen, complete, finish, load_sure, wrong
 from one_rule import ABOUT, Bands, OneRule, update, walk, widen
 from prepare import FULL, Prepared, confirmed, grid, lattice, moved, pack
@@ -333,6 +333,19 @@ def test_positions_between_the_corners_are_exact_enough(field):
         exact = (p - (cells - 1) / 2) * SIZE / cells
         block = exact.unfold(0, 32, 32).unfold(1, 32, 32).mean((-1, -2))
         assert float((block - q).abs().max()) < 1e-3 * 0.063
+
+
+def test_a_filter_is_kept_if_its_place_is_known_to_an_eighth_of_its_blur():
+    def row(tiles: int, scatter: float, width: float, **more) -> dict:
+        frame = {"tiles": tiles, "scatter_arcsec": scatter} | more
+        return {"fwhm_arcsec": width, "frame": frame}
+
+    assert not loose({"fwhm_arcsec": 0.05})  # the others are put on this one
+    assert not loose(row(64, 0.06, 0.13))  # known to 9 milliarcseconds
+    assert loose(row(64, 0.06, 0.05))
+    assert loose(row(8, 0.001, 0.13))
+    # with the error of the filter that it is put on
+    assert loose(row(64, 0.06, 0.13, error_arcsec=0.02))
 
 
 def test_a_square_knows_how_much_of_it_an_exposure_covers(field):

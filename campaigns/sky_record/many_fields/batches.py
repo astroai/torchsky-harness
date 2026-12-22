@@ -29,10 +29,23 @@ _AT = (np.arange(12) + 0.5) / 6 - 1
 POINTS = np.stack(np.meshgrid(_AT, _AT), -1).reshape(-1, 2)  # of a square from -1 to 1
 NOISY = 1.35  # measured over stated noise; more than this is not noise
 FAR = 0.5  # arcsec; a visit moved by more must be confirmed by the sky of all exposures
-FEW, LOOSE = (
-    16,
-    0.045,
-)  # tiles, and arcsec of scatter between them, that put a filter on the frame of another
+FEW = 16  # tiles at least that put a filter on the frame of another
+LOOSE = 1 / 8  # width of its blur by which it may be misplaced there
+
+
+def slip(frame: dict) -> float:
+    """The error of the place of a filter on the frame of another, arcsec: that of a median over tiles."""
+    return frame.get(
+        "error_arcsec", 1.25 * frame["scatter_arcsec"] / math.sqrt(frame["tiles"])
+    )
+
+
+def loose(row: dict) -> bool:
+    """Whether the place of a filter is not known well enough. The filter that the others are put on has no frame."""
+    frame = row.get("frame")
+    if frame is None:
+        return False
+    return frame["tiles"] < FEW or slip(frame) > LOOSE * row["fwhm_arcsec"]
 
 
 def read_field(path: Path) -> dict:
@@ -46,8 +59,7 @@ def read_field(path: Path) -> dict:
     for name, band in d["bands"].items():
         r = report[name]
         lost = max(r["moved_arcsec"]) > FAR and not r["moved_again_arcsec"]
-        frame = r.get("frame", {"tiles": math.inf, "scatter_arcsec": 0.0})
-        if lost or frame["tiles"] < FEW or frame["scatter_arcsec"] > LOOSE:
+        if lost or loose(r):
             continue
         seen = torch.tensor(r["noise"])
         more = torch.where(seen > NOISY, seen**2, 1.0)

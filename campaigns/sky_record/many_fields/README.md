@@ -59,7 +59,9 @@ Three filters of two fields could not be aligned and are left out: F187N of `f03
   far apart in wavelength as they can be.
 - An exposure of ACS or UVIS holds two chips, and each counts as an exposure of its own. Two or more exposures come from
   every visit, because a cosmic ray is told by the others of its visit.
-- The filters are put in place one after the other, from red to blue, each on the nearest in wavelength that is there.
+- The filters are put in place one after the other, from red to blue. Each is tried on the three nearest in wavelength that
+  are there, and goes on the one where its place comes out best. It is left out if that place is not known to an eighth of
+  the width of its blur.
 - The blur is the public table of the filter, or a mix of those of its two neighbours.
 
 ## What the rule learns

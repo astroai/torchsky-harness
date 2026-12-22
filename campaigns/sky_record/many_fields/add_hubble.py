@@ -1,8 +1,8 @@
 """Hubble's filters of a field, on the frame of the NIRCam filters that ``prepare.py`` made ready.
 
-Every filter is prepared as those are, from the reddest to the bluest, and put on the filter nearest to it in wavelength
-among NIRCam's and those already done. Narrow filters show other light than their neighbours, so none is put on them. The
-result holds the filters of both telescopes.
+Every filter is prepared as those are, from the reddest to the bluest, and put on another: of the three nearest to it in
+wavelength, among NIRCam's and those already done, the one where its place comes out best. Narrow filters show other light
+than their neighbours, so none is put on them. The result holds the filters of both telescopes.
 
 usage: add_hubble.py HUBBLE.json NAME PREPARED_DIR OUT_DIR SCRATCH_DIR [--threads 4] [--files DIR]
 """
@@ -17,12 +17,13 @@ from dataclasses import replace
 from pathlib import Path
 
 import torch
-from batches import FEW, LOOSE
+from batches import FEW, loose, slip
 from filters import FILTERS, PIXEL, camera
 from prepare import SHARP, between, grid, one_band, pack
 from score import Filter, open_field
 from torchsky.experimental.record import Positive, Response, Sky, gather, infer
 
+NEAREST = 3  # filters that another may be put on
 NARROW = 0.04  # width over wavelength; NIRCam's narrow filters have 0.01, its medium ones 0.05 or more
 
 
@@ -71,20 +72,32 @@ def main() -> None:
         return abs(math.log(FILTERS[a][0] / FILTERS[b][0]))
 
     skies, turns = {}, {}
+    errors = {b: slip(r["frame"]) for b, r in report["report"].items() if "frame" in r}
     for name in sorted(field["bands"], key=lambda b: -FILTERS[b][0]):
         there = [*filters, *turns]
         broad = [b for b in there if FILTERS[b][1] > NARROW * FILTERS[b][0]]
-        near, row = min(broad or there, key=lambda b: apart(b, name)), {}
+        near, row = sorted(broad or there, key=lambda b: apart(b, name))[:NEAREST], {}
         try:
             band = one_band(name, field, options)
-            row = band.report
-            if near not in skies:
-                skies[near] = common(filters[near], about, options.size)
-            turn, frame = between(skies[near], band.sky, options.size)
-            row["frame"] = {"on": near} | frame
-            if frame["tiles"] < FEW or frame["scatter_arcsec"] > LOOSE:
+            row, found, why = band.report, [], None
+            for other in near:
+                if other not in skies:
+                    skies[other] = common(filters[other], about, options.size)
+                try:
+                    turn, frame = between(skies[other], band.sky, options.size)
+                except ValueError as error:
+                    why = error
+                    continue
+                wrong = math.hypot(slip(frame), errors.get(other, 0.0))
+                frame = {"on": other} | frame | {"error_arcsec": round(wrong, 5)}
+                found.append((wrong, turn + turns.get(other, 0.0), frame))
+            if not found:
+                raise why
+            found.sort(key=lambda f: (f[2]["tiles"] < FEW, f[0]))
+            errors[name], turn, row["frame"] = found[0]
+            if loose(row):
                 raise ValueError("its frame is too loose")
-            skies[name], turns[name] = band.sky, turn + turns.get(near, 0.0)
+            skies[name], turns[name] = band.sky, turn
             base["bands"][name] = pack(band, turns[name], options.size)
         except (ValueError, RuntimeError, OSError) as error:
             row["failed"] = str(error)
