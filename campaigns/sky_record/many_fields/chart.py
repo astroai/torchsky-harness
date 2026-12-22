@@ -1,7 +1,8 @@
 """The main result as one picture: the final sky against the best classical one, for every filter of every test field.
 
 A point is one filter of one field in one class of brightness. Its height is the squared error of the final sky over that
-of the best classical sky there, which is picked afterwards among all coadds and positive fits.
+of the best classical sky there, which is picked afterwards among all coadds and positive fits. Circles are filters of
+JWST, triangles filters of Hubble.
 
 usage: chart.py OUT.png SCORES.json [SCORES.json ...]
 """
@@ -16,11 +17,13 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from filters import is_hubble
 from summary import CLASSES, best, error2, ratio, read
 
 SKY = "rule, last solve"
 LOW, HIGH = 0.04, 6.0  # points outside are drawn at the border
-INK, SOFT, POINT = "#1a1a1a", "#6b6b6b", "#1f6fb2"
+INK, SOFT = "#1a1a1a", "#6b6b6b"
+TELESCOPES = {False: ("JWST", "o", "#1f6fb2"), True: ("Hubble", "^", "#c2571a")}
 
 
 def main() -> None:
@@ -34,25 +37,32 @@ def main() -> None:
     )
     rng = np.random.default_rng(0)
     for ax, given in zip(axes[0], counts, strict=True):
+        mine = {key: s for key, s in scores.items() if key[2] == given}
+        hubble = np.array([is_hubble(band) for _, band, _ in mine])
         rows = np.array(
-            [
-                ratio(error2(s, SKY), best(s, "coadd", "positive"))
-                for key, s in scores.items()
-                if key[2] == given
-            ]
+            [ratio(error2(s, SKY), best(s, "coadd", "positive")) for s in mine.values()]
         )
         ax.axhline(1, color=SOFT, lw=0.8, zorder=1)
         for k, column in enumerate(rows.T):
-            values = column[np.isfinite(column)]
+            there = np.isfinite(column)
+            values = column[there]
             if len(values) < 5:
                 continue
             shown = values.clip(LOW * 1.08, HIGH / 1.08)
             x = k + rng.uniform(-0.22, 0.22, len(values))
-            inside = shown == values
-            ax.scatter(x[inside], shown[inside], s=9, c=POINT, alpha=0.45, lw=0)
-            ax.scatter(
-                x[~inside], shown[~inside], s=9, facecolors="none", edgecolors=POINT
-            )
+            for which, (_, marker, colour) in TELESCOPES.items():
+                for inside in (True, False):
+                    these = (hubble[there] == which) & ((shown == values) == inside)
+                    face = colour if inside else "none"
+                    ax.scatter(
+                        x[these],
+                        shown[these],
+                        s=10,
+                        marker=marker,
+                        facecolors=face,
+                        edgecolors="none" if inside else colour,
+                        alpha=0.5 if inside else 1,
+                    )
             middle = np.median(values)
             ax.plot([k - 0.32, k + 0.32], [middle] * 2, color=INK, lw=2, zorder=3)
             won = f"{(values < 1).sum()} of {len(values)}"
@@ -69,6 +79,19 @@ def main() -> None:
         number = {1: "One exposure"}.get(given, f"{given} exposures")
         ax.set_title(f"{number} per filter", loc="left", fontsize=9, pad=16)
     axes[0, 0].set_ylabel("Squared error over that of\nthe best classical sky")
+    axes[0, 0].text(-0.75, HIGH * 1.12, "Lower in", ha="right", va="bottom", fontsize=7)
+    if len({is_hubble(band) for _, band, _ in scores}) == 2:
+        marks = [
+            axes[0, 0].scatter([], [], s=14, marker=m, color=c, label=name)
+            for name, m, c in TELESCOPES.values()
+        ]
+        axes[0, 0].legend(
+            handles=marks,
+            loc="lower left",
+            frameon=False,
+            fontsize=7,
+            handletextpad=0.2,
+        )
     figure.tight_layout(w_pad=1.5)
     figure.savefig(out, dpi=200)
     print(fields, "fields,", len(scores) // len(counts), "filters of them")

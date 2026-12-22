@@ -92,6 +92,15 @@ def middle(rows: list[np.ndarray]) -> list[str]:
     return out
 
 
+def won(rows: list[np.ndarray]) -> list[str]:
+    """In how many filters the ratio is below one, of those that have it."""
+    rows = np.array(rows)
+    return [
+        f"{a} of {b}"
+        for a, b in zip((rows < 1).sum(0), np.isfinite(rows).sum(0), strict=True)
+    ]
+
+
 def table(title: str, first: list[str], rows: list[list[str]]) -> None:
     head = [*first, *CLASSES]
     print(f"\n{title}\n")
@@ -125,15 +134,19 @@ def main() -> None:
         ["Exposures", "Sky"],
         [[str(n), k, *middle(rows)] for (n, k), rows in ratios.items()],
     )
-    wins = []
-    for (n, k), rows in ratios.items():
-        rows = np.array(rows)
-        won, all_ = (rows < 1).sum(0), np.isfinite(rows).sum(0)
-        wins.append([str(n), k, *(f"{a} of {b}" for a, b in zip(won, all_))])
+    wins = [[str(n), k, *won(rows)] for (n, k), rows in ratios.items()]
     table("Filters where the rule has the smaller error", ["Exposures", "Sky"], wins)
-    company = []
+    apart, company = [], []
     for n in counts:
         for name, which in (("JWST", False), ("Hubble", True)):
+            rows = [
+                ratio(error2(s, "rule, last solve"), best(s, "coadd", "positive"))
+                for (_, band, given), s in scores.items()
+                if given == n and is_hubble(band) == which
+            ]
+            if rows:
+                apart.append([str(n), name, "ratio", *middle(rows)])
+                apart.append([str(n), name, "smaller in", *won(rows)])
             rows = [
                 ratio(error2(s, "rule"), error2(s, "rule, one telescope"))
                 for (_, band, given), s in scores.items()
@@ -144,6 +157,11 @@ def main() -> None:
             if rows:
                 company.append([str(n), name, *middle(rows)])
     if company:
+        table(
+            "The rule and the last solve, by telescope",
+            ["Exposures", "Telescope", "Error against the best classical sky"],
+            apart,
+        )
         table(
             "Squared error of the rule with both telescopes over that with one",
             ["Exposures", "Telescope"],
