@@ -96,6 +96,8 @@ cannot be scored. torchsky's `fit_sky` now fits observations cut for several box
   --methods onebox=v1/pred/SMACS/<one-box run>/dither grid=v1g3/pred/SMACS/<grid run>/dither --boxes 0` (`--boxes all` scores every box
   of the grid run and adds a headline per box). Zero method on v1g3: dither 101 [90, 112] over 30 exposures, filter_F200W 67.8.
 
+`run_grid_score_job.sh` runs both scores on CANFAR (box 0 paired with one-box fits, then every box of the grid run) into one new folder.
+
 ## Checkpoints and resuming (22 Dec 2026)
 
 A CANFAR outage at 23:40 UTC on 21 Dec killed every GPU session, among them the six gate fits and the first 3 x 3 grid fit, 20 to 30% into
