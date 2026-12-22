@@ -21,6 +21,8 @@ ROOT=${MANY_FIELDS:?the folder of the campaign on /arc}
 WORK=${SCRATCH:-/scratch}/many_fields
 export PYTHONNOUSERSITE=1 TMPDIR=$WORK/tmp PIP_CACHE_DIR=$WORK/pip
 unset PYTHONPATH
+# keep freed memory: else every step gives gigabytes back and gets them anew, page by page
+export MALLOC_ARENA_MAX=1 MALLOC_MMAP_MAX_=0 MALLOC_TRIM_THRESHOLD_=68719476736 MALLOC_TOP_PAD_=268435456
 mkdir -p "$TMPDIR" "$WORK/code" "$ROOT"/{trained,logs} "$ROOT/$SET"/{taken,prepared,logs}
 exec > >(tee -a "$ROOT/logs/$JOB-${skaha_sessionid:-$HOSTNAME}.log") 2>&1
 echo "$0 $JOB on $(nproc) of $(grep -m 1 'model name' /proc/cpuinfo), $(date -u +%FT%TZ)"
