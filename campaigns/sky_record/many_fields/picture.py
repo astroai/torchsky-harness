@@ -4,7 +4,8 @@ One row per field. Left: one exposure of each of three filters, coadded. Middle:
 Right: the coadd of all other exposures, which made neither. The three have the same colours and the same stretch.
 
 usage: picture.py FIELDS_DIR RULE.pt OUT.png SCRATCH_DIR --sure SURE.pt NAME:BLUE,GREEN,RED[:SIZE[:X,Y]] ...
-where SIZE is the side of the square and X,Y its middle from the middle of the field, in arcsec.
+where SIZE is the side of the square and X,Y its middle from the middle of the field, in arcsec. In the name of one of
+Hubble's filters an underscore may stand for the space, as in ACS_F814W.
 """
 
 from __future__ import annotations
@@ -46,7 +47,7 @@ def colours(maps: Tensor, black: Tensor, white: Tensor, bend: float = 12.0) -> T
 def row(fields: Path, scratch: Path, net: OneRule, sure: Sure | None, what: str):
     """What is known of the field, its filters, the side of the square, and the three pictures."""
     name, bands, *rest = what.split(":")
-    names = bands.split(",")
+    names = bands.replace("_", " ").split(",")
     size = float(rest[0]) if rest else 12.0
     middle = tuple(map(float, rest[1].split(","))) if len(rest) > 1 else (0.0, 0.0)
     about, field = open_field(fields / f"{name}.pt", scratch, "cpu")
