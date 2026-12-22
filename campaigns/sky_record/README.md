@@ -12,6 +12,7 @@ It is not a torchsky API. It exists so that every number in the proposal can be 
 | `exactness.py` | Chi-square differences between skies on the same exposures, from the pixels and from the record |
 | `two_epochs.py`, `two_epochs_motion.py`, `two_epochs_picture.py` | What changed and what moved in a deep field in a year, with the small API |
 | `rule_scripts/` | The scripts that prepared the data, trained the rule and scored it, as they ran. Only the paths were changed: they read `$SKY_RECORD_DATA` |
+| `rule_scripts/fields/` | The same steps on two other fields, each described by one small file (`deep.json`, `group.json`) |
 | `results/` | The scores and timings behind the proposal's tables and chart |
 
 ## The model in three steps
@@ -30,8 +31,8 @@ sky = infer(gather(exposures, grid, sky=sky), Around(first, start=sky, iteration
 
 ## Results
 
-One cluster field, SMACS 0723. The blur is the official table averaged over the detector, one per band, except in the
-everyday tasks, which use one detector position. All times are for CPU cores of a small cloud machine.
+The tables come from one cluster field, SMACS 0723, unless they say otherwise. The blur is the official table averaged over the
+detector, one per band, except in the everyday tasks, which use one detector position. All times are for CPU cores of a small cloud machine.
 
 **The kept-out strip.** 45 by 126 arcseconds, never read in training. `err2` is the squared error of the sky in units of
 the noise variance of one exposure, from the product of the residuals of two held-out exposures, so it holds no noise.
@@ -100,6 +101,83 @@ slightly better, and those above 200 get worse, from 3.59 to 5.19 (`box_blur_tes
 On one core, in millions per second: 1.1 pixels gathered, 0.21 cells of one band for the rule with three bands together (0.48 with
 one band alone), and 0.19 cells for the last solve (`speed_one_core.json`).
 
+**Two other fields.** The NGDEEP parallel field (program 2079, blank sky, 6,614 s per F277W exposure, noise three times lower
+than in the cluster field) and Stephan's Quintet (program 2732, nearby galaxies, 236 s, noise 2.2 times higher). Each field was
+split into two halves. All scores below come from the half that no training read. A new field is read in the noise units of
+the cluster field, so a deeper exposure is a larger weight. Three sets of the same 40,018 weights are compared: those of the
+tables above, the same after 1,200 more steps on the cluster field, and the same after 1,200 more steps on all three fields.
+`err2` of F277W from F277W alone, in units of each field's own noise. The classical sky is the best of six coadds and three
+positive deconvolutions, picked afterwards for each class:
+
+| Field | Exposures | Sky | below 1 | 1 to 3 | 3 to 10 | 10 to 50 | 50 to 200 | above 200 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NGDEEP | 1 | Best classical sky | 0.072 | 0.239 | 0.453 | 1.15 | 10.8 | 590 |
+| NGDEEP | 1 | Weights of the first field | 0.037 | 0.224 | 0.405 | 0.903 | 7.03 | 474 |
+| NGDEEP | 1 | Trained longer on the first field | 0.036 | 0.211 | 0.376 | 0.837 | 6.87 | 467 |
+| NGDEEP | 1 | Trained on three fields | 0.030 | 0.225 | 0.410 | 0.901 | 6.72 | 451 |
+| NGDEEP | 4 | Best classical sky | 0.031 | 0.091 | 0.142 | 0.389 | 2.23 | 297 |
+| NGDEEP | 4 | Weights of the first field | 0.017 | 0.082 | 0.114 | 0.242 | 1.35 | 82.3 |
+| NGDEEP | 4 | Trained longer on the first field | 0.019 | 0.086 | 0.111 | 0.232 | 1.29 | 82.1 |
+| NGDEEP | 4 | Trained on three fields | 0.014 | 0.088 | 0.115 | 0.243 | 1.34 | 80.0 |
+| Stephan's Quintet | 1 | Best classical sky | 0.049 | 0.151 | 0.511 | 1.30 | 6.00 | 924 |
+| Stephan's Quintet | 1 | Weights of the first field | 0.015 | 0.114 | 0.429 | 1.35 | 8.21 | 937 |
+| Stephan's Quintet | 1 | Trained longer on the first field | 0.018 | 0.113 | 0.453 | 1.37 | 8.27 | 947 |
+| Stephan's Quintet | 1 | Trained on three fields | 0.021 | 0.107 | 0.415 | 1.33 | 7.48 | 871 |
+| Stephan's Quintet | 3 | Best classical sky | 0.023 | 0.073 | 0.193 | 0.431 | 2.74 | 703 |
+| Stephan's Quintet | 3 | Weights of the first field | 0.004 | 0.063 | 0.158 | 0.458 | 2.34 | 153 |
+| Stephan's Quintet | 3 | Trained longer on the first field | 0.004 | 0.066 | 0.179 | 0.463 | 2.36 | 158 |
+| Stephan's Quintet | 3 | Trained on three fields | 0.006 | 0.058 | 0.157 | 0.446 | 2.18 | 147 |
+
+Change of the squared error of F277W when F444W is added, with as many exposures (four on the cluster strip, with five of HST
+F160W; four on NGDEEP; three on Stephan's Quintet):
+
+| Field | Weights | below 1 | 1 to 3 | 3 to 10 | 10 to 50 | 50 to 200 | above 200 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Cluster strip | Weights of the first field | -4.1% | -4.2% | -4.3% | -2.9% | -1.6% | -1.0% |
+| Cluster strip | Trained longer on the first field | +0.5% | +1.1% | -1.2% | -4.0% | -3.5% | -0.3% |
+| Cluster strip | Trained on three fields | -14.9% | -1.7% | -0.9% | -2.4% | -2.4% | -1.8% |
+| NGDEEP | Weights of the first field | -14.5% | +3.0% | -0.7% | -0.8% | +2.0% | -1.6% |
+| NGDEEP | Trained longer on the first field | -10.5% | +1.0% | -1.3% | -1.6% | +0.5% | -0.6% |
+| NGDEEP | Trained on three fields | +1.6% | -7.4% | -3.7% | -1.7% | -1.4% | -2.5% |
+| Stephan's Quintet | Weights of the first field | +35.2% | +1.6% | +5.8% | +0.9% | +0.5% | -3.0% |
+| Stephan's Quintet | Trained longer on the first field | +66.2% | +0.6% | +17.4% | +6.4% | +1.3% | -2.6% |
+| Stephan's Quintet | Trained on three fields | -11.9% | +0.3% | +0.9% | +0.5% | +0.6% | -3.8% |
+
+A band with no exposure at the place, predicted from the other band: root of the squared error over the root of the squared
+signal. The baseline is the other band's sky times one flux ratio per class, picked afterwards:
+
+| Field | Predicted | Sky | 1 to 3 | 3 to 10 | 10 to 50 | 50 to 200 | above 200 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| NGDEEP | F444W from F277W | One flux ratio | 0.36 | 0.44 | 0.30 | 0.22 | 0.29 |
+| NGDEEP | F444W from F277W | Weights of the first field | 0.38 | 0.41 | 0.32 | 0.28 | 0.33 |
+| NGDEEP | F444W from F277W | Trained longer on the first field | 0.38 | 0.39 | 0.30 | 0.27 | 0.34 |
+| NGDEEP | F444W from F277W | Trained on three fields | 0.47 | 0.46 | 0.35 | 0.30 | 0.33 |
+| NGDEEP | F277W from F444W | One flux ratio | 0.46 | 0.36 | 0.39 | 0.38 | 0.25 |
+| NGDEEP | F277W from F444W | Weights of the first field | 0.68 | 0.41 | 0.31 | 0.26 | 0.25 |
+| NGDEEP | F277W from F444W | Trained longer on the first field | 0.85 | 0.48 | 0.33 | 0.24 | 0.23 |
+| NGDEEP | F277W from F444W | Trained on three fields | 0.61 | 0.37 | 0.30 | 0.24 | 0.24 |
+| Stephan's Quintet | F444W from F277W | One flux ratio | 0.31 | 0.12 | 0.18 | 0.40 | 0.36 |
+| Stephan's Quintet | F444W from F277W | Weights of the first field | 0.38 | 0.12 | 0.22 | 0.50 | 0.58 |
+| Stephan's Quintet | F444W from F277W | Trained longer on the first field | 0.35 | 0.15 | 0.22 | 0.48 | 0.55 |
+| Stephan's Quintet | F444W from F277W | Trained on three fields | 0.30 | 0.20 | 0.24 | 0.44 | 0.54 |
+| Stephan's Quintet | F277W from F444W | One flux ratio | 0.15 | 0.20 | 0.23 | 0.28 | 0.37 |
+| Stephan's Quintet | F277W from F444W | Weights of the first field | 0.44 | 0.19 | 0.26 | 0.36 | 0.53 |
+| Stephan's Quintet | F277W from F444W | Trained longer on the first field | 0.54 | 0.22 | 0.23 | 0.34 | 0.55 |
+| Stephan's Quintet | F277W from F444W | Trained on three fields | 0.34 | 0.18 | 0.20 | 0.28 | 0.51 |
+
+- One band alone, the first weights have less squared error than the best classical sky in 20 of the 24 cases above. The four
+  others are bright structure in the galaxy group. There the last solve trusts the rule too much. With `beta` 0.12 and `scale` 4 in
+  `polish.py` instead of 0.03 and 1, the error from one exposure changes by -4.7%, +3.1%, -3.7%, -12.7% and -4.7% in the classes
+  above signal-to-noise 1 (`other_field_group_solve_width.json`).
+- F444W raises the error of F277W on a new field by up to 6% with the first weights, by up to 17% after more training on the
+  first field, and by 1% at most after training on all three (above signal-to-noise 1).
+- On the cluster's own strip, the weights trained on three fields are at most 5% worse and up to 12% better than the first ones.
+- **Still wrong on every field**: a band with no exposure, and the stated variance. Over the squared error of the rule alone it
+  is 0.17, 0.12 and 0.64 in blank sky and 4.4, 3.6 and 2.7 at signal-to-noise 10 to 50 (NGDEEP, cluster, Stephan's Quintet).
+- The two bands of a field must share one frame. The archive positions of the two NGDEEP visits differ by 0.69 arcseconds, so
+  F444W, which comes from one visit, first lay 0.35 arcseconds away from F277W. `align_bands.py` ties them to 0.5
+  milliarcseconds.
+
 **What changed in a year.** Two visits of the NGDEEP parallel field, 2 February 2023 and 1 February 2024, each gathered into
 one record per filter, and subtracted. Six exposures per visit and filter, a square of 61 arcseconds. The archive positions
 of the visits differ by 0.69 arcseconds in F277W, which `calibrate` solves. The list of known transients (Transient Name
@@ -121,7 +199,8 @@ Server, reported by the NGDEEP team) was read after the search.
   than 60%, and all six repeat in F356W. The two that faded are too faint for this cut.
 - **Two stars moved.** At 53.247195, -27.810856 (308 nJy in F277W, 206 in F356W): 16.7 milliarcseconds east and 5.3 south.
   At 53.246313, -27.810790 (147 and 332 nJy): 15.9 east and 5.2 south. The two filters differ by 0.5 and 3.3. Of the 44
-  other sources above 100 nJy, half moved by less than 0.9 and none by more than 4.8.
+  other sources above 100 nJy, half moved by less than 0.9 and none by more than 4.8. The stars are 2.8 arcseconds apart
+  and move together, so they are probably a pair.
 
 ## Run
 
@@ -143,5 +222,6 @@ point-spread tables.
 | Head to head in the One Sky box | `box_predict.py`, then `box_score.py` against the archived One Sky predictions |
 | Pictures of the box, and the test of the blur | `box_picture.py`, `box_picture_one_exposure.py`, `box_blur_test.py` |
 | Speed on one core | `speed_one_core.py` |
+| Two other fields | In `rule_scripts/fields/`, with `SKY_FIELD` a folder that holds `field.json` (copied from `deep.json` or `group.json`) and the public `_cal.fits` files of programs 2079 and 2732: `prep.py`, `register.py`, `register_epochs.py` (two visits), `clean.py`, `maps.py` per band, then `align_bands.py` for the second band, `clean.py` and `maps.py` again, `train_fields.py`, `score.py`, `score_pair.py`, `score_missing_band.py`, `score_solve_width.py`. For the cluster strip after more training: `rule_scripts/score_pair_strip.py` |
 | Two epochs of a deep field | `two_epochs.py` per filter, then `two_epochs_motion.py` and `two_epochs_picture.py`. They read the public `_cal.fits` files of program 2079: visits 004002 and 001002 (F277W), 004003 and 001003 (F356W), module b |
 | Check that the small API gives the same sky | `api_check.py` |
