@@ -7,9 +7,10 @@ It is not a torchsky API. It exists so that every number in the proposal can be 
 | --- | --- |
 | `sky_record.py` | The small API: `Exposure`, `Response`, `Record`, `Sky`; `gather`, `infer`, `calibrate`, `predict`; the reads `coadd`, `detect`, `measure`, `residual`; the priors `Positive` and `Around` |
 | `rule.py` | The learned rule, and `Learned`, which makes it a prior for `infer` |
-| `test_sky_record.py`, `test_rule.py` | Sixteen checks on synthetic exposures: rotated, dithered, undersampled, masked, saturated, with a blur that varies |
+| `test_sky_record.py`, `test_rule.py` | Seventeen checks on synthetic exposures: rotated, dithered, undersampled, masked, saturated, with a blur that varies, and with wrong pointing |
 | `tasks_smacs.py`, `tasks_smacs_today.py` | Everyday tasks on nine full JWST exposures, with the record and with torchsky's current functions |
 | `exactness.py` | Chi-square differences between skies on the same exposures, from the pixels and from the record |
+| `two_epochs.py`, `two_epochs_motion.py`, `two_epochs_picture.py` | What changed and what moved in a deep field in a year, with the small API |
 | `rule_scripts/` | The scripts that prepared the data, trained the rule and scored it, as they ran. Only the paths were changed: they read `$SKY_RECORD_DATA` |
 | `results/` | The scores and timings behind the proposal's tables and chart |
 
@@ -99,6 +100,29 @@ slightly better, and those above 200 get worse, from 3.59 to 5.19 (`box_blur_tes
 On one core, in millions per second: 1.1 pixels gathered, 0.21 cells of one band for the rule with three bands together (0.48 with
 one band alone), and 0.19 cells for the last solve (`speed_one_core.json`).
 
+**What changed in a year.** Two visits of the NGDEEP parallel field, 2 February 2023 and 1 February 2024, each gathered into
+one record per filter, and subtracted. Six exposures per visit and filter, a square of 61 arcseconds. The archive positions
+of the visits differ by 0.69 arcseconds in F277W, which `calibrate` solves. The list of known transients (Transient Name
+Server, reported by the NGDEEP team) was read after the search.
+
+| Source | Reported magnitude | Change in F277W: magnitude, signal-to-noise | Change in F356W | Distance from the reported place |
+| --- | --- | --- | --- | --- |
+| AT 2024aihq | 25.92 (F200W) | 26.29, 303 | 26.43, 201 | 0.02 arcsec |
+| AT 2024aihy | 27.89 (F200W) | 28.15, 58 | 28.10, 44 | 0.02 |
+| AT 2024aiia | 28.12 (F200W) | 28.26, 51 | 28.26, 37 | 0.03 |
+| AT 2024aihz | 29.39 (F200W) | 28.79, 32 | 28.82, 23 | 0.01 |
+| AT 2024aihu | 28.81 (F200W) | 28.97, 26 | 29.53, 12 | 0.04 |
+| AT 2023aefb, faded | 29.04 (F200W) | 29.96, -11 | 29.49, -13 | 0.02 |
+| AT 2023aefa, faded | 29.88 (F277W) | 30.02, -10 | not found | 0.05 |
+| Nucleus at 53.237258, -27.815222 | not on the list | 28.60, 37 | 28.36, 36 |  |
+
+- Signal alone does not select them. 530 places change by more than 8 sigma in F277W and 278 in F356W, mostly in the
+  spikes of bright stars and the cores of bright galaxies. Six changes in F277W are explained by a point source to more
+  than 60%, and all six repeat in F356W. The two that faded are too faint for this cut.
+- **Two stars moved.** At 53.247195, -27.810856 (308 nJy in F277W, 206 in F356W): 16.7 milliarcseconds east and 5.3 south.
+  At 53.246313, -27.810790 (147 and 332 nJy): 15.9 east and 5.2 south. The two filters differ by 0.5 and 3.3. Of the 44
+  other sources above 100 nJy, half moved by less than 0.9 and none by more than 4.8.
+
 ## Run
 
 From a torchsky checkout next to this repository:
@@ -107,7 +131,7 @@ From a torchsky checkout next to this repository:
 OMP_NUM_THREADS=2 pixi run -e test -- pytest -q ../torchsky-harness/campaigns/sky_record
 ```
 
-The steps on real data, in order. All take `SKY_RECORD_DATA`, a folder with the public `_cal.fits` files of JWST program
+The steps on real data, in order. Those in `rule_scripts/` take `SKY_RECORD_DATA`, a folder with the public `_cal.fits` files of JWST program
 2736 (visits 02101, 02103 and 02105, NIRCam long-wave), the `_flt.fits` files of the HST bands, and the STScI
 point-spread tables.
 
@@ -119,4 +143,5 @@ point-spread tables.
 | Head to head in the One Sky box | `box_predict.py`, then `box_score.py` against the archived One Sky predictions |
 | Pictures of the box, and the test of the blur | `box_picture.py`, `box_picture_one_exposure.py`, `box_blur_test.py` |
 | Speed on one core | `speed_one_core.py` |
+| Two epochs of a deep field | `two_epochs.py` per filter, then `two_epochs_motion.py` and `two_epochs_picture.py`. They read the public `_cal.fits` files of program 2079: visits 004002 and 001002 (F277W), 004003 and 001003 (F356W), module b |
 | Check that the small API gives the same sky | `api_check.py` |

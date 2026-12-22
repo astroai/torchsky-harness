@@ -482,11 +482,29 @@ class Around:
         return (mean + convolve(scale * x, k))[:, None], None
 
 
-def calibrate(exposures: Sequence[Exposure], sky: Sky, clip: float = 4.0) -> tuple[list[Exposure], dict[str, Tensor]]:
+def coarse_shift(exposure: Exposure, sky: Sky, reach_arcsec: float) -> tuple[float, float]:
+    """The shift in whole cells, up to ``reach_arcsec``, at which ``sky`` fits one exposure best.
+
+    The exposure's own record gives chi2 at every shift from two correlations: sum w S(x + t)^2 - 2 sum d S(x + t)."""
+    s = sky[exposure.band][0]
+    d, w, _ = gather([exposure], sky.grid, order=2)[exposure.band]
+    m = math.ceil(reach_arcsec / sky.grid.pitch_arcsec)
+    size = (s.shape[0] + m, s.shape[1] + m)
+    fs, fs2, fd, fw = (torch.fft.rfft2(v, s=size) for v in (s, s * s, d, w))
+    chi2 = torch.roll(torch.fft.irfft2(fw.conj() * fs2 - 2 * fd.conj() * fs, s=size), (m, m), (0, 1))
+    best = int(chi2[: 2 * m + 1, : 2 * m + 1].argmin())
+    return float(best % (2 * m + 1) - m), float(best // (2 * m + 1) - m)
+
+
+def calibrate(
+    exposures: Sequence[Exposure], sky: Sky, clip: float = 4.0, reach_arcsec: float = 1.0
+) -> tuple[list[Exposure], dict[str, Tensor]]:
     """Solve each exposure's pointing, gain and background against ``sky`` and return corrected exposures.
 
     Four numbers per exposure, by Gauss-Newton steps with a Huber weight at ``clip`` sigma, until a step is below a tenth
-    of its own error.  The table holds the shifts along the grid (arcsec), the gain, the background and their errors."""
+    of its own error.  The steps start from the best of all shifts up to ``reach_arcsec``, because two visits of a
+    telescope can disagree by many pixels.  The table holds the shifts along the grid (arcsec), the gain, the background
+    and their errors."""
     out, rows, errors = [], [], []
     for e in exposures:
         keep = e.keep
@@ -498,7 +516,8 @@ def calibrate(exposures: Sequence[Exposure], sky: Sky, clip: float = 4.0) -> tup
         def read(dx: float, dy: float, x=x, y=y, c=c, s=s) -> Tensor:
             return (interpolate(s, x + dx, y + dy) * c).sum(0).double()
 
-        p = torch.tensor([0.0, 0.0, 1.0, 0.0], dtype=torch.float64)  # shift x, shift y, gain, background
+        first = coarse_shift(e, sky, reach_arcsec) if reach_arcsec > 0 else (0.0, 0.0)
+        p = torch.tensor([*first, 1.0, 0.0], dtype=torch.float64)  # shift x, shift y, gain, background
         for _ in range(10):
             sx, sy, gain, level = p.tolist()
             value = read(sx, sy)

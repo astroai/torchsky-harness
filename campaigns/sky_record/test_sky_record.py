@@ -168,6 +168,17 @@ def test_calibrate_finds_the_shift_gain_and_background():
         assert abs(a.wcs["CRVAL2"] - b.wcs["CRVAL2"]) * 3600 < 2e-5  # arcsec; the header was wrong by 4e-3
 
 
+def test_calibrate_finds_a_shift_of_many_pixels():
+    """Two visits of one deep field disagree by 0.69 arcsec in the archive, eleven pixels: too far for Newton steps."""
+    x, y, f = sources(80, seed=6)
+    truth = blurred(ROUND, x, y, f)
+    e = observe(truth, ROUND, n=2, noise=0.02)[1]
+    header = dict(e.wcs)
+    header["CRVAL2"] -= 0.69 / 3600
+    fixed, _ = calibrate([replace(e, data=e.data + 0.05, wcs=header)], truth)
+    assert abs(fixed[0].wcs["CRVAL2"] - e.wcs["CRVAL2"]) * 3600 < 3e-5
+
+
 def test_positive_prior_beats_the_raw_mean_on_a_new_exposure():
     x, y, f = sources(low=0.0, dex=1.5)
     truth = blurred(ROUND, x, y, f)
