@@ -1,8 +1,10 @@
-"""How sure the final sky is: a small network that states its variance after the last solve.
+"""The last step to the final sky: a small network that says how much of the last solve to take, and how wrong the
+result is.
 
-It learns as the rule's own errors do: the product of what the final sky leaves in two halves of the exposures that it
-was not given has the squared error of the sky as its expectation, and ``log V + e1 e2 / V`` is least at the expected
-product. The places come from the training fields.
+It learns as the rule's own errors do: the product of what a sky leaves in two halves of the exposures that it was not
+given has the squared error of the sky as its expectation, and ``log V + e1 e2 / V`` is least at the expected product.
+What the final sky leaves is what the rule's sky leaves, less the share taken of what the solve changes. The places come
+from the training fields.
 
 usage: sure.py collect FIELDS_DIR RULE.pt ROWS.pt SCRATCH_DIR [--draws 400] [--seed 0] [--device cuda]
        sure.py learn OUT.pt ROWS.pt [ROWS.pt ...]
@@ -22,6 +24,7 @@ from filters import FILTERS
 from learned import NUMBERS, Sure, evidence, finish, load
 from one_rule import ABOUT
 from score import SHARP, Check, choose, empty, only, open_field, rule_for, square
+from torch import Tensor
 
 SIZE = 12.0  # arcsec, side of a square
 MOST = 1000  # pixels of a class that a filter of a draw gives
@@ -61,10 +64,12 @@ def collect(a: argparse.Namespace) -> None:
         part = {b: field[b] for b in names}
         exposures = [part[b].exposures[k] for b, ks in made.items() for k in ks]
         blurs = [empty(e) for b in names for e in part[b].exposures]
-        _, final, record, seen = finish(exposures, blurs, target, rule_for(net, part))
+        first, final, record, seen = finish(
+            exposures, blurs, target, rule_for(net, part)
+        )
         for b in names:
             c = checks[b]
-            found = c.compare(only(final, b))
+            before, found = (c.compare(only(sky, b)) for sky in (first, final))
             row, column = found["bin"] // c.count, found["bin"] % c.count
             step = target.header["CDELT2"] * 3600
             y, x = (
@@ -85,7 +90,8 @@ def collect(a: argparse.Namespace) -> None:
                     {
                         "told": told.half().cpu(),
                         "least": least.cpu(),
-                        "error2": (found["error2"][some] * scale**2).float().cpu(),
+                        "rule": (before["left"][:, some] * scale).float().cpu(),
+                        "solve": (found["left"][:, some] * scale).float().cpu(),
                         "information": (found["information"][:, some] / scale**2)
                         .float()
                         .cpu(),
@@ -108,10 +114,10 @@ def collect(a: argparse.Namespace) -> None:
 def learn(a: argparse.Namespace) -> None:
     torch.manual_seed(0)
     rows = [r for p in a.rows for r in torch.load(p, weights_only=True)]
-    told, least, error2 = (
-        torch.cat([r[k] for r in rows]) for k in ("told", "least", "error2")
+    told, least = (torch.cat([r[k] for r in rows]) for k in ("told", "least"))
+    rule, solve, (w1, w2) = (
+        torch.cat([r[k] for r in rows], 1) for k in ("rule", "solve", "information")
     )
-    w1, w2 = torch.cat([r["information"] for r in rows], 1)
     kind = torch.cat([torch.full((len(r["least"]),), r["class"]) for r in rows])
     classes = [i for k in range(6) if len(i := torch.nonzero(kind == k)[:, 0]) > 500]
     net = Sure(told.shape[1] - NUMBERS - ABOUT)
@@ -119,10 +125,11 @@ def learn(a: argparse.Namespace) -> None:
     mean = {k: v.clone() for k, v in net.state_dict().items()}
     for step in range(STEPS):
         some = torch.cat([i[torch.randint(len(i), (PER_CLASS,))] for i in classes])
-        v = net(told[some].float(), least[some])
+        share, v = net(told[some].float(), least[some])
+        error2 = torch.lerp(rule[:, some], solve[:, some], share).prod(0)
         t1, t2 = w1[some] * v.detach(), w2[some] * v.detach()
         trust = (t1 * t2 / ((0.5 + t1) * (0.5 + t2) + t1 * t2)).sqrt()
-        loss = (trust * (torch.log(v) + error2[some] / v)).sum() / trust.sum()
+        loss = (trust * (torch.log(v) + error2 / v)).sum() / trust.sum()
         for g in opt.param_groups:
             g["lr"] = (
                 3e-3
@@ -139,15 +146,23 @@ def learn(a: argparse.Namespace) -> None:
     net.load_state_dict(mean)
     torch.save({"hidden": told.shape[1] - NUMBERS - ABOUT, "net": mean}, a.out)
     with torch.no_grad():
-        stated = torch.cat(
-            [
-                net(t.float(), v)
-                for t, v in zip(told.split(1 << 18), least.split(1 << 18), strict=True)
-            ]
+        parts = zip(told.split(1 << 18), least.split(1 << 18), strict=True)
+        share, stated = (
+            torch.cat(m)
+            for m in zip(*(net(t.float(), v) for t, v in parts), strict=True)
         )
-    for name, v in (("formula", least), ("learned", stated)):
-        ratio = [float(v[kind == k].sum() / error2[kind == k].sum()) for k in range(6)]
-        print(f"{name}: stated over actual", " ".join(f"{r:.2f}" for r in ratio))
+    final = torch.lerp(rule, solve, share).prod(0)
+
+    def show(name: str, values: Tensor) -> None:
+        found = (float(values[kind == k].mean()) for k in range(6))
+        print(f"{name:28s}", " ".join(f"{v:9.3g}" for v in found))
+
+    show("share taken", share)
+    show("squared error: rule", rule.prod(0))
+    show("squared error: last solve", solve.prod(0))
+    show("squared error: final", final)
+    show("stated: formula", least)
+    show("stated: final", stated)
 
 
 def main() -> None:

@@ -9,12 +9,13 @@ fields and is tested on 18 others. The record is `torchsky.experimental.record`.
 | `filters.py`, `nircam.py` | The filters; where public exposures and blur tables are; how one exposure is opened |
 | `prepare.py` | Makes a field ready: aligns its exposures, takes out backgrounds, stripes and cosmic rays, scales the noise |
 | `batches.py` | Draws training samples: place, angle, flip, cell size, filters, and which exposures are given |
-| `one_rule.py` | The network: 43,031 weights at width 32 |
+| `one_rule.py` | The network: 43,352 weights at width 32 |
 | `train.py` | Trains it to predict the exposures that it was not given |
 | `learned.py` | The rule as a prior of the record, and all the steps from exposures to one sky |
-| `sure.py` | Learns how large the error of the final sky is |
+| `sure.py` | Learns how much of the last solve to take, and how large the error of the final sky is |
 | `score.py` | Compares the rule with classical skies on the test fields |
 | `summary.py` | Turns those scores into four tables over all filters of the test fields |
+| `picture.py` | One exposure per filter, what the rule makes of it, and all the other exposures |
 | `submit.py`, `canfar.sh` | Run these steps in sessions on CANFAR |
 | `test_many_fields.py` | Checks that need neither network nor real data |
 

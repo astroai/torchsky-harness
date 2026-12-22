@@ -127,18 +127,36 @@ def _spline_read(image, x, y):
     )
 
 
-def test_light_of_one_band_alone_stays_there():
-    """An emission line, or a galaxy that is dark below some wavelength: no other band may take it away or copy it."""
+def three_bands() -> tuple[OneRule, dict]:
     one = torch.ones(1, 3)
     bands = Bands(
         torch.tensor([[1.6, 1.9, 2.1]]), 0.2 * one, 0.1 * one, 0.03 * one, one, 0 * one
     )
     net = OneRule(8)
+    return net, net._bands(bands)
+
+
+def test_light_of_one_band_alone_stays_there():
+    """An emission line, or a galaxy that is dark below some wavelength: no other band may take it away or copy it."""
+    net, told = three_bands()
     sky = torch.zeros(1, 3, 8, 8)
     sky[0, 1] = 300.0
-    told, blank = net._bands(bands), torch.zeros_like(sky)
-    heard, _ = net._hear(sky, torch.ones_like(sky), blank, blank, told["spread"], told)
+    blank = torch.zeros_like(sky)
+    heard = net._hear(sky, blank + 1, blank, blank, told["spread"], told, None)[0]
     assert (heard - sky).abs().max() < 3
+
+
+def test_a_colour_found_on_coarse_cells_serves_the_fine_ones():
+    """A line that is 100 times brighter than its neighbours, seen in coarse cells only, then told from the others."""
+    net, told = three_bands()
+    sky, blank = torch.full((1, 3, 8, 8), 10.0), torch.zeros(1, 3, 8, 8)
+    sky[0, 1] = 1000.0
+    colour = net._hear(sky, blank + 1, blank, blank, told["spread"], told, None)[2]
+    assert (colour[0][0, 1] - math.log(100)).abs().max() < 0.1
+    fine, unseen = sky * 0.5, blank + 0.1
+    fine[0, 1], unseen[0, 1] = 0.0, 1e8
+    heard = net._hear(fine, unseen, blank, blank, told["spread"], told, colour)[0]
+    assert (heard[0, 1] / 500 - 1).abs().max() < 0.1
 
 
 def test_the_walk_is_kriging_with_an_unknown_mean():
@@ -319,23 +337,30 @@ def test_a_team_takes_the_mean_and_leaves_out_who_stopped(tmp_path, monkeypatch)
     assert team[0].meet(nets[0], "cpu") == 1
 
 
-def test_a_sky_knows_its_error_after_learning(tmp_path, monkeypatch):
+def test_the_last_step_is_as_long_as_it_should_be_and_knows_its_error(
+    tmp_path, monkeypatch
+):
+    """The rule and the solve err by themselves, with variances that depend on what the network is told."""
     torch.manual_seed(0)
     hidden, count = 4, 60_000
     told = torch.randn(count, NUMBERS + hidden + ABOUT)
     least = torch.exp(torch.randn(count))
-    real = least * torch.exp(told[:, 0])
-    information = 4 * torch.rand(2, count) / real
-    halves = real.sqrt() * torch.randn(count)
-    halves = halves + torch.randn(2, count) / information.sqrt()
-    row = {"told": told, "least": least, "error2": halves.prod(0), "class": 2}
-    torch.save([row | {"information": information}], tmp_path / "rows.pt")
+    both = least * torch.exp(torch.stack([told[:, 0], -told[:, 0]]))
+    information = 4 * torch.rand(2, count) / both.amin(0)
+    rule, solve = both.sqrt() * torch.randn(2, count)
+    noise = torch.randn(2, count) / information.sqrt()
+    row = {"told": told, "least": least, "information": information, "class": 2}
+    row |= {"rule": rule + noise, "solve": solve + noise}
+    torch.save([row], tmp_path / "rows.pt")
     monkeypatch.setattr(sure, "STEPS", 600)
     out = tmp_path / "sure.pt"
     sure.learn(argparse.Namespace(rows=[tmp_path / "rows.pt"], out=out))
-    ratio = load_sure(out)(told, least) / real
+    share, stated = load_sure(out)(told, least)
+    best, error2 = both[0] / both.sum(0), both.prod(0) / both.sum(0)
     for part in (told[:, 0] < -1, told[:, 0].abs() < 1, told[:, 0] > 1):
-        assert float(ratio[part].log().mean().exp()) == pytest.approx(1, abs=0.15)
+        assert float((share - best)[part].abs().mean()) < 0.05
+        ratio = float((stated / error2)[part].log().mean().exp())
+        assert ratio == pytest.approx(1, abs=0.15)
 
 
 def test_all_the_steps_from_exposures_to_a_sky(opened):
@@ -350,7 +375,8 @@ def test_all_the_steps_from_exposures_to_a_sky(opened):
     assert first.bands == final.bands == ("F150W", "F277W")
     # the last solve goes towards the exposures from wherever the rule was
     assert float(record.chi2(final).sum()) < float(record.chi2(first).sum())
-    # before it learns, the net states the variance of the formula and half a percent of the light
+    # before it learns, the net takes half the step, and states the variance of the formula and half a percent of the light
+    assert torch.allclose(again.mean, (first.mean + final.mean) / 2, atol=1e-6)
     light = 0.005 * final.mean[:, 0]
     assert torch.allclose(again.variance, final.variance + light**2, rtol=1e-3)
     assert seen.hidden.shape == (2, 8, *target.shape)

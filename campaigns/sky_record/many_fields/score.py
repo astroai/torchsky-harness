@@ -188,9 +188,9 @@ class Check:
             )
 
     def compare(self, sky: Sky) -> dict[str, Tensor]:
-        """The pixels of the square that both halves see: which ones; the squared error of the sky, without noise; its
-        stated variance; the squared light, without noise; the class of brightness; and the information of each half. In
-        units of the noise."""
+        """The pixels of the square that both halves see: which ones; what the sky leaves in each half; its squared error,
+        without noise; its stated variance; the squared light, without noise; the class of brightness; and the information
+        of each half. In units of the noise."""
         n, device = self.count**2, sky.mean.device
         w, r, seen = (
             torch.zeros(2, n, dtype=torch.float64, device=device) for _ in range(3)
@@ -214,10 +214,11 @@ class Check:
                 stated.index_add_(0, bins, weight * predict(spread, e)[inside][ok])
         both = torch.nonzero((w > 0).all(0))[:, 0]
         w, square = w[:, both], self.unit**2
-        total = w.sum(0)
+        total, left = w.sum(0), r[:, both] / w / self.unit
         return {
             "bin": both,
-            "error2": (r[:, both] / w).prod(0) / square,
+            "left": left,
+            "error2": left.prod(0),
             "stated": stated[both] / total / square,
             "light2": (seen[:, both] / w).prod(0) / square,
             "class": torch.bucketize(

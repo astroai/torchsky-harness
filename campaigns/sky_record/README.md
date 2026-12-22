@@ -270,3 +270,4 @@ point-spread tables.
 | Two epochs of a deep field | `two_epochs.py` per filter, then `two_epochs_motion.py` and `two_epochs_picture.py`. They read the public `_cal.fits` files of program 2079: visits 004002 and 001002 (F277W), 004003 and 001003 (F356W), module b |
 | Check that the prototype gives the same sky as these scripts | `api_check.py` |
 | Many fields | See `many_fields/README.md` |
+| The rule of the many fields, on the three fields above | `new_rule.py`: the regions, exposures, last solve and scores of the first rule. The new one never saw any of the three |

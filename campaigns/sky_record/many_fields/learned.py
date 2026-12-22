@@ -3,7 +3,7 @@
 1. The exposures are gathered into a record.
 2. The rule turns the record into a sky with a variance (``Learned``).
 3. The last solve compares this sky with the exposures through their true blur (``solve``).
-4. A small network says how large the error of the result is (``Sure``).
+4. A small network says how much of that last step to take, and how large the error of the result is (``Sure``).
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ from torchsky.map import Target
 
 LEVELS = 7
 NUMBERS = 10  # that describe the last solve in a cell
+ROOM = 4.0  # variance that the last solve gives the rule's sky, over the stated one
 
 
 def load(path: Path, device: str = "cpu") -> OneRule:
@@ -151,8 +152,10 @@ def solve(
 ) -> tuple[Sky, Record]:
     """The last solve, with the blur: the exposures decide wherever the rule is unsure. Also returns their record.
 
-    The rule's sky may be wrong by its stated error and by 3% of its light."""
-    prior = replace(sky, variance=sky.variance + (0.03 * sky.mean[:, 0]) ** 2)
+    The rule's sky may be wrong by its stated error and by 3% of its light. The solve may go twice as far, which bright
+    light needs. Faint sky does not: the rule has already read these exposures, and gets their noise back."""
+    wrong = sky.variance + (0.03 * sky.mean[:, 0]) ** 2
+    prior = replace(sky, variance=ROOM * wrong)
     new = prior
     for _ in range(passes):
         record = gather(exposures, sky.target, sky=new)
@@ -161,7 +164,7 @@ def solve(
 
 
 class Sure(nn.Module):
-    """The variance of the final sky over one value: the one that the last solve leaves by formula, corrected."""
+    """What to make of the last solve in every cell: the share of its step to take, and the variance of the result."""
 
     def __init__(self, hidden: int, width: int = 48) -> None:
         super().__init__()
@@ -170,14 +173,16 @@ class Sure(nn.Module):
             nn.GELU(),
             nn.Linear(width, width),
             nn.GELU(),
-            nn.Linear(width, 1),
+            nn.Linear(width, 2),
         )
         nn.init.zeros_(self.net[4].weight)
         nn.init.zeros_(self.net[4].bias)
 
-    def forward(self, x: Tensor, least: Tensor) -> Tensor:
-        """The variances ``(N,)`` for the rows ``x`` of ``evidence``; ``least`` is what the formula says."""
-        return least * torch.exp(5 * torch.tanh(self.net(x)[:, 0] / 5))
+    def forward(self, x: Tensor, least: Tensor) -> tuple[Tensor, Tensor]:
+        """The shares ``(N,)``, 0 to 1, and the variances ``(N,)`` for the rows ``x`` of ``evidence``. ``least`` is the
+        variance that the solve leaves by formula."""
+        share, more = self.net(x).unbind(1)
+        return torch.sigmoid(share), least * torch.exp(5 * torch.tanh(more / 5))
 
 
 def evidence(
@@ -223,9 +228,10 @@ def finish(
     rule: Learned,
     sure: Sure | None = None,
 ) -> tuple[Sky, Sky, Record, Seen]:
-    """From exposures to one sky: the rule's sky, the final one, the record of the latter and what the rule saw.
+    """From exposures to one sky: the rule's sky, the final one, the record of the last solve and what the rule saw.
 
-    ``blurs`` are exposures without a value, whose blur the sky shall hold."""
+    ``blurs`` are exposures without a value, whose blur the sky shall hold. Without ``sure`` the final sky is the last
+    solve itself, with the variance that it leaves by formula."""
     record = gather([*exposures, *blurs], target)
     seen = rule.look(record)
     mean = torch.zeros_like(record.data)
@@ -234,12 +240,15 @@ def finish(
     bright = [lit(e, rule.light[e.band], first) for e in exposures]
     final, record = solve([*bright, *blurs], first)
     if sure is not None:
-        variance = torch.empty_like(final.variance)
+        share, variance = (torch.empty_like(final.variance) for _ in range(2))
         every = torch.arange(variance[0].numel(), device=variance.device)
         for b in range(len(final.bands)):
             for cells in every.split(1 << 20):
                 x, least = evidence(seen, final, record, b, cells)
                 with torch.no_grad():
-                    variance[b].view(-1)[cells] = sure(x, least) * seen.unit[b] ** 2
-        final = replace(final, variance=variance)
+                    take, v = sure(x, least)
+                share[b].view(-1)[cells] = take
+                variance[b].view(-1)[cells] = v * seen.unit[b] ** 2
+        mean = torch.lerp(first.mean, final.mean, share[:, None])
+        final = replace(final, mean=mean, variance=variance)
     return first, final, record, seen

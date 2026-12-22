@@ -10,6 +10,9 @@ brightness walks at random along the log of the wavelength; each other band is f
 if it is sharper; and the best guess of the walk is averaged with the band's own estimate, by their variances. A band
 that no exposure covers takes the guess.
 
+A walk is wrong for an emission line, or for a star among dust. So every band keeps its colour, the log of its light over
+the guess of the walk, from level to level: what the data of coarser cells made of it is where the finer ones start.
+
 The weights are the same for every band and place. What tells bands apart is a short description of the instrument. A
 band alone is a special case of the network.
 """
@@ -130,7 +133,7 @@ class OneRule(nn.Module):
         super().__init__()
         c = self.width = width
         self.floor = floor
-        self.inp = nn.Conv2d(6 + c, c, 3, padding=1)
+        self.inp = nn.Conv2d(7 + c, c, 3, padding=1)
         self.mid = nn.Conv2d(c, c, 3, padding=1)
         self.mid2 = nn.Conv2d(c, c, 3, padding=1)
         self.film = small_net(
@@ -140,7 +143,7 @@ class OneRule(nn.Module):
         self.msg = nn.Conv2d(c, c, 1, bias=False)
         self.out = nn.Conv2d(
             c, 6, 1
-        )  # two loadings, log scale, mean shift; colour shift and distrust of the walk
+        )  # two loadings, log scale, mean shift; change of the colour and how free it is
         nn.init.zeros_(self.msg.weight)
         nn.init.normal_(self.out.weight, std=0.01)
         nn.init.zeros_(self.out.bias)
@@ -154,8 +157,8 @@ class OneRule(nn.Module):
         self.register_buffer("ring", torch.searchsorted(radii, r2), persistent=False)
         self.rings = len(radii)
         self.one = small_net(
-            ABOUT, 4 + self.rings
-        )  # scale of a band's own light, floor, scatter of its colour, last filter
+            ABOUT, 5 + self.rings
+        )  # scale of a band's own light, floor, scatter of its colour, its change per level, last filter
         self.rate = nn.Parameter(
             torch.zeros(())
         )  # log variance of the walk per unit of log wavelength
@@ -182,18 +185,26 @@ class OneRule(nn.Module):
             -1.5 + self.pair(both)[..., 0] + log_unit[:, None] - log_unit[:, :, None]
         )
         sigma2 = (bands.fwhm / FWHM / bands.cell) ** 2
+        scatter, drift = (
+            (0.02 * torch.exp(2 * one[..., k])).view(n, b, 1, 1) for k in (3, 4)
+        )
+        step = torch.exp(self.rate) * torch.log(bands.wave).diff(dim=1).abs().clamp(
+            min=1e-3
+        )
+        _, info = walk(one.new_zeros(n, b, b, 1, 1), 1 / scatter, step)
         return {
             "about": about.view(n * b, ABOUT, 1, 1),
             "film": self.film(about).view(n * b, 3, 2, self.width, 1, 1),
             "mix": eye * (0.5 + one[..., :1]) + (1 - eye) * other,
             "own": torch.exp(-1.2 + one[..., 1]).view(n, b, 1, 1),
             "floor": self.floor * torch.exp(one[..., 2]).view(n, b, 1, 1),
-            "scatter": (0.02 * torch.exp(2 * one[..., 3])).view(n, b, 1, 1),
-            "last": one[..., 4:][..., self.ring].view(n * b, 1, 7, 7),
+            "scatter": scatter,
+            "drift": drift,
+            "far": 1 / info.clamp(min=1e-6),  # variance of the guess if none had noise
+            "last": one[..., 5:][..., self.ring].view(n * b, 1, 7, 7),
             "unit": log_unit.view(n, b, 1, 1),
             "light": bands.light.view(n, b, 1, 1),
-            "step": torch.exp(self.rate)
-            * torch.log(bands.wave).diff(dim=1).abs().clamp(min=1e-3),
+            "step": step,
             "spread": (sigma2[:, :, None] - sigma2[:, None]).clamp(
                 min=0
             ),  # by which each source is too sharp
@@ -207,6 +218,7 @@ class OneRule(nn.Module):
         w: Tensor,
         level: int,
         c: dict[str, Tensor],
+        colour: tuple[Tensor, Tensor, Tensor] | None,
     ):
         n, b, rows, columns = sky.shape
         # the photons of the light found so far are noise too; a cell that gives nothing but interpolation gives nothing
@@ -232,9 +244,10 @@ class OneRule(nn.Module):
                 torch.asinh(sky),
                 torch.log(scale * root),
                 torch.full_like(sky, 0.3 * level),
+                torch.log1p(colour[2]) if colour else torch.zeros_like(sky),
             ],
             2,
-        ).view(n * b, 6, rows, columns)
+        ).view(n * b, 7, rows, columns)
         film = c["film"].to(
             torch.bfloat16
         )  # else the layers go to single precision and back
@@ -274,40 +287,53 @@ class OneRule(nn.Module):
             + shrink**2 * (a22 * u1 * u1 - 2 * a12 * u1 * u2 + a11 * u2 * u2) / det
         )
         if b > 1:
-            sky, variance = self._hear(
-                sky, variance, o[:, :, 4], o[:, :, 5], c["spread"] / 4**level, c
+            sky, variance, colour = self._hear(
+                sky, variance, o[:, :, 4], o[:, :, 5], c["spread"] / 4**level, c, colour
             )
-        return sky, z, variance
+        return sky, z, variance, colour
 
     def _hear(
         self,
         sky: Tensor,
         variance: Tensor,
-        shift: Tensor,
-        distrust: Tensor,
+        change: Tensor,
+        free: Tensor,
         spread: Tensor,
         c: dict[str, Tensor],
+        colour: tuple[Tensor, Tensor, Tensor] | None,
     ):
-        """Average each band with what the walk along the wavelength makes of the others."""
+        """Average each band with what the walk along the wavelength makes of the others, in its own colour.
+
+        The colour is the log of a band's light over the guess of the walk: its mean, its variance, and the square of the
+        last miss in units of its expected error. The coarser level leaves it here; the data of this one correct it."""
         bright = (
             sky + (sky**2 + 4 * variance).sqrt()
         ) / 2  # the sky where it is well above its error, else the error
         bright = bright.clamp(min=1e-4)
         y = torch.log(widen(bright, spread).clamp(min=1e-5)) + c["unit"][:, None]
         guess, info = walk(y, 1 / (variance / bright**2 + c["scatter"]), c["step"])
-        guess = torch.exp((guess - c["unit"]).clamp(-12, 12) + torch.tanh(shift))
-        # the walk is of the logarithm, so what it can miss is a share of the light: of what the others say, or of what
-        # the band itself has seen beyond its noise, which no other band may have
-        light = guess**2 + (sky.detach() ** 2 - variance.detach()).clamp(min=0)
-        doubt = (
-            light
-            * (1 / info.clamp(min=1e-6) + c["scatter"])
-            * torch.exp(1.0 + 3 * torch.tanh(distrust / 3))
+        guess, far = guess - c["unit"], 1 / info.clamp(min=1e-6)
+        free = torch.exp(1.0 + 3 * torch.tanh(free / 3))
+        if colour is None:
+            mean, loose = 0.0, (far + c["scatter"]) * free
+        else:
+            noise = (far - c["far"]).clamp(min=0)
+            mean, loose = colour[0], colour[1] + (c["drift"] + noise) * free
+        mean = mean + torch.tanh(change)
+        told = torch.exp((guess + mean).clamp(-12, 12))
+        # a colour can miss a share of the light: of what the others tell, or of what the band itself has seen beyond its
+        # noise, which no other band may have
+        light = told**2 + (sky.detach() ** 2 - variance.detach()).clamp(min=0)
+        gain = variance / (variance + (light * loose).clamp(min=1e-12))
+        # what this level's data say of the colour: nothing where the band is not seen
+        seen = (sky**2 - variance).clamp(min=0) / variance
+        miss, trust = torch.log(bright) - guess - mean, seen / (1 + loose * seen)
+        colour = (
+            mean + loose * trust * miss,
+            loose * (1 - loose * trust),
+            around(miss**2 * trust).detach(),
         )
-        gain = torch.where(
-            info > 1e-6, variance / (variance + doubt.clamp(min=1e-12)), 0.0
-        )
-        return sky + gain * (guess - sky), variance * (1 - 0.999 * gain)
+        return sky + gain * (told - sky), variance * (1 - 0.999 * gain), colour
 
     def forward(self, data: Tensor, weight: Tensor, bands: Bands, levels: int = 7):
         """The blurred sky at the finest level, its variance over one value, and ``(level, mean, variance)`` for every
@@ -328,11 +354,14 @@ class OneRule(nn.Module):
         h = torch.zeros(
             n * b, self.width, rows, columns, dtype=torch.bfloat16, device=data.device
         )
-        found = []
+        found, colour = [], None
         for level in range(levels - 1, -1, -1):
             if level < levels - 1:
                 sky, h = up(sky), up(h)
-            sky, h, variance = self._step(sky, h, d[level], w[level], level, c)
+                colour = colour and tuple(up(m) for m in colour)
+            sky, h, variance, colour = self._step(
+                sky, h, d[level], w[level], level, c, colour
+            )
             found.append((level, sky, variance))
         rows, columns = sky.shape[-2:]
         last = F.conv2d(
