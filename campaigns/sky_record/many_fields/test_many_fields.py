@@ -4,6 +4,7 @@ import argparse
 import json
 import math
 from dataclasses import replace
+from types import SimpleNamespace
 
 import hubble
 import numpy as np
@@ -17,7 +18,17 @@ from archive import Opened
 from batches import Draw, Fields, knots, lay, loose, nodes, spline
 from learned import NUMBERS, Seen, complete, finish, load_sure, wrong
 from one_rule import ABOUT, Bands, OneRule, update, walk, widen
-from prepare import FULL, Prepared, confirmed, grid, lattice, moved, pack
+from prepare import (
+    FRAME,
+    FULL,
+    Prepared,
+    between,
+    confirmed,
+    grid,
+    lattice,
+    moved,
+    pack,
+)
 from torchsky.experimental.record import Exposure, Record, Response, Sky, gather
 from torchsky.experimental.render import PSFModes
 from train import Team
@@ -333,6 +344,31 @@ def test_positions_between_the_corners_are_exact_enough(field):
         exact = (p - (cells - 1) / 2) * SIZE / cells
         block = exact.unfold(0, 32, 32).unfold(1, 32, 32).mean((-1, -2))
         assert float((block - q).abs().max()) < 1e-3 * 0.063
+
+
+@pytest.mark.parametrize("dx, dy", [(0.05, -0.02), (2.6, -2.1), (-19.0, 8.0)])  # arcsec
+def test_a_filter_finds_its_place_on_another_however_far_it_is_off(dx, dy):
+    n = round(40 / FRAME)
+    generator = torch.Generator().manual_seed(5)
+    x, y = torch.rand(2, 1500, generator=generator) * n
+    flux = 30 / torch.rand(1500, generator=generator).clamp(min=0.05)
+
+    def seen(x: torch.Tensor, y: torch.Tensor, width: float) -> SimpleNamespace:
+        cells = torch.arange(n, dtype=torch.float32)
+        across, along = (
+            torch.exp(-(((cells - m[:, None]) / width) ** 2) / 2) for m in (x, y)
+        )
+        image = torch.einsum("k,kv,ku->vu", flux / width**2, along, across)
+        image += torch.randn(n, n, generator=generator)
+        return SimpleNamespace(mean=image[None, None])
+
+    turn = 5e-4  # radian
+    u = x + dx / FRAME + turn * (y - n / 2)
+    fit, frame = between(seen(x, y, 1.0), seen(u, y + dy / FRAME, 2.0), n * FRAME)
+    assert frame["tiles"] > 20
+    want = torch.tensor([[dx, dy], [0.0, 0.0], [turn, 0.0]], dtype=torch.float64)
+    torch.testing.assert_close(fit[0], want[0], atol=4e-3, rtol=0)
+    torch.testing.assert_close(fit[1:], want[1:], atol=2e-4, rtol=0)
 
 
 def test_a_filter_is_kept_if_its_place_is_known_to_an_eighth_of_its_blur():

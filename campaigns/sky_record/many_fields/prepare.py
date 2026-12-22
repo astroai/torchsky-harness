@@ -47,6 +47,7 @@ from train import smooth
 SHARP = 3.3  # cells per full width of the blur in the common sky, unless that takes more than two cells per pixel
 FRAME = 0.032  # arcsec; the cells on which the filters are registered to each other
 TILE = 256  # of these cells
+AROUND = 41  # of them, the surroundings that a peak of the correlation of two filters stands out from
 FULL = UNUSED - 1  # the weight of the best values of an exposure, as it is stored
 ROLLS = 3  # visits of a filter with blurs of their own
 
@@ -433,14 +434,24 @@ def look(sky: Sky, size: float) -> Tensor:
     )
 
 
+def common_shift(a: Tensor, b: Tensor) -> tuple[int, int]:
+    """The shift of ``b`` from ``a`` in whole cells, however large: where their correlation stands out the most from its
+    surroundings, which a slope in both images fills too."""
+    n = 2 * a.shape[-1]
+    p, q = (torch.fft.rfft2(m - m.mean(), s=(n, n)) for m in (a, b))
+    c = torch.fft.fftshift(torch.fft.irfft2(p.conj() * q, s=(n, n)))
+    c = c - F.avg_pool2d(c[None], AROUND, 1, AROUND // 2)[0]
+    v, u = divmod(int(c.argmax()), n)
+    return u - n // 2, v - n // 2
+
+
 def tile_shifts(a: Tensor, b: Tensor, about: tuple[int, int]) -> Tensor:
     """Rows ``(x, y, dx, dy, height)``: the shift of ``b`` from ``a`` in tiles, by the peak of their correlation."""
     window = torch.hann_window(TILE, periodic=False)
-    window, n, rows = window[:, None] * window, a.shape[-1], []
+    window, last, rows = window[:, None] * window, a.shape[-1] - TILE, []
     x0, y0 = about
-    margin = max(abs(x0), abs(y0))
-    for y in range(margin, n - TILE - margin + 1, TILE // 2):
-        for x in range(margin, n - TILE - margin + 1, TILE // 2):
+    for y in range(max(0, y0), last + min(0, y0) + 1, TILE // 2):
+        for x in range(max(0, x0), last + min(0, x0) + 1, TILE // 2):
             p, q = (
                 a[y - y0 : y - y0 + TILE, x - x0 : x - x0 + TILE],
                 b[y : y + TILE, x : x + TILE],
@@ -473,16 +484,13 @@ def tile_shifts(a: Tensor, b: Tensor, about: tuple[int, int]) -> Tensor:
 def between(a: Sky, b: Sky, size: float) -> tuple[Tensor, dict]:
     """The linear map that puts filter ``b`` on the frame of ``a``: shifts in arcsec per ``(1, x, y)`` in arcsec."""
     p, q = look(a, size), look(b, size)
-    rows = tile_shifts(p, q, (0, 0))
-    rows = rows[(rows[:, 4] > 0.3) & (rows[:, 2:4].abs().amax(1) < 60)]
-    if len(rows) >= 8:
-        x0, y0 = (round(float(rows[:, k].median())) for k in (2, 3))
-        rows = tile_shifts(p, q, (x0, y0))
-        rows = rows[
-            (rows[:, 4] > 0.3)
-            & ((rows[:, 2] - x0).abs() < 4)
-            & ((rows[:, 3] - y0).abs() < 4)
-        ]
+    x0, y0 = common_shift(p, q)
+    rows = tile_shifts(p, q, (x0, y0))
+    rows = rows[
+        (rows[:, 4] > 0.3)
+        & ((rows[:, 2] - x0).abs() < 4)
+        & ((rows[:, 3] - y0).abs() < 4)
+    ]
     if len(rows) < 8:
         raise ValueError(f"only {len(rows)} tiles agree")
     place = (rows[:, :2] - p.shape[-1] / 2) * FRAME

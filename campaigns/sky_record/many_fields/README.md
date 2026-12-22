@@ -62,6 +62,8 @@ Three filters of two fields could not be aligned and are left out: F187N of `f03
 - The filters are put in place one after the other, from red to blue. Each is tried on the three nearest in wavelength that
   are there, and goes on the one where its place comes out best. It is left out if that place is not known to an eighth of
   the width of its blur.
+- The search for that place covers the whole image, because a pointing can be far off. JWST's positions of the cluster
+  NGC 6440 (`f058`) are 46 arcsec from those of Hubble, which are tied to Gaia.
 - The blur is the public table of the filter, or a mix of those of its two neighbours.
 
 ## What the rule learns
