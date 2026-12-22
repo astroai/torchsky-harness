@@ -23,7 +23,17 @@ import torch
 from filters import FILTERS
 from learned import NUMBERS, Sure, evidence, finish, load
 from one_rule import ABOUT
-from score import SHARP, Check, choose, empty, only, open_field, rule_for, square
+from score import (
+    SHARP,
+    Check,
+    choose,
+    covering,
+    empty,
+    only,
+    open_field,
+    rule_for,
+    square,
+)
 from torch import Tensor
 
 SIZE = 12.0  # arcsec, side of a square
@@ -43,7 +53,10 @@ def collect(a: argparse.Namespace) -> None:
         if draw % 4 == 0:  # opening a field takes longer than a square
             name = learn[rng.integers(len(learn))]
             about, field = open_field(a.fields / f"{name}.pt", a.scratch, a.device)
-        names = choose(field, 5, 4)
+        middle = tuple(rng.uniform(-(72 - SIZE) / 2, (72 - SIZE) / 2, 2))
+        spot = square(about, 0.1, SIZE, middle)
+        there = {b: covering(f, spot) for b, f in field.items()}
+        names = choose([b for b, ks in there.items() if len(ks) > 2], 5)
         if not names:
             continue
         count = int(rng.integers(1, len(names) + 1))
@@ -51,11 +64,10 @@ def collect(a: argparse.Namespace) -> None:
             rng.choice(names, count, replace=False), key=lambda b: FILTERS[b][0]
         )
         cell = min(field[b].fwhm for b in names) / SHARP
-        middle = rng.uniform(-(72 - SIZE) / 2, (72 - SIZE) / 2, 2)
-        target = square(about, cell, SIZE, tuple(middle))
+        target = square(about, cell, SIZE, middle)
         made, checks = {}, {}
         for b in names:
-            order = rng.permutation(len(field[b].exposures)).tolist()
+            order = rng.permutation(there[b]).tolist()
             given = int(rng.integers(1, len(order) - 1))
             made[b] = order[:given]
             checks[b] = Check(

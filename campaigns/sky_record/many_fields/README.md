@@ -1,13 +1,18 @@
 # One rule, trained on many public fields
 
 One small network turns a sky record into a sky, for every filter and every kind of place. It learns from 106 public NIRCam
-fields and is tested on 18 others. The record is `torchsky.experimental.record`.
+fields and is tested on 18 others. Hubble saw 64 of these fields too, and its filters can be added. The record is
+`torchsky.experimental.record`.
 
 | File | What it does |
 | --- | --- |
 | `nircam.json` | The fields: place, kind of sky, training or test, and the exposures of each filter |
-| `filters.py`, `nircam.py` | The filters; where public exposures and blur tables are; how one exposure is opened |
+| `hubble.json` | The same for Hubble's filters of those fields |
+| `filters.py` | The filters of NIRCam, ACS and WFC3 |
+| `nircam.py`, `hubble.py` | Where public exposures and blur tables are; how one exposure is opened |
+| `archive.py`, `cameras.py` | What the two share, and one way to ask either |
 | `prepare.py` | Makes a field ready: aligns its exposures, takes out backgrounds, stripes and cosmic rays, scales the noise |
+| `add_hubble.py` | Makes Hubble's filters ready and puts them on the frame of the NIRCam filters of a field |
 | `batches.py` | Draws training samples: place, angle, flip, cell size, filters, and which exposures are given |
 | `one_rule.py` | The network: 43,352 weights at width 32 |
 | `train.py` | Trains it to predict the exposures that it was not given |
@@ -44,6 +49,19 @@ fields and is tested on 18 others. The record is `torchsky.experimental.record`.
 
 Three filters of two fields could not be aligned and are left out: F187N of `f032`, F070W and F115W of `f067`.
 
+### Hubble
+
+64 of the fields, 7 of them test fields, have Hubble images at their middle: 267 pairs of field and filter, from 0.22 to
+1.67 micron, with 1,257 exposures of ACS/WFC, WFC3/UVIS and WFC3/IR from 117 programs.
+
+- They come from the list of public images in MAST on 22 December 2026.
+- A filter gives three to eight exposures, taken in turn from its visits. A field keeps six of Hubble's filters at most, as
+  far apart in wavelength as they can be.
+- An exposure of ACS or UVIS holds two chips, and each counts as an exposure of its own. Two or more exposures come from
+  every visit, because a cosmic ray is told by the others of its visit.
+- The filters are put in place one after the other, from red to blue, each on the nearest in wavelength that is there.
+- The blur is the public table of the filter, or a mix of those of its two neighbours.
+
 ## What the rule learns
 
 Every step draws new squares of sky. Each has its own place, angle, flip and cell size, one to five filters, and a random
@@ -64,11 +82,14 @@ pixi run -e test -- pytest -q $many
 submit="pixi run -e test -- python $many/submit.py"
 $submit fields $many/nircam.json
 $submit --torchsky . --sessions 3 prepare nircam                                # one hour
+$submit fields $many/hubble.json                                                # for both telescopes
+$submit --torchsky . --name torchsky-add --cores 16 --ram 96 add -- hubble nircam both   # one to two hours
 $submit --torchsky . --name torchsky-rule --gpus 1 --cores 8 --ram 96 train -- nircam rule --all 124
 $submit --torchsky . --name torchsky-sure sure -- nircam rule part1 --seed 1    # and part2, part3 ...
 $submit --torchsky . --name torchsky-learn learn -- nircam rule
 $submit --torchsky . --name torchsky-score score -- nircam rule part1 --names f009,f031
 ```
 
-Everything lands in `/arc/projects/astroai/torchsky/onesky/many_fields/`: `nircam/prepared/` holds the fields, `trained/` the
-rules and scores, and `logs/` one log per session. A session runs the code as it was when it was sent.
+Everything lands in `/arc/projects/astroai/torchsky/onesky/many_fields/`: `nircam/prepared/` holds the fields, `both/prepared/`
+the same with Hubble's filters, `trained/` the rules and scores, and `logs/` one log per session. The other steps take
+`both` in place of `nircam`. A session runs the code as it was when it was sent.

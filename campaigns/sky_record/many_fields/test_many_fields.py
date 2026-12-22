@@ -5,16 +5,19 @@ import json
 import math
 from dataclasses import replace
 
+import hubble
 import numpy as np
 import pytest
 import score
 import sure
 import torch
+import torchfits
 import train
+from archive import Opened
 from batches import Draw, Fields, knots, lay, nodes, spline
 from learned import NUMBERS, Seen, complete, finish, load_sure, wrong
 from one_rule import ABOUT, Bands, OneRule, walk, widen
-from prepare import FULL, Prepared, grid, lattice, pack
+from prepare import FULL, Prepared, confirmed, grid, lattice, moved, pack
 from torchsky.experimental.record import Exposure, Record, Response, Sky, gather
 from torchsky.experimental.render import PSFModes
 from train import Team
@@ -273,6 +276,97 @@ def test_positions_between_the_corners_are_exact_enough(field):
         assert float((block - q).abs().max()) < 1e-3 * 0.063
 
 
+def test_a_square_knows_how_much_of_it_an_exposure_covers(field):
+    """Also when it is smaller than a block, as with the large pixels of Hubble's infrared camera."""
+    band = Fields([field[0] / "made.pt"]).fields[0].bands["F277W"]
+    turn = np.array([[math.cos(0.5), -math.sin(0.5)], [math.sin(0.5), math.cos(0.5)]])
+    for half in (0.4, 2.0):
+        for place in ((0.3, 0.2), (1.1, -0.7), (-2.0, 1.4)):
+            assert band.near(np.array(place), turn, half)[1] == pytest.approx(
+                1, abs=0.1
+            )
+    # the exposures reach 12 arcsec from the middle, turned by 0.3
+    edge = 12.1 * np.array([math.cos(0.3), math.sin(0.3)])
+    share = band.near(edge, np.array([[1.0, 0.0], [0.0, 1.0]]), 1.0)[1]
+    assert (share > 0.2).all() and (share < 0.8).all()
+
+
+# ------------------------------------------------------------------ Hubble
+def chip(path, rows: int, columns: int) -> tuple[torch.Tensor, dict]:
+    """A file with one chip, as Hubble's pipeline writes it, and what one electron of it is worth in MJy/sr."""
+    pixel, seconds, level, read = 0.04, 400.0, 60.0, 3.0
+    torch.manual_seed(1)
+    light = torch.full((rows, columns), level)
+    light[40:60, 50:70] += 3000.0
+    data = light + (light + read**2).sqrt() * torch.randn(rows, columns)
+    error = (data.clamp(min=0) + read**2).sqrt()
+    flags = torch.zeros(rows, columns, dtype=torch.int16)
+    flags[3, 5], flags[4, 6], flags[7, 8] = 64, 4, 4096 + 4
+    header = wcs(pixel, 0.3, 0.0, 0.0, columns) | {"CRPIX2": (rows + 1) / 2}
+    header |= {"EXTNAME": "SCI", "EXTVER": 1, "BUNIT": "ELECTRONS"}
+    header |= {"PHOTPLAM": 8039.0, "PHOTFLAM": 1.5e-19}
+    header |= {"CPDIS1": "LOOKUP", "DP1": "EXTVER: 1.0"}
+    table = {"EXTNAME": "WCSDVARR", "EXTVER": 1}
+    table |= {f"CRPIX{k}": 1.0 for k in (1, 2)} | {f"CRVAL{k}": 1.0 for k in (1, 2)}
+    table |= {"CDELT1": columns - 1.0, "CDELT2": rows - 1.0}
+    parts = [
+        torchfits.TensorHDU(
+            torch.zeros(1), {"NEXTEND": 4, "EXPTIME": seconds, "EXPSTART": 59000.0}
+        ),
+        torchfits.TensorHDU(data, header),
+        torchfits.TensorHDU(error, {"EXTNAME": "ERR", "EXTVER": 1}),
+        torchfits.TensorHDU(flags, {"EXTNAME": "DQ", "EXTVER": 1}),
+        torchfits.TensorHDU(torch.full((2, 2), 0.5), table),
+    ]
+    torchfits.write(str(path), torchfits.HDUList(parts))
+    jansky = 1.5e-19 * 8039.0**2 / 2.99792458e18 * 1e23 / seconds
+    return data * jansky / 1e6 / (pixel / 206264.806) ** 2, header
+
+
+def test_a_chip_of_hubble_is_opened_as_a_blank_sky_would_be(tmp_path):
+    path, response = tmp_path / "iabc01aaq_flc.fits", Response(table(2.0))
+    data, header = chip(path, 130, 160)
+    ((name, x),) = hubble.open_exposure(path, "UVIS F814W", response).items()
+    e = x.exposure
+    assert name == "iabc01aaq_flc.fits[1]" and e.data.shape == (128, 160)
+    assert [bool(e.keep[p]) for p in ((3, 5), (4, 6), (7, 8))] == [True, False, False]
+    assert torch.allclose((e.data + x.level)[e.keep], data[:128][e.keep], rtol=1e-5)
+    # one variance for the whole chip, bright or dark: that of 60 electrons and a reading noise of 3
+    one = float(data[0, 0] / (e.data[0, 0] + x.level)) * x.light
+    assert e.variance[e.keep] / one**2 == pytest.approx(69, rel=0.02)
+    with pytest.raises(ValueError, match="not taken in UVIS F555W"):
+        hubble.open_exposure(path, "UVIS F555W", response)
+    # the lookup table moves every pixel by half of one, and a new pointing keeps it
+    target = grid(RA, DEC, 0.02, SIZE)
+    plain = lattice(replace(e, wcs=header), target, SIZE)
+    place = lattice(e, target, SIZE)
+    assert (place - plain).norm(dim=0) == pytest.approx(0.02, abs=1e-4)
+    there = lattice(moved(e, 0.3, -0.2), target, SIZE)
+    assert (there - place)[0] == pytest.approx(0.3, abs=1e-4)
+    assert (there - place)[1] == pytest.approx(-0.2, abs=1e-4)
+
+
+def test_cosmic_rays_go_and_stars_stay(field):
+    target, clean, _ = field[1]["F150W"]
+    torch.manual_seed(5)
+    opened, exposures, hits = {}, {}, {}
+    for name, e in zip(("a", "b", "c"), clean.values(), strict=False):
+        hit = torch.rand(e.data.shape) < 0.01
+        # 15 to 165 times the noise
+        data = e.data + hit * (3 + 30 * torch.rand(e.data.shape))
+        name = f"iabc01{name}aq_flc.fits[1]"
+        exposures[name] = replace(e, data=data, band="UVIS F814W")
+        opened[name], hits[name] = Opened(exposures[name], 0.0, 0.0, 0.0), hit
+    kept = confirmed(opened, exposures, target)
+    middle = slice(100, -100), slice(100, -100)
+    for name, e in exposures.items():
+        k, h, before = (m[middle] for m in (kept[name].keep, hits[name], e.keep))
+        bright = before & ~h & (e.data[middle] > 1)
+        assert float((k & h).sum() / (before & h).sum()) < 0.02
+        assert float(k[before & ~h].float().mean()) > 0.97
+        assert int(bright.sum()) > 100 and float(k[bright].float().mean()) > 0.9
+
+
 def test_every_weight_learns(field):
     torch.manual_seed(0)
     fields, net = Fields([field[0] / "made.pt"]), OneRule(8)
@@ -401,6 +495,42 @@ def test_the_last_step_is_as_long_as_it_should_be_and_knows_its_error(
         assert float((share - best)[part].abs().mean()) < 0.05
         ratio = float((stated / error2)[part].log().mean().exp())
         assert ratio == pytest.approx(1, abs=0.15)
+
+
+def test_only_exposures_that_see_a_square_are_scored_on_it(opened):
+    about, filters = opened
+    f, plane = filters["F277W"], filters["F277W"].exposures[0].wcs.plane
+    half = replace(  # as one of Hubble's two chips
+        f.exposures[1],
+        data=f.exposures[1].data[:192],
+        variance=f.exposures[1].variance[:192],
+        mask=f.exposures[1].keep[:192],
+        wcs=score.Lattice(f.exposures[1].wcs.place[:, :7], plane),
+    )
+    two = replace(f, exposures=[f.exposures[0], half])
+    turned = np.array([[math.cos(0.3), -math.sin(0.3)], [math.sin(0.3), math.cos(0.3)]])
+    below, above = (tuple(turned @ (0.0, y)) for y in (-5.0, 5.0))
+    assert score.covering(two, score.square(about, 0.05, 6.0, below)) == [0, 1]
+    assert score.covering(two, score.square(about, 0.05, 6.0, above)) == [0]
+
+
+def test_every_sky_is_scored_with_the_filters_that_made_it(opened, monkeypatch):
+    about, filters = opened
+    monkeypatch.setattr(score, "ITERATIONS", (5,))
+    monkeypatch.setattr(score, "WIDTHS", (1.0,))
+    monkeypatch.setattr(score, "is_hubble", lambda band: band == "F150W")
+    target = score.square(about, 0.03, 4.0, (1.0, -2.0))
+    made = {b: [0] for b in filters}
+    found = {}
+    for name, sky in score.skies(OneRule(8).eval(), None, filters, made, target):
+        assert sky.mean.shape[0] == len(sky.bands) == len(sky.kernel)
+        found.setdefault(name, []).extend(sky.bands)
+        check = score.Check(filters[sky.bands[0]], [4, 5], target, 1.0)
+        assert sum(check(score.only(sky, sky.bands[0]))["pixels"]) > 500
+    assert all(sorted(bands) == ["F150W", "F277W"] for bands in found.values())
+    assert {"rule", "rule, one telescope", "rule, one filter", "positive 5"} < set(
+        found
+    )
 
 
 def test_all_the_steps_from_exposures_to_a_sky(opened):

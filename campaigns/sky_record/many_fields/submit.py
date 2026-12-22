@@ -7,7 +7,7 @@ and ``CADC_PASSWORD``; nothing of it is printed or stored.
 usage: submit.py fields SET.json
        submit.py --torchsky CHECKOUT [--sessions 3] prepare SET
        submit.py --torchsky CHECKOUT [--name torchsky-rule] [--cores 8] [--ram 96] [--gpus 1] JOB -- SET NAME [ARGS]
-where the last one runs a JOB of canfar.sh: train, sure, learn or score.
+where the last one runs a JOB of canfar.sh: add, train, sure, learn or score.
 """
 
 from __future__ import annotations
@@ -126,7 +126,7 @@ def main() -> None:
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    jobs = "fields", "prepare", "train", "sure", "learn", "score"
+    jobs = "fields", "prepare", "add", "train", "sure", "learn", "score"
     p.add_argument("what", choices=jobs)
     p.add_argument("rest", nargs="+")
     p.add_argument("--torchsky", type=Path)

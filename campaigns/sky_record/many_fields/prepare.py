@@ -24,9 +24,10 @@ from itertools import pairwise
 from pathlib import Path
 
 import torch
+from archive import Opened
 from batches import SIDE, UNUSED
-from filters import FILTERS, is_long
-from nircam import Opened, blur, exposure_file, open_exposure
+from cameras import blur, exposure_file, open_exposure, visit
+from filters import FILTERS, PIXEL, camera, is_hubble, is_long
 from torch import Tensor
 from torch.nn import functional as F
 from torchsky.experimental.record import (
@@ -41,8 +42,8 @@ from torchsky.experimental.record import (
 )
 from torchsky.map import Target
 from torchsky.wcs import WCS
+from train import smooth
 
-PIXEL = {True: 0.063, False: 0.031}  # arcsec, for the long and the short wavelengths
 SHARP = 3.3  # cells per full width of the blur in the common sky, unless that takes more than two cells per pixel
 FRAME = 0.032  # arcsec; the cells on which the filters are registered to each other
 TILE = 256  # of these cells
@@ -98,10 +99,12 @@ def width_of(table: Tensor, oversample: int) -> float:
 # ------------------------------------------------------------------ positions
 def lattice(e: Exposure, target: Target, size: float) -> Tensor:
     """Positions ``(2, V, U)`` in arcsec from the middle of the field, at the corners of blocks of pixels."""
-    n = e.data.shape[0]
-    nodes = torch.arange(0, n + 1, SIDE, dtype=torch.float64) - 0.5
-    v, u = torch.meshgrid(nodes, nodes, indexing="ij")
-    x, y = target.wcs.world_to_pixel(*WCS(dict(e.wcs)).pixel_to_world(u, v))
+    nodes = (
+        torch.arange(0, n + 1, SIDE, dtype=torch.float64) - 0.5 for n in e.data.shape
+    )
+    v, u = torch.meshgrid(*nodes, indexing="ij")
+    wcs = e.wcs if isinstance(e.wcs, WCS) else WCS(dict(e.wcs))
+    x, y = target.wcs.world_to_pixel(*wcs.pixel_to_world(u, v))
     cells = target.shape[1]
     return (torch.stack([x, y]) - (cells - 1) / 2) * size / cells
 
@@ -131,10 +134,14 @@ def informative(e: Exposure, on: Tensor, most: int) -> Exposure:
 
 def moved(e: Exposure, dx: float, dy: float) -> Exposure:
     """The exposure with its pointing moved along the axes of the field, in arcsec."""
-    header = dict(e.wcs)
+    tables, header = {}, e.wcs
+    if isinstance(e.wcs, WCS):  # Hubble's distortion has tables beside the header
+        names = ("cpdis1", "cpdis2", "det2im1", "det2im2")
+        tables, header = {k: getattr(e.wcs, k) for k in names}, e.wcs.to_header()
+    header = dict(header)
     header["CRVAL1"] -= dx / 3600 / math.cos(math.radians(header["CRVAL2"]))
     header["CRVAL2"] += dy / 3600
-    return replace(e, wcs=header)
+    return replace(e, wcs=WCS(header, **tables) if tables else header)
 
 
 @dataclass
@@ -156,7 +163,7 @@ def shift_of(
         return None
     if (
         math.hypot(float(row["dx_arcsec_error"][0]), float(row["dy_arcsec_error"][0]))
-        > 0.1 * PIXEL[is_long(e.band)]
+        > 0.1 * PIXEL[camera(e.band)]
     ):
         return None
     return Shift(*(float(row[k][0]) for k in ("dx_arcsec", "dy_arcsec", "background")))
@@ -166,29 +173,38 @@ def one_blur_per_visit(
     exposures: dict[str, Exposure], first: str, target: Target
 ) -> tuple[dict[str, Exposure], list[Exposure]]:
     """The exposures, and one without values of every visit but the first: the telescope rolls between visits, and a sky
-    only predicts exposures whose blur went into it.
+    only predicts exposures whose blur went into it. The two chips of one of Hubble's cameras count as one blur.
 
     With more than ``ROLLS`` visits all take the blur of the first, to bound the cost. The common sky then misses how
     the spikes of bright stars turn, which matters little for what it is used for."""
-    visits = {f[:13]: f for f in exposures}
-    if len(visits) <= ROLLS:
-        others = [exposures[f] for v, f in visits.items() if v != first[:13]]
-        return exposures, [replace(e, mask=torch.zeros_like(e.keep)) for e in others]
-    blur_ = Response(gather([exposures[first]], target).kernel[0])
-    return {f: replace(e, response=blur_) for f, e in exposures.items()}, []
+    visits = {visit(f): f for f in exposures} | {visit(first): first}
+
+    def on_the_sky(f: str) -> Response:
+        return Response(gather([exposures[f]], target).kernel[0])
+
+    if len(visits) > ROLLS:
+        one = on_the_sky(first)
+        return {f: replace(e, response=one) for f, e in exposures.items()}, []
+    if is_hubble(exposures[first].band):
+        blurs = {v: on_the_sky(f) for v, f in visits.items()}
+        exposures = {
+            f: replace(e, response=blurs[visit(f)]) for f, e in exposures.items()
+        }
+    others = [exposures[f] for v, f in visits.items() if v != visit(first)]
+    return exposures, [replace(e, mask=torch.zeros_like(e.keep)) for e in others]
 
 
 def register(
-    exposures: dict[str, Exposure], on: dict[str, Tensor], first: str, sky: Sky
+    exposures: dict[str, Exposure], on: dict[str, Tensor], first: list[str], sky: Sky
 ) -> dict[str, Exposure]:
-    """The exposures that ``sky``, made of the one named ``first``, can place. The pointing of a visit holds to a few
-    thousandths of an arcsec from one exposure to the next, so only the first of every visit is searched for."""
-    visit = {first[:13]: Shift(0.0, 0.0, 0.0)}
-    out = {first: exposures[first]}
+    """The exposures that ``sky``, made of those named ``first`` of one visit, can place. The pointing of a visit holds
+    to a few thousandths of an arcsec from one exposure to the next, so only one of every visit is searched for."""
+    known = {visit(first[0]): Shift(0.0, 0.0, 0.0)}
+    out = {f: exposures[f] for f in first}
     for name, e in exposures.items():
-        if name == first:
+        if name in out:
             continue
-        before = visit.get(name[:13])
+        before = known.get(visit(name))
         start = moved(e, before.dx, before.dy) if before else e
         s = shift_of(start, on[name], sky, 0.0 if before else 1.2)
         if s is None and before is None:
@@ -196,7 +212,7 @@ def register(
         s = s or Shift(0.0, 0.0, 0.0)
         out[name] = replace(moved(start, s.dx, s.dy), data=e.data - s.background)
         if before is None:
-            visit[name[:13]] = s
+            known[visit(name)] = s
     return out
 
 
@@ -208,6 +224,47 @@ def slope(image: Tensor) -> Tensor:
     return torch.maximum(
         across, torch.maximum(F.pad(y, (0, 0, 0, 1)), F.pad(y, (0, 0, 1, 0)))
     )
+
+
+def grow(m: Tensor) -> Tensor:
+    """The marked values and their neighbours."""
+    return F.max_pool2d(m.float()[None, None], 3, 1, 1)[0, 0] > 0
+
+
+def confirmed(
+    opened: dict[str, Opened], exposures: dict[str, Exposure], target: Target
+) -> dict[str, Exposure]:
+    """The exposures of Hubble's CCDs with only the values that others of the same visit confirm.
+
+    A cosmic ray hits one value in fifty, and the pipeline leaves it in. The exposures of a visit lie on each other to a
+    few thousandths of an arcsec, so the lower median of their coadds is a sky without cosmic rays, a little too smooth:
+    a value may miss it by the slope there as well as by its noise."""
+    out, band = {}, next(iter(exposures.values())).band
+    width = 0.4 * PIXEL[camera(band)] / (target.header["CDELT2"] * 3600)
+
+    def read(image: Tensor, e: Exposure) -> Tensor:
+        return predict(Sky(target, (band,), image[None, None], None, None), e)
+
+    for v in dict.fromkeys(visit(f) for f in exposures):
+        names, coadds = [f for f in exposures if visit(f) == v], []
+        for f in names:
+            record = gather([exposures[f]], target)
+            maps = torch.stack([record.data[0, 0], record.weight[0, 0, 0]])
+            d, w = smooth(maps[None], width)[0]
+            enough = 0.1 * record.weight[record.weight > 0].median()
+            coadds.append(torch.where(w > enough, d / w, math.nan))
+        coadds = torch.stack(coadds)
+        twice = torch.isfinite(coadds).sum(0) > 1
+        sky = torch.where(twice, coadds.nanmedian(0).values, 0.0)
+        for f in names:
+            e = exposures[f]
+            model, sure = read(sky, e), read(twice.float(), e) > 0.99
+            noise = (e.variance + opened[f].light * model.clamp(min=0)).sqrt()
+            miss, steep = (e.data - model).abs(), slope(model)
+            wrong = e.keep & sure & (miss > 4 * noise + steep)
+            wrong |= grow(wrong) & (miss > 2.5 * noise + 0.7 * steep)
+            out[f] = replace(e, mask=e.keep & sure & ~wrong)
+    return out
 
 
 @dataclass
@@ -243,9 +300,6 @@ def clean(e: Exposure, light: float, sky: Sky) -> Cleaned:
     noise = float(1.4826 * (z - z.median()).abs().median()) if z.numel() > 1000 else 1.0
     z2 = torch.nan_to_num((data - model) ** 2 / (room + (noise**2 - 1) * variance))
 
-    def grow(m: Tensor) -> Tensor:
-        return F.max_pool2d(m.float()[None, None], 3, 1, 1)[0, 0] > 0
-
     wrong = ok & (z2 > 25)
     wrong |= ok & grow(wrong) & (z2 > 9)
     new = replace(e, data=data, variance=e.variance * noise**2, mask=e.keep & ~wrong)
@@ -266,18 +320,17 @@ class Prepared:
 
 def one_band(name: str, field: dict, options: argparse.Namespace) -> Prepared:
     clock = [time.time()]
-    detector = "NRCBLONG" if is_long(name) else field["detector"]
-    response = blur(name, detector, options.scratch)
-    pixel = PIXEL[is_long(name)]
+    response = blur(name, field.get("detector", ""), options.scratch)
+    pixel = PIXEL[camera(name)]
     fwhm = width_of(response.psf.modes, response.psf.oversample) * pixel
     target = grid(field["ra"], field["dec"], max(fwhm / SHARP, pixel / 2), options.size)
     source = options.files or options.scratch
     files = field["bands"][name]["files"]
     with ThreadPoolExecutor(4) as pool:
         paths = list(pool.map(lambda f: exposure_file(f, source), files))
-    opened: dict[str, Opened] = {
-        f: open_exposure(p, name, response) for f, p in zip(files, paths, strict=True)
-    }
+    opened: dict[str, Opened] = {}
+    for p in paths:
+        opened |= open_exposure(p, name, response)
     if not options.files:
         for p in paths:
             p.unlink(missing_ok=True)
@@ -288,7 +341,7 @@ def one_band(name: str, field: dict, options: argparse.Namespace) -> Prepared:
         f: touched(lattice(e, target, options.size), options.size)
         for f, e in exposures.items()
     }
-    first = max(files, key=lambda f: int(on[f].sum()))
+    first = max(opened, key=lambda f: int(on[f].sum()))
     exposures = {
         f: e
         for f, e in exposures.items()
@@ -296,13 +349,19 @@ def one_band(name: str, field: dict, options: argparse.Namespace) -> Prepared:
     }
     # register to the exposure with most values on the field, then to all of them together
     exposures, blurs = one_blur_per_visit(exposures, first, target)
+    start, least = [first], 5
+    everything = {f: e.keep for f, e in exposures.items()}
+    if is_hubble(name):  # one chip may see half of the field, so the visit goes first
+        start, least = [f for f in exposures if visit(f) == visit(first)], 3
+        if camera(name) != "IR":
+            exposures = confirmed(opened, exposures, target)
     placed = register(
         exposures,
         on,
-        first,
-        infer(gather([exposures[first], *blurs], target), Positive(10)),
+        start,
+        infer(gather([*(exposures[f] for f in start), *blurs], target), Positive(10)),
     )
-    if len(placed) < 5:
+    if len(placed) < least:
         raise ValueError(f"{len(placed)} exposures of {name} could be registered")
     clock.append(time.time())
     sky = infer(gather(placed.values(), target), Positive(25))
@@ -341,7 +400,7 @@ def one_band(name: str, field: dict, options: argparse.Namespace) -> Prepared:
     }
     return Prepared(
         sky=sky,
-        raw={f: replace(c.exposure, mask=placed[f].keep) for f, c in cleaned.items()},
+        raw={f: replace(c.exposure, mask=everything[f]) for f, c in cleaned.items()},
         clean={f: c.exposure for f, c in cleaned.items()},
         light={f: opened[f].light for f in cleaned},
         start={f: opened[f].start for f in cleaned},
@@ -351,10 +410,14 @@ def one_band(name: str, field: dict, options: argparse.Namespace) -> Prepared:
 
 
 def _distance(a: Exposure, b: Exposure) -> float:
-    across = (a.wcs["CRVAL1"] - b.wcs["CRVAL1"]) * math.cos(
-        math.radians(a.wcs["CRVAL2"])
+    """How far apart two pointings of one exposure are, in arcsec."""
+    (x, y), (u, v) = (
+        e.wcs.crval.tolist()
+        if isinstance(e.wcs, WCS)
+        else (e.wcs["CRVAL1"], e.wcs["CRVAL2"])
+        for e in (a, b)
     )
-    return math.hypot(across, a.wcs["CRVAL2"] - b.wcs["CRVAL2"]) * 3600
+    return math.hypot((x - u) * math.cos(math.radians(y)), y - v) * 3600
 
 
 # ------------------------------------------------------------------ one frame for all filters

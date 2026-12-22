@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 import torch
 from learned import Sure, finish, load, load_sure
 from one_rule import OneRule
-from score import SHARP, coadd, empty, open_field, rule_for, square
+from score import SHARP, coadd, covering, empty, open_field, rule_for, square
 from torch import Tensor
 from torchsky.experimental.record import gather
 
@@ -53,8 +53,11 @@ def row(fields: Path, scratch: Path, net: OneRule, sure: Sure | None, what: str)
     field = {b: field[b] for b in field if b in names}
     cell = min(f.fwhm for f in field.values()) / SHARP
     target = square(about, cell, size, middle)
-    exposures = [f.exposures[0] for f in field.values()]
-    others = [e for f in field.values() for e in f.exposures[1:]]
+    first = {b: covering(f, target)[0] for b, f in field.items()}
+    exposures = [field[b].exposures[k] for b, k in first.items()]
+    others = [
+        e for b, k in first.items() for i, e in enumerate(field[b].exposures) if i != k
+    ]
     blurs = [empty(e) for f in field.values() for e in f.exposures]
     _, final, _, _ = finish(exposures, blurs, target, rule_for(net, field), sure)
     one, all_ = (coadd(gather([*e, *blurs], target), SOFT) for e in (exposures, others))

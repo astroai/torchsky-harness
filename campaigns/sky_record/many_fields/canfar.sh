@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Prepare the fields, train the rule or test it, in a headless session on CANFAR.
 #
-#   canfar.sh prepare SET                  take fields that nobody has taken yet, four at a time, until none is left
+#   canfar.sh prepare SET                  take fields that nobody has taken yet, several at a time, until none is left
+#   canfar.sh add SET BASE OUT             the same with Hubble's filters in SET, added to the fields prepared for BASE;
+#                                          writes OUT/prepared, with links to the fields of BASE that Hubble did not see
 #   canfar.sh train SET NAME ARGS...       train.py; writes trained/NAME.pt
 #   canfar.sh sure SET NAME PART ARGS...   sure.py collect; writes trained/NAME.rows/PART.pt
 #   canfar.sh learn SET NAME               sure.py learn, from all these rows; writes trained/NAME.sure.pt
@@ -47,7 +49,11 @@ PATH=$WORK/venv/bin:$PATH install --no-build-isolation --no-deps "$WORK/torchsky
 (cd / && "$python" -c "import torchsky.experimental.record as r; print('torchsky from', r.__file__)")
 echo "ready $(date -u +%FT%TZ)"
 
-if [ "$JOB" != prepare ]; then
+if [ "$JOB" = add ]; then
+  BASE=$ROOT/${1:?the set to add to}/prepared
+  OUT=$ROOT/${2:?a name for both}/prepared
+  mkdir -p "$OUT"
+elif [ "$JOB" != prepare ]; then
   FIELDS=$ROOT/$SET/prepared
   RULE=$ROOT/trained/${1:?a name for the rule}
   shift
@@ -81,10 +87,12 @@ take() { # print the next field and mark it as taken; fail when none is left
 }
 
 work() {
-  local name log
+  local name log steps
   while name=$(take); do
     log=$ROOT/$SET/logs/$name.log
-    if "$python" prepare.py "$ROOT/$SET.json" "$name" "$ROOT/$SET/prepared" "$WORK/$name" --threads 4 >"$log" 2>&1; then
+    steps=(prepare.py "$ROOT/$SET.json" "$name" "$ROOT/$SET/prepared")
+    [ "$JOB" = add ] && steps=(add_hubble.py "$ROOT/$SET.json" "$name" "$BASE" "$OUT")
+    if "$python" "${steps[@]}" "$WORK/$name" --threads 4 >"$log" 2>&1; then
       tail -n 1 "$log"
     else
       echo "$name failed: $(tail -n 1 "$log")"
@@ -94,9 +102,14 @@ work() {
 }
 
 workers=()
-for _ in 1 2 3 4; do
+for ((k = 0; k < $(nproc) / 4; k++)); do
   work &
   workers+=($!)
 done
 wait "${workers[@]}" # a bare wait would wait for tee too, which ends after this script
+if [ "$JOB" = add ]; then
+  for path in "$BASE"/*; do
+    [ -e "$OUT/${path##*/}" ] || ln -s "$path" "$OUT/"
+  done
+fi
 echo "no field left $(date -u +%FT%TZ)"

@@ -406,6 +406,9 @@ def main() -> None:
         type=int,
         help="train on so many fields, the first of an order drawn once and for all",
     )
+    p.add_argument(
+        "--begin", type=Path, help="start from the weights of another training"
+    )
     p.add_argument("--every", type=int, default=2000)
     p.add_argument("--all", type=int, default=0, help="fields to wait for, in all")
     p.add_argument("--least", type=int, default=30, help="fields to start with")
@@ -433,6 +436,9 @@ def main() -> None:
     ]
 
     net = OneRule(a.width).to(a.device)
+    if a.begin:
+        saved = torch.load(a.begin, map_location=a.device, weights_only=True)
+        net.load_state_dict(saved["mean"])
     print("weights", sum(q.numel() for q in net.parameters()), flush=True)
     opt = torch.optim.AdamW(
         net.parameters(), lr=a.rate, weight_decay=1e-4, betas=(0.9, 0.98)

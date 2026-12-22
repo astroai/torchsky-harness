@@ -25,12 +25,12 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 import torch
-from batches import SIDE, UNUSED, read_field
-from filters import FILTERS, is_long
+from batches import POINTS, SIDE, UNUSED, corners_of, read_field, within
+from cameras import blur
+from filters import FILTERS, PIXEL, camera, is_hubble
 from learned import Learned, Sure, finish, lit, load, load_sure
-from nircam import blur
 from one_rule import FWHM, OneRule, widen
-from prepare import PIXEL, grid
+from prepare import grid
 from torch import Tensor
 from torchsky.experimental.record import (
     Exposure,
@@ -99,7 +99,7 @@ def open_field(
         "CRPIX2": 1.0,
     }
     for name, b in d["bands"].items():
-        table = blur(name, "NRCBLONG" if is_long(name) else about["detector"], scratch)
+        table = blur(name, about["detector"], scratch)
         table = Response(replace(table.psf, modes=table.psf.modes.to(device)))
         sigma, exposures, everything = b["sigma"], [], []
         for k in range(len(b["data"])):
@@ -128,7 +128,7 @@ def open_field(
             exposures,
             everything,
             float(b["light"].mean()) / sigma,
-            PIXEL[is_long(name)] / (depth**0.5 * b["width_arcsec"]),
+            PIXEL[camera(name)] / (depth**0.5 * b["width_arcsec"]),
             b["width_arcsec"],
         )
     return about, dict(sorted(out.items(), key=lambda i: FILTERS[i[0]][0]))
@@ -145,9 +145,26 @@ def square(
     return Target(header)
 
 
-# ------------------------------------------------------------------ the check
 def _step(target: Target) -> float:
     return target.header["CDELT2"] * 3600
+
+
+def covering(f: Filter, target: Target, least: float = 0.6) -> list[int]:
+    """The exposures that see so much of a square. One of Hubble's chips sees half of a field."""
+    side = _step(target) * target.shape[1]
+    low = [(0.5 - target.header[k]) * _step(target) for k in ("CRPIX1", "CRPIX2")]
+    points = ((POINTS + 1) / 2 * side + low).T
+    out = []
+    for k, e in enumerate(f.exposures):
+        blocks = e.keep.unfold(0, SIDE, SIDE).unfold(1, SIDE, SIDE)
+        used = blocks.float().mean((-1, -2)) > 0.1
+        corners = corners_of(e.wcs.place.cpu().numpy())[used.cpu().numpy()]
+        if within(corners, points).sum() > least * len(POINTS):
+            out.append(k)
+    return out
+
+
+# ------------------------------------------------------------------ the check
 
 
 class Check:
@@ -156,7 +173,7 @@ class Check:
     def __init__(self, f: Filter, held: list[int], target: Target, unit: float) -> None:
         self.unit, self.parts = unit, []
         side = _step(target) * target.shape[1]
-        self.pixel = pixel = PIXEL[is_long(f.exposures[0].band)]
+        self.pixel = pixel = PIXEL[camera(f.exposures[0].band)]
         corner = [
             (0.5 - target.header[k]) * _step(target) for k in ("CRPIX1", "CRPIX2")
         ]
@@ -260,10 +277,11 @@ def only(sky: Sky, band: str) -> Sky:
     )
 
 
-def alone(record: Record, band: str) -> Record:
-    b = record.bands.index(band)
-    parts = (m[b : b + 1] for m in (record.data, record.weight, record.kernel))
-    return Record(record.target, (band,), *parts, record.count[b : b + 1])
+def alone(record: Record, *bands: str) -> Record:
+    """The record of some of its filters."""
+    b = [record.bands.index(band) for band in bands]
+    parts = (m[b] for m in (record.data, record.weight, record.kernel))
+    return Record(record.target, bands, *parts, tuple(record.count[k] for k in b))
 
 
 def empty(e: Exposure) -> Exposure:
@@ -331,6 +349,9 @@ def skies(
     yield "rule", first
     yield "rule, last solve", final
     record = gather([*exposures, *blurs], target)
+    telescopes = [[b for b in made if is_hubble(b) == which] for which in (False, True)]
+    for mine in telescopes if all(telescopes) else ():
+        yield "rule, one telescope", infer(alone(record, *mine), rule)
     for b in made if len(made) > 1 else ():
         yield "rule, one filter", infer(alone(record, b), rule)
         sky = infer(without(record, b), rule)
@@ -354,9 +375,8 @@ def skies(
 
 
 # ------------------------------------------------------------------ all of it
-def choose(field: dict[str, Filter], most: int, least: int) -> list[str]:
-    """Up to ``most`` filters with enough exposures, evenly spread over those there are."""
-    names = [b for b, f in field.items() if len(f.exposures) >= least]
+def choose(names: list[str], most: int) -> list[str]:
+    """Up to ``most`` filters, evenly spread over those there are."""
     if len(names) <= most:
         return names
     return [names[round(k * (len(names) - 1) / (most - 1))] for k in range(most)]
@@ -395,23 +415,23 @@ def main() -> None:
     for name in names:
         start = time.time()
         about, field = open_field(a.fields / f"{name}.pt", a.scratch, a.device)
-        bands = choose(field, a.bands, max(a.given) + 2)
-        if not bands:
-            print(name, "has no filter with enough exposures", flush=True)
-            continue
-        cell = min(field[b].fwhm for b in bands) / SHARP
-        step = a.size * 0.75
+        cell = min(f.fwhm for f in field.values()) / SHARP
+        step, used = a.size * 0.75, set()
         for number in range(a.squares):
             middle = step * (number % 2 * 2 - 1), step * (number // 2 % 2 * 2 - 1)
             target = square(about, cell, a.size, middle)
+            there = {b: covering(f, target) for b, f in field.items()}
             for given in a.given:
-                order = {
-                    b: torch.randperm(
-                        len(field[b].exposures),
-                        generator=torch.Generator().manual_seed(number),
-                    ).tolist()
-                    for b in bands
-                }
+                enough = [b for b, ks in there.items() if len(ks) >= given + 2]
+                if not enough:
+                    continue
+                bands = choose(enough, a.bands)
+                used |= set(bands)
+                order = {}
+                for b in bands:
+                    chance = torch.Generator().manual_seed(number)
+                    turn = torch.randperm(len(there[b]), generator=chance)
+                    order[b] = [there[b][k] for k in turn]
                 made = {b: order[b][:given] for b in bands}
                 checks = {
                     b: Check(
@@ -435,7 +455,8 @@ def main() -> None:
         print(
             name,
             about["kind"],
-            ",".join(bands),
+            ", ".join(b for b in field if b in used)
+            or "no filter with enough exposures",
             round(time.time() - start),
             "s",
             flush=True,

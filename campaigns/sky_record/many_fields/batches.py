@@ -25,6 +25,8 @@ from torch.nn import functional as F
 
 SIDE = 32  # pixels of a block
 UNUSED = 128  # added to a weight that the cleaning refused
+_AT = (np.arange(12) + 0.5) / 6 - 1
+POINTS = np.stack(np.meshgrid(_AT, _AT), -1).reshape(-1, 2)  # of a square from -1 to 1
 NOISY = 1.35  # measured over stated noise; more than this is not noise
 FAR = 0.5  # arcsec; a visit moved by more must be confirmed by the sky of all exposures
 FEW, LOOSE = (
@@ -56,6 +58,25 @@ def read_field(path: Path) -> dict:
     return d | {"bands": bands}
 
 
+def corners_of(place: np.ndarray) -> np.ndarray:
+    """The corners ``(..., V, U, 2, 4)`` of the blocks of a lattice ``(..., 2, V + 1, U + 1)`` of positions."""
+    p = place
+    corners = np.stack(
+        [p[..., :-1, :-1], p[..., :-1, 1:], p[..., 1:, :-1], p[..., 1:, 1:]], -1
+    )
+    return np.moveaxis(corners, -4, -2)
+
+
+def within(corners: np.ndarray, points: np.ndarray) -> np.ndarray:
+    """Which of the points ``(2, P)`` lie in each of the blocks ``(K, 2, 4)``."""
+    first, right, up = (corners[..., k, None] for k in (0, 1, 2))
+    right, up, d = right - first, up - first, points - first
+    across = right[:, 0] * up[:, 1] - right[:, 1] * up[:, 0]
+    s = (d[:, 0] * up[:, 1] - d[:, 1] * up[:, 0]) / across
+    t = (right[:, 0] * d[:, 1] - right[:, 1] * d[:, 0]) / across
+    return (s >= 0) & (s < 1) & (t >= 0) & (t < 1)
+
+
 class Band:
     """The exposures of one filter of a field, as blocks of pixels."""
 
@@ -65,11 +86,8 @@ class Band:
         self.data = d["data"].reshape(-1, SIDE, SIDE).numpy()
         self.weight = d["weight"].reshape(-1, SIDE, SIDE).numpy()
         self.sky = d["sky"].reshape(-1, SIDE, SIDE).numpy()
-        p = d["place"].numpy()  # (E, 2, V + 1, U + 1) arcsec
-        corners = np.stack(
-            [p[..., :-1, :-1], p[..., :-1, 1:], p[..., 1:, :-1], p[..., 1:, 1:]], -1
-        )
-        self.corners = corners.transpose(0, 2, 3, 1, 4).reshape(-1, 2, 4)
+        # (E, 2, V + 1, U + 1) arcsec
+        self.corners = corners_of(d["place"].numpy()).reshape(-1, 2, 4)
         self.middle = self.corners.mean(-1)
         self.reach = float(
             np.nanmax(np.linalg.norm(self.corners - self.middle[..., None], axis=1))
@@ -96,14 +114,10 @@ class Band:
             self.used & (np.abs(self.middle - place).max(1) < 1.5 * half + self.reach)
         )
         q = (self.middle[close] - place) @ turn.T
-        inside = (np.abs(q) < half).all(1)
-        share = (
-            np.bincount(self.owner[close[inside]], minlength=self.exposures)
-            * self.area
-            * SIDE**2
-            / (2 * half) ** 2
-        )
-        return close[(np.abs(q) < half + self.reach).all(1)], share
+        close = close[(np.abs(q) < half + self.reach).all(1)]
+        points = (place + half * POINTS @ turn).T
+        inside = within(self.corners[close], points).mean(1)
+        return close, np.bincount(self.owner[close], inside, minlength=self.exposures)
 
 
 class Field:
@@ -274,7 +288,7 @@ class Fields:
                     rng.normal(0, 0.2)
                 )
                 level = rng.normal(0, 0.3) if k and rng.random() < 0.5 else 0.0
-                wave, width, _ = FILTERS[name]
+                wave, width = FILTERS[name]
                 light = float(band.light.mean()) * unit
                 messy = rng.random() < draw.messy
                 row.append(
