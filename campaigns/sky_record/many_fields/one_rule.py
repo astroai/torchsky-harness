@@ -74,6 +74,12 @@ def around(x: Tensor) -> Tensor:
     return F.avg_pool2d(F.pad(x, (1, 1, 1, 1), mode="replicate"), 3, 1)
 
 
+def short(device: torch.device) -> torch.dtype:
+    """Half precision where the device is quick at it, else single: most processors only imitate it."""
+    quick = device.type != "cpu" or torch.cpu.get_capabilities().get("amx_bf16")
+    return torch.bfloat16 if quick else torch.float32
+
+
 def small_net(inputs: int, outputs: int) -> nn.Sequential:
     """Two layers whose output starts at zero."""
     net = nn.Sequential(nn.Linear(inputs, 32), nn.Tanh(), nn.Linear(32, outputs))
@@ -293,11 +299,10 @@ class OneRule(nn.Module):
             ],
             2,
         ).view(n * b, INPUTS, rows, columns)
-        film = c["film"].to(
-            torch.bfloat16
-        )  # else the layers go to single precision and back
-        with torch.autocast(sky.device.type, dtype=torch.bfloat16):
-            z = self.inp(torch.cat([x.to(torch.bfloat16), h], 1))
+        kind = h.dtype
+        film = c["film"].to(kind)  # else the layers go to single precision and back
+        with torch.autocast(sky.device.type, dtype=kind, enabled=kind != sky.dtype):
+            z = self.inp(torch.cat([x.to(kind), h], 1))
             z = F.gelu(z * (1 + film[:, 0, 0]) + film[:, 0, 1])
             z = z + F.gelu(self.mid(z) * (1 + film[:, 1, 0]) + film[:, 1, 1])
             q = z
@@ -397,7 +402,12 @@ class OneRule(nn.Module):
         n, b, rows, columns = d[-1].shape
         sky = torch.zeros_like(d[-1])
         h = torch.zeros(
-            n * b, self.width, rows, columns, dtype=torch.bfloat16, device=data.device
+            n * b,
+            self.width,
+            rows,
+            columns,
+            dtype=short(data.device),
+            device=data.device,
         )
         found, colour, loud = [], None, torch.zeros_like(sky[:, :1])
         for level in range(levels - 1, -1, -1):

@@ -23,7 +23,7 @@ export PYTHONNOUSERSITE=1 TMPDIR=$WORK/tmp PIP_CACHE_DIR=$WORK/pip
 unset PYTHONPATH
 mkdir -p "$TMPDIR" "$WORK/code" "$ROOT"/{trained,logs} "$ROOT/$SET"/{taken,prepared,logs}
 exec > >(tee -a "$ROOT/logs/$JOB-${skaha_sessionid:-$HOSTNAME}.log") 2>&1
-echo "$0 $JOB on $(nproc) processors, $(date -u +%FT%TZ)"
+echo "$0 $JOB on $(nproc) of $(grep -m 1 'model name' /proc/cpuinfo), $(date -u +%FT%TZ)"
 tar -xf "${BASH_SOURCE[0]%.sh}.tar" -C "$WORK/code"
 
 for candidate in python3.13 python3.12 python3; do
