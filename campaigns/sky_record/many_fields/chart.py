@@ -2,14 +2,15 @@
 
 A point is one filter of one field in one class of brightness. Its height is the squared error of the final sky over that
 of the best classical sky there, which is picked afterwards among all coadds and positive fits. Circles are filters of
-JWST, triangles filters of Hubble.
+JWST, triangles filters of Hubble. The classes go by the light there is, or with --shown by what the exposures given show
+(see score.py).
 
-usage: chart.py OUT.png SCORES.json [SCORES.json ...]
+usage: chart.py [--shown] OUT.png SCORES.json [SCORES.json ...]
 """
 
 from __future__ import annotations
 
-import sys
+import argparse
 from pathlib import Path
 
 import matplotlib
@@ -18,7 +19,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from filters import is_hubble
-from summary import CLASSES, best, error2, ratio, read
+from summary import CLASSES, SHOWN, best, error2, ratio, read
 
 SKY = "rule, last solve"
 LOW, HIGH = 0.04, 6.0  # points outside are drawn at the border
@@ -27,8 +28,15 @@ TELESCOPES = {False: ("JWST", "o", "#1f6fb2"), True: ("Hubble", "^", "#c2571a")}
 
 
 def main() -> None:
-    out, *paths = map(Path, sys.argv[1:])
-    scores = read(paths)
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    p.add_argument("out", type=Path)
+    p.add_argument("scores", type=Path, nargs="+")
+    p.add_argument("--shown", action="store_true")
+    a = p.parse_args()
+    scores = read(a.scores, SHOWN if a.shown else "")
+    told = "in the exposures given" if a.shown else "in all exposures together"
     counts = sorted({given for _, _, given in scores})
     fields = len({field for field, _, _ in scores})
     plt.rcParams.update({"font.size": 9, "axes.linewidth": 0.8, "text.color": INK})
@@ -74,7 +82,7 @@ def main() -> None:
         ax.minorticks_off()
         ax.set_xticks(range(len(CLASSES)))
         ax.set_xticklabels([c.replace(" to ", "–") for c in CLASSES], fontsize=7)
-        ax.set_xlabel("Signal to noise over one blur")
+        ax.set_xlim(-0.6, len(CLASSES) - 0.4)
         ax.spines[["top", "right"]].set_visible(False)
         number = {1: "One exposure"}.get(given, f"{given} exposures")
         ax.set_title(f"{number} per filter", loc="left", fontsize=9, pad=16)
@@ -92,8 +100,9 @@ def main() -> None:
             fontsize=7,
             handletextpad=0.2,
         )
+    figure.supxlabel(f"Signal to noise over one blur, {told}", fontsize=9)
     figure.tight_layout(w_pad=1.5)
-    figure.savefig(out, dpi=200)
+    figure.savefig(a.out, dpi=200)
     print(fields, "fields,", len(scores) // len(counts), "filters of them")
 
 
