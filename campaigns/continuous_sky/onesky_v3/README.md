@@ -103,6 +103,7 @@ their 400-minute budgets, with nothing saved. torchsky's `fit_sky(..., checkpoin
 state every 30 minutes and at its end, and a run of the same fit resumes from it (bit for bit on the CPU).
 
 - `run_library_fit.py --checkpoint FILE`: passes it to `fit_sky` (and to the kernel-start variant); refuses a torchsky without it.
-- `run_job_v6.sh`: v5 with `--checkpoint $OUT/checkpoint/fit.pt` added (CKPT=0 leaves it out) and `RESUME=1` to relaunch a run whose folder
+- `run_job_v6.sh`: v5 with `--checkpoint $OUT/checkpoint/fit.pt` added (CKPT=0 leaves it out, as do comparator scripts,
+  `--load-fit` and `--sky-from`) and `RESUME=1` to relaunch a run whose folder
   exists, with the same RUN and env: the fit resumes from the checkpoint, the logs are appended, and the launch's provenance goes to
   `$OUT/provenance_resume_<UTC time>`. Without `RESUME=1` an existing run folder is refused, as before.

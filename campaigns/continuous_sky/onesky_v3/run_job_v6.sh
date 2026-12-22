@@ -3,7 +3,8 @@
 # The fit saves its state to $OUT/checkpoint/fit.pt (torchsky's fit_sky(checkpoint=), every 30 min and at the end of the main fit), and
 # RESUME=1 relaunches a run whose folder exists: same RUN and env, the fit resumes from that file (registration skipped), the logs are
 # appended, and this launch's provenance goes to $OUT/provenance_resume_<UTC time>. Without RESUME=1 an existing $OUT is refused, as before.
-# Needs a torchsky tarball with checkpoints (sfabbro/torchsky PR 16 or later). CKPT=0 runs without a checkpoint.
+# Needs a torchsky tarball with checkpoints (sfabbro/torchsky PR 16 or later). CKPT=0 runs without a checkpoint, and so do
+# comparator scripts and runs with --load-fit or --sky-from.
 # Everything else is v5's:
 # run_job_v5.sh = run_job_v4.sh with the protocol root as a choice (env PR, default protocol v1), for the grid protocols written by
 # make_grid_splits.py (protocol/v1g3: box 0 and its eight neighbours). Everything else is v4's.
@@ -52,10 +53,13 @@ if [[ " $FARGS " =~ \ --splits\ ([^ ]+) ]]; then
 else
   FARGS="$FARGS --splits /scratch/splits/splits_${FIELD}.json"
 fi
-[ "${CKPT:-1}" = 1 ] && FARGS="$FARGS --checkpoint $CK"
+CKPT=${CKPT:-1}
+case "$PY" in run_library_fit*) ;; *) CKPT=0;; esac  # a comparator script has no --checkpoint
+[[ " $FARGS " =~ \ --(load-fit|sky-from)[\ =] ]] && CKPT=0  # nothing to checkpoint: no main fit, or a response-only one
+if [ "$CKPT" = 1 ]; then FARGS="$FARGS --checkpoint $CK"; elif [ "${RESUME:-0}" = 1 ]; then echo "refusing: RESUME=1 without a checkpoint"; exit 3; fi
 if grep -q '/arc/projects/ots/' /scratch/splits/*.json; then echo "unmapped /arc/projects/ots path in splits:"; grep -o '"/arc/projects/ots/[^"]*"' /scratch/splits/*.json | head; exit 5; fi
 cp /scratch/splits/*.json "$P/"
-printf '%s\n' "TSKY_SRC=${TSKY_SRC}" "ARGS=${ARGS:-}" "FIT_ARGS=$FARGS" "FIELD=$FIELD" "SPLIT=$SPLIT" "METHOD=$METHOD" "PY=$PY" "PR=$PR" "RESUME=${RESUME:-0}" "CKPT=${CKPT:-1}" > "$P/launch.env"
+printf '%s\n' "TSKY_SRC=${TSKY_SRC}" "ARGS=${ARGS:-}" "FIT_ARGS=$FARGS" "FIELD=$FIELD" "SPLIT=$SPLIT" "METHOD=$METHOD" "PY=$PY" "PR=$PR" "RESUME=${RESUME:-0}" "CKPT=$CKPT" > "$P/launch.env"
 sha256sum "$D/${TSKY_SRC}" "$D/$PY" "$PR/code/score.py" "$PR/splits_${FIELD}.json" /scratch/splits/*.json > "$P/sha256.txt"
 nvidia-smi > "$P/nvidia-smi.txt" 2>&1 || true
 export PIP_CACHE_DIR=/scratch/pip-cache TMPDIR=/scratch/tmp PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONNOUSERSITE=1
