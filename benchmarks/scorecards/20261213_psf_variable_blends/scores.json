@@ -1,0 +1,553 @@
+{
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "b1ff21c095e2a811e79c327047d1369b355c9dd8",
+      "dirty": true,
+      "tracked_diff_sha256": "00e7825a0ff891c956f81a9b97c59b9b8799ef7d06d882671f37294e900b3697",
+      "import_path": "/private/tmp/sky-bridge.blEPCBVS/installed/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/sky-bridge.blEPCBVS/installed/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "df6b9ad298faeb58f3b974340981f84ea76dd0ed75d8ea1ff7f1f9a03170a7bf",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-uex07m6d/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "b1ff21c095e2a811e79c327047d1369b355c9dd8",
+      "dirty": true,
+      "tracked_diff_sha256": "00e7825a0ff891c956f81a9b97c59b9b8799ef7d06d882671f37294e900b3697"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "seed": 20261213,
+  "train_phase": [
+    0.0,
+    0.07,
+    0.2,
+    0.31,
+    0.42,
+    0.56,
+    0.69,
+    0.79,
+    0.91
+  ],
+  "held_phase": [
+    0.11,
+    0.28,
+    0.62,
+    0.86
+  ],
+  "patch_size_px": 13,
+  "discovery_delta_chi2": 25.0,
+  "discovery_source_cap": 4,
+  "match_radius_px": 0.45,
+  "cases": [
+    {
+      "separation_px": null,
+      "scenes": 16,
+      "models": {
+        "independent_varying": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": -0.01121610307429233,
+            "relative_flux_rmse": 0.03852046492770328,
+            "mean_relative_amplitude_error": 0.01645237599056178,
+            "conditional_95_covered_visits": 62,
+            "scored_visits": 64
+          }
+        },
+        "joint_static": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": -0.012403098200415002,
+            "relative_flux_rmse": 0.33253597339898194,
+            "mean_relative_amplitude_error": -0.47154150081465407,
+            "conditional_95_covered_visits": 5,
+            "scored_visits": 64
+          }
+        },
+        "joint_varying": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": -0.01121610307429233,
+            "relative_flux_rmse": 0.03852046492770328,
+            "mean_relative_amplitude_error": 0.01645237599056178,
+            "conditional_95_covered_visits": 62,
+            "scored_visits": 64
+          }
+        },
+        "discovered_varying": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": -0.010691753752789735,
+            "relative_flux_rmse": 0.03837086001003532,
+            "mean_relative_amplitude_error": 0.01646679011922371,
+            "conditional_95_covered_visits": 62,
+            "scored_visits": 64
+          }
+        }
+      },
+      "paired_relative_rmse_differences_from_joint_varying": {
+        "independent_varying": {
+          "variable": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 0.0,
+            "paired_scene_bootstrap_95_interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "joint_static": {
+          "variable": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 0.29265049440159024,
+            "paired_scene_bootstrap_95_interval": [
+              0.2678555111426305,
+              0.31908248400477734
+            ]
+          }
+        },
+        "discovered_varying": {
+          "variable": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": -0.00012863105920055704,
+            "paired_scene_bootstrap_95_interval": [
+              -0.00030221407021451295,
+              4.155962059095873e-05
+            ]
+          }
+        }
+      },
+      "discovery": {
+        "false_detections": 0,
+        "scenes_with_false_detections": 0,
+        "stop_reasons": {
+          "threshold": 16
+        }
+      }
+    },
+    {
+      "separation_px": 0.95,
+      "scenes": 16,
+      "models": {
+        "independent_varying": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 0.2951633959526802,
+            "relative_flux_rmse": 0.3000147253264133,
+            "mean_relative_amplitude_error": 0.015293870393721824,
+            "conditional_95_covered_visits": 0,
+            "scored_visits": 64
+          },
+          "constant_companion": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 2.133152968794234,
+            "relative_flux_rmse": 2.2904315828989747,
+            "mean_relative_amplitude_error": 1.066373060523266,
+            "conditional_95_covered_visits": 0,
+            "scored_visits": 64
+          }
+        },
+        "joint_static": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": -0.022838653920334535,
+            "relative_flux_rmse": 0.33770908836470903,
+            "mean_relative_amplitude_error": -0.47154150081465407,
+            "conditional_95_covered_visits": 6,
+            "scored_visits": 64
+          },
+          "constant_companion": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 0.03868085667432956,
+            "relative_flux_rmse": 0.12422938674758867,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 56,
+            "scored_visits": 64
+          }
+        },
+        "joint_varying": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": -0.028370393761154633,
+            "relative_flux_rmse": 0.07530413118236517,
+            "mean_relative_amplitude_error": 0.005030673758987561,
+            "conditional_95_covered_visits": 61,
+            "scored_visits": 64
+          },
+          "constant_companion": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 0.05741359269585947,
+            "relative_flux_rmse": 0.19186449040491277,
+            "mean_relative_amplitude_error": 0.1856478582782509,
+            "conditional_95_covered_visits": 62,
+            "scored_visits": 64
+          }
+        },
+        "discovered_varying": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 0.315681943176028,
+            "relative_flux_rmse": 0.32052414933058276,
+            "mean_relative_amplitude_error": 0.009226289404202422,
+            "conditional_95_covered_visits": 0,
+            "scored_visits": 64
+          },
+          "constant_companion": {
+            "matched_scenes": 0,
+            "scored_visits": 0
+          }
+        }
+      },
+      "paired_relative_rmse_differences_from_joint_varying": {
+        "independent_varying": {
+          "variable": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 0.2283151487983563,
+            "paired_scene_bootstrap_95_interval": [
+              0.1985028311810727,
+              0.2562869156360816
+            ]
+          },
+          "constant_companion": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 2.096279906473364,
+            "paired_scene_bootstrap_95_interval": [
+              1.9447497259782291,
+              2.2674621659677823
+            ]
+          }
+        },
+        "joint_static": {
+          "variable": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 0.2644444827937974,
+            "paired_scene_bootstrap_95_interval": [
+              0.23084740626700592,
+              0.2978927024392559
+            ]
+          },
+          "constant_companion": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": -0.07387128139885749,
+            "paired_scene_bootstrap_95_interval": [
+              -0.1148775054593758,
+              -0.038212422920489715
+            ]
+          }
+        },
+        "discovered_varying": {
+          "variable": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 0.24846056891020246,
+            "paired_scene_bootstrap_95_interval": [
+              0.21780788003328908,
+              0.27832858868824334
+            ]
+          },
+          "constant_companion": {
+            "paired_scenes": 0
+          }
+        }
+      },
+      "discovery": {
+        "false_detections": 0,
+        "scenes_with_false_detections": 0,
+        "stop_reasons": {
+          "threshold": 16
+        }
+      }
+    },
+    {
+      "separation_px": 1.65,
+      "scenes": 16,
+      "models": {
+        "independent_varying": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 0.18264106187205145,
+            "relative_flux_rmse": 0.18888115499551827,
+            "mean_relative_amplitude_error": 0.01419153284301811,
+            "conditional_95_covered_visits": 2,
+            "scored_visits": 64
+          },
+          "constant_companion": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 1.3601568065024288,
+            "relative_flux_rmse": 1.4827432292387763,
+            "mean_relative_amplitude_error": 0.709288673393899,
+            "conditional_95_covered_visits": 0,
+            "scored_visits": 64
+          }
+        },
+        "joint_static": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": -0.016169852088343168,
+            "relative_flux_rmse": 0.3348468469885041,
+            "mean_relative_amplitude_error": -0.47154150081465407,
+            "conditional_95_covered_visits": 5,
+            "scored_visits": 64
+          },
+          "constant_companion": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 0.021730404939134113,
+            "relative_flux_rmse": 0.09162572330438594,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 56,
+            "scored_visits": 64
+          }
+        },
+        "joint_varying": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": -0.018537404782636907,
+            "relative_flux_rmse": 0.05073568951105326,
+            "mean_relative_amplitude_error": 0.009871735310523114,
+            "conditional_95_covered_visits": 62,
+            "scored_visits": 64
+          },
+          "constant_companion": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 0.035284288587089443,
+            "relative_flux_rmse": 0.1350114855548242,
+            "mean_relative_amplitude_error": 0.13351395948725234,
+            "conditional_95_covered_visits": 61,
+            "scored_visits": 64
+          }
+        },
+        "discovered_varying": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 0.015818148125157305,
+            "relative_flux_rmse": 0.09583961640243463,
+            "mean_relative_amplitude_error": 0.012300462423432326,
+            "conditional_95_covered_visits": 44,
+            "scored_visits": 64
+          },
+          "constant_companion": {
+            "matched_scenes": 14,
+            "mean_relative_bias": 0.0067620387436830845,
+            "relative_flux_rmse": 0.21529153665376893,
+            "mean_relative_amplitude_error": 0.13709532051738438,
+            "conditional_95_covered_visits": 43,
+            "scored_visits": 56
+          }
+        }
+      },
+      "paired_relative_rmse_differences_from_joint_varying": {
+        "independent_varying": {
+          "variable": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 0.13965014616590848,
+            "paired_scene_bootstrap_95_interval": [
+              0.11990575225681567,
+              0.1569573600618732
+            ]
+          },
+          "constant_companion": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 1.340674743391776,
+            "paired_scene_bootstrap_95_interval": [
+              1.2247643857623258,
+              1.4732649561055084
+            ]
+          }
+        },
+        "joint_static": {
+          "variable": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 0.2833319365414079,
+            "paired_scene_bootstrap_95_interval": [
+              0.25582997987564915,
+              0.31184712495417255
+            ]
+          },
+          "constant_companion": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": -0.039100999972906315,
+            "paired_scene_bootstrap_95_interval": [
+              -0.06869064802169647,
+              -0.01485283254463181
+            ]
+          }
+        },
+        "discovered_varying": {
+          "variable": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 0.03600927906370055,
+            "paired_scene_bootstrap_95_interval": [
+              0.012039740134851188,
+              0.06378281466790414
+            ]
+          },
+          "constant_companion": {
+            "paired_scenes": 14,
+            "mean_relative_rmse_difference": 0.07207596552674553,
+            "paired_scene_bootstrap_95_interval": [
+              0.022784993331586623,
+              0.13779028542837998
+            ]
+          }
+        }
+      },
+      "discovery": {
+        "false_detections": 1,
+        "scenes_with_false_detections": 1,
+        "stop_reasons": {
+          "threshold": 16
+        }
+      }
+    },
+    {
+      "separation_px": 2.6,
+      "scenes": 16,
+      "models": {
+        "independent_varying": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 0.0516267025672314,
+            "relative_flux_rmse": 0.06624156518585538,
+            "mean_relative_amplitude_error": 0.014030148218776198,
+            "conditional_95_covered_visits": 54,
+            "scored_visits": 64
+          },
+          "constant_companion": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 0.46396919662901037,
+            "relative_flux_rmse": 0.55167665492346,
+            "mean_relative_amplitude_error": 0.2975941514824653,
+            "conditional_95_covered_visits": 7,
+            "scored_visits": 64
+          }
+        },
+        "joint_static": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": -0.013828820107194315,
+            "relative_flux_rmse": 0.33303177864703776,
+            "mean_relative_amplitude_error": -0.47154150081465407,
+            "conditional_95_covered_visits": 5,
+            "scored_visits": 64
+          },
+          "constant_companion": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 0.023708726261087092,
+            "relative_flux_rmse": 0.06694747186404693,
+            "mean_relative_amplitude_error": 0.0,
+            "conditional_95_covered_visits": 60,
+            "scored_visits": 64
+          }
+        },
+        "joint_varying": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": -0.013689033940483694,
+            "relative_flux_rmse": 0.040491144451629685,
+            "mean_relative_amplitude_error": 0.014637699620001481,
+            "conditional_95_covered_visits": 62,
+            "scored_visits": 64
+          },
+          "constant_companion": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 0.032962249942655425,
+            "relative_flux_rmse": 0.11485060108089172,
+            "mean_relative_amplitude_error": 0.12005901022082555,
+            "conditional_95_covered_visits": 61,
+            "scored_visits": 64
+          }
+        },
+        "discovered_varying": {
+          "variable": {
+            "matched_scenes": 16,
+            "mean_relative_bias": -0.007648194713195947,
+            "relative_flux_rmse": 0.044954689272492715,
+            "mean_relative_amplitude_error": 0.013572215335517725,
+            "conditional_95_covered_visits": 59,
+            "scored_visits": 64
+          },
+          "constant_companion": {
+            "matched_scenes": 16,
+            "mean_relative_bias": 0.02146465285852859,
+            "relative_flux_rmse": 0.1188713745886862,
+            "mean_relative_amplitude_error": 0.12313722572715226,
+            "conditional_95_covered_visits": 61,
+            "scored_visits": 64
+          }
+        }
+      },
+      "paired_relative_rmse_differences_from_joint_varying": {
+        "independent_varying": {
+          "variable": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 0.0250125557633019,
+            "paired_scene_bootstrap_95_interval": [
+              0.012705395888654143,
+              0.03696025712049233
+            ]
+          },
+          "constant_companion": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 0.41899927275903437,
+            "paired_scene_bootstrap_95_interval": [
+              0.34879404993342905,
+              0.49800494661949934
+            ]
+          }
+        },
+        "joint_static": {
+          "variable": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 0.29094569570088696,
+            "paired_scene_bootstrap_95_interval": [
+              0.26583043947290075,
+              0.3172222665391372
+            ]
+          },
+          "constant_companion": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": -0.04801806313545866,
+            "paired_scene_bootstrap_95_interval": [
+              -0.0733182085201357,
+              -0.026189038081012393
+            ]
+          }
+        },
+        "discovered_varying": {
+          "variable": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 0.0030323060867312483,
+            "paired_scene_bootstrap_95_interval": [
+              -0.0010090056405962396,
+              0.007406292927827415
+            ]
+          },
+          "constant_companion": {
+            "paired_scenes": 16,
+            "mean_relative_rmse_difference": 0.0025323631337036546,
+            "paired_scene_bootstrap_95_interval": [
+              -0.005622460524063018,
+              0.010886562078664444
+            ]
+          }
+        }
+      },
+      "discovery": {
+        "false_detections": 0,
+        "scenes_with_false_detections": 0,
+        "stop_reasons": {
+          "threshold": 16
+        }
+      }
+    }
+  ]
+}

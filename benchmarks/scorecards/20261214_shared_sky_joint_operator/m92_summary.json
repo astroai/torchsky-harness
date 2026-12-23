@@ -1,0 +1,83 @@
+{
+  "target": "M92",
+  "all_fine": {
+    "patches_attempted": 24,
+    "patches_scored": 16,
+    "joint": {
+      "pixels_per_arm": 2170,
+      "rms_over_err": {
+        "background_proxy": 29.431020330533723,
+        "gaussian": 9.12568086836984,
+        "neural": 9.288607350979758
+      },
+      "neural_vs_gaussian_rms_percent": 1.7853624837422366,
+      "neural_vs_gaussian_patch_bootstrap_95_percent": [
+        -12.213146680821607,
+        20.92010748327141
+      ]
+    },
+    "by_held_index": {
+      "2": {
+        "pixels_per_arm": 2170,
+        "rms_over_err": {
+          "background_proxy": 29.431020330533723,
+          "gaussian": 9.12568086836984,
+          "neural": 9.288607350979758
+        },
+        "neural_vs_gaussian_rms_percent": 1.7853624837422366,
+        "neural_vs_gaussian_patch_bootstrap_95_percent": [
+          -12.213146680821607,
+          20.92010748327141
+        ]
+      }
+    }
+  },
+  "fine_grid_rerender_over_err": {
+    "gaussian": {
+      "median": 0.00319639808766391,
+      "maximum": 0.009039336137582163,
+      "patches_over_one_err": 0
+    },
+    "neural": {
+      "median": 0.3632186724844333,
+      "maximum": 2.5382005512763324,
+      "patches_over_one_err": 1
+    }
+  },
+  "joint_scene_subset_centers": [
+    [
+      640,
+      1280
+    ],
+    [
+      1920,
+      256
+    ],
+    [
+      640,
+      1536
+    ],
+    [
+      256,
+      1920
+    ]
+  ],
+  "joint_scene_same_grid": {
+    "gaussian": {
+      "staged_rms_over_err": 8.232143774725898,
+      "joint_rms_over_err": 8.150244928428053,
+      "joint_vs_staged_rms_percent": -0.9948665686487224,
+      "held_pixels": 535
+    },
+    "neural": {
+      "staged_rms_over_err": 8.175153450943599,
+      "joint_rms_over_err": 8.337628822179799,
+      "joint_vs_staged_rms_percent": 1.9874290092676716,
+      "held_pixels": 535
+    }
+  },
+  "primary_sha256": "147a230eb69cd7b79162ae0790abf851c396d9160c136c8cb49a9ba5dbb1aaee",
+  "finer_sha256": "e41a5411516e3b498d78844e75bd891e6b57fc20de79f5649ce572dbe154ae49",
+  "joint_scene_sha256": "423edb1d24d1ff75469609b288abab7c3880c9f9d29c258b184e28a1ebed4087",
+  "source_sha256": "2a36fa1fa55676ad41d5a90a4deb231695bcaf7aab44d7994f7884c59bad5f00"
+}

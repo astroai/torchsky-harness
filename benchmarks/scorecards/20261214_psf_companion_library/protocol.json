@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "parent_recovery_protocol_sha256": "0aa3de060a690456a90e67ae0b326839574b9e5990821198a1c573040fed6069",
+  "null_calibration_seed": 20261552,
+  "evaluation_seed": 20261661,
+  "draws_per_family": 48,
+  "maximum_primary_shift_px_per_axis": 0.5,
+  "maximum_refinement_steps": 30,
+  "duplicate_control_draws": 32,
+  "formulation": "Discover proposals on two native exposures. Fit the one-source primary at each proposal using discovery pixels and choose the best positive identifiable fit, then recenter only that primary. On a third exposure use torchsky.catalogs.fit_crowded_companions for the bounded one-source null and each fixed-position companion alternative. Profile shared signed source flux and sky, then require positive fitted flux for a detection. Use an identical primary box for both nested models. Compare a strict policy that discards rank or numerical failures with a policy that preserves the primary and other valid trials. An identifiable nonpositive candidate is a rejection in either policy.",
+  "comparison": "Use identical candidates and the same installed Torchsky subject for both arms. Set thresholds separately to the largest calibrated upper order statistic across four independent null families, at the original nominal 5 percent per-window level. Test both arms on fresh seeds. Assess the fourth-exposure incident-scene prediction after fitting flux in the first three exposures. Keep the prototype's frozen comparisons untouched.",
+  "failure_control": "In a separate diagnostic supply the same fixed coordinate for the sole known positive primary and one deliberate duplicate candidate. The rank failure has no influence on calibration or population statistics. Report recovered primaries at the calibrated policies' thresholds."
+}

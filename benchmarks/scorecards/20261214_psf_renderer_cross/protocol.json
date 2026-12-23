@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "scope": "M92 development study on the three previously inspected NRCBLONG dithers",
+  "parent": "2aa9bb331953b7547e654e220c63a78b987cd5f0435c75d69001b627ace1cdd5",
+  "seed": 20261214,
+  "decam_detectors": [1, 9, 17, 24, 32, 40, 48, 56],
+  "ground_visits_per_star": 2,
+  "ground_template_cap_per_detector_visit": 48,
+  "ground_correction_stars_per_camera": 64,
+  "renderers": ["sampled", "integrated", "empirical"],
+  "spline": {"pitch": 0.5, "side": 25, "steps": 32, "initial_sigma": 0.85, "shift_limit": 1},
+  "iterative": {"steps": 12, "shift_limit": 1, "position_tolerance": 0.0001},
+  "primary": "Change in paired median repeatability and P90 for frozen equal-camera pooling versus the corresponding uncorrected arm, on the all-arm common successful stars. Retain signed fluxes, centroid offsets and failures for every attempted star. Report per-arm support and individual-camera frozen, local-only, adapted and fixed-slope linear controls.",
+  "conventions": "Sampled and integrated use the same fitted pre-pixel spline; empirical relearns a separate stack. All renderers keep finite stamp losses as the centroid changes. Apply the same sampled zero-flux and zero-first-moment stencil to the rendered native profile. Compare one-step and iterative stellar fits on the identical masked stamps; pixel cross-validation uses the one-step fit in both comparisons."
+}

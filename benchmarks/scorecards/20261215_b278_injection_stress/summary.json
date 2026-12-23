@@ -1,0 +1,1668 @@
+{
+  "patch_count": 4,
+  "patches": [
+    {
+      "center_east_north_arcsec": [
+        -7.0,
+        -7.0
+      ],
+      "w2_pixels": 289
+    },
+    {
+      "center_east_north_arcsec": [
+        -7.0,
+        7.0
+      ],
+      "w2_pixels": 282
+    },
+    {
+      "center_east_north_arcsec": [
+        7.0,
+        -7.0
+      ],
+      "w2_pixels": 306
+    },
+    {
+      "center_east_north_arcsec": [
+        7.0,
+        7.0
+      ],
+      "w2_pixels": 289
+    }
+  ],
+  "incident_flux": [
+    80.0,
+    27.2,
+    105.0
+  ],
+  "truth_secondary_to_primary_flux_ratio": 0.33999999999999997,
+  "absolute_tie_tolerance": 1e-10,
+  "conditions": [
+    {
+      "factors": {
+        "psf": false,
+        "color": false,
+        "epoch": false
+      },
+      "arms": {
+        "wircam": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.9354071207632284,
+              "median_signed_fractional_error": -0.06459287923677154,
+              "median_absolute_fractional_error": 0.06459287923677154
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9900269573169773,
+              "median_signed_fractional_error": -0.009973042683022681,
+              "median_absolute_fractional_error": 0.01300006014469951
+            },
+            "median_w2_relative_l2": 0.02868137789944236,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3385810820276999,
+              "median_signed_fractional_error": -0.004173288153823784,
+              "median_absolute_fractional_error": 0.010364463301277382
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.9848361686274276,
+              "median_signed_fractional_error": -0.015163831372572378,
+              "median_absolute_fractional_error": 0.05258319217531515
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8736563727953592,
+              "median_signed_fractional_error": -0.12634362720464082,
+              "median_absolute_fractional_error": 0.3183135129244374
+            },
+            "median_w2_relative_l2": 0.07346923894103591,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_static": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.947532559831632,
+              "median_signed_fractional_error": -0.05246744016836796,
+              "median_absolute_fractional_error": 0.05246744016836796
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9794044220953549,
+              "median_signed_fractional_error": -0.020595577904645057,
+              "median_absolute_fractional_error": 0.020595577904645057
+            },
+            "median_w2_relative_l2": 0.016892461854047122,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.30497596291782636,
+              "median_signed_fractional_error": -0.10301187377109888,
+              "median_absolute_fractional_error": 0.10301187377109888
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.6880502599922368,
+              "median_signed_fractional_error": -0.3119497400077632,
+              "median_absolute_fractional_error": 0.3119497400077632
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8092912677615838,
+              "median_signed_fractional_error": -0.19070873223841622,
+              "median_absolute_fractional_error": 0.19070873223841622
+            },
+            "median_w2_relative_l2": 0.05917333014487092,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.947532559831632,
+              "median_signed_fractional_error": -0.05246744016836796,
+              "median_absolute_fractional_error": 0.05246744016836796
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9794044220953549,
+              "median_signed_fractional_error": -0.020595577904645057,
+              "median_absolute_fractional_error": 0.020595577904645057
+            },
+            "median_w2_relative_l2": 0.016892461854047122,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.30497596291782636,
+              "median_signed_fractional_error": -0.10301187377109888,
+              "median_absolute_fractional_error": 0.10301187377109888
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.6880502599922368,
+              "median_signed_fractional_error": -0.3119497400077632,
+              "median_absolute_fractional_error": 0.3119497400077632
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8092912677615838,
+              "median_signed_fractional_error": -0.19070873223841622,
+              "median_absolute_fractional_error": 0.19070873223841622
+            },
+            "median_w2_relative_l2": 0.05917333014487092,
+            "zero_forced_increment_count": 0
+          }
+        }
+      },
+      "paired_vs_wircam": {
+        "joint_static": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.026422641022122495
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": 0.008475315337397982
+            },
+            "w2_relative_l2": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.016896810837846724
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.1450800055239193
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.03453195490131572
+            },
+            "w2_relative_l2": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.009654812246795909
+            }
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.026422641022122495
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": 0.008475315337397982
+            },
+            "w2_relative_l2": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.016896810837846724
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.1450800055239193
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.03453195490131572
+            },
+            "w2_relative_l2": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.009654812246795909
+            }
+          }
+        }
+      }
+    },
+    {
+      "factors": {
+        "psf": false,
+        "color": false,
+        "epoch": true
+      },
+      "arms": {
+        "wircam": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.9354071207632284,
+              "median_signed_fractional_error": -0.06459287923677154,
+              "median_absolute_fractional_error": 0.06459287923677154
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9900269573169773,
+              "median_signed_fractional_error": -0.009973042683022681,
+              "median_absolute_fractional_error": 0.01300006014469951
+            },
+            "median_w2_relative_l2": 0.02868137789944236,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3385810820276999,
+              "median_signed_fractional_error": -0.004173288153823784,
+              "median_absolute_fractional_error": 0.010364463301277382
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.9848361686274276,
+              "median_signed_fractional_error": -0.015163831372572378,
+              "median_absolute_fractional_error": 0.05258319217531515
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8736563727953592,
+              "median_signed_fractional_error": -0.12634362720464082,
+              "median_absolute_fractional_error": 0.3183135129244374
+            },
+            "median_w2_relative_l2": 0.07346923894103591,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_static": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.9139677342615055,
+              "median_signed_fractional_error": -0.08603226573849454,
+              "median_absolute_fractional_error": 0.08603226573849454
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9977708098856894,
+              "median_signed_fractional_error": -0.0022291901143104975,
+              "median_absolute_fractional_error": 0.042754119382394984
+            },
+            "median_w2_relative_l2": 0.03246826494079792,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3222997803564061,
+              "median_signed_fractional_error": -0.05205946953998197,
+              "median_absolute_fractional_error": 0.07243191601102117
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.6880502599922368,
+              "median_signed_fractional_error": -0.3119497400077632,
+              "median_absolute_fractional_error": 0.3119497400077632
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8092912677615838,
+              "median_signed_fractional_error": -0.19070873223841622,
+              "median_absolute_fractional_error": 0.19070873223841622
+            },
+            "median_w2_relative_l2": 0.05917333014487092,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.9428471162417436,
+              "median_signed_fractional_error": -0.057152883758256445,
+              "median_absolute_fractional_error": 0.057152883758256445
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9787132599437166,
+              "median_signed_fractional_error": -0.021286740056283393,
+              "median_absolute_fractional_error": 0.021286740056283393
+            },
+            "median_w2_relative_l2": 0.017625354945607994,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3133196681746419,
+              "median_signed_fractional_error": -0.07847156419222956,
+              "median_absolute_fractional_error": 0.07847156419222956
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.6836172848186554,
+              "median_signed_fractional_error": -0.31638271518134464,
+              "median_absolute_fractional_error": 0.31638271518134464
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8085745618324471,
+              "median_signed_fractional_error": -0.19142543816755286,
+              "median_absolute_fractional_error": 0.19142543816755286
+            },
+            "median_w2_relative_l2": 0.059943998393756165,
+            "zero_forced_increment_count": 0
+          }
+        }
+      },
+      "paired_vs_wircam": {
+        "joint_static": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.018534685869962098
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.030551886585061805
+            },
+            "w2_relative_l2": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.0016603921786981588
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.1450800055239193
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.03453195490131572
+            },
+            "w2_relative_l2": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.009654812246795909
+            }
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.024111282953612367
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": 0.007388648920111318
+            },
+            "w2_relative_l2": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.017390247807637815
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.14951298069750074
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.033802594219862425
+            },
+            "w2_relative_l2": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.008930672911157112
+            }
+          }
+        }
+      }
+    },
+    {
+      "factors": {
+        "psf": false,
+        "color": true,
+        "epoch": false
+      },
+      "arms": {
+        "wircam": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.9354071207632284,
+              "median_signed_fractional_error": -0.06459287923677154,
+              "median_absolute_fractional_error": 0.06459287923677154
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9900269573169773,
+              "median_signed_fractional_error": -0.009973042683022681,
+              "median_absolute_fractional_error": 0.01300006014469951
+            },
+            "median_w2_relative_l2": 0.02868137789944236,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3385810820276999,
+              "median_signed_fractional_error": -0.004173288153823784,
+              "median_absolute_fractional_error": 0.010364463301277382
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.9848361686274276,
+              "median_signed_fractional_error": -0.015163831372572378,
+              "median_absolute_fractional_error": 0.05258319217531515
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8736563727953592,
+              "median_signed_fractional_error": -0.12634362720464082,
+              "median_absolute_fractional_error": 0.3183135129244374
+            },
+            "median_w2_relative_l2": 0.07346923894103591,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_static": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 1.0030510767270797,
+              "median_signed_fractional_error": 0.00305107672707966,
+              "median_absolute_fractional_error": 0.037109365559287566
+            },
+            "incident_aperture": {
+              "median_throughput": 1.0620185677811367,
+              "median_signed_fractional_error": 0.06201856778113668,
+              "median_absolute_fractional_error": 0.07534653732081775
+            },
+            "median_w2_relative_l2": 0.05236489482147628,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.2514809049724003,
+              "median_signed_fractional_error": -0.2603502794929403,
+              "median_absolute_fractional_error": 0.2603502794929403
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.8588063577008865,
+              "median_signed_fractional_error": -0.14119364229911346,
+              "median_absolute_fractional_error": 0.15424466348572458
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9962553954864095,
+              "median_signed_fractional_error": -0.0037446045135904327,
+              "median_absolute_fractional_error": 0.08073999326709919
+            },
+            "median_w2_relative_l2": 0.0873340697497388,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.9503110984208694,
+              "median_signed_fractional_error": -0.049688901579130584,
+              "median_absolute_fractional_error": 0.049688901579130584
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9657817713718315,
+              "median_signed_fractional_error": -0.03421822862816848,
+              "median_absolute_fractional_error": 0.03421822862816848
+            },
+            "median_w2_relative_l2": 0.0154160098997566,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.305815067801885,
+              "median_signed_fractional_error": -0.10054391822974995,
+              "median_absolute_fractional_error": 0.10054391822974995
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.7767642042243807,
+              "median_signed_fractional_error": -0.2232357957756192,
+              "median_absolute_fractional_error": 0.2232357957756192
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8736344155177683,
+              "median_signed_fractional_error": -0.12636558448223167,
+              "median_absolute_fractional_error": 0.12636558448223167
+            },
+            "median_w2_relative_l2": 0.05929620269128777,
+            "zero_forced_increment_count": 0
+          }
+        }
+      },
+      "paired_vs_wircam": {
+        "joint_static": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.03653244071055323
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.06537349463779507
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.02078357249084141
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.10166147131040942
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 4,
+              "ties": 0,
+              "losses": 0,
+              "median_change": -0.15576370586773197
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.02325505820208945
+            }
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.03804175401853327
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": 0.020340830172743962
+            },
+            "w2_relative_l2": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.019254596387594053
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.10521749596444557
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.12190075398247391
+            },
+            "w2_relative_l2": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.008195272768740589
+            }
+          }
+        }
+      }
+    },
+    {
+      "factors": {
+        "psf": false,
+        "color": true,
+        "epoch": true
+      },
+      "arms": {
+        "wircam": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.9354071207632284,
+              "median_signed_fractional_error": -0.06459287923677154,
+              "median_absolute_fractional_error": 0.06459287923677154
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9900269573169773,
+              "median_signed_fractional_error": -0.009973042683022681,
+              "median_absolute_fractional_error": 0.01300006014469951
+            },
+            "median_w2_relative_l2": 0.02868137789944236,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3385810820276999,
+              "median_signed_fractional_error": -0.004173288153823784,
+              "median_absolute_fractional_error": 0.010364463301277382
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.9848361686274276,
+              "median_signed_fractional_error": -0.015163831372572378,
+              "median_absolute_fractional_error": 0.05258319217531515
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8736563727953592,
+              "median_signed_fractional_error": -0.12634362720464082,
+              "median_absolute_fractional_error": 0.3183135129244374
+            },
+            "median_w2_relative_l2": 0.07346923894103591,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_static": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.9570107040545044,
+              "median_signed_fractional_error": -0.04298929594549561,
+              "median_absolute_fractional_error": 0.0631811629152147
+            },
+            "incident_aperture": {
+              "median_throughput": 1.0842902450953011,
+              "median_signed_fractional_error": 0.08429024509530114,
+              "median_absolute_fractional_error": 0.08429024509530114
+            },
+            "median_w2_relative_l2": 0.05921750468041184,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.2670962445448642,
+              "median_signed_fractional_error": -0.21442281016216402,
+              "median_absolute_fractional_error": 0.21442281016216402
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.8588063577008865,
+              "median_signed_fractional_error": -0.14119364229911346,
+              "median_absolute_fractional_error": 0.15424466348572458
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9962553954864095,
+              "median_signed_fractional_error": -0.0037446045135904327,
+              "median_absolute_fractional_error": 0.08073999326709919
+            },
+            "median_w2_relative_l2": 0.0873340697497388,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.9447042444920709,
+              "median_signed_fractional_error": -0.05529575550792909,
+              "median_absolute_fractional_error": 0.05529575550792909
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9693114493617703,
+              "median_signed_fractional_error": -0.030688550638229728,
+              "median_absolute_fractional_error": 0.030688550638229728
+            },
+            "median_w2_relative_l2": 0.016115596818826884,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3095191363274366,
+              "median_signed_fractional_error": -0.08964959903695102,
+              "median_absolute_fractional_error": 0.08964959903695102
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.7811183436418689,
+              "median_signed_fractional_error": -0.21888165635813106,
+              "median_absolute_fractional_error": 0.21888165635813106
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8781625723747153,
+              "median_signed_fractional_error": -0.12183742762528466,
+              "median_absolute_fractional_error": 0.12183742762528466
+            },
+            "median_w2_relative_l2": 0.058294310875697614,
+            "zero_forced_increment_count": 0
+          }
+        }
+      },
+      "paired_vs_wircam": {
+        "joint_static": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.006433354418503234
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.07085055207441315
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.01891947005454085
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.10166147131040942
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 4,
+              "ties": 0,
+              "losses": 0,
+              "median_change": -0.15576370586773197
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.02325505820208945
+            }
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.03618345483407431
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": 0.018343654108538998
+            },
+            "w2_relative_l2": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.020154102595137467
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.10664018588042823
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.12380985878191747
+            },
+            "w2_relative_l2": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": -0.008287345321700786
+            }
+          }
+        }
+      }
+    },
+    {
+      "factors": {
+        "psf": true,
+        "color": false,
+        "epoch": false
+      },
+      "arms": {
+        "wircam": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.8355552361071261,
+              "median_signed_fractional_error": -0.16444476389287388,
+              "median_absolute_fractional_error": 0.16444476389287388
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9536990036855828,
+              "median_signed_fractional_error": -0.0463009963144172,
+              "median_absolute_fractional_error": 0.0463009963144172
+            },
+            "median_w2_relative_l2": 0.15173329022856208,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3798336059064488,
+              "median_signed_fractional_error": 0.11715766443073194,
+              "median_absolute_fractional_error": 0.11715766443073194
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.924750322687325,
+              "median_signed_fractional_error": -0.07524967731267496,
+              "median_absolute_fractional_error": 0.07524967731267496
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8626661550147579,
+              "median_signed_fractional_error": -0.1373338449852422,
+              "median_absolute_fractional_error": 0.3252066399100409
+            },
+            "median_w2_relative_l2": 0.08407707661964917,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_static": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.7216451115163167,
+              "median_signed_fractional_error": -0.2783548884836832,
+              "median_absolute_fractional_error": 0.2783548884836832
+            },
+            "incident_aperture": {
+              "median_throughput": 0.7848521256809539,
+              "median_signed_fractional_error": -0.21514787431904614,
+              "median_absolute_fractional_error": 0.21514787431904614
+            },
+            "median_w2_relative_l2": 0.16087104821293158,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3110065642424093,
+              "median_signed_fractional_error": -0.08527481105173729,
+              "median_absolute_fractional_error": 0.08527481105173729
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.5376230198803352,
+              "median_signed_fractional_error": -0.46237698011966477,
+              "median_absolute_fractional_error": 0.46237698011966477
+            },
+            "incident_aperture": {
+              "median_throughput": 0.6623048804867666,
+              "median_signed_fractional_error": -0.33769511951323344,
+              "median_absolute_fractional_error": 0.33769511951323344
+            },
+            "median_w2_relative_l2": 0.11184698271757837,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.7216451115163167,
+              "median_signed_fractional_error": -0.2783548884836832,
+              "median_absolute_fractional_error": 0.2783548884836832
+            },
+            "incident_aperture": {
+              "median_throughput": 0.7848521256809539,
+              "median_signed_fractional_error": -0.21514787431904614,
+              "median_absolute_fractional_error": 0.21514787431904614
+            },
+            "median_w2_relative_l2": 0.16087104821293158,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3110065642424093,
+              "median_signed_fractional_error": -0.08527481105173729,
+              "median_absolute_fractional_error": 0.08527481105173729
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.5376230198803352,
+              "median_signed_fractional_error": -0.46237698011966477,
+              "median_absolute_fractional_error": 0.46237698011966477
+            },
+            "incident_aperture": {
+              "median_throughput": 0.6623048804867666,
+              "median_signed_fractional_error": -0.33769511951323344,
+              "median_absolute_fractional_error": 0.33769511951323344
+            },
+            "median_w2_relative_l2": 0.11184698271757837,
+            "zero_forced_increment_count": 0
+          }
+        }
+      },
+      "paired_vs_wircam": {
+        "joint_static": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.09605281003411864
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.1658320179895637
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.007311744419674443
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.26443460989409145
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.09851528495358974
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.02104839332846288
+            }
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.09605281003411864
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.1658320179895637
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.007311744419674443
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.26443460989409145
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.09851528495358974
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.02104839332846288
+            }
+          }
+        }
+      }
+    },
+    {
+      "factors": {
+        "psf": true,
+        "color": false,
+        "epoch": true
+      },
+      "arms": {
+        "wircam": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.8355552361071261,
+              "median_signed_fractional_error": -0.16444476389287388,
+              "median_absolute_fractional_error": 0.16444476389287388
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9536990036855828,
+              "median_signed_fractional_error": -0.0463009963144172,
+              "median_absolute_fractional_error": 0.0463009963144172
+            },
+            "median_w2_relative_l2": 0.15173329022856208,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3798336059064488,
+              "median_signed_fractional_error": 0.11715766443073194,
+              "median_absolute_fractional_error": 0.11715766443073194
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.924750322687325,
+              "median_signed_fractional_error": -0.07524967731267496,
+              "median_absolute_fractional_error": 0.07524967731267496
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8626661550147579,
+              "median_signed_fractional_error": -0.1373338449852422,
+              "median_absolute_fractional_error": 0.3252066399100409
+            },
+            "median_w2_relative_l2": 0.08407707661964917,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_static": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.7027190837794379,
+              "median_signed_fractional_error": -0.2972809162205621,
+              "median_absolute_fractional_error": 0.2972809162205621
+            },
+            "incident_aperture": {
+              "median_throughput": 0.7978272625634846,
+              "median_signed_fractional_error": -0.20217273743651548,
+              "median_absolute_fractional_error": 0.20217273743651548
+            },
+            "median_w2_relative_l2": 0.1612992854226567,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3260430623531816,
+              "median_signed_fractional_error": -0.041049816608289325,
+              "median_absolute_fractional_error": 0.045482877517487585
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.5376230198803352,
+              "median_signed_fractional_error": -0.46237698011966477,
+              "median_absolute_fractional_error": 0.46237698011966477
+            },
+            "incident_aperture": {
+              "median_throughput": 0.6623048804867666,
+              "median_signed_fractional_error": -0.33769511951323344,
+              "median_absolute_fractional_error": 0.33769511951323344
+            },
+            "median_w2_relative_l2": 0.11184698271757837,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.7146682848804815,
+              "median_signed_fractional_error": -0.28533171511951844,
+              "median_absolute_fractional_error": 0.28533171511951844
+            },
+            "incident_aperture": {
+              "median_throughput": 0.7809180201909671,
+              "median_signed_fractional_error": -0.21908197980903282,
+              "median_absolute_fractional_error": 0.21908197980903282
+            },
+            "median_w2_relative_l2": 0.16266252121653768,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.32007343156902,
+              "median_signed_fractional_error": -0.05860755420876462,
+              "median_absolute_fractional_error": 0.05860755420876462
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.5324724469860069,
+              "median_signed_fractional_error": -0.46752755301399307,
+              "median_absolute_fractional_error": 0.46752755301399307
+            },
+            "incident_aperture": {
+              "median_throughput": 0.6617445882372186,
+              "median_signed_fractional_error": -0.33825541176278134,
+              "median_absolute_fractional_error": 0.33825541176278134
+            },
+            "median_w2_relative_l2": 0.11248783619927424,
+            "zero_forced_increment_count": 0
+          }
+        }
+      },
+      "paired_vs_wircam": {
+        "joint_static": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.09582285011474462
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.12260238640938359
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.0072490258643630595
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.26443460989409145
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.09851528495358974
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.02104839332846288
+            }
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.1017109550050368
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.17176294165733896
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.009314369234776534
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.2709587322451521
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.09913430232102216
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.021835807563819996
+            }
+          }
+        }
+      }
+    },
+    {
+      "factors": {
+        "psf": true,
+        "color": true,
+        "epoch": false
+      },
+      "arms": {
+        "wircam": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.8355552361071261,
+              "median_signed_fractional_error": -0.16444476389287388,
+              "median_absolute_fractional_error": 0.16444476389287388
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9536990036855828,
+              "median_signed_fractional_error": -0.0463009963144172,
+              "median_absolute_fractional_error": 0.0463009963144172
+            },
+            "median_w2_relative_l2": 0.15173329022856208,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3798336059064488,
+              "median_signed_fractional_error": 0.11715766443073194,
+              "median_absolute_fractional_error": 0.11715766443073194
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.924750322687325,
+              "median_signed_fractional_error": -0.07524967731267496,
+              "median_absolute_fractional_error": 0.07524967731267496
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8626661550147579,
+              "median_signed_fractional_error": -0.1373338449852422,
+              "median_absolute_fractional_error": 0.3252066399100409
+            },
+            "median_w2_relative_l2": 0.08407707661964917,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_static": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.7557798767966556,
+              "median_signed_fractional_error": -0.2442201232033444,
+              "median_absolute_fractional_error": 0.2442201232033444
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8476805374591583,
+              "median_signed_fractional_error": -0.15231946254084167,
+              "median_absolute_fractional_error": 0.15231946254084167
+            },
+            "median_w2_relative_l2": 0.1510778427136985,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.26686136457808024,
+              "median_signed_fractional_error": -0.21511363359388158,
+              "median_absolute_fractional_error": 0.21511363359388158
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.6819361824077537,
+              "median_signed_fractional_error": -0.3180638175922464,
+              "median_absolute_fractional_error": 0.3180638175922464
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8226520221849776,
+              "median_signed_fractional_error": -0.17734797781502243,
+              "median_absolute_fractional_error": 0.17734797781502243
+            },
+            "median_w2_relative_l2": 0.08182886005337145,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.6916908193048414,
+              "median_signed_fractional_error": -0.3083091806951585,
+              "median_absolute_fractional_error": 0.3083091806951585
+            },
+            "incident_aperture": {
+              "median_throughput": 0.7760441076240262,
+              "median_signed_fractional_error": -0.2239558923759738,
+              "median_absolute_fractional_error": 0.2239558923759738
+            },
+            "median_w2_relative_l2": 0.1679274161767908,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.33831645024045826,
+              "median_signed_fractional_error": -0.004951616939828596,
+              "median_absolute_fractional_error": 0.03695338307984941
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.6166062871701724,
+              "median_signed_fractional_error": -0.3833937128298276,
+              "median_absolute_fractional_error": 0.3833937128298276
+            },
+            "incident_aperture": {
+              "median_throughput": 0.7251953787680847,
+              "median_signed_fractional_error": -0.27480462123191535,
+              "median_absolute_fractional_error": 0.27480462123191535
+            },
+            "median_w2_relative_l2": 0.10079608560515749,
+            "zero_forced_increment_count": 0
+          }
+        }
+      },
+      "paired_vs_wircam": {
+        "joint_static": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.052364360590086145
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.08678081754905648
+            },
+            "w2_relative_l2": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.0029830250843800865
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.12253249729111282
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.06325957910499408
+            },
+            "w2_relative_l2": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.010615866303842016
+            }
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.10061235886641501
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.1776548960615566
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.012028077191403266
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.2452068442717859
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": 0.011335043652790588
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.016719008985508307
+            }
+          }
+        }
+      }
+    },
+    {
+      "factors": {
+        "psf": true,
+        "color": true,
+        "epoch": true
+      },
+      "arms": {
+        "wircam": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.8355552361071261,
+              "median_signed_fractional_error": -0.16444476389287388,
+              "median_absolute_fractional_error": 0.16444476389287388
+            },
+            "incident_aperture": {
+              "median_throughput": 0.9536990036855828,
+              "median_signed_fractional_error": -0.0463009963144172,
+              "median_absolute_fractional_error": 0.0463009963144172
+            },
+            "median_w2_relative_l2": 0.15173329022856208,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3798336059064488,
+              "median_signed_fractional_error": 0.11715766443073194,
+              "median_absolute_fractional_error": 0.11715766443073194
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.924750322687325,
+              "median_signed_fractional_error": -0.07524967731267496,
+              "median_absolute_fractional_error": 0.07524967731267496
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8626661550147579,
+              "median_signed_fractional_error": -0.1373338449852422,
+              "median_absolute_fractional_error": 0.3252066399100409
+            },
+            "median_w2_relative_l2": 0.08407707661964917,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_static": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.7287053469368341,
+              "median_signed_fractional_error": -0.27129465306316586,
+              "median_absolute_fractional_error": 0.27129465306316586
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8733447602510598,
+              "median_signed_fractional_error": -0.12665523974894022,
+              "median_absolute_fractional_error": 0.12665523974894022
+            },
+            "median_w2_relative_l2": 0.1518125006906451,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.2807213647291813,
+              "median_signed_fractional_error": -0.1743489272671137,
+              "median_absolute_fractional_error": 0.1743489272671137
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.6819361824077537,
+              "median_signed_fractional_error": -0.3180638175922464,
+              "median_absolute_fractional_error": 0.3180638175922464
+            },
+            "incident_aperture": {
+              "median_throughput": 0.8226520221849776,
+              "median_signed_fractional_error": -0.17734797781502243,
+              "median_absolute_fractional_error": 0.17734797781502243
+            },
+            "median_w2_relative_l2": 0.08182886005337145,
+            "zero_forced_increment_count": 0
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux": {
+              "median_throughput": 0.6849516893882213,
+              "median_signed_fractional_error": -0.31504831061177874,
+              "median_absolute_fractional_error": 0.31504831061177874
+            },
+            "incident_aperture": {
+              "median_throughput": 0.7731932150306882,
+              "median_signed_fractional_error": -0.2268067849693119,
+              "median_absolute_fractional_error": 0.2268067849693119
+            },
+            "median_w2_relative_l2": 0.1688156605453587,
+            "forced_flux_ratio": {
+              "positive_window_patch_count": 3,
+              "nonpositive_window_patch_count": 1,
+              "median_ratio": 0.3385437018927339,
+              "median_signed_fractional_error": -0.004283229727253146,
+              "median_absolute_fractional_error": 0.06421602578541019
+            }
+          },
+          "diffuse": {
+            "forced_flux": {
+              "median_throughput": 0.6218104773999518,
+              "median_signed_fractional_error": -0.3781895226000482,
+              "median_absolute_fractional_error": 0.3781895226000482
+            },
+            "incident_aperture": {
+              "median_throughput": 0.7309829996296704,
+              "median_signed_fractional_error": -0.2690170003703296,
+              "median_absolute_fractional_error": 0.2690170003703296
+            },
+            "median_w2_relative_l2": 0.10058290469708914,
+            "zero_forced_increment_count": 0
+          }
+        }
+      },
+      "paired_vs_wircam": {
+        "joint_static": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.05575624151968822
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.036571684238775215
+            },
+            "w2_relative_l2": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.004361417286679187
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.12253249729111282
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.06325957910499408
+            },
+            "w2_relative_l2": {
+              "wins": 3,
+              "ties": 0,
+              "losses": 1,
+              "median_change": -0.010615866303842016
+            }
+          }
+        },
+        "joint_prescribed": {
+          "blend": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.10448568607473602
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.1805057886548947
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.01300282967343433
+            }
+          },
+          "diffuse": {
+            "forced_flux_absolute_fractional_error": {
+              "wins": 0,
+              "ties": 0,
+              "losses": 4,
+              "median_change": 0.24556420040987637
+            },
+            "incident_aperture_absolute_fractional_error": {
+              "wins": 2,
+              "ties": 0,
+              "losses": 2,
+              "median_change": 0.00824623573684291
+            },
+            "w2_relative_l2": {
+              "wins": 1,
+              "ties": 0,
+              "losses": 3,
+              "median_change": 0.016505828077439957
+            }
+          }
+        }
+      }
+    }
+  ],
+  "scores_sha256": "63498c66b640611082dfda04c373feefca8844e3f9c9ed867f068d3aeff33930",
+  "source_sha256": "7710b8ffaac91c05926903dc30a56b41233125eb3fbf48f48d455e5752f5660f"
+}

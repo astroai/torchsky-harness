@@ -91,6 +91,11 @@ def main():
                     "halves share no exposure and are scored on the same held-out exposures (split-half test of what the data determine)")
     ap.add_argument("--flat-noise", type=int, default=0, help="1: the pipeline error of every exposure is replaced by ONE number, its median over the "
                     "faintest fifth of the exposure's valid pixels, so that the Poisson noise of the sources is not in the weights (experiment of 23 Nov)")
+    ap.add_argument("--model-noise", type=int, default=0, help="1: weights from the model, not from the data. The pipeline error of every exposure is "
+                    "replaced by ONE number (its median over the faintest fifth of the valid pixels: the blank-sky noise), and the photon noise of the "
+                    "sources is given to the library as one constant per exposure, kappa = median over bright pixels of (error^2 - blank^2) / "
+                    "(data - blank level), on card TSKAPPA; with --internal noise_poisson:1 the library then adds kappa x the MODEL's signal to the "
+                    "variance. The pipeline error is used for that one constant per exposure only, never per pixel. Scores still use the pipeline error")
     ap.add_argument("--noise-floor-max", type=float, default=-1.0, help="upper bound of the learned noise term proportional to the model's signal "
                     "(library default 0.2); 1e-6 switches that term off")
     ap.add_argument("--spectral-k", type=int, default=0, help="number of spectral bumps per item (0: the library's default, 12), spread over the union of the filters")
@@ -204,6 +209,31 @@ def main():
             o.err = torch.full_like(o.err, c)
             flat.append(c)
         log(f"flat noise: the pipeline error of each exposure replaced by its blank-sky median ({min(flat):.4g} to {max(flat):.4g} MJy/sr over {len(flat)} exposures)")
+    pipe_err = {}  # the pipeline error of each observation as loaded, kept for the side files whatever the weights of the fit are
+    if a.model_noise:
+        if a.flat_noise:
+            raise SystemExit("--model-noise already replaces the pipeline error: do not pass --flat-noise with it")
+        rec = []
+        for o in obs:
+            v = o.mask.bool() & torch.isfinite(o.image) & torch.isfinite(o.err) & (o.err > 0)
+            faint = v & (o.image <= torch.quantile(o.image[v].float(), 0.2))
+            rho, lvl = float(o.err[faint].median()), float(o.image[faint].median())
+            bright = v & ((o.image - lvl) > 20.0 * rho)
+            kap = float((((o.err[bright] ** 2) - rho**2) / (o.image[bright] - lvl)).median()) if int(bright.sum()) >= 50 else 0.0
+            kap = kap if np.isfinite(kap) and kap > 0 else 0.0
+            pipe_err[(int(o.header.get("TSBOXID", a.box_id)), str(o.header["TSNAME"]))] = o.err.clone()  # the cuts of one exposure for several boxes share its name
+            o.err = torch.full_like(o.err, rho)
+            rec.append((str(o.header["TSINST"]), str(o.band_name), rho, kap, int(bright.sum())))
+        for key in sorted({(r[0], r[1]) for r in rec}):
+            x = [r for r in rec if (r[0], r[1]) == key]
+            have = [r[3] for r in x if r[3] > 0]
+            med = float(np.median(have)) if have else 0.0
+            for o, r in zip(obs, rec):  # an exposure with too few bright pixels to measure its constant takes the median of its filter (shortcut:
+                if (r[0], r[1]) == key:  # exposure times within a filter are assumed alike; the log line gives the range)
+                    o.header["TSKAPPA"] = r[3] if r[3] > 0 else med
+            log(f"model noise {key[0]}/{key[1]}: {len(x)} exposures; blank-sky noise {min(r[2] for r in x):.4g} to {max(r[2] for r in x):.4g} MJy/sr; photon-noise "
+                f"constant kappa {min(r[3] for r in x):.4g} to {max(r[3] for r in x):.4g} MJy/sr (median {float(np.median([r[3] for r in x])):.4g}); "
+                f"{sum(r[3] == 0 for r in x)} without one (fewer than 50 bright pixels), given the median")
     n_held = 0
     for o in obs:
         name = str(o.header["TSNAME"])
@@ -214,6 +244,8 @@ def main():
         if by_root[root].get("visit_key"):
             o.header["TSVISIT"] = str(by_root[root]["visit_key"])
         o.header["TSROOT"] = root
+        if by_root[root].get("mjd") is not None:
+            o.header["TSMJD"] = float(by_root[root]["mjd"])  # time of the exposure: read by the instrument state when it is on
         if root in held:
             o.header["TSSPLIT"] = "held"
             n_held += 1
@@ -364,7 +396,8 @@ def main():
             chi[str(bid)] = {k: (float(v) if isinstance(v, (int, float)) else v) for k, v in p.chi2.items() if isinstance(v, (int, float, str))}
             xname = root if (not multi or bid == 0) else f"{root}__b{bid}"
             np.savez_compressed(os.path.join(xdir, f"{xname}.npz"), data=o.image.detach().float().cpu().numpy(),
-                                err=o.err.detach().float().cpu().numpy(), valid=o.mask.detach().cpu().numpy().astype(bool) & own, model=m,
+                                err=pipe_err.get((int(o.header.get("TSBOXID", a.box_id)), str(o.header["TSNAME"])), o.err).detach().float().cpu().numpy(),
+                                valid=o.mask.detach().cpu().numpy().astype(bool) & own, model=m,
                                 sigma=sg, band=str(o.band_name), instrument=str(o.header["TSINST"]),
                                 group=str(o.header.get("TSGROUP", "")), y0=y0, x0=x0, box=bid)
             log(f"held-out {root} {o.band_name} box {bid}: chi2/N (pipeline error, own mask) {chi[str(bid)].get('chi2')}")

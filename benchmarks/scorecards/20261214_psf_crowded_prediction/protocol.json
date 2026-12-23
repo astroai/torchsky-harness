@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "parent_holdout_sha256": "2965183aef59de183aff24dfc3cd0a20c4878183ea2db388d8a59df0fe25d19e",
+  "parent_runner_sha256": "0e9f2b6debe15d65f8b3fa8759347f1789394271358b6163e8a74378f4076ac0",
+  "seed": 20261214,
+  "real": {
+    "fresh_product": "jw08816002002_02101_00001_nrcblong_cal.fits",
+    "discovery_and_training": "Visit 001 first two exposures, frozen integrated spline, positions from first exposure only",
+    "cohort": "All eligible crowded and saturation-masked stamps and up to 64 other qualifying stamps selected by fixed RNG",
+    "uncrowded_cap": 64,
+    "arms": ["primary", "centers_in_stamp", "full_support"],
+    "scoring": "Freeze stellar fluxes after fitting both visit 001 exposures, with independent detector planes. Fit a plane in the fresh visit's live outer annulus only, conditional on the frozen stellar model. Score standardized residuals on r<=4 pixels disjoint from that annulus, paired within stamp. Report per-arm rank failures and signed flux."
+  },
+  "synthetic": {
+    "calibration_draws_per_null": 32,
+    "evaluation_draws_per_case": 32,
+    "confirmation_alpha": 0.05,
+    "separations_px": [0.95, 1.65, 2.6],
+    "nulls": ["empty", "constant", "asymmetric", "correlated"],
+    "search_half_width_px": 3.5,
+    "search_grid_side": 13,
+    "proposal_delta_chi2": 4,
+    "max_sources": 3,
+    "refinement_steps": 16,
+    "topology_steps": 1,
+    "scoring": "Discover with two visits, confirm each frozen candidate by dropping its column and reprofiling its neighbours and background in a third visit, and predict a fourth. Set the one-sided confirmation threshold to the largest finite-sample 95 percent quantile of the maximum false gain across the four independent null families. Evaluate fresh seeds. Report attempted scenes, confirmed false detections, rates per search window and area, missed companions, conditional flux error, and held incident-scene error."
+  }
+}

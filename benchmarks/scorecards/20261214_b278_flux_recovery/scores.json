@@ -1,0 +1,2851 @@
+{
+  "elapsed_seconds": 26.959678083192557,
+  "frozen_replay_verified": true,
+  "protocol_sha256": "6ce1863c5d95a47c66c12c976b53d2e837d1f959fe3115433844790381a9d81d",
+  "source_sha256": "c0d5f1e9d6e2a63b42dce85139b2dbc7ec0bbd3302be33fabd7afe2fd8ad0870",
+  "frozen_scores_sha256": "5b5cf0a64824e1d1e5029ae1358eaef1a0fe2d9b0a7e2084f5dfd401f4000245",
+  "observations_sha256": {
+    "w1": "9e1df8a20d055abd5b44d6cfc01657f72130ece5f295bf15ca3edb4387fcce03",
+    "w2": "655a55e1a377a9e66fe414ed34aca73be138822f5919bb5e16156443bdc83f36",
+    "v1": "a44323e27dd228eb458e2963cf2f5a8fa1a64bcbb257b9acb86fc78529e9fa0e",
+    "v2": "ef325a054288840f143243b462caedf1d34ba8fc0ae96909a0be62e4072a898f",
+    "v1_confidence": "af538c1074b7243c608d1f0ed8c695a29fcd5758475b9905c3f4ce966be2ff9f",
+    "v2_confidence": "f1e8d30e5560e14b60d0f091b34a3b6dd189efad7ce415b00bf066f6859524f3",
+    "first_receipt": "e33277c1ccddd8fc3a16e20c4d11602d3b3e9b51cadce4a5afd76c99c162fb01",
+    "repeat_receipt": "a46d47646cf93c7cbf48bd3fe43aca1e72ebf5f07c8c7e2a43b4449008b6ec92",
+    "parent": "09b9086ae21107ebf577a213c92609ad3c6cfcddaf335fefef6360e33b5e6ee8"
+  },
+  "exterior_calibration": {
+    "settings": {
+      "exterior_arcsec": 37.0,
+      "outer_arcsec": 125.0,
+      "stamp_radius_arcsec": 2.8,
+      "tile_arcsec": 30.0,
+      "isolation_fwhm": 1.8,
+      "min_peak_snr": 12.0,
+      "max_guides_per_tile": 22,
+      "min_guides": 7,
+      "match_radius_arcsec": 0.8,
+      "wing_extra_sigma_arcsec": 1.25
+    },
+    "reference_frame": "w1",
+    "registration_sign": "add [1, east_arcsec, north_arcsec] @ coefficients to frozen forward sky",
+    "frames": {
+      "w1": {
+        "core_sigma_xy_pixel": [
+          0.8290228184552261,
+          0.9270789624197262
+        ],
+        "prior_core_sigma_xy_pixel": [
+          1.1170438887041296,
+          1.1170438887041296
+        ],
+        "core_fwhm_xy_arcsec": [
+          0.5937262281910634,
+          0.6639516830410095
+        ],
+        "wing_sigma_xy_pixel": [
+          4.192834175876637,
+          4.213318762619428
+        ],
+        "wing_fraction": 0.07,
+        "stellar_profiles": {
+          "eligible": 666,
+          "training": 336,
+          "held": 312,
+          "training_tiles": 45,
+          "held_tiles": 44,
+          "training_free_sigma_p16_p84_xy_pixel": [
+            [
+              0.7453196646509411,
+              0.8518385458163003
+            ],
+            [
+              0.9367389231001683,
+              1.0458967933810663
+            ]
+          ],
+          "held_prior_core_rms_over_background": {
+            "median": 2.212449406149873,
+            "p90": 3.969858529632082
+          },
+          "held_calibrated_core_rms_over_background": {
+            "median": 1.2973954199817266,
+            "p90": 2.4737903367650453
+          },
+          "held_calibrated_to_prior_flux": {
+            "median": 0.8117340028549516,
+            "p90": 0.8378145168405468
+          }
+        },
+        "registration_mode": "reference",
+        "registration_coefficients": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "w2": {
+        "core_sigma_xy_pixel": [
+          0.8090797708946138,
+          0.7782972141237762
+        ],
+        "prior_core_sigma_xy_pixel": [
+          1.1155023544077955,
+          1.1155023544077955
+        ],
+        "core_fwhm_xy_arcsec": [
+          0.5802442407746548,
+          0.5581680476412536
+        ],
+        "wing_sigma_xy_pixel": [
+          4.183371595305907,
+          4.177527304788592
+        ],
+        "wing_fraction": 0.07,
+        "stellar_profiles": {
+          "eligible": 748,
+          "training": 375,
+          "held": 354,
+          "training_tiles": 44,
+          "held_tiles": 45,
+          "training_free_sigma_p16_p84_xy_pixel": [
+            [
+              0.7280662940501493,
+              0.6989240689104
+            ],
+            [
+              0.9405282447353271,
+              0.9104850858327541
+            ]
+          ],
+          "held_prior_core_rms_over_background": {
+            "median": 2.701030267659153,
+            "p90": 5.193070934570548
+          },
+          "held_calibrated_core_rms_over_background": {
+            "median": 1.4420657717890497,
+            "p90": 2.7425992621975577
+          },
+          "held_calibrated_to_prior_flux": {
+            "median": 0.7525848673277573,
+            "p90": 0.7893991660855335
+          }
+        },
+        "registration_mode": "affine",
+        "registration_coefficients": [
+          [
+            -0.0283276393590393,
+            -0.0007977009377809715
+          ],
+          [
+            0.0005718636696743622,
+            -0.0005385203948987796
+          ],
+          [
+            4.630801903215325e-05,
+            0.004009662287982582
+          ]
+        ],
+        "registration": {
+          "training_pairs": 293,
+          "held_pairs": 251,
+          "training_tiles": 43,
+          "held_tiles": 41,
+          "training_model_selection": {
+            "tiles": 43,
+            "translation": {
+              "median": 0.2794490903904773,
+              "p90": 0.47673746376626447
+            },
+            "affine": {
+              "median": 0.022109584183668082,
+              "p90": 0.04547593021179407
+            }
+          },
+          "held_frozen_provisional_radius_arcsec": {
+            "median": 0.28683633179553897,
+            "p90": 0.4628632839896103
+          },
+          "held_frozen_fixed_psf_radius_arcsec": {
+            "median": 0.27930759749776923,
+            "p90": 0.45578983591953737
+          },
+          "held_frozen_calibrated_psf_radius_arcsec": {
+            "median": 0.28199237255965726,
+            "p90": 0.45191659908181164
+          },
+          "held_calibrated_psf_and_map_radius_arcsec": {
+            "median": 0.021982811091417535,
+            "p90": 0.046051099949514285
+          },
+          "held_mean_residual_xy_arcsec": [
+            0.0017584075135975005,
+            -0.0018458400390012667
+          ],
+          "held_controls_reciprocal": [
+            7,
+            7,
+            5,
+            2
+          ]
+        }
+      },
+      "v1": {
+        "core_sigma_xy_pixel": [
+          1.268118339898815,
+          1.2490930227545995
+        ],
+        "prior_core_sigma_xy_pixel": [
+          1.1249657786959066,
+          1.1249657786959066
+        ],
+        "core_fwhm_xy_arcsec": [
+          1.0145255327072877,
+          0.9993048159938931
+        ],
+        "wing_sigma_xy_pixel": [
+          3.891700320144207,
+          3.8855425151858802
+        ],
+        "wing_fraction": 0.07,
+        "stellar_profiles": {
+          "eligible": 723,
+          "training": 347,
+          "held": 354,
+          "training_tiles": 38,
+          "held_tiles": 42,
+          "training_free_sigma_p16_p84_xy_pixel": [
+            [
+              1.2095333479639099,
+              1.1938825625000344
+            ],
+            [
+              1.3496334428010603,
+              1.3296056260735336
+            ]
+          ],
+          "held_prior_core_rms_over_background": {
+            "median": 2.3790431704174733,
+            "p90": 7.6799207288003855
+          },
+          "held_calibrated_core_rms_over_background": {
+            "median": 2.0449884164067016,
+            "p90": 6.150362606098231
+          },
+          "held_calibrated_to_prior_flux": {
+            "median": 1.1251546244024113,
+            "p90": 1.138532930559015
+          }
+        },
+        "registration_mode": "affine",
+        "registration_coefficients": [
+          [
+            0.12283815586657187,
+            0.04221565443671447
+          ],
+          [
+            0.0005233452663983366,
+            0.0009207267211238595
+          ],
+          [
+            0.003323392876820669,
+            0.0033720973535414883
+          ]
+        ],
+        "registration": {
+          "training_pairs": 79,
+          "held_pairs": 70,
+          "training_tiles": 31,
+          "held_tiles": 30,
+          "training_model_selection": {
+            "tiles": 31,
+            "translation": {
+              "median": 0.40390434804353215,
+              "p90": 0.5952900558645237
+            },
+            "affine": {
+              "median": 0.07204330314112924,
+              "p90": 0.13176373420345203
+            }
+          },
+          "held_frozen_provisional_radius_arcsec": {
+            "median": 0.3220051686791469,
+            "p90": 0.5461672765567988
+          },
+          "held_frozen_fixed_psf_radius_arcsec": {
+            "median": 0.3003203058403612,
+            "p90": 0.5524733058227114
+          },
+          "held_frozen_calibrated_psf_radius_arcsec": {
+            "median": 0.29732730594867907,
+            "p90": 0.5537511141976812
+          },
+          "held_calibrated_psf_and_map_radius_arcsec": {
+            "median": 0.07759575648528536,
+            "p90": 0.15671562446966653
+          },
+          "held_mean_residual_xy_arcsec": [
+            -0.020840734215922637,
+            0.014603096927211677
+          ],
+          "held_controls_reciprocal": [
+            5,
+            2,
+            1,
+            0
+          ]
+        }
+      },
+      "v2": {
+        "core_sigma_xy_pixel": [
+          1.5371261213902105,
+          1.4688029730763914
+        ],
+        "prior_core_sigma_xy_pixel": [
+          1.1275719554616088,
+          1.1275719554616088
+        ],
+        "core_fwhm_xy_arcsec": [
+          1.226895988810615,
+          1.1723621444873373
+        ],
+        "wing_sigma_xy_pixel": [
+          3.995342183564856,
+          3.9695572327944495
+        ],
+        "wing_fraction": 0.07,
+        "stellar_profiles": {
+          "eligible": 596,
+          "training": 274,
+          "held": 291,
+          "training_tiles": 34,
+          "held_tiles": 36,
+          "training_free_sigma_p16_p84_xy_pixel": [
+            [
+              1.4539959660717359,
+              1.4070331965685876
+            ],
+            [
+              1.6516959126021877,
+              1.5734204178395461
+            ]
+          ],
+          "held_prior_core_rms_over_background": {
+            "median": 4.970658220494959,
+            "p90": 15.629228090993998
+          },
+          "held_calibrated_core_rms_over_background": {
+            "median": 1.8669191726995256,
+            "p90": 5.118870437929739
+          },
+          "held_calibrated_to_prior_flux": {
+            "median": 1.3875066938902234,
+            "p90": 1.4254300097051176
+          }
+        },
+        "registration_mode": "affine",
+        "registration_coefficients": [
+          [
+            0.13178562879086284,
+            0.021531683711522392
+          ],
+          [
+            0.0007032683767565558,
+            0.00026343481989035114
+          ],
+          [
+            0.0027302046290858997,
+            0.0047123843783965875
+          ]
+        ],
+        "registration": {
+          "training_pairs": 45,
+          "held_pairs": 40,
+          "training_tiles": 24,
+          "held_tiles": 25,
+          "training_model_selection": {
+            "tiles": 24,
+            "translation": {
+              "median": 0.42951989171180494,
+              "p90": 0.7181793479998554
+            },
+            "affine": {
+              "median": 0.05324196017329394,
+              "p90": 0.11897516784733639
+            }
+          },
+          "held_frozen_provisional_radius_arcsec": {
+            "median": 0.4279475306983077,
+            "p90": 0.6195253138169061
+          },
+          "held_frozen_fixed_psf_radius_arcsec": {
+            "median": 0.3906654442931894,
+            "p90": 0.6468295011328851
+          },
+          "held_frozen_calibrated_psf_radius_arcsec": {
+            "median": 0.38442823709998236,
+            "p90": 0.6209399831799368
+          },
+          "held_calibrated_psf_and_map_radius_arcsec": {
+            "median": 0.05424363860368304,
+            "p90": 0.13609094119318227
+          },
+          "held_mean_residual_xy_arcsec": [
+            -0.011305107430600831,
+            0.013479312997159782
+          ],
+          "held_controls_reciprocal": [
+            2,
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "patches": [
+    {
+      "center_east_north_arcsec": [
+        0,
+        -14
+      ],
+      "frozen_native_samples_sha256": "bb517eef9fc28b26112aaf25a304d91b723c2fc3e9c90e93a0488a83ecbd80cf",
+      "frozen_injected_native_columns_sha256": "7023b4150c96b596265b21168dfc99be6bbf1259a50331a1c5c86481b918c3f9",
+      "rows_by_exposure": [
+        298,
+        298,
+        236,
+        237
+      ],
+      "results": {
+        "archive": {
+          "wircam": {
+            "real_held": {
+              "w2": {
+                "pixels": 298,
+                "conditional_rms": 3.2118140983078343
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  0.0,
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  45.94028829632074,
+                  10.476381885820352
+                ],
+                "forced_flux_delta": [
+                  45.94028829632074,
+                  10.476381885820352
+                ],
+                "forced_flux_throughput": 0.5262749084154952,
+                "incident_aperture_throughput": 0.9329841376537273,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.5262749084154952,
+                  "diffuse_template": 0.25105681691658766,
+                  "other_atlas": 0.15565241232164453
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.6495694323585757,
+                    "diffuse_template": 0.056629121294305175,
+                    "other_atlas": 0.24684647245793687,
+                    "local_planes": -3.4585003243081566e-05,
+                    "unexplained_residual": 0.046989558892425065
+                  },
+                  "relative_l2_sum_vs_truth": 3.3188272235723614e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.1245072270771307,
+                    "aligned_fraction": {
+                      "forced_pair": 0.5923816551946712,
+                      "diffuse_template": 0.17421780451919874,
+                      "other_atlas": 0.19859425482575752,
+                      "conditional_residual": 0.036742780324384536
+                    },
+                    "relative_l2_sum_vs_truth": 0.07022986545951782
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    61.390313498201955,
+                    23.00285195826493
+                  ],
+                  "planes_fixed_to_baseline": [
+                    46.06018654173658,
+                    10.575636281062737
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    62.662807740976575,
+                    23.95334077381203
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    62.662760017518806,
+                    23.9529124437109
+                  ],
+                  "forced_signed_baseline_level": [
+                    -15.450025201882973,
+                    -12.526470072446259
+                  ],
+                  "forced_signed_injected_level": [
+                    45.94028829631898,
+                    10.476381885818672
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9999809461077761,
+                    0.9999854660353518
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.6636061058452075,
+                    0.7763604733565246
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    0.027317758760750717,
+                    0.023785094963292615
+                  ],
+                  "injected": [
+                    -4.2620798666596395e-15,
+                    1.3913658402022826e-15
+                  ]
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  199.2899560589347
+                ],
+                "forced_flux_injected": [
+                  304.8567845093066
+                ],
+                "forced_flux_delta": [
+                  105.56682845037187
+                ],
+                "forced_flux_throughput": 1.0053983661940178,
+                "incident_aperture_throughput": 0.980467472747478,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.0,
+                  "diffuse_template": 0.9858701178047226,
+                  "other_atlas": -0.005402645057244651
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.0,
+                    "diffuse_template": 0.9978510543004179,
+                    "other_atlas": -0.010861364266767645,
+                    "local_planes": 0.0008014793144049545,
+                    "unexplained_residual": 0.012208830651944787
+                  },
+                  "relative_l2_sum_vs_truth": 1.8106210279974307e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.06484011385578115,
+                    "aligned_fraction": {
+                      "forced_pair": 0.0,
+                      "diffuse_template": 1.010826473369955,
+                      "other_atlas": -0.020241496997724706,
+                      "conditional_residual": 0.005926568376764767
+                    },
+                    "relative_l2_sum_vs_truth": 0.04244027606770119
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    105.56682845038114
+                  ],
+                  "planes_fixed_to_baseline": [
+                    105.53160915551001
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    101.74300393365007
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    101.79909837518244
+                  ],
+                  "forced_signed_baseline_level": [
+                    199.2899560589267
+                  ],
+                  "forced_signed_injected_level": [
+                    304.85678450930783
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9961411692368074
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.6268999113802153
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    -1.04414792202717e-16
+                  ],
+                  "injected": [
+                    -7.075276460280609e-16
+                  ]
+                }
+              }
+            }
+          },
+          "joint": {
+            "real_held": {
+              "w2": {
+                "pixels": 298,
+                "conditional_rms": 3.7386228680589397
+              },
+              "v2": {
+                "pixels": 237,
+                "conditional_rms": 1.685775350317838
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  0.0,
+                  1.2137486963269861
+                ],
+                "forced_flux_injected": [
+                  37.18226160766269,
+                  6.8247487164452
+                ],
+                "forced_flux_delta": [
+                  37.18226160766269,
+                  5.6110000201182135
+                ],
+                "forced_flux_throughput": 0.39919087339347853,
+                "incident_aperture_throughput": 0.9282115594031423,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.39919087339347853,
+                  "diffuse_template": 0.09565264466997916,
+                  "other_atlas": 0.43336804133968465
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.4989910782110693,
+                    "diffuse_template": 0.02001827471163347,
+                    "other_atlas": 0.43612194632376977,
+                    "local_planes": -6.555802149484801e-05,
+                    "unexplained_residual": 0.04493425877502275
+                  },
+                  "relative_l2_sum_vs_truth": 3.606580114375533e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.10972075575446788,
+                    "aligned_fraction": {
+                      "forced_pair": 0.45649368935743345,
+                      "diffuse_template": 0.0663769817347579,
+                      "other_atlas": 0.44527350393167486,
+                      "conditional_residual": 0.03164764378060097
+                    },
+                    "relative_l2_sum_vs_truth": 0.04658086724065957
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.08503041401677959,
+                    "aligned_fraction": {
+                      "forced_pair": 0.4552992210648463,
+                      "diffuse_template": 0.07598452507501043,
+                      "other_atlas": 0.4546032380138456,
+                      "conditional_residual": 0.014164191184446246
+                    },
+                    "relative_l2_sum_vs_truth": 0.047871794679517285
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    61.11379633030628,
+                    20.135679044864077
+                  ],
+                  "planes_fixed_to_baseline": [
+                    37.21300544831216,
+                    5.638269531111208
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    63.06804522963263,
+                    24.859306671838368
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    63.07824703441707,
+                    24.85920122533478
+                  ],
+                  "forced_signed_baseline_level": [
+                    -23.931534722643136,
+                    -13.310930328418248
+                  ],
+                  "forced_signed_injected_level": [
+                    37.18226160766314,
+                    6.8247487164458285
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9996453600569376,
+                    0.9996367482262256
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.5727006471112562,
+                    0.6769294045281234
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    0.20893537897209627,
+                    1.4074088467102382e-15
+                  ],
+                  "injected": [
+                    1.1852266910958366e-15,
+                    5.1882940390046735e-15
+                  ]
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  88.8403735536035
+                ],
+                "forced_flux_delta": [
+                  88.8403735536035
+                ],
+                "forced_flux_throughput": 0.8460987957486048,
+                "incident_aperture_throughput": 0.9071874237866209,
+                "incident_aperture_by_component": {
+                  "forced_pair": -0.00745004953827869,
+                  "diffuse_template": 0.8296646856477397,
+                  "other_atlas": 0.08497278767715996
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": -0.008797005910968332,
+                    "diffuse_template": 0.8466864809992931,
+                    "other_atlas": 0.1190953468856302,
+                    "local_planes": 0.0024826639341388687,
+                    "unexplained_residual": 0.04053251409190605
+                  },
+                  "relative_l2_sum_vs_truth": 2.243940327376903e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.1373731753312356,
+                    "aligned_fraction": {
+                      "forced_pair": -0.005518556880501725,
+                      "diffuse_template": 0.850666850660153,
+                      "other_atlas": 0.036942010540896505,
+                      "conditional_residual": 0.09367853789831437
+                    },
+                    "relative_l2_sum_vs_truth": 0.035888565867099306
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.1298094018963651,
+                    "aligned_fraction": {
+                      "forced_pair": -0.0055523871508703195,
+                      "diffuse_template": 0.8625005223674052,
+                      "other_atlas": 0.034864201640573494,
+                      "conditional_residual": 0.07107715310316802
+                    },
+                    "relative_l2_sum_vs_truth": 0.05481314058136592
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    96.8434489518772
+                  ],
+                  "planes_fixed_to_baseline": [
+                    89.73028562904199
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    97.00065099162208
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    97.19185065514337
+                  ],
+                  "forced_signed_baseline_level": [
+                    -8.003075398281254
+                  ],
+                  "forced_signed_injected_level": [
+                    88.84037355359595
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9873631255430048
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.5941103552003408
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    0.003045164305516509
+                  ],
+                  "injected": [
+                    -2.1750096826127916e-15
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "registration": {
+          "wircam": {
+            "real_held": {
+              "w2": {
+                "pixels": 298,
+                "conditional_rms": 2.858921911738824
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  0.0,
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  45.94028829632117,
+                  10.476381885819736
+                ],
+                "forced_flux_delta": [
+                  45.94028829632117,
+                  10.476381885819736
+                ],
+                "forced_flux_throughput": 0.5262749084154935,
+                "incident_aperture_throughput": 0.9329841376537016,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.5262749084154935,
+                  "diffuse_template": 0.2510568169165671,
+                  "other_atlas": 0.15565241232164104
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.6495694323585778,
+                    "diffuse_template": 0.05662912129430059,
+                    "other_atlas": 0.24684647245793018,
+                    "local_planes": -3.458500324314303e-05,
+                    "unexplained_residual": 0.04698955889243431
+                  },
+                  "relative_l2_sum_vs_truth": 4.088182611337817e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.14542342631365401,
+                    "aligned_fraction": {
+                      "forced_pair": 0.5858136306525266,
+                      "diffuse_template": 0.1722202316093197,
+                      "other_atlas": 0.20436301451186892,
+                      "conditional_residual": 0.03674278032439748
+                    },
+                    "relative_l2_sum_vs_truth": 0.11860886299955206
+                  }
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  199.28995605893516
+                ],
+                "forced_flux_injected": [
+                  304.85678450930436
+                ],
+                "forced_flux_delta": [
+                  105.5668284503692
+                ],
+                "forced_flux_throughput": 1.0053983661939925,
+                "incident_aperture_throughput": 0.9804674727473636,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.0,
+                  "diffuse_template": 0.9858701178046976,
+                  "other_atlas": -0.005402645057333852
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.0,
+                    "diffuse_template": 0.9978510543003928,
+                    "other_atlas": -0.010861364266747752,
+                    "local_planes": 0.0008014793144040856,
+                    "unexplained_residual": 0.012208830651950558
+                  },
+                  "relative_l2_sum_vs_truth": 2.2794536245476402e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.08295773911108943,
+                    "aligned_fraction": {
+                      "forced_pair": 0.0,
+                      "diffuse_template": 1.0087176308495445,
+                      "other_atlas": -0.020393471109569003,
+                      "conditional_residual": 0.00592656837678573
+                    },
+                    "relative_l2_sum_vs_truth": 0.06598751717644784
+                  }
+                }
+              }
+            }
+          },
+          "joint": {
+            "real_held": {
+              "w2": {
+                "pixels": 298,
+                "conditional_rms": 3.155558599198872
+              },
+              "v2": {
+                "pixels": 237,
+                "conditional_rms": 1.594415133911843
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  0.0,
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  42.821750105483154,
+                  2.483361832382691
+                ],
+                "forced_flux_delta": [
+                  42.821750105483154,
+                  2.483361832382691
+                ],
+                "forced_flux_throughput": 0.42262231285322616,
+                "incident_aperture_throughput": 0.9427340062325474,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.42262231285322616,
+                  "diffuse_template": 0.17578713459142906,
+                  "other_atlas": 0.34432455878789214
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.5529527506149571,
+                    "diffuse_template": 0.034668597316181854,
+                    "other_atlas": 0.35791106063355305,
+                    "local_planes": -0.0001354077674140003,
+                    "unexplained_residual": 0.05460299920272227
+                  },
+                  "relative_l2_sum_vs_truth": 3.9842085790289205e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.206200277344887,
+                    "aligned_fraction": {
+                      "forced_pair": 0.4839740464484286,
+                      "diffuse_template": 0.12058665207778624,
+                      "other_atlas": 0.3702299101404206,
+                      "conditional_residual": 0.03795532727684773
+                    },
+                    "relative_l2_sum_vs_truth": 0.15117759209608847
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.17357645892513043,
+                    "aligned_fraction": {
+                      "forced_pair": 0.4908541000669383,
+                      "diffuse_template": 0.13333844349735385,
+                      "other_atlas": 0.37792380960267985,
+                      "conditional_residual": 0.017299765648584296
+                    },
+                    "relative_l2_sum_vs_truth": 0.1393016239810663
+                  }
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  55.740939226130344
+                ],
+                "forced_flux_injected": [
+                  156.05325220514646
+                ],
+                "forced_flux_delta": [
+                  100.31231297901613
+                ],
+                "forced_flux_throughput": 0.9553553617049155,
+                "incident_aperture_throughput": 0.9485636051870938,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.0,
+                  "diffuse_template": 0.9367991182985895,
+                  "other_atlas": 0.011764486888504254
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.0,
+                    "diffuse_template": 0.9535418473637657,
+                    "other_atlas": 0.03196421064472772,
+                    "local_planes": 0.0017683668134317535,
+                    "unexplained_residual": 0.012725575178074326
+                  },
+                  "relative_l2_sum_vs_truth": 1.766263464006003e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.11721094023433272,
+                    "aligned_fraction": {
+                      "forced_pair": 0.0,
+                      "diffuse_template": 0.958509412270567,
+                      "other_atlas": -0.03802911538661922,
+                      "conditional_residual": 0.03128266947481712
+                    },
+                    "relative_l2_sum_vs_truth": 0.07647041888641963
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.10372349985743656,
+                    "aligned_fraction": {
+                      "forced_pair": 0.0,
+                      "diffuse_template": 0.9682526741195707,
+                      "other_atlas": -0.03830723673090813,
+                      "conditional_residual": 0.018959398085708654
+                    },
+                    "relative_l2_sum_vs_truth": 0.08433765390196488
+                  }
+                }
+              }
+            }
+          }
+        },
+        "psf": {
+          "wircam": {
+            "real_held": {
+              "w2": {
+                "pixels": 298,
+                "conditional_rms": 2.9349308775435454
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  0.0,
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  22.72312305381704,
+                  5.502150468251093
+                ],
+                "forced_flux_delta": [
+                  22.72312305381704,
+                  5.502150468251093
+                ],
+                "forced_flux_throughput": 0.2632954619595908,
+                "incident_aperture_throughput": 0.870054987460656,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.2632954619595908,
+                  "diffuse_template": 0.41369163550728044,
+                  "other_atlas": 0.1930678899937847
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.4421554018319553,
+                    "diffuse_template": 0.09883329053836858,
+                    "other_atlas": 0.2849946646333071,
+                    "local_planes": 3.6242479903429593e-05,
+                    "unexplained_residual": 0.17398040051646563
+                  },
+                  "relative_l2_sum_vs_truth": 2.2514762692060556e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.320772945698742,
+                    "aligned_fraction": {
+                      "forced_pair": 0.36045184343840386,
+                      "diffuse_template": 0.29936879655921994,
+                      "other_atlas": 0.2599012994293971,
+                      "conditional_residual": 0.13226693488579738
+                    },
+                    "relative_l2_sum_vs_truth": 0.1695779014707229
+                  }
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  188.67809748286086
+                ],
+                "forced_flux_injected": [
+                  286.2964064290205
+                ],
+                "forced_flux_delta": [
+                  97.61830894615966
+                ],
+                "forced_flux_throughput": 0.9296981804396158,
+                "incident_aperture_throughput": 1.0941127228736882,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.0,
+                  "diffuse_template": 0.9116402865687229,
+                  "other_atlas": 0.18247243630496526
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.0,
+                    "diffuse_template": 0.9626079468961072,
+                    "other_atlas": 0.008924666828454565,
+                    "local_planes": 0.004020477010264187,
+                    "unexplained_residual": 0.02444690926517445
+                  },
+                  "relative_l2_sum_vs_truth": 1.7928637447974782e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.1082827892222221,
+                    "aligned_fraction": {
+                      "forced_pair": 0.0,
+                      "diffuse_template": 0.9626956920148232,
+                      "other_atlas": -0.01706006085292474,
+                      "conditional_residual": 0.018003690251535188
+                    },
+                    "relative_l2_sum_vs_truth": 0.0639889147814921
+                  }
+                }
+              }
+            }
+          },
+          "joint": {
+            "real_held": {
+              "w2": {
+                "pixels": 298,
+                "conditional_rms": 2.8876494736357086
+              },
+              "v2": {
+                "pixels": 237,
+                "conditional_rms": 2.765866151477953
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  0.0,
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  39.39827812429445,
+                  13.621067749249981
+                ],
+                "forced_flux_delta": [
+                  39.39827812429445,
+                  13.621067749249981
+                ],
+                "forced_flux_throughput": 0.49458345031291445,
+                "incident_aperture_throughput": 0.8072231691334597,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.4945834503129145,
+                  "diffuse_template": 0.0,
+                  "other_atlas": 0.3126397188205451
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.5390861361555788,
+                    "diffuse_template": 0.0,
+                    "other_atlas": 0.3330124603326326,
+                    "local_planes": 0.00023341856832826503,
+                    "unexplained_residual": 0.12766798494346032
+                  },
+                  "relative_l2_sum_vs_truth": 3.272570604886224e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.3592350380968738,
+                    "aligned_fraction": {
+                      "forced_pair": 0.6622610553986239,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.4088177711317996,
+                      "conditional_residual": 0.01105194583881566
+                    },
+                    "relative_l2_sum_vs_truth": 0.24018409342985367
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.3330680342320794,
+                    "aligned_fraction": {
+                      "forced_pair": 0.4269887650597709,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.2686237524829158,
+                      "conditional_residual": 0.1469374790114592
+                    },
+                    "relative_l2_sum_vs_truth": 0.2106105311880453
+                  }
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  14.059780894767908
+                ],
+                "forced_flux_delta": [
+                  14.059780894767908
+                ],
+                "forced_flux_throughput": 0.1339026751882658,
+                "incident_aperture_throughput": 0.4403081732353703,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.0019080168216210978,
+                  "diffuse_template": 0.1313018307976325,
+                  "other_atlas": 0.3070983256161168
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.0021604932129096204,
+                    "diffuse_template": 0.12945819558631028,
+                    "other_atlas": 0.3752925510948012,
+                    "local_planes": 0.023633813720133057,
+                    "unexplained_residual": 0.46945494638584634
+                  },
+                  "relative_l2_sum_vs_truth": 2.024733861056336e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.7792216651329877,
+                    "aligned_fraction": {
+                      "forced_pair": 0.0014722612854999684,
+                      "diffuse_template": 0.13865524453543476,
+                      "other_atlas": 0.13582691889719734,
+                      "conditional_residual": 0.730513757821402
+                    },
+                    "relative_l2_sum_vs_truth": 0.13918155914454658
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.800366449171633,
+                    "aligned_fraction": {
+                      "forced_pair": 0.001319060932881676,
+                      "diffuse_template": 0.12930395025446845,
+                      "other_atlas": 0.09892023994934356,
+                      "conditional_residual": 0.6374976134707443
+                    },
+                    "relative_l2_sum_vs_truth": 0.18529665366596018
+                  }
+                }
+              }
+            }
+          }
+        },
+        "joint": {
+          "wircam": {
+            "real_held": {
+              "w2": {
+                "pixels": 298,
+                "conditional_rms": 2.3965230393301042
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  0.0,
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  22.72312305381704,
+                  5.502150468251093
+                ],
+                "forced_flux_delta": [
+                  22.72312305381704,
+                  5.502150468251093
+                ],
+                "forced_flux_throughput": 0.2632954619595908,
+                "incident_aperture_throughput": 0.870054987460656,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.2632954619595908,
+                  "diffuse_template": 0.41369163550728044,
+                  "other_atlas": 0.1930678899937847
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.4421554018319553,
+                    "diffuse_template": 0.09883329053836858,
+                    "other_atlas": 0.2849946646333071,
+                    "local_planes": 3.6242479903429593e-05,
+                    "unexplained_residual": 0.17398040051646563
+                  },
+                  "relative_l2_sum_vs_truth": 2.2514762692060556e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.3315807953040085,
+                    "aligned_fraction": {
+                      "forced_pair": 0.3559285467080461,
+                      "diffuse_template": 0.2957315492615353,
+                      "other_atlas": 0.2639312940845423,
+                      "conditional_residual": 0.13226693488579738
+                    },
+                    "relative_l2_sum_vs_truth": 0.18534990177862512
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    32.29147856432864,
+                    13.476519327824825
+                  ],
+                  "planes_fixed_to_baseline": [
+                    22.803179899839538,
+                    5.57390767850527
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    35.75562764445018,
+                    16.097756262527415
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    35.75591635366376,
+                    16.097589990828705
+                  ],
+                  "forced_signed_baseline_level": [
+                    -9.56835551051188,
+                    -7.974368859574373
+                  ],
+                  "forced_signed_injected_level": [
+                    22.723123053816764,
+                    5.502150468250452
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9999912843413725,
+                    0.9999931501827602
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.7995040312943236,
+                    0.9060755531160521
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    0.09142951961426819,
+                    0.08490946275861988
+                  ],
+                  "injected": [
+                    -2.7783506311954864e-14,
+                    -1.1884535118140524e-14
+                  ]
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  188.67809748286086
+                ],
+                "forced_flux_injected": [
+                  286.2964064290205
+                ],
+                "forced_flux_delta": [
+                  97.61830894615966
+                ],
+                "forced_flux_throughput": 0.9296981804396158,
+                "incident_aperture_throughput": 1.0941127228736882,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.0,
+                  "diffuse_template": 0.9116402865687229,
+                  "other_atlas": 0.18247243630496526
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.0,
+                    "diffuse_template": 0.9626079468961072,
+                    "other_atlas": 0.008924666828454565,
+                    "local_planes": 0.004020477010264187,
+                    "unexplained_residual": 0.02444690926517445
+                  },
+                  "relative_l2_sum_vs_truth": 1.7928637447974782e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.11567052856726243,
+                    "aligned_fraction": {
+                      "forced_pair": 0.0,
+                      "diffuse_template": 0.9606288958149934,
+                      "other_atlas": -0.016571093185956773,
+                      "conditional_residual": 0.018003690251535188
+                    },
+                    "relative_l2_sum_vs_truth": 0.07723094261369826
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    97.61830894615494
+                  ],
+                  "planes_fixed_to_baseline": [
+                    98.66905319092237
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    97.22931538659807
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    97.34902618359436
+                  ],
+                  "forced_signed_baseline_level": [
+                    188.6780974828691
+                  ],
+                  "forced_signed_injected_level": [
+                    286.29640642902405
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9969020417551905
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.8667919231779511
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    -8.869498966387607e-16
+                  ],
+                  "injected": [
+                    -1.4074462462436835e-16
+                  ]
+                }
+              }
+            }
+          },
+          "joint": {
+            "real_held": {
+              "w2": {
+                "pixels": 298,
+                "conditional_rms": 2.6359543795620186
+              },
+              "v2": {
+                "pixels": 237,
+                "conditional_rms": 3.7019186607346373
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  0.0,
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  42.51077846759912,
+                  10.538241329575495
+                ],
+                "forced_flux_delta": [
+                  42.51077846759912,
+                  10.538241329575495
+                ],
+                "forced_flux_throughput": 0.49486025930200195,
+                "incident_aperture_throughput": 0.8294299894202849,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.494860259302002,
+                  "diffuse_template": 0.025793229627066386,
+                  "other_atlas": 0.3087765004912164
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.5543160391159598,
+                    "diffuse_template": 0.004896944350079682,
+                    "other_atlas": 0.30586500574791436,
+                    "local_planes": 0.0001315470001232095,
+                    "unexplained_residual": 0.13479046378592308
+                  },
+                  "relative_l2_sum_vs_truth": 3.4056584788354043e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.3629588121478173,
+                    "aligned_fraction": {
+                      "forced_pair": 0.6682858312641441,
+                      "diffuse_template": 0.018438544808181488,
+                      "other_atlas": 0.39663732665848894,
+                      "conditional_residual": -0.005296265716428686
+                    },
+                    "relative_l2_sum_vs_truth": 0.27278800254237684
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.32545933708710795,
+                    "aligned_fraction": {
+                      "forced_pair": 0.4290007812972542,
+                      "diffuse_template": 0.018246554708793498,
+                      "other_atlas": 0.27254791033303793,
+                      "conditional_residual": 0.1260130700912739
+                    },
+                    "relative_l2_sum_vs_truth": 0.21668065610046072
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    53.05271828105092,
+                    17.549568379318234
+                  ],
+                  "planes_fixed_to_baseline": [
+                    42.52467214379358,
+                    10.541026760980557
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    60.33133587001857,
+                    22.192795586528074
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    60.346712416721196,
+                    22.186624217670833
+                  ],
+                  "forced_signed_baseline_level": [
+                    -10.541939813450208,
+                    -7.011327049739956
+                  ],
+                  "forced_signed_injected_level": [
+                    42.510778467600716,
+                    10.538241329578279
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9997276595701251,
+                    0.9995882224574978
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.6811873632230023,
+                    0.7936352719440285
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    0.16011705018019018,
+                    0.07257991983870059
+                  ],
+                  "injected": [
+                    -1.6230423910993206e-14,
+                    -4.5628046858110715e-14
+                  ]
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  65.9021490706441
+                ],
+                "forced_flux_delta": [
+                  65.9021490706441
+                ],
+                "forced_flux_throughput": 0.6276395149585152,
+                "incident_aperture_throughput": 0.7451143792588922,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.0,
+                  "diffuse_template": 0.6154486254970126,
+                  "other_atlas": 0.1296657537618795
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.0,
+                    "diffuse_template": 0.6052986851291189,
+                    "other_atlas": 0.1645583433261827,
+                    "local_planes": 0.011413689763866773,
+                    "unexplained_residual": 0.21872928178083145
+                  },
+                  "relative_l2_sum_vs_truth": 1.713382210913283e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 298,
+                    "sky_relative_l2": 0.3365685183727111,
+                    "aligned_fraction": {
+                      "forced_pair": 0.0,
+                      "diffuse_template": 0.6485208500024778,
+                      "other_atlas": 0.0495283544147694,
+                      "conditional_residual": 0.29848931859507727
+                    },
+                    "relative_l2_sum_vs_truth": 0.08674630306080827
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.37779711514610137,
+                    "aligned_fraction": {
+                      "forced_pair": 0.0,
+                      "diffuse_template": 0.602779966810946,
+                      "other_atlas": 0.031232050829690463,
+                      "conditional_residual": 0.27335778171406644
+                    },
+                    "relative_l2_sum_vs_truth": 0.12015678687193208
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    101.19727415434724
+                  ],
+                  "planes_fixed_to_baseline": [
+                    67.70822847663231
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    80.4020357450333
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    80.98918246600164
+                  ],
+                  "forced_signed_baseline_level": [
+                    -35.2951250836998
+                  ],
+                  "forced_signed_injected_level": [
+                    65.90214907064744
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.986025724698143
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.7881886143299951
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    0.021873047915715524
+                  ],
+                  "injected": [
+                    -1.2452032769166846e-16
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "center_east_north_arcsec": [
+        0,
+        14
+      ],
+      "frozen_native_samples_sha256": "3089fe18ffb3574cba8fc5a6e88dd499323f815107101a331055465ba18c9749",
+      "frozen_injected_native_columns_sha256": "024db6c4c4fe6d1e57088591dd44575778d7038ed02b8a3595f7e074ff557bf9",
+      "rows_by_exposure": [
+        299,
+        282,
+        238,
+        237
+      ],
+      "results": {
+        "archive": {
+          "wircam": {
+            "real_held": {
+              "w2": {
+                "pixels": 282,
+                "conditional_rms": 3.5773809101657226
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  17.566932258886425,
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  80.54927495754723,
+                  23.31410670879609
+                ],
+                "forced_flux_delta": [
+                  62.9823426986608,
+                  23.31410670879609
+                ],
+                "forced_flux_throughput": 0.8050041922337396,
+                "incident_aperture_throughput": 0.8670791619616651,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.8050041922337396,
+                  "diffuse_template": 0.0,
+                  "other_atlas": 0.06207496972792551
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.9451029043203574,
+                    "diffuse_template": 0.0,
+                    "other_atlas": 0.0410626098838594,
+                    "local_planes": -3.8737234555605345e-05,
+                    "unexplained_residual": 0.013873223030339192
+                  },
+                  "relative_l2_sum_vs_truth": 3.855442580846759e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.0838321064661916,
+                    "aligned_fraction": {
+                      "forced_pair": 0.8837820005234218,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.059686832152609864,
+                      "conditional_residual": 0.04063575688153791
+                    },
+                    "relative_l2_sum_vs_truth": 0.05035393735314871
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    62.96821042779628,
+                    24.667205937939695
+                  ],
+                  "planes_fixed_to_baseline": [
+                    63.06021350017191,
+                    23.372599552690552
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    65.09797508382883,
+                    24.701587847322102
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    65.09778010602122,
+                    24.701221327303394
+                  ],
+                  "forced_signed_baseline_level": [
+                    17.581064529750662,
+                    -1.35309922914319
+                  ],
+                  "forced_signed_injected_level": [
+                    80.54927495754694,
+                    23.314106708796505
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9999876217502689,
+                    0.9999848759380774
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.663416046684166,
+                    0.7763142932406013
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    3.3199666502152025e-16,
+                    0.013050065990549087
+                  ],
+                  "injected": [
+                    -9.439439276575491e-16,
+                    -1.2560977076223962e-14
+                  ]
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  0.0
+                ],
+                "forced_flux_delta": [
+                  0.0
+                ],
+                "forced_flux_throughput": 0.0,
+                "incident_aperture_throughput": 1.078103761866119,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.14513532326718082,
+                  "diffuse_template": 0.0,
+                  "other_atlas": 0.9329684385989383
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.1466603029455273,
+                    "diffuse_template": 0.0,
+                    "other_atlas": 0.5785724635283398,
+                    "local_planes": 0.031062471121547735,
+                    "unexplained_residual": 0.2437047624045857
+                  },
+                  "relative_l2_sum_vs_truth": 1.57267796260082e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.7310926834022706,
+                    "aligned_fraction": {
+                      "forced_pair": 0.10713893623308746,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.2969729063885959,
+                      "conditional_residual": 0.20038088406847096
+                    },
+                    "relative_l2_sum_vs_truth": 0.5977189601554737
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    101.47928278922916
+                  ],
+                  "planes_fixed_to_baseline": [
+                    0.0
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    53.24289336851958
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    53.63569919269611
+                  ],
+                  "forced_signed_baseline_level": [
+                    -206.36078445352226
+                  ],
+                  "forced_signed_injected_level": [
+                    -104.8815016642931
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9965665163071954
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.4596868961266321
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    0.011721016982825868
+                  ],
+                  "injected": [
+                    0.0056670198964992825
+                  ]
+                }
+              }
+            }
+          },
+          "joint": {
+            "real_held": {
+              "w2": {
+                "pixels": 282,
+                "conditional_rms": 4.168634671784783
+              },
+              "v2": {
+                "pixels": 237,
+                "conditional_rms": 6.3119770841468625
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  25.072935899675198,
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  90.84762594003125,
+                  17.538380369936732
+                ],
+                "forced_flux_delta": [
+                  65.77469004035605,
+                  17.538380369936732
+                ],
+                "forced_flux_throughput": 0.7771741642751192,
+                "incident_aperture_throughput": 0.6956237842231494,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.7771741642751192,
+                  "diffuse_template": 0.0,
+                  "other_atlas": -0.08155038005196964
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.9323424354720213,
+                    "diffuse_template": 0.0,
+                    "other_atlas": 0.042858329235668485,
+                    "local_planes": 0.0009877184629393863,
+                    "unexplained_residual": 0.023811516829371625
+                  },
+                  "relative_l2_sum_vs_truth": 4.151999149543389e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.3540784437476398,
+                    "aligned_fraction": {
+                      "forced_pair": 0.8684625354298293,
+                      "diffuse_template": 0.0,
+                      "other_atlas": -0.030742079745064065,
+                      "conditional_residual": 0.0901101767847547
+                    },
+                    "relative_l2_sum_vs_truth": 0.2630514469426223
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.3954625449069061,
+                    "aligned_fraction": {
+                      "forced_pair": 0.8688514084693335,
+                      "diffuse_template": 0.0,
+                      "other_atlas": -0.04492175189035218,
+                      "conditional_residual": 0.07847554408585602
+                    },
+                    "relative_l2_sum_vs_truth": 0.32100623576149845
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    66.07133348578968,
+                    24.107119235453
+                  ],
+                  "planes_fixed_to_baseline": [
+                    66.8140057667207,
+                    18.43195118549042
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    67.98631964974446,
+                    19.49107641682146
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    67.99147482333655,
+                    19.496407133918172
+                  ],
+                  "forced_signed_baseline_level": [
+                    24.776292454240433,
+                    -6.568738865516096
+                  ],
+                  "forced_signed_injected_level": [
+                    90.84762594003011,
+                    17.538380369936903
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9996482723830501,
+                    0.9996368988036131
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.7906875161185056,
+                    0.8151121073025216
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    3.014702544610121e-15,
+                    0.23892517812780326
+                  ],
+                  "injected": [
+                    9.834434985483165e-15,
+                    2.1538116849601536e-14
+                  ]
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  0.0
+                ],
+                "forced_flux_delta": [
+                  0.0
+                ],
+                "forced_flux_throughput": 0.0,
+                "incident_aperture_throughput": 0.7589515434212375,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.10666093870045819,
+                  "diffuse_template": 0.0,
+                  "other_atlas": 0.6522906047207795
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.1303811281579814,
+                    "diffuse_template": 0.0,
+                    "other_atlas": 0.6137173009398419,
+                    "local_planes": 0.04494223153744576,
+                    "unexplained_residual": 0.21095933936473116
+                  },
+                  "relative_l2_sum_vs_truth": 2.0145235910900866e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.9521571478188378,
+                    "aligned_fraction": {
+                      "forced_pair": 0.07918525581178691,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.21634263774038906,
+                      "conditional_residual": 0.3340963832444404
+                    },
+                    "relative_l2_sum_vs_truth": 0.6864574209843077
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.998644311043724,
+                    "aligned_fraction": {
+                      "forced_pair": 0.07914478057455179,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.20254389971551576,
+                      "conditional_residual": 0.28486550800809624
+                    },
+                    "relative_l2_sum_vs_truth": 0.789088532816025
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    98.70058066170043
+                  ],
+                  "planes_fixed_to_baseline": [
+                    0.0
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    38.29038983010293
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    39.86676684929869
+                  ],
+                  "forced_signed_baseline_level": [
+                    -337.9425997500568
+                  ],
+                  "forced_signed_injected_level": [
+                    -239.24201908835636
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9878736346122367
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.47894917684617105
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    0.06429364314013156
+                  ],
+                  "injected": [
+                    0.04062511327210041
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "registration": {
+          "wircam": {
+            "real_held": {
+              "w2": {
+                "pixels": 282,
+                "conditional_rms": 3.3497522453643316
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  17.566932258886265,
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  80.54927495754703,
+                  23.314106708795528
+                ],
+                "forced_flux_delta": [
+                  62.98234269866076,
+                  23.314106708795528
+                ],
+                "forced_flux_throughput": 0.8050041922337341,
+                "incident_aperture_throughput": 0.8670791619616944,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.8050041922337339,
+                  "diffuse_template": 0.0,
+                  "other_atlas": 0.06207496972796046
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.9451029043203536,
+                    "diffuse_template": 0.0,
+                    "other_atlas": 0.04106260988385003,
+                    "local_planes": -3.8737234555561055e-05,
+                    "unexplained_residual": 0.013873223030352143
+                  },
+                  "relative_l2_sum_vs_truth": 3.3744136771833478e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.15132659361570744,
+                    "aligned_fraction": {
+                      "forced_pair": 0.8773380894180152,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.05798189944599777,
+                      "conditional_residual": 0.040635756881538976
+                    },
+                    "relative_l2_sum_vs_truth": 0.1253219580819155
+                  }
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  0.0
+                ],
+                "forced_flux_delta": [
+                  0.0
+                ],
+                "forced_flux_throughput": 0.0,
+                "incident_aperture_throughput": 1.078103761866055,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.1451353232671794,
+                  "diffuse_template": 0.0,
+                  "other_atlas": 0.9329684385988757
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.14666030294552584,
+                    "diffuse_template": 0.0,
+                    "other_atlas": 0.5785724635283517,
+                    "local_planes": 0.031062471121544578,
+                    "unexplained_residual": 0.24370476240457775
+                  },
+                  "relative_l2_sum_vs_truth": 2.019377568881333e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.7285288257235842,
+                    "aligned_fraction": {
+                      "forced_pair": 0.10335515683545478,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.300001315197139,
+                      "conditional_residual": 0.20038088406846896
+                    },
+                    "relative_l2_sum_vs_truth": 0.5943411600993785
+                  }
+                }
+              }
+            }
+          },
+          "joint": {
+            "real_held": {
+              "w2": {
+                "pixels": 282,
+                "conditional_rms": 4.008462553575642
+              },
+              "v2": {
+                "pixels": 237,
+                "conditional_rms": 6.267851847098444
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  25.421673467850788,
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  94.4634833421275,
+                  9.096317948767478
+                ],
+                "forced_flux_delta": [
+                  69.04180987427671,
+                  9.096317948767478
+                ],
+                "forced_flux_throughput": 0.7289004461104868,
+                "incident_aperture_throughput": 0.8700950455669426,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.7289004461104868,
+                  "diffuse_template": 0.0,
+                  "other_atlas": 0.14119459945645577
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.8962886786373048,
+                    "diffuse_template": 0.0,
+                    "other_atlas": 0.04816751252875771,
+                    "local_planes": -7.834867981064192e-05,
+                    "unexplained_residual": 0.05562215751374831
+                  },
+                  "relative_l2_sum_vs_truth": 4.174879075827788e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.2790434030118948,
+                    "aligned_fraction": {
+                      "forced_pair": 0.8316122091770919,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.10336434279333669,
+                      "conditional_residual": 0.06826334251750492
+                    },
+                    "relative_l2_sum_vs_truth": 0.1464897994028837
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.1361963427634737,
+                    "aligned_fraction": {
+                      "forced_pair": 0.8256923965290912,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.1536276919107162,
+                      "conditional_residual": 0.03198121572685426
+                    },
+                    "relative_l2_sum_vs_truth": 0.10951304621102187
+                  }
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  0.0
+                ],
+                "forced_flux_delta": [
+                  0.0
+                ],
+                "forced_flux_throughput": 0.0,
+                "incident_aperture_throughput": 0.7571822567066692,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.14387373416326793,
+                  "diffuse_template": 0.0,
+                  "other_atlas": 0.6133085225434012
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.17747376781946933,
+                    "diffuse_template": 0.0,
+                    "other_atlas": 0.6061604987826081,
+                    "local_planes": 0.03146841889777654,
+                    "unexplained_residual": 0.18489731450014546
+                  },
+                  "relative_l2_sum_vs_truth": 2.0658052882524832e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.7708632728339994,
+                    "aligned_fraction": {
+                      "forced_pair": 0.1027156309354451,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.2997762710680059,
+                      "conditional_residual": 0.29435940694930735
+                    },
+                    "relative_l2_sum_vs_truth": 0.5223131987553857
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.7892917117276671,
+                    "aligned_fraction": {
+                      "forced_pair": 0.1074966208419203,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.2917826309277174,
+                      "conditional_residual": 0.24990676321197955
+                    },
+                    "relative_l2_sum_vs_truth": 0.5937860554247352
+                  }
+                }
+              }
+            }
+          }
+        },
+        "psf": {
+          "wircam": {
+            "real_held": {
+              "w2": {
+                "pixels": 282,
+                "conditional_rms": 4.011253770796195
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  4.527758526409384,
+                  6.752578250430659
+                ],
+                "forced_flux_injected": [
+                  37.13740931935457,
+                  20.059794366072307
+                ],
+                "forced_flux_delta": [
+                  32.60965079294518,
+                  13.307216115641648
+                ],
+                "forced_flux_throughput": 0.42832898235622036,
+                "incident_aperture_throughput": 0.8994877737612436,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.4283289823562204,
+                  "diffuse_template": 0.36551597298214705,
+                  "other_atlas": 0.1056428184228761
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.6725568891873538,
+                    "diffuse_template": 0.08720912055493417,
+                    "other_atlas": 0.1505927738236502,
+                    "local_planes": 4.0202662534361384e-05,
+                    "unexplained_residual": 0.08960101377152767
+                  },
+                  "relative_l2_sum_vs_truth": 3.0810938990161968e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.2527744671376124,
+                    "aligned_fraction": {
+                      "forced_pair": 0.5667031931601368,
+                      "diffuse_template": 0.264708492351765,
+                      "other_atlas": 0.1516003785168368,
+                      "conditional_residual": 0.07718927111274908
+                    },
+                    "relative_l2_sum_vs_truth": 0.16521423227437282
+                  }
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  0.8281209726768282
+                ],
+                "forced_flux_injected": [
+                  99.98285236999163
+                ],
+                "forced_flux_delta": [
+                  99.1547313973148
+                ],
+                "forced_flux_throughput": 0.944330775212522,
+                "incident_aperture_throughput": 0.770936174013787,
+                "incident_aperture_by_component": {
+                  "forced_pair": -0.007332751875192137,
+                  "diffuse_template": 0.9259886666910853,
+                  "other_atlas": -0.14771974080210615
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": -0.0077722938040178345,
+                    "diffuse_template": 0.977453474811926,
+                    "other_atlas": 0.004729169038295802,
+                    "local_planes": 0.0012595637305831283,
+                    "unexplained_residual": 0.024330086223213546
+                  },
+                  "relative_l2_sum_vs_truth": 1.1228973297614833e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.07850304951374286,
+                    "aligned_fraction": {
+                      "forced_pair": -0.005613835217958448,
+                      "diffuse_template": 0.9813497499663792,
+                      "other_atlas": 0.0036535098639748184,
+                      "conditional_residual": 0.012654257739196973
+                    },
+                    "relative_l2_sum_vs_truth": 0.028090270713299
+                  }
+                }
+              }
+            }
+          },
+          "joint": {
+            "real_held": {
+              "w2": {
+                "pixels": 282,
+                "conditional_rms": 2.784063535321154
+              },
+              "v2": {
+                "pixels": 237,
+                "conditional_rms": 4.781038709179372
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  0.0,
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  56.17420998244026,
+                  13.091927849505815
+                ],
+                "forced_flux_delta": [
+                  56.17420998244026,
+                  13.091927849505815
+                ],
+                "forced_flux_throughput": 0.6461393454472583,
+                "incident_aperture_throughput": 0.6944747127667871,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.6461393454472582,
+                  "diffuse_template": 0.0,
+                  "other_atlas": 0.04833536731952895
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.7302923686954191,
+                    "diffuse_template": 0.0,
+                    "other_atlas": 0.11002926366828367,
+                    "local_planes": 0.0002361143767034385,
+                    "unexplained_residual": 0.15944225325959416
+                  },
+                  "relative_l2_sum_vs_truth": 2.867055511810145e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.3959888133056734,
+                    "aligned_fraction": {
+                      "forced_pair": 0.8863780452164358,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.1038298053757806,
+                      "conditional_residual": 0.09970321531175633
+                    },
+                    "relative_l2_sum_vs_truth": 0.2603749282608703
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.39893968550410475,
+                    "aligned_fraction": {
+                      "forced_pair": 0.5652144377682455,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.055101126712516366,
+                      "conditional_residual": 0.22867497899239192
+                    },
+                    "relative_l2_sum_vs_truth": 0.21139729334709104
+                  }
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  0.0
+                ],
+                "forced_flux_delta": [
+                  0.0
+                ],
+                "forced_flux_throughput": 0.0,
+                "incident_aperture_throughput": 0.3970227551600602,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.07151622967999363,
+                  "diffuse_template": 0.0,
+                  "other_atlas": 0.32550652548006653
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.08380603843451488,
+                    "diffuse_template": 0.0,
+                    "other_atlas": 0.343955950597877,
+                    "local_planes": 0.02166200437556533,
+                    "unexplained_residual": 0.5505760065920428
+                  },
+                  "relative_l2_sum_vs_truth": 1.6754947972206872e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.9219144191994793,
+                    "aligned_fraction": {
+                      "forced_pair": 0.055385286911818286,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.0829701326304076,
+                      "conditional_residual": 0.779570769126752
+                    },
+                    "relative_l2_sum_vs_truth": 0.15599627422688736
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.9454882562731554,
+                    "aligned_fraction": {
+                      "forced_pair": 0.049278562792111756,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.046398067773435255,
+                      "conditional_residual": 0.6836819292976687
+                    },
+                    "relative_l2_sum_vs_truth": 0.2965432295549915
+                  }
+                }
+              }
+            }
+          }
+        },
+        "joint": {
+          "wircam": {
+            "real_held": {
+              "w2": {
+                "pixels": 282,
+                "conditional_rms": 3.705508268793949
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  4.527758526409384,
+                  6.752578250430659
+                ],
+                "forced_flux_injected": [
+                  37.13740931935457,
+                  20.059794366072307
+                ],
+                "forced_flux_delta": [
+                  32.60965079294518,
+                  13.307216115641648
+                ],
+                "forced_flux_throughput": 0.42832898235622036,
+                "incident_aperture_throughput": 0.8994877737612436,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.4283289823562204,
+                  "diffuse_template": 0.36551597298214705,
+                  "other_atlas": 0.1056428184228761
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.6725568891873538,
+                    "diffuse_template": 0.08720912055493417,
+                    "other_atlas": 0.1505927738236502,
+                    "local_planes": 4.0202662534361384e-05,
+                    "unexplained_residual": 0.08960101377152767
+                  },
+                  "relative_l2_sum_vs_truth": 3.0810938990161968e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.26640411206784037,
+                    "aligned_fraction": {
+                      "forced_pair": 0.5613418962656188,
+                      "diffuse_template": 0.2716335708208668,
+                      "other_atlas": 0.14653302822235892,
+                      "conditional_residual": 0.07718927111274908
+                    },
+                    "relative_l2_sum_vs_truth": 0.19867946761541896
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    32.60965079294446,
+                    13.307216115641776
+                  ],
+                  "planes_fixed_to_baseline": [
+                    32.64271817004655,
+                    13.336512380412604
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    39.51603181730221,
+                    19.711458738906227
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    39.51608039231573,
+                    19.711234645014986
+                  ],
+                  "forced_signed_baseline_level": [
+                    4.527758526408952,
+                    6.752578250430442
+                  ],
+                  "forced_signed_injected_level": [
+                    37.13740931935341,
+                    20.059794366072218
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9999935583424804,
+                    0.9999929076756414
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.7988624990588892,
+                    0.898756359764207
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    -6.848805422322651e-15,
+                    -2.0120372333494664e-14
+                  ],
+                  "injected": [
+                    2.312660888282099e-14,
+                    -3.695507184318143e-15
+                  ]
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  0.8281209726768282
+                ],
+                "forced_flux_injected": [
+                  99.98285236999163
+                ],
+                "forced_flux_delta": [
+                  99.1547313973148
+                ],
+                "forced_flux_throughput": 0.944330775212522,
+                "incident_aperture_throughput": 0.770936174013787,
+                "incident_aperture_by_component": {
+                  "forced_pair": -0.007332751875192137,
+                  "diffuse_template": 0.9259886666910853,
+                  "other_atlas": -0.14771974080210615
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": -0.0077722938040178345,
+                    "diffuse_template": 0.977453474811926,
+                    "other_atlas": 0.004729169038295802,
+                    "local_planes": 0.0012595637305831283,
+                    "unexplained_residual": 0.024330086223213546
+                  },
+                  "relative_l2_sum_vs_truth": 1.1228973297614833e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.09497104186207136,
+                    "aligned_fraction": {
+                      "forced_pair": -0.005397781324290794,
+                      "diffuse_template": 0.9803981144242676,
+                      "other_atlas": 0.0030879099353026424,
+                      "conditional_residual": 0.012654257739196973
+                    },
+                    "relative_l2_sum_vs_truth": 0.057364142820153584
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    99.15473139731631
+                  ],
+                  "planes_fixed_to_baseline": [
+                    99.54609128886926
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    97.22137705163227
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    97.33784603658874
+                  ],
+                  "forced_signed_baseline_level": [
+                    0.8281209726600309
+                  ],
+                  "forced_signed_injected_level": [
+                    99.98285236997634
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9972542625491756
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.7913333701289751
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    -3.681521440554005e-15
+                  ],
+                  "injected": [
+                    -1.59214397618324e-15
+                  ]
+                }
+              }
+            }
+          },
+          "joint": {
+            "real_held": {
+              "w2": {
+                "pixels": 282,
+                "conditional_rms": 2.458623958771367
+              },
+              "v2": {
+                "pixels": 237,
+                "conditional_rms": 5.200095811518223
+              }
+            },
+            "injections": {
+              "blend": {
+                "forced_flux_base": [
+                  1.3737882924049793,
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  62.62068986203462,
+                  9.040414689288923
+                ],
+                "forced_flux_delta": [
+                  61.246901569629635,
+                  9.040414689288923
+                ],
+                "forced_flux_throughput": 0.655665263609315,
+                "incident_aperture_throughput": 0.600821156622539,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.655665263609315,
+                  "diffuse_template": 0.0,
+                  "other_atlas": -0.05484410698677602
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.7493279057773173,
+                    "diffuse_template": 0.0,
+                    "other_atlas": 0.06470532739875703,
+                    "local_planes": 0.0005800607862663444,
+                    "unexplained_residual": 0.1853867060376597
+                  },
+                  "relative_l2_sum_vs_truth": 3.111896838054531e-15
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.5107929161785182,
+                    "aligned_fraction": {
+                      "forced_pair": 0.9109979939182802,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.0045794822558208196,
+                      "conditional_residual": 0.15321192537995038
+                    },
+                    "relative_l2_sum_vs_truth": 0.3180672389732169
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.47914230391812473,
+                    "aligned_fraction": {
+                      "forced_pair": 0.5753256008414581,
+                      "diffuse_template": 0.0,
+                      "other_atlas": -0.01146943122596031,
+                      "conditional_residual": 0.26596991949400495
+                    },
+                    "relative_l2_sum_vs_truth": 0.2372426038842362
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    60.93968283696019,
+                    15.107147572782324
+                  ],
+                  "planes_fixed_to_baseline": [
+                    61.404210675688105,
+                    9.190440321763717
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    63.98615363492401,
+                    9.804677890507506
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    64.0009749608382,
+                    9.791669066130472
+                  ],
+                  "forced_signed_baseline_level": [
+                    1.681007025074301,
+                    -6.066732883493174
+                  ],
+                  "forced_signed_injected_level": [
+                    62.62068986203449,
+                    9.04041468928915
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.999798501367226,
+                    0.9994185832545378
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.9435943985732851,
+                    0.9537022828094995
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    1.468604174058218e-14,
+                    0.3179785955553631
+                  ],
+                  "injected": [
+                    4.119559604347097e-15,
+                    -1.2729302909030088e-14
+                  ]
+                }
+              },
+              "diffuse": {
+                "forced_flux_base": [
+                  0.0
+                ],
+                "forced_flux_injected": [
+                  0.0
+                ],
+                "forced_flux_delta": [
+                  0.0
+                ],
+                "forced_flux_throughput": 0.0,
+                "incident_aperture_throughput": 0.9169801779943675,
+                "incident_aperture_by_component": {
+                  "forced_pair": 0.09059694427108429,
+                  "diffuse_template": 0.0,
+                  "other_atlas": 0.8263832337232832
+                },
+                "train_whitened_budget": {
+                  "aligned_fraction": {
+                    "forced_pair": 0.11157854126775393,
+                    "diffuse_template": 0.0,
+                    "other_atlas": 0.3848487727494466,
+                    "local_planes": 0.02002181167377405,
+                    "unexplained_residual": 0.4835508743090247
+                  },
+                  "relative_l2_sum_vs_truth": 1.9493232187845776e-14
+                },
+                "held_budget": {
+                  "w2": {
+                    "pixels": 282,
+                    "sky_relative_l2": 0.9533220295620983,
+                    "aligned_fraction": {
+                      "forced_pair": 0.06756843838452935,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.07700494371966113,
+                      "conditional_residual": 0.6419934041866411
+                    },
+                    "relative_l2_sum_vs_truth": 0.3402723257398124
+                  },
+                  "v2": {
+                    "pixels": 237,
+                    "sky_relative_l2": 0.9716398389167646,
+                    "aligned_fraction": {
+                      "forced_pair": 0.0640050693469344,
+                      "diffuse_template": 0.0,
+                      "other_atlas": 0.029237261800942736,
+                      "conditional_residual": 0.5731231710338952
+                    },
+                    "relative_l2_sum_vs_truth": 0.44281768130145593
+                  }
+                },
+                "controls": {
+                  "forced_signed": [
+                    100.69358687954696
+                  ],
+                  "planes_fixed_to_baseline": [
+                    0.0
+                  ],
+                  "other_sky_fixed_to_baseline": [
+                    0.0
+                  ],
+                  "other_sky_and_planes_fixed_to_baseline": [
+                    0.0
+                  ],
+                  "forced_signed_baseline_level": [
+                    -262.2558458874903
+                  ],
+                  "forced_signed_injected_level": [
+                    -161.56225900794334
+                  ]
+                },
+                "retained_whitened_column_norm": {
+                  "planes": [
+                    0.9859974752933734
+                  ],
+                  "planes_and_active_other_sky": [
+                    0.6160724545495051
+                  ]
+                },
+                "objective_half_gradient_forced": {
+                  "base": [
+                    0.10471008000610607
+                  ],
+                  "injected": [
+                    0.05440624382272973
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

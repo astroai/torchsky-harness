@@ -1,6 +1,6 @@
 # PSF software comparisons
 
-Run these commands in the harness checkout. The [inventory](../campaigns/continuous_sky/psf_comparisons.toml) specifies the peer, scientific observable, and primary source for every comparison. The [torchsky research plan](../../torchsky/torchsky_psf_research_plan.md) sets the observing and validation strategy.
+Run these commands in the harness checkout. The [inventory](../campaigns/continuous_sky/psf_comparisons.toml) specifies the peer, scientific observable, and primary source for every comparison. The [torchsky research plan](https://github.com/sfabbro/torchsky/blob/main/torchsky_psf_research_plan.md) sets the observing and validation strategy.
 
 ## Check coverage
 
@@ -181,7 +181,7 @@ and supported accelerator modes in every run. The image build tests
 SourceXtractor++, PSFEx, Piff and Photutils. MCCD, WaveDiff, DOLPHOT,
 standalone DAOPHOT, DoPHOT, crowdsource and IRAF DAOPHOT require
 individual runtime verification and use pinned
-specialist environments where needed. [Image recipe](../../canfar-containers/dockerfiles/improc/Dockerfile) ·
+specialist environments where needed. Image recipe: `dockerfiles/improc/Dockerfile` in the `canfar-containers` repository ·
 [Specialist runner](#run-a-specialist-in-its-native-environment) ·
 [Existing GPU operator measurements](#run-psf-scale-tests-on-canfar-gpus)
 
@@ -720,10 +720,10 @@ science CCDs. [Polonskaya archive manifest](../campaigns/continuous_sky/protocol
 The frozen DECaPS-East archive cohort contains 1,707 native DECam exposures
 in `griz` across 61 observing nights. Each exposure has a matched science
 image, data-quality mask and weight map from the same processing bundle.
-The products total 1.129 TB compressed. Train on 709 exposures from 2021,
-use 182 exposures from disjoint 2021 nights for model selection, and reserve
-all 816 exposures from 2023 for the final season test. The older overlapping
-Baade's Window B1 pointing adds a decade baseline and `u` coverage for a
+The products total 1.129 TB compressed. The original split assigns 709
+exposures from 2021 to training, 182 exposures from disjoint 2021 nights to
+model selection, and 816 exposures from 2023 to the season holdout. The older
+overlapping Baade's Window B1 pointing adds a decade baseline and `u` coverage for a
 separate transfer experiment. The pointing and detector boundaries change
 in that transfer. The [bulge inventory](../campaigns/decam_baade_window/discover.py)
 checks candidate pointings and the detector lists in sample exposures.
@@ -745,6 +745,57 @@ physical detector mask. Record exposure and model failures per CCD and keep
 them in the denominator of the full-plane score. [CANFAR scratch launcher](../scripts/canfar/run_psf_decam_mosaic_stage.sh) ·
 [Pilot product identities](../campaigns/continuous_sky/protocol/in/psf_decam_full_plane_pilot.json) ·
 [Archive HDU roster](../benchmarks/scorecards/20261205_decam_repeated_crowded/archive-hdu-coverage.json)
+
+**Season holdout after the pilot.** Two 2023 pilot exposures, 1179801 and
+1179803, remove all 24 exposures from the observing night of 2023-03-03.
+With the pilot as the sole declaration, the derived holdout has at most
+792 exposures across 37 nights. The audit finds no shared archive product
+MD5s across the derived splits among the 5,121 science, mask and weight
+products. The mosaic stage verifies the downloaded bytes and active CCD
+roster. [Derived split audit](../campaigns/continuous_sky/protocol/in/psf_decam_east_20261213_split_audit.json)
+
+Reproduce the audit from the harness root.
+
+```bash
+protocol=campaigns/continuous_sky/protocol/in
+audit=$(mktemp)
+env -u PYTHONPATH PYTHONNOUSERSITE=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
+  pixi run --as-is -e test -- python -m benchmarks.audit_psf_decam_east_split \
+  --inventory "$protocol/psf_decam_east_20261205.json.gz" \
+  --pilot "$protocol/psf_decam_full_plane_pilot.json" \
+  --audit-out "$audit"
+cmp "$audit" "$protocol/psf_decam_east_20261213_split_audit.json"
+```
+
+Repeat `--seen ROLE PATH` for other known exposures used in development.
+Use `seen`, `calibration` or `tuning` as the role. Each file uses `schema: 1`,
+`field: DECaPS-East` and a `visits` array. For an exposure in the frozen
+inventory, a visit entry with only its `exposure_id` is sufficient. For an
+exposure outside it, supply the observing `night` and `products` as in the
+pilot. Pass `--selection PATH` with a JSON array of the exact proposed blind
+exposure IDs. For an accepted selection, `--stage-manifest PATH` writes the
+matching archive rows and CCD mask for the mosaic stager. The audit records
+the selected IDs and input hashes. Unselected candidates remain reserved
+for season evaluation.
+
+**Joint response, scene and sky calibration.** The [paired DECam comparison](../benchmarks/scorecards/20261213_psf_joint_calibration/README.md)
+fits visit-specific PSF corrections on 925 calibration pairs and evaluates
+301 other pairs with independent fluxes on both visits. It also tests
+withholding entire detectors from the corrections. A joint update to
+Torchsky mesh lowered centred repeat RMS from 46.55 to 46.42 mmag, with
+a worse 90th percentile. The archived Unit Huber profile with native
+weights retained the lowest RMS of these shape fits. Piff retained the
+lowest median absolute difference. Three stars account for roughly 46%
+of the squared error in both fits and remain in the comparison.
+
+**Inner PSF wings across detectors.** The [DECam wing replay](../benchmarks/scorecards/20261213_psf_decam_wing_transfer/README.md)
+withholds the 5–8 pixel annulus from each stamp fit on both development
+`r` visits. It compares archived Torchsky, PSFEx and Piff predictions
+under the same background choices. With mesh subtraction, both Torchsky
+responses had lower median weighted residuals than either peer on both
+visits. The ranking changes in the tails. The original detection and
+mesh use the full images, so this measures conditional ring prediction.
+It cannot establish total flux accuracy or independent season transfer.
 
 **In-visit multiband calibration.** The [pilot](../benchmarks/bench_psf_decam_multiband.py)
 fits all 61 active CCDs of exposures 975918 (g), 975921 (i), 975928 (r),
@@ -980,7 +1031,7 @@ integrate against the photon spectrum and measured total transmission at
 each position. Score held-band interpolation with an entire filter removed
 from training. Broadband images constrain integrated shapes and can leave
 multiple monochromatic wavelength responses consistent with the data.
-[Native ePSF conventions](../../torchsky/docs/models/psf-conventions.md#learn-a-neural-epsf-from-pixels) ·
+[Native ePSF conventions](https://github.com/sfabbro/torchsky/blob/main/docs/models/psf-conventions.md#learn-a-neural-epsf-from-pixels) ·
 [Measured DECam passband variation](https://doi.org/10.3847/0004-6256/151/6/157)
 
 Run the same PSF test stars and source-flux solver with per-CCD,
@@ -1316,6 +1367,29 @@ topology changes on these fields. The diagnostic compares source finders
 under a matched PSF. The separate native blend tests exercise split, merge,
 and remove moves. [Independent discovery result](../benchmarks/scorecards/20261202_independent_discovery/execution.json)
 
+### Recover a variable source and its constant neighbour
+
+The [fixed-position control](../benchmarks/scorecards/20261213_psf_variable_blends/README.md)
+separates light-curve fitting from the [catalogue-free search](../benchmarks/scorecards/20261213_psf_variable_blend_search/README.md).
+Both use a known period and calibrated responses. Fit nine simulated
+visits and predict flux at four other phases. Compare match counts as
+well as flux errors and interval coverage on the common matched stars.
+
+The [paired visit-flux check](../benchmarks/scorecards/20261213_psf_nonnegative_visit_search/README.md)
+repeats the search on 128 scenes with signed and nonnegative training
+visit predictions. Rejecting negative trials removed a false split at
+2.60 pixels but cost one real companion at 0.95 pixels. These are reused
+development scenes at a fixed improvement threshold. A blind comparison
+needs separate calibration of false detections, including any period search.
+
+The [unknown-period experiment](../benchmarks/scorecards/20261213_psf_period_search/README.md)
+keeps positions fixed but withholds variable identity and frequency.
+It tests 61 frequencies per star and fits the period again with a
+constant neighbour if exactly one star passes. At 0.95 pixels it selected
+31/32 bright variables and 13/32 faint variables on the frequency grid.
+It flagged at least one member of 6/128 pairs of constant stars.
+That false-positive check excludes catalogue discovery.
+
 ## Test whether camera roll separates faint companions from PSF structure
 
 Give the fixed-roll and two-roll strategies the same scene, the same five exposures, the same sky-coordinate noise draws and identical first three images. The fixed strategy holds the camera at 0°. The other rotates the square detector by 90° for the fourth and fifth exposures. Transforming the native data to common pixel order is an exact permutation in this experiment. The simulator records edge losses per source and exposure. Both strategies inherit the rotated torchsky core and the Photutils ePSF from the previous calibration.
@@ -1351,6 +1425,75 @@ pixi run -e test -- python -m benchmarks.score_psf_campaign --runs /tmp/new-psf-
 ```
 
 Use new output directories when regenerating either fixture. To rescore the saved results without installing or running an external peer, omit `--runs` and keep the same case, track and tool selection.
+
+## Ground-based infrared sky in the Galactic bulge
+
+The [WIRCam comparison](../benchmarks/scorecards/20261213_psf_wircam_bulge/README.md)
+uses 20 sky-retaining H-band images paired with their CFHT reductions.
+The first ten calibrate repeat patterns. Five informed development and
+five later exposures test the frozen choices on all four detectors.
+The protected Torchsky background fit reached 10.60 ADU median absolute
+repeat difference versus 11.94 for SExtractor and 12.14 for Photutils
+when each used the same earlier images. It recovered 99.97% of a persistent
+diffuse probe and 77.31% when that light appeared only once. This
+measures relative sky and signal preservation on one night.
+The [VISTA follow-up](../benchmarks/scorecards/20261213_psf_wircam_bulge/vista.md)
+includes an exposure roster for VVV and VVVX and archive counts for
+UltraVISTA. Those ESO comparisons have no pixel scores yet.
+
+The [CASU and adaptive sky comparison](../benchmarks/scorecards/20261213_psf_wircam_nebuliser/README.md)
+uses both passes again. With repeat correction, CASU Nebuliser led
+on median repeat error on all four detectors at 8.66 ADU pooled.
+It retained 12.04% of the single-visit diffuse probe. A Torchsky
+fit with a scene brightness term and adaptive exclusion retained
+89.65% at 11.01 ADU. The single-visit compact responses were 99.75%
+and 99.58%. These projections describe the background step only.
+
+The [blind calibration tests](../benchmarks/scorecards/20261213_psf_wircam_nebuliser/calibration.md)
+measure discovery and held flux on simulated blends. They include
+a correct starting PSF, a deliberately wide one, a separate training
+sample with no isolated stars, and population mismatch in bias correction.
+[DeNeb and dual-phase flow matching](../benchmarks/scorecards/20261213_psf_wircam_nebuliser/related-methods.md)
+remain unscored pending runnable releases or matched outputs.
+
+The [CANFAR repeatability and stellar tests](../benchmarks/scorecards/20261213_psf_wircam_repeat/README.md)
+compare CASU and a split-sample Torchsky background estimator on
+the same four detectors. Median full-image error fell from 8.66 to
+7.75 ADU with the protected fit. Predictions on reserved pixels gave
+12.99 versus 13.56 ADU for CASU. CASU still gave smaller full-image
+P90 and P99 errors. With a local sky fitted to each star, the sky-map
+ranking did not carry over to photometry or astrometry. The larger
+improvements came from re-rendering centroids and learning spatial
+and subpixel calibration on other stars. With calibration and scoring
+tiles swapped, median differences across visits fell from 43.00 to
+35.67 mmag and from 0.08446 to 0.07792 pixels on 6,004 stars.
+The [next experiments](../benchmarks/scorecards/20261213_psf_wircam_repeat/plan.md)
+cover bright wings, detector response, blends and transfer between
+instruments.
+
+## Transfer between optical and infrared cameras
+
+The [reciprocal DECam and WIRCam experiment](../benchmarks/scorecards/20261213_psf_cross_camera/README.md)
+tests a five-parameter correction to local empirical templates across
+61 active DECam CCDs and four WIRCam detectors. On WIRCam, importing
+three subpixel terms from DECam and fitting two shape coefficients
+locally improved centroid repeatability in eight of eight draws at
+both local calibration budgets. Photometry usually favoured the
+uncorrected template. The reverse transfer improved DECam pixel
+predictions on 60 CCDs, with mixed results for stellar measurements.
+These local replays measure sensitivity to the calibration population
+on two previously studied fields.
+
+### Frozen transfer to JWST NIRCam
+
+The [M92 camera holdout](../benchmarks/scorecards/20261213_psf_nircam_camera_holdout/README.md)
+applies the frozen pooled DECam and WIRCam correction to two measurement
+models on the same 278 NIRCam F277W stars. On CANFAR the median magnitude
+difference fell from 21.00 to 11.89 mmag with a bicubic template. With
+a continuous pixel-integrated template it rose from 11.19 to 23.27 mmag.
+The median position differences changed in the same directions. The
+template construction and rendering both change between the two models.
+Keep the uncorrected control when transferring residuals to a new renderer.
 
 ## Real crowded-field pilot on NIRCam
 

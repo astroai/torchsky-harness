@@ -1,0 +1,38 @@
+{
+  "target": "47 Tuc (NGC 104), JWST GO-8816 observation 002, F277W, NRCBLONG",
+  "input_bytes": 117576000,
+  "primary": {
+    "TELESCOP": "JWST", "INSTRUME": "NIRCAM", "DETECTOR": "NRCBLONG",
+    "FILTER": "F277W", "PUPIL": "CLEAR", "OBSERVTN": "002",
+    "S_WCS": "COMPLETE", "S_PHOTOM": "COMPLETE"
+  },
+  "products": [
+    {"file": "jw08816002001_02101_00001_nrcblong_cal.fits", "held": false, "sha256": "2120bdd21456857ea1dedfe881abe3a0c8549d19e40e99cc196574406188662e"},
+    {"file": "jw08816002001_02101_00002_nrcblong_cal.fits", "held": false, "sha256": "591d80b7b7cc659dcc5ec3adeab8353250fcb14918219b54091695059a142969"},
+    {"file": "jw08816002002_02101_00001_nrcblong_cal.fits", "held": true, "sha256": "f2e36412466f2105c4a1ebb3b49f112b99d4c67d8e4685dd5f1e9569c35c0aef"},
+    {"file": "jw08816002003_02101_00001_nrcblong_cal.fits", "held": true, "sha256": "6eb30a26456a2e8f1c3f3242a370962c7e85264eec3da27f7cafd6dbf1e98348"}
+  ],
+  "seed": 4718816,
+  "cpu_threads": 2,
+  "lattice_step_pixels": 128,
+  "number_of_patches": 12,
+  "calibration_guard_pixels": 32,
+  "train_half_side_pixels": 8,
+  "held_half_side_pixels": 6,
+  "reference_pixels_per_sky_unit": 3,
+  "minimum_live_fraction": 0.85,
+  "fit_grid_side": 120,
+  "held_grid_side": 180,
+  "psf_template_limit": 128,
+  "registration_star_limit": 160,
+  "psf_snr_min": 15,
+  "psf_neighbor_min_pixels": 6,
+  "blank_stride_pixels": 17,
+  "blank_distance_from_peak_pixels": 5,
+  "pedestal_prior_in_median_pixel_sigma": 1,
+  "spline": {"pitch": 0.5, "side": 25, "steps": 32, "initial_sigma": 0.85, "shift_limit": 1},
+  "calibration_fit": {"steps": 14, "shift_limit": 1.25, "position_tolerance": 0.003},
+  "gaussian": {"proposal_grid_side": 19, "cap": 18, "refine_steps": 42},
+  "neural": {"width": 24, "adam_steps": 440, "refine_steps": 90},
+  "bootstrap_replicates": 2000
+}

@@ -1,0 +1,910 @@
+{
+  "protocol": {
+    "families": [
+      "gaussian_mixture",
+      "curved_filament"
+    ],
+    "noise_seeds": [
+      3471,
+      6181,
+      9829
+    ],
+    "fit_grid_side": 96,
+    "oracle_grid_side": 128,
+    "oracle_check_grid_side": 112,
+    "neural_seed_offset": 30000,
+    "cpu_threads": 2,
+    "visits": [
+      {
+        "camera": "A",
+        "roll_deg": -12.0,
+        "dither": [
+          0.12,
+          -0.24
+        ],
+        "held": false,
+        "mask_seed": 101
+      },
+      {
+        "camera": "A",
+        "roll_deg": 21.0,
+        "dither": [
+          -0.26,
+          0.32
+        ],
+        "held": false,
+        "mask_seed": 102
+      },
+      {
+        "camera": "A",
+        "roll_deg": 36.0,
+        "dither": [
+          0.36,
+          0.14
+        ],
+        "held": true,
+        "mask_seed": 103
+      },
+      {
+        "camera": "B",
+        "roll_deg": 15.0,
+        "dither": [
+          -0.38,
+          -0.17
+        ],
+        "held": false,
+        "mask_seed": 104
+      },
+      {
+        "camera": "B",
+        "roll_deg": -25.0,
+        "dither": [
+          0.21,
+          -0.11
+        ],
+        "held": false,
+        "mask_seed": 105
+      },
+      {
+        "camera": "B",
+        "roll_deg": -38.0,
+        "dither": [
+          -0.11,
+          0.35
+        ],
+        "held": true,
+        "mask_seed": 106
+      }
+    ],
+    "gaussian": {
+      "proposal_grid_side": 17,
+      "cap": 9,
+      "refine_steps": 42
+    },
+    "neural": {
+      "width": 24,
+      "adam_steps": 440,
+      "refine_steps": 90
+    }
+  },
+  "numerical_check": {
+    "gaussian_mixture": {
+      "A:101": {
+        "oracle_check_max_abs_over_noise": 3.625681244636179e-06,
+        "fit_quadrature_max_abs_over_noise": 9.211338213982882e-06
+      },
+      "A:102": {
+        "oracle_check_max_abs_over_noise": 3.859912858292449e-06,
+        "fit_quadrature_max_abs_over_noise": 9.803062044472659e-06
+      },
+      "A:103": {
+        "oracle_check_max_abs_over_noise": 3.903167659379515e-06,
+        "fit_quadrature_max_abs_over_noise": 9.917428684178211e-06
+      },
+      "B:104": {
+        "oracle_check_max_abs_over_noise": 2.9095504523628354e-06,
+        "fit_quadrature_max_abs_over_noise": 7.391717043191671e-06
+      },
+      "B:105": {
+        "oracle_check_max_abs_over_noise": 3.1883186943573512e-06,
+        "fit_quadrature_max_abs_over_noise": 8.095837392781882e-06
+      },
+      "B:106": {
+        "oracle_check_max_abs_over_noise": 2.9371765556481714e-06,
+        "fit_quadrature_max_abs_over_noise": 7.457533120694201e-06
+      }
+    },
+    "curved_filament": {
+      "A:101": {
+        "oracle_check_max_abs_over_noise": 3.6042792795642187e-06,
+        "fit_quadrature_max_abs_over_noise": 9.157200898775201e-06
+      },
+      "A:102": {
+        "oracle_check_max_abs_over_noise": 3.846985389944512e-06,
+        "fit_quadrature_max_abs_over_noise": 9.77037623268045e-06
+      },
+      "A:103": {
+        "oracle_check_max_abs_over_noise": 3.8950049438973414e-06,
+        "fit_quadrature_max_abs_over_noise": 9.89676895420442e-06
+      },
+      "B:104": {
+        "oracle_check_max_abs_over_noise": 1.725598307031553e-05,
+        "fit_quadrature_max_abs_over_noise": 4.378342284834417e-05
+      },
+      "B:105": {
+        "oracle_check_max_abs_over_noise": 3.1745935286525265e-06,
+        "fit_quadrature_max_abs_over_noise": 8.061130264072411e-06
+      },
+      "B:106": {
+        "oracle_check_max_abs_over_noise": 2.928531490557026e-06,
+        "fit_quadrature_max_abs_over_noise": 7.435667059168666e-06
+      }
+    }
+  },
+  "atom_bank_seconds": 0.28165362495929,
+  "runs": [
+    {
+      "family": "gaussian_mixture",
+      "noise_seed": 3471,
+      "training_native_pixels": 642,
+      "gaussian": {
+        "train_profiled_chi2": 754.8572021855397,
+        "seconds_fit": 1.5351483749691397,
+        "parameters": 45,
+        "held": {
+          "A:103": {
+            "valid_pixels": 183,
+            "sky_relative_l2": 0.038598353760942415,
+            "sky_rmse_over_noise": 0.6471143022771542,
+            "quadrature_max_abs_over_noise": 2.1505105933581004e-05,
+            "observed_rmse_over_noise": 1.733496297204371
+          },
+          "B:106": {
+            "valid_pixels": 135,
+            "sky_relative_l2": 0.023528453625139948,
+            "sky_rmse_over_noise": 0.3943241855775522,
+            "quadrature_max_abs_over_noise": 1.7137671556908775e-05,
+            "observed_rmse_over_noise": 1.2262530656086863
+          }
+        },
+        "incident_relative_l2": 0.30743828345037205,
+        "incident_flux": {
+          "total": {
+            "truth": 859.9633304974947,
+            "estimate": 868.8888106535792,
+            "fractional_error": 0.01037890784357165
+          },
+          "compact_pair": {
+            "truth": 313.2814642839699,
+            "estimate": 313.3297092143003,
+            "fractional_error": 0.00015399867477206008
+          },
+          "diffuse_strip": {
+            "truth": 95.3580874609042,
+            "estimate": 99.32984913725745,
+            "fractional_error": 0.04165102071684945
+          }
+        },
+        "births": [
+          {
+            "one_amplitude_gain": 86601.45865725513,
+            "refined_chi2": 36903.047780432375
+          },
+          {
+            "one_amplitude_gain": 20460.411989517255,
+            "refined_chi2": 14014.963411482267
+          },
+          {
+            "one_amplitude_gain": 6084.777376579482,
+            "refined_chi2": 1760.19726020727
+          },
+          {
+            "one_amplitude_gain": 151.31120573212493,
+            "refined_chi2": 1386.6675519833036
+          },
+          {
+            "one_amplitude_gain": 62.24179904433822,
+            "refined_chi2": 1085.0796563150745
+          },
+          {
+            "one_amplitude_gain": 37.041590829084065,
+            "refined_chi2": 958.7202721824416
+          },
+          {
+            "one_amplitude_gain": 23.662727471431335,
+            "refined_chi2": 889.6162167741352
+          },
+          {
+            "one_amplitude_gain": 20.969703709872846,
+            "refined_chi2": 820.1889444515188
+          },
+          {
+            "one_amplitude_gain": 8.203482401761256,
+            "refined_chi2": 754.8572021855397
+          }
+        ]
+      },
+      "neural": {
+        "train_profiled_chi2": 602.6236826278626,
+        "seconds_fit": 3.8064729999750853,
+        "parameters": 1177,
+        "held": {
+          "A:103": {
+            "valid_pixels": 183,
+            "sky_relative_l2": 0.03212059987892157,
+            "sky_rmse_over_noise": 0.5385125932600002,
+            "quadrature_max_abs_over_noise": 0.006937348522025278,
+            "observed_rmse_over_noise": 1.600944071623742
+          },
+          "B:106": {
+            "valid_pixels": 135,
+            "sky_relative_l2": 0.020186803683426683,
+            "sky_rmse_over_noise": 0.33831993588290105,
+            "quadrature_max_abs_over_noise": 0.004976675201438988,
+            "observed_rmse_over_noise": 1.148245064635164
+          }
+        },
+        "incident_relative_l2": 0.35901847542238197,
+        "incident_flux": {
+          "total": {
+            "truth": 859.9633304974947,
+            "estimate": 884.8547554707234,
+            "fractional_error": 0.028944751584731865
+          },
+          "compact_pair": {
+            "truth": 313.2814642839699,
+            "estimate": 314.5528470501765,
+            "fractional_error": 0.004058276378120507
+          },
+          "diffuse_strip": {
+            "truth": 95.3580874609042,
+            "estimate": 97.21416458936781,
+            "fractional_error": 0.019464286437420153
+          }
+        },
+        "initialization_seed": 33471
+      }
+    },
+    {
+      "family": "gaussian_mixture",
+      "noise_seed": 6181,
+      "training_native_pixels": 642,
+      "gaussian": {
+        "train_profiled_chi2": 785.1558227563376,
+        "seconds_fit": 1.5165542089380324,
+        "parameters": 45,
+        "held": {
+          "A:103": {
+            "valid_pixels": 183,
+            "sky_relative_l2": 0.043610595134750886,
+            "sky_rmse_over_noise": 0.7311462042475133,
+            "quadrature_max_abs_over_noise": 1.3975723480334873e-05,
+            "observed_rmse_over_noise": 1.3718721661984181
+          },
+          "B:106": {
+            "valid_pixels": 135,
+            "sky_relative_l2": 0.028639113363465897,
+            "sky_rmse_over_noise": 0.4799760848135513,
+            "quadrature_max_abs_over_noise": 1.1223403110728934e-05,
+            "observed_rmse_over_noise": 1.1215460365263628
+          }
+        },
+        "incident_relative_l2": 0.3520634760708479,
+        "incident_flux": {
+          "total": {
+            "truth": 859.9633304974947,
+            "estimate": 870.6928910480027,
+            "fractional_error": 0.012476765194512351
+          },
+          "compact_pair": {
+            "truth": 313.2814642839699,
+            "estimate": 315.7560485131969,
+            "fractional_error": 0.007898916825107571
+          },
+          "diffuse_strip": {
+            "truth": 95.3580874609042,
+            "estimate": 95.67996986849634,
+            "fractional_error": 0.0033755124097272216
+          }
+        },
+        "births": [
+          {
+            "one_amplitude_gain": 87957.38403177053,
+            "refined_chi2": 36972.99822688646
+          },
+          {
+            "one_amplitude_gain": 20737.01921116471,
+            "refined_chi2": 13541.156324434436
+          },
+          {
+            "one_amplitude_gain": 5866.062358596223,
+            "refined_chi2": 1612.152825087691
+          },
+          {
+            "one_amplitude_gain": 151.6856284002151,
+            "refined_chi2": 1220.3170919036802
+          },
+          {
+            "one_amplitude_gain": 39.38203134159989,
+            "refined_chi2": 1034.6547694102835
+          },
+          {
+            "one_amplitude_gain": 34.14063974374708,
+            "refined_chi2": 947.9910709650891
+          },
+          {
+            "one_amplitude_gain": 28.232187908213533,
+            "refined_chi2": 880.2223982457251
+          },
+          {
+            "one_amplitude_gain": 21.630955319632413,
+            "refined_chi2": 824.2587742128146
+          },
+          {
+            "one_amplitude_gain": 12.791334363876885,
+            "refined_chi2": 785.1558227563376
+          }
+        ]
+      },
+      "neural": {
+        "train_profiled_chi2": 585.8620620697513,
+        "seconds_fit": 3.7829641250427812,
+        "parameters": 1177,
+        "held": {
+          "A:103": {
+            "valid_pixels": 183,
+            "sky_relative_l2": 0.028861132296416767,
+            "sky_rmse_over_noise": 0.48386652976436095,
+            "quadrature_max_abs_over_noise": 0.017076099621752185,
+            "observed_rmse_over_noise": 1.2910350406274442
+          },
+          "B:106": {
+            "valid_pixels": 135,
+            "sky_relative_l2": 0.017399668221184036,
+            "sky_rmse_over_noise": 0.291609049619265,
+            "quadrature_max_abs_over_noise": 0.011562110701773393,
+            "observed_rmse_over_noise": 1.0238714773517625
+          }
+        },
+        "incident_relative_l2": 0.36366873729572824,
+        "incident_flux": {
+          "total": {
+            "truth": 859.9633304974947,
+            "estimate": 870.7672951499497,
+            "fractional_error": 0.01256328528125139
+          },
+          "compact_pair": {
+            "truth": 313.2814642839699,
+            "estimate": 315.2912894411985,
+            "fractional_error": 0.00641539761001253
+          },
+          "diffuse_strip": {
+            "truth": 95.3580874609042,
+            "estimate": 92.46239521353725,
+            "fractional_error": -0.030366509275410514
+          }
+        },
+        "initialization_seed": 36181
+      }
+    },
+    {
+      "family": "gaussian_mixture",
+      "noise_seed": 9829,
+      "training_native_pixels": 642,
+      "gaussian": {
+        "train_profiled_chi2": 753.9005839512266,
+        "seconds_fit": 1.5512454160489142,
+        "parameters": 45,
+        "held": {
+          "A:103": {
+            "valid_pixels": 183,
+            "sky_relative_l2": 0.03887460171415861,
+            "sky_rmse_over_noise": 0.6517456915485247,
+            "quadrature_max_abs_over_noise": 1.082723810623089e-05,
+            "observed_rmse_over_noise": 1.1612228540572174
+          },
+          "B:106": {
+            "valid_pixels": 135,
+            "sky_relative_l2": 0.02272885079891442,
+            "sky_rmse_over_noise": 0.3809232737173698,
+            "quadrature_max_abs_over_noise": 8.47571248202988e-06,
+            "observed_rmse_over_noise": 1.1605311693075198
+          }
+        },
+        "incident_relative_l2": 0.3408387009658114,
+        "incident_flux": {
+          "total": {
+            "truth": 859.9633304974947,
+            "estimate": 871.2832612432579,
+            "fractional_error": 0.01316327143764906
+          },
+          "compact_pair": {
+            "truth": 313.2814642839699,
+            "estimate": 315.81894851630796,
+            "fractional_error": 0.008099694752569109
+          },
+          "diffuse_strip": {
+            "truth": 95.3580874609042,
+            "estimate": 96.83148742685967,
+            "fractional_error": 0.015451232351525013
+          }
+        },
+        "births": [
+          {
+            "one_amplitude_gain": 88032.64415374452,
+            "refined_chi2": 37036.224620470966
+          },
+          {
+            "one_amplitude_gain": 20780.145729078144,
+            "refined_chi2": 13604.497757599207
+          },
+          {
+            "one_amplitude_gain": 5814.546963111996,
+            "refined_chi2": 1711.504267332569
+          },
+          {
+            "one_amplitude_gain": 148.61269274221647,
+            "refined_chi2": 1235.6844226606688
+          },
+          {
+            "one_amplitude_gain": 37.31959982554437,
+            "refined_chi2": 1114.165709968835
+          },
+          {
+            "one_amplitude_gain": 45.979101163645794,
+            "refined_chi2": 1006.3327458951843
+          },
+          {
+            "one_amplitude_gain": 33.549927833321725,
+            "refined_chi2": 907.3729700898831
+          },
+          {
+            "one_amplitude_gain": 21.559226207670726,
+            "refined_chi2": 817.5547414293452
+          },
+          {
+            "one_amplitude_gain": 8.323536008918516,
+            "refined_chi2": 753.9005839512266
+          }
+        ]
+      },
+      "neural": {
+        "train_profiled_chi2": 590.501262257063,
+        "seconds_fit": 3.8173752080183476,
+        "parameters": 1177,
+        "held": {
+          "A:103": {
+            "valid_pixels": 183,
+            "sky_relative_l2": 0.025418000801011417,
+            "sky_rmse_over_noise": 0.4261412793793992,
+            "quadrature_max_abs_over_noise": 0.0038014370753813864,
+            "observed_rmse_over_noise": 1.0693355971018081
+          },
+          "B:106": {
+            "valid_pixels": 135,
+            "sky_relative_l2": 0.017111106679593514,
+            "sky_rmse_over_noise": 0.2867729139050545,
+            "quadrature_max_abs_over_noise": 0.002969631930167356,
+            "observed_rmse_over_noise": 1.1676183993402554
+          }
+        },
+        "incident_relative_l2": 0.295639529028994,
+        "incident_flux": {
+          "total": {
+            "truth": 859.9633304974947,
+            "estimate": 860.0144986054253,
+            "fractional_error": 5.950033695167889e-05
+          },
+          "compact_pair": {
+            "truth": 313.2814642839699,
+            "estimate": 315.1948286017506,
+            "fractional_error": 0.006107492896695543
+          },
+          "diffuse_strip": {
+            "truth": 95.3580874609042,
+            "estimate": 95.2576980795377,
+            "fractional_error": -0.0010527621100586693
+          }
+        },
+        "initialization_seed": 39829
+      }
+    },
+    {
+      "family": "curved_filament",
+      "noise_seed": 3471,
+      "training_native_pixels": 642,
+      "gaussian": {
+        "train_profiled_chi2": 930.1380087632339,
+        "seconds_fit": 1.4703025831840932,
+        "parameters": 45,
+        "held": {
+          "A:103": {
+            "valid_pixels": 183,
+            "sky_relative_l2": 0.04865005658184781,
+            "sky_rmse_over_noise": 0.840721177528138,
+            "quadrature_max_abs_over_noise": 1.0865792452036542e-05,
+            "observed_rmse_over_noise": 1.8990284583905586
+          },
+          "B:106": {
+            "valid_pixels": 135,
+            "sky_relative_l2": 0.02922138206735396,
+            "sky_rmse_over_noise": 0.510016685077848,
+            "quadrature_max_abs_over_noise": 1.1153458580646604e-05,
+            "observed_rmse_over_noise": 1.2920766993648838
+          }
+        },
+        "incident_relative_l2": 0.26925652892517365,
+        "incident_flux": {
+          "total": {
+            "truth": 922.4743553313637,
+            "estimate": 928.0733189400756,
+            "fractional_error": 0.00606950597201239
+          },
+          "compact_pair": {
+            "truth": 314.62207419873977,
+            "estimate": 314.3819475542937,
+            "fractional_error": -0.000763222494981064
+          },
+          "diffuse_strip": {
+            "truth": 134.64035763658381,
+            "estimate": 125.4406513477155,
+            "fractional_error": -0.06832799949699941
+          }
+        },
+        "births": [
+          {
+            "one_amplitude_gain": 88057.47357785817,
+            "refined_chi2": 42823.74175993863
+          },
+          {
+            "one_amplitude_gain": 21425.514500556223,
+            "refined_chi2": 16763.00718498608
+          },
+          {
+            "one_amplitude_gain": 8173.993592017163,
+            "refined_chi2": 2881.8725114605563
+          },
+          {
+            "one_amplitude_gain": 182.06163578957168,
+            "refined_chi2": 1627.6479298104575
+          },
+          {
+            "one_amplitude_gain": 82.66755438707018,
+            "refined_chi2": 1347.02325201409
+          },
+          {
+            "one_amplitude_gain": 79.86423720552617,
+            "refined_chi2": 1180.1391594378865
+          },
+          {
+            "one_amplitude_gain": 50.61066762168055,
+            "refined_chi2": 1055.9418191018653
+          },
+          {
+            "one_amplitude_gain": 36.17615594643092,
+            "refined_chi2": 985.1616443073033
+          },
+          {
+            "one_amplitude_gain": 33.275697772876306,
+            "refined_chi2": 930.1380087632339
+          }
+        ]
+      },
+      "neural": {
+        "train_profiled_chi2": 640.3277100600988,
+        "seconds_fit": 3.8052108329720795,
+        "parameters": 1177,
+        "held": {
+          "A:103": {
+            "valid_pixels": 183,
+            "sky_relative_l2": 0.02816962585303785,
+            "sky_rmse_over_noise": 0.48679904365269605,
+            "quadrature_max_abs_over_noise": 0.007048526584452037,
+            "observed_rmse_over_noise": 1.738191127120105
+          },
+          "B:106": {
+            "valid_pixels": 135,
+            "sky_relative_l2": 0.01518391548832476,
+            "sky_rmse_over_noise": 0.2650131409256382,
+            "quadrature_max_abs_over_noise": 0.004272324964390988,
+            "observed_rmse_over_noise": 1.2390304498590814
+          }
+        },
+        "incident_relative_l2": 0.3850102029415962,
+        "incident_flux": {
+          "total": {
+            "truth": 922.4743553313637,
+            "estimate": 919.7443272134483,
+            "fractional_error": -0.0029594623440070134
+          },
+          "compact_pair": {
+            "truth": 314.62207419873977,
+            "estimate": 315.0721036340821,
+            "fractional_error": 0.0014303809943674306
+          },
+          "diffuse_strip": {
+            "truth": 134.64035763658381,
+            "estimate": 136.999538960059,
+            "fractional_error": 0.017522096382445618
+          }
+        },
+        "initialization_seed": 33471
+      }
+    },
+    {
+      "family": "curved_filament",
+      "noise_seed": 6181,
+      "training_native_pixels": 642,
+      "gaussian": {
+        "train_profiled_chi2": 866.8664913121029,
+        "seconds_fit": 1.5120083328802139,
+        "parameters": 45,
+        "held": {
+          "A:103": {
+            "valid_pixels": 183,
+            "sky_relative_l2": 0.051099460572709816,
+            "sky_rmse_over_noise": 0.8830493052246632,
+            "quadrature_max_abs_over_noise": 4.585101333652265e-06,
+            "observed_rmse_over_noise": 1.5398995128915738
+          },
+          "B:106": {
+            "valid_pixels": 135,
+            "sky_relative_l2": 0.03097466520056486,
+            "sky_rmse_over_noise": 0.5406176898332709,
+            "quadrature_max_abs_over_noise": 3.1082620720857845e-06,
+            "observed_rmse_over_noise": 1.0958067588944984
+          }
+        },
+        "incident_relative_l2": 0.34904048057451253,
+        "incident_flux": {
+          "total": {
+            "truth": 922.4743553313637,
+            "estimate": 914.1772477466228,
+            "fractional_error": -0.008994404599746764
+          },
+          "compact_pair": {
+            "truth": 314.62207419873977,
+            "estimate": 315.50907808336916,
+            "fractional_error": 0.0028192678053133857
+          },
+          "diffuse_strip": {
+            "truth": 134.64035763658381,
+            "estimate": 129.53824293947156,
+            "fractional_error": -0.0378943935286008
+          }
+        },
+        "births": [
+          {
+            "one_amplitude_gain": 88985.48302955164,
+            "refined_chi2": 42679.457265319594
+          },
+          {
+            "one_amplitude_gain": 21661.647516208544,
+            "refined_chi2": 16201.049196720365
+          },
+          {
+            "one_amplitude_gain": 7850.460512578703,
+            "refined_chi2": 1810.4036091860862
+          },
+          {
+            "one_amplitude_gain": 105.72143145097465,
+            "refined_chi2": 1554.0635760848454
+          },
+          {
+            "one_amplitude_gain": 37.86645987675413,
+            "refined_chi2": 1466.399820458966
+          },
+          {
+            "one_amplitude_gain": 38.03193540254575,
+            "refined_chi2": 1368.6840308943576
+          },
+          {
+            "one_amplitude_gain": 43.76624051581716,
+            "refined_chi2": 1205.3292621652201
+          },
+          {
+            "one_amplitude_gain": 34.69007849778531,
+            "refined_chi2": 1062.8217892975733
+          },
+          {
+            "one_amplitude_gain": 23.055204324203764,
+            "refined_chi2": 866.8664913121029
+          }
+        ]
+      },
+      "neural": {
+        "train_profiled_chi2": 578.8667055569506,
+        "seconds_fit": 3.833563958061859,
+        "parameters": 1177,
+        "held": {
+          "A:103": {
+            "valid_pixels": 183,
+            "sky_relative_l2": 0.02974188889364853,
+            "sky_rmse_over_noise": 0.5139693067059848,
+            "quadrature_max_abs_over_noise": 0.006904993492491065,
+            "observed_rmse_over_noise": 1.2971536819817044
+          },
+          "B:106": {
+            "valid_pixels": 135,
+            "sky_relative_l2": 0.0160526887284303,
+            "sky_rmse_over_noise": 0.2801763131185779,
+            "quadrature_max_abs_over_noise": 0.004399644363481605,
+            "observed_rmse_over_noise": 1.0153319025749954
+          }
+        },
+        "incident_relative_l2": 0.396455927831056,
+        "incident_flux": {
+          "total": {
+            "truth": 922.4743553313637,
+            "estimate": 926.126809695336,
+            "fractional_error": 0.003959410191582302
+          },
+          "compact_pair": {
+            "truth": 314.62207419873977,
+            "estimate": 316.79319465099945,
+            "fractional_error": 0.006900725124862728
+          },
+          "diffuse_strip": {
+            "truth": 134.64035763658381,
+            "estimate": 133.57867342812935,
+            "fractional_error": -0.00788533413822412
+          }
+        },
+        "initialization_seed": 36181
+      }
+    },
+    {
+      "family": "curved_filament",
+      "noise_seed": 9829,
+      "training_native_pixels": 642,
+      "gaussian": {
+        "train_profiled_chi2": 794.1552922912176,
+        "seconds_fit": 1.5661704998929054,
+        "parameters": 45,
+        "held": {
+          "A:103": {
+            "valid_pixels": 183,
+            "sky_relative_l2": 0.044861870853651446,
+            "sky_rmse_over_noise": 0.7752575750193418,
+            "quadrature_max_abs_over_noise": 8.408300442873918e-07,
+            "observed_rmse_over_noise": 1.2653836433466543
+          },
+          "B:106": {
+            "valid_pixels": 135,
+            "sky_relative_l2": 0.025484454096084283,
+            "sky_rmse_over_noise": 0.4447940473569953,
+            "quadrature_max_abs_over_noise": 9.456617498045852e-07,
+            "observed_rmse_over_noise": 1.2409907972771708
+          }
+        },
+        "incident_relative_l2": 0.27171195963572686,
+        "incident_flux": {
+          "total": {
+            "truth": 922.4743553313637,
+            "estimate": 915.3481902494177,
+            "fractional_error": -0.007725054946796983
+          },
+          "compact_pair": {
+            "truth": 314.62207419873977,
+            "estimate": 315.4765037032214,
+            "fractional_error": 0.0027157328571354444
+          },
+          "diffuse_strip": {
+            "truth": 134.64035763658381,
+            "estimate": 128.43767158799812,
+            "fractional_error": -0.04606855000584409
+          }
+        },
+        "births": [
+          {
+            "one_amplitude_gain": 89004.6766521556,
+            "refined_chi2": 42889.64976489336
+          },
+          {
+            "one_amplitude_gain": 21713.491087613296,
+            "refined_chi2": 16280.55383446847
+          },
+          {
+            "one_amplitude_gain": 7941.948274526345,
+            "refined_chi2": 2903.115699092758
+          },
+          {
+            "one_amplitude_gain": 222.07923077052448,
+            "refined_chi2": 1315.0752851229329
+          },
+          {
+            "one_amplitude_gain": 70.29944001945549,
+            "refined_chi2": 1154.462229497306
+          },
+          {
+            "one_amplitude_gain": 54.956807530825664,
+            "refined_chi2": 987.5009046885849
+          },
+          {
+            "one_amplitude_gain": 45.55772687420778,
+            "refined_chi2": 909.4401413240493
+          },
+          {
+            "one_amplitude_gain": 30.66889425377468,
+            "refined_chi2": 835.8018691407308
+          },
+          {
+            "one_amplitude_gain": 18.458466741319345,
+            "refined_chi2": 794.1552922912176
+          }
+        ]
+      },
+      "neural": {
+        "train_profiled_chi2": 575.9554169504153,
+        "seconds_fit": 3.8451836248859763,
+        "parameters": 1177,
+        "held": {
+          "A:103": {
+            "valid_pixels": 183,
+            "sky_relative_l2": 0.02709056398607304,
+            "sky_rmse_over_noise": 0.46815178551653885,
+            "quadrature_max_abs_over_noise": 0.0033840849054337457,
+            "observed_rmse_over_noise": 1.072998851940767
+          },
+          "B:106": {
+            "valid_pixels": 135,
+            "sky_relative_l2": 0.014840635072655317,
+            "sky_rmse_over_noise": 0.2590216809991936,
+            "quadrature_max_abs_over_noise": 0.0027265603593043318,
+            "observed_rmse_over_noise": 1.143845630409283
+          }
+        },
+        "incident_relative_l2": 0.36510752132701946,
+        "incident_flux": {
+          "total": {
+            "truth": 922.4743553313637,
+            "estimate": 924.8086109426862,
+            "fractional_error": 0.0025304287298957284
+          },
+          "compact_pair": {
+            "truth": 314.62207419873977,
+            "estimate": 316.4985182905897,
+            "fractional_error": 0.005964120911187587
+          },
+          "diffuse_strip": {
+            "truth": 134.64035763658381,
+            "estimate": 137.0698604922238,
+            "fractional_error": 0.018044388014755608
+          }
+        },
+        "initialization_seed": 39829
+      }
+    }
+  ],
+  "torchsky_subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "b1ff21c095e2a811e79c327047d1369b355c9dd8",
+      "dirty": true,
+      "tracked_diff_sha256": "da66fe83914135419b66b2da2d44d324bcec5976a30ccc8f022fce54ba05b9c9",
+      "import_path": "/private/tmp/torchsky-companion-final.gRwxI9/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/torchsky-companion-final.gRwxI9/venv/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "e18afb8f268f26719d0c555d7fc54628f3060b017e87239dd7e2f0b59a97ce2a",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-yktkd1xd/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "b1ff21c095e2a811e79c327047d1369b355c9dd8",
+      "dirty": true,
+      "tracked_diff_sha256": "da66fe83914135419b66b2da2d44d324bcec5976a30ccc8f022fce54ba05b9c9"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "torch_version": "2.14.1",
+  "source_sha256": "0b5dc2b1066cfda698cc14910717f157ddaeb6074e99f73ace709eef5c958581",
+  "protocol_sha256": "9da5ffece41ce853caf197511a173258922a323bfb236ba811b053b0e331d70d"
+}
