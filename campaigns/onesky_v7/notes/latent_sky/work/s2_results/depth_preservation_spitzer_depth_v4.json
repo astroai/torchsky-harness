@@ -1,0 +1,211 @@
+{
+ "gate": "depth_preservation_do_no_harm",
+ "verdict": "PASS",
+ "n_atoms_deep_only": 1956,
+ "n_atoms_joint": 1955,
+ "deep_classes": {
+  "<1": {
+   "n_data": 698093,
+   "delta_lpd_joint_minus_deep": -0.012196304786515816,
+   "chi2_deep_only": 2.2625890061218863,
+   "chi2_joint": 2.2933683704818137,
+   "pass": true
+  },
+  "1-5": {
+   "n_data": 239955,
+   "delta_lpd_joint_minus_deep": -0.006310332980955091,
+   "chi2_deep_only": 44.13573799005749,
+   "chi2_joint": 44.15405502295905,
+   "pass": true
+  },
+  "5-20": {
+   "n_data": 141865,
+   "delta_lpd_joint_minus_deep": -0.004562378008216041,
+   "chi2_deep_only": 2.4899353156277266,
+   "chi2_joint": 2.503760048836141,
+   "pass": true
+  },
+  "headline >=5": {
+   "n_data": 217146,
+   "delta_lpd_joint_minus_deep": -0.019515231808198,
+   "chi2_deep_only": 4.10413226959476,
+   "chi2_joint": 4.147041385330467,
+   "pass": true
+  }
+ },
+ "shallow_benefit": {
+  "n_atoms_shallow_only": 8,
+  "headline_n_data": 294,
+  "delta_lpd_joint_minus_shallow_only": -3099.2418200563907,
+  "chi2_shallow_only": 482.6174531964997,
+  "chi2_joint": 6681.30532477278
+ },
+ "deep_inst": "NIRCAM/F277W",
+ "shallow_inst": "SPITZER_IRAC/IRAC_CH1",
+ "n_exposures": {
+  "deep_train": 5,
+  "deep_tune": 2,
+  "shallow_train": 6,
+  "shallow_tune": 3
+ },
+ "registration": [
+  {
+   "name": "jw02736001001_02101_00003_nrcblong_cal.fits[843:1605,866:1628]",
+   "ok": true,
+   "dX_arcsec": 0.0,
+   "dY_arcsec": 0.0,
+   "peak": 1.0,
+   "ratio": 99.0
+  },
+  {
+   "name": "jw02736001001_02101_00004_nrcblong_cal.fits[846:1608,770:1532]",
+   "unit_key": "NIRCAM|F277W|dither:jw02736001001_02101_00004|F277W",
+   "ok": true,
+   "dX_arcsec": 0.0019285818903234952,
+   "dY_arcsec": -0.0024916125498224495,
+   "peak": 0.9884529113769531,
+   "ratio": 2.551169456709814,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736001001_02101_00005_nrcblong_cal.fits[849:1611,675:1437]",
+   "unit_key": "NIRCAM|F277W|dither:jw02736001001_02101_00005|F277W",
+   "ok": true,
+   "dX_arcsec": -0.0003929528783333042,
+   "dY_arcsec": 0.0005781970807970346,
+   "peak": 0.9861388206481934,
+   "ratio": 2.56648908487022,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736001001_02101_00006_nrcblong_cal.fits[753:1515,672:1434]",
+   "unit_key": "NIRCAM|F277W|dither:jw02736001001_02101_00006|F277W",
+   "ok": true,
+   "dX_arcsec": -0.0002184050074738183,
+   "dY_arcsec": 0.0018362820419272846,
+   "peak": 0.9925909638404846,
+   "ratio": 2.599180285458694,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736001001_02101_00009_nrcblong_cal.fits[652:1414,860:1622]",
+   "unit_key": "NIRCAM|F277W|dither:jw02736001001_02101_00009|F277W",
+   "ok": true,
+   "dX_arcsec": -0.0009522430251278926,
+   "dY_arcsec": 1.502879230254056e-05,
+   "peak": 0.9717932343482971,
+   "ratio": 2.593559475150507,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736001001_02101_00007_nrcblong_cal.fits[658:1420,670:1432]",
+   "unit_key": "NIRCAM|F277W|dither:jw02736001001_02101_00007|F277W",
+   "ok": true,
+   "dX_arcsec": -0.0022555107887833104,
+   "dY_arcsec": 0.0019655620578889615,
+   "peak": 0.9856663942337036,
+   "ratio": 2.556645427687933,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736001001_02101_00008_nrcblong_cal.fits[655:1417,765:1527]",
+   "unit_key": "NIRCAM|F277W|dither:jw02736001001_02101_00008|F277W",
+   "ok": true,
+   "dX_arcsec": -0.0026132685779205584,
+   "dY_arcsec": 0.004756054469286099,
+   "peak": 0.9899528622627258,
+   "ratio": 2.578087059483512,
+   "at_edge": false
+  },
+  {
+   "name": "SPITZER_I1_48186112_0006_0000_2_cbcd.fits[216:256,0:16]",
+   "unit_key": "SPITZER_IRAC|IRAC_CH1|visit:AOR_48186112",
+   "ok": false,
+   "dX_arcsec": -0.09602461022107373,
+   "dY_arcsec": -1.2382207622111099,
+   "peak": 0.34121838212013245,
+   "ratio": 1.139462302336281,
+   "at_edge": false
+  },
+  {
+   "name": "SPITZER_I1_48186112_0008_0000_2_cbcd.fits[187:227,0:17]",
+   "unit_key": "SPITZER_IRAC|IRAC_CH1|visit:AOR_48186112",
+   "ok": false,
+   "dX_arcsec": -0.4473569092640897,
+   "dY_arcsec": -0.9646335013693311,
+   "peak": 0.3937690556049347,
+   "ratio": 1.2896374720847064,
+   "at_edge": false
+  },
+  {
+   "name": "SPITZER_I1_48186112_0011_0000_2_cbcd.fits[173:213,168:208]",
+   "unit_key": "SPITZER_IRAC|IRAC_CH1|visit:AOR_48186112",
+   "ok": false,
+   "dX_arcsec": -0.5493198974423634,
+   "dY_arcsec": -0.4040166916798558,
+   "peak": 0.36287373304367065,
+   "ratio": 1.3374798502367993,
+   "at_edge": false
+  },
+  {
+   "name": "SPITZER_I1_48186112_0012_0000_2_cbcd.fits[202:242,218:256]",
+   "unit_key": "SPITZER_IRAC|IRAC_CH1|visit:AOR_48186112",
+   "ok": false,
+   "dX_arcsec": -0.09424455357918467,
+   "dY_arcsec": -0.541398161984155,
+   "peak": 0.32902806997299194,
+   "ratio": 1.300560943366843,
+   "at_edge": false
+  },
+  {
+   "name": "SPITZER_I1_48186112_0013_0000_2_cbcd.fits[24:64,181:221]",
+   "unit_key": "SPITZER_IRAC|IRAC_CH1|visit:AOR_48186112",
+   "ok": true,
+   "dX_arcsec": -0.4593378739898154,
+   "dY_arcsec": -0.5181388387321235,
+   "peak": 0.32543107867240906,
+   "ratio": 1.5362691257128507,
+   "at_edge": false
+  },
+  {
+   "name": "SPITZER_I1_48186112_0015_0000_2_cbcd.fits[6:46,169:209]",
+   "unit_key": "SPITZER_IRAC|IRAC_CH1|visit:AOR_48186112",
+   "ok": true,
+   "dX_arcsec": -0.26858493567341374,
+   "dY_arcsec": -0.4047228031629896,
+   "peak": 0.4441143572330475,
+   "ratio": 1.4207338599892134,
+   "at_edge": false
+  },
+  {
+   "name": "SPITZER_I1_57982720_0013_0000_1_cbcd.fits[139:179,42:82]",
+   "unit_key": "SPITZER_IRAC|IRAC_CH1|visit:AOR_57982720",
+   "ok": true,
+   "dX_arcsec": -0.07223122708138731,
+   "dY_arcsec": -0.4199437822948795,
+   "peak": 0.497368723154068,
+   "ratio": 1.4439283228994357,
+   "at_edge": false
+  },
+  {
+   "name": "SPITZER_I1_57982720_0014_0000_1_cbcd.fits[30:70,89:129]",
+   "unit_key": "SPITZER_IRAC|IRAC_CH1|visit:AOR_57982720",
+   "ok": false,
+   "dX_arcsec": -0.036422088369023095,
+   "dY_arcsec": -0.19227291375515762,
+   "peak": 0.38661065697669983,
+   "ratio": 1.235483110287657,
+   "at_edge": false
+  },
+  {
+   "name": "SPITZER_I1_57982720_0015_0000_1_cbcd.fits[150:190,168:208]",
+   "unit_key": "SPITZER_IRAC|IRAC_CH1|visit:AOR_57982720",
+   "ok": true,
+   "dX_arcsec": -0.2758986868166514,
+   "dY_arcsec": -0.4678813480018745,
+   "peak": 0.5086470246315002,
+   "ratio": 1.3607758211043903,
+   "at_edge": false
+  }
+ ]
+}

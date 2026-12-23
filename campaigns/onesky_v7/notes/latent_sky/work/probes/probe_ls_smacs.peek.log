@@ -1,0 +1,33 @@
+start 2026-11-24T16:33:19Z host=probe-ls-smacs run=probe_ls_smacs field=SMACS split=dither method=probe_ls_smacs
+GPU 0: NVIDIA H100 NVL (UUID: GPU-d76c3c38-071c-fd55-a61b-eeb83d992471)
+  MIG 1g.12gb     Device  0: (UUID: MIG-093a0534-53a1-5e02-a4e4-3bdc7d0739aa)
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvC/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvC/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvG/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvG/bin/python3 -m pip install --upgrade pip
+torch 2.14.0+cu126 cuda 12.6 torchfits 1.3.3 torchsky 0.6.0
+fit start 2026-11-24T16:35:53Z
+torchsky 0.6.0 torch 2.14.0+cu126 cuda 12.6; private settings changed: {'coarse_reg_radius': 1.5, 'item_latents': 8, 'state_dim': 16, 'noise_poisson': 1, 'ckpt_kernel': 1, 'direct_compact': 1, 'warm_kernel_steps': 4000, 'coarse_reg': 'xcorr'}
+SMACS box {'id': 0, 'ra': 110.8268, 'dec': -73.4544, 'size_arcsec': 20.48}: 197 exposure files (158 train, 39 held-out), instruments ['NIRCAM', 'WFC3_IR'], filters ['F090W', 'F105W', 'F125W', 'F140W', 'F150W', 'F160W', 'F200W', 'F277W', 'F356W', 'F444W']
+model noise NIRCAM/F090W: 32 exposures; blank-sky noise 0.02122 to 0.02347 MJy/sr; photon-noise constant kappa 0 to 0.002402 MJy/sr (median 0.002304); 7 without one (fewer than 50 bright pixels)
+model noise NIRCAM/F150W: 32 exposures; blank-sky noise 0.01705 to 0.01963 MJy/sr; photon-noise constant kappa 0 to 0.001613 MJy/sr (median 0.001564); 5 without one (fewer than 50 bright pixels)
+model noise NIRCAM/F200W: 32 exposures; blank-sky noise 0.01464 to 0.01685 MJy/sr; photon-noise constant kappa 0 to 0.001355 MJy/sr (median 0.001299); 5 without one (fewer than 50 bright pixels)
+model noise NIRCAM/F277W: 9 exposures; blank-sky noise 0.005838 to 0.005885 MJy/sr; photon-noise constant kappa 0.0003051 to 0.0003072 MJy/sr (median 0.0003062); 0 without one (fewer than 50 bright pixels)
+model noise NIRCAM/F356W: 9 exposures; blank-sky noise 0.005652 to 0.00572 MJy/sr; photon-noise constant kappa 0.0002753 to 0.000277 MJy/sr (median 0.0002761); 0 without one (fewer than 50 bright pixels)
+model noise NIRCAM/F444W: 9 exposures; blank-sky noise 0.007914 to 0.007969 MJy/sr; photon-noise constant kappa 0.0002638 to 0.0002657 MJy/sr (median 0.0002649); 0 without one (fewer than 50 bright pixels)
+model noise WFC3_IR/F105W: 26 exposures; blank-sky noise 0.01915 to 0.1194 MJy/sr; photon-noise constant kappa 0.0008988 to 0.005789 MJy/sr (median 0.001426); 0 without one (fewer than 50 bright pixels)
+model noise WFC3_IR/F125W: 8 exposures; blank-sky noise 0.01271 to 0.04163 MJy/sr; photon-noise constant kappa 0.0005227 to 0.002087 MJy/sr (median 0.001138); 0 without one (fewer than 50 bright pixels)
+model noise WFC3_IR/F140W: 20 exposures; blank-sky noise 0.01913 to 0.03448 MJy/sr; photon-noise constant kappa 0.0008296 to 0.00175 MJy/sr (median 0.001412); 0 without one (fewer than 50 bright pixels)
+model noise WFC3_IR/F160W: 20 exposures; blank-sky noise 0.01626 to 0.02315 MJy/sr; photon-noise constant kappa 0.0006812 to 0.001229 MJy/sr (median 0.001217); 0 without one (fewer than 50 bright pixels)
+loaded 197 observations with pixels in the box (39 held-out) in 139 s
+kernel start from /arc/projects/ots/adass2026/psflib/v1/wfc3ir_epsf.npz: WFC3/IR ['F105W', 'F125W', 'F140W', 'F160W'] (mean over 9 positions, central 33 x 33 samples)
+kernel start from /arc/projects/ots/adass2026/psflib/v1/nircam_epsf.npz: NIRCam ['F090W', 'F150W', 'F200W', 'F277W', 'F356W', 'F444W'] (mean over wavelength nodes and detectors)
+spectral domain 0.7000-5.3000 um (union; nodes 0.8159-4.8542 um), K = 12 (fixed, bump spacing 0.184 in ln lambda), filter-curve grid 0.5500-5.6000 um x 48

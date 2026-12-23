@@ -1,0 +1,88 @@
+start 2026-11-25T16:05:12Z host=os4-smacs-full-p3 run=os4_smacs_full_p3 field=SMACS split=dither method=os4_smacs_full_p3
+GPU 0: NVIDIA H100 NVL (UUID: GPU-e3e6cef5-8d5a-900d-0197-76e96f947be4)
+  MIG 1g.12gb     Device  0: (UUID: MIG-66e69480-52f4-5f02-84d2-55b3decea0cd)
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvC/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvC/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvG/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvG/bin/python3 -m pip install --upgrade pip
+torch 2.14.0+cu126 cuda 12.6 torchfits 1.3.3 torchsky 0.6.0
+fit start 2026-11-25T16:07:52Z
+torchsky 0.6.0 torch 2.14.0+cu126 cuda 12.6; private settings changed: {'coarse_reg_radius': 1.5, 'direct_compact': 1, 'warm_kernel_steps': 4000, 'coarse_reg': 'xcorr', 'ckpt_kernel': 1, 'dilation_stop': 5, 'item_latent_fit_steps': 3000, 'item_latents': 6, 'state_dim': 16, 'noise_poisson': 1}
+SMACS box {'id': 0, 'ra': 110.8268, 'dec': -73.4544, 'size_arcsec': 20.48}: 197 exposure files (158 train, 39 held-out), instruments ['NIRCAM', 'WFC3_IR'], filters ['F090W', 'F105W', 'F125W', 'F140W', 'F150W', 'F160W', 'F200W', 'F277W', 'F356W', 'F444W']
+model noise NIRCAM/F090W: 32 exposures; blank-sky noise 0.02122 to 0.02347 MJy/sr; photon-noise constant kappa 0 to 0.002402 MJy/sr (median 0.002304); 7 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F150W: 32 exposures; blank-sky noise 0.01705 to 0.01963 MJy/sr; photon-noise constant kappa 0 to 0.001613 MJy/sr (median 0.001564); 5 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F200W: 32 exposures; blank-sky noise 0.01464 to 0.01685 MJy/sr; photon-noise constant kappa 0 to 0.001355 MJy/sr (median 0.001299); 5 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F277W: 9 exposures; blank-sky noise 0.005838 to 0.005885 MJy/sr; photon-noise constant kappa 0.0003051 to 0.0003072 MJy/sr (median 0.0003062); 0 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F356W: 9 exposures; blank-sky noise 0.005652 to 0.00572 MJy/sr; photon-noise constant kappa 0.0002753 to 0.000277 MJy/sr (median 0.0002761); 0 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F444W: 9 exposures; blank-sky noise 0.007914 to 0.007969 MJy/sr; photon-noise constant kappa 0.0002638 to 0.0002657 MJy/sr (median 0.0002649); 0 without one (fewer than 50 bright pixels), given the median
+model noise WFC3_IR/F105W: 26 exposures; blank-sky noise 0.01915 to 0.1194 MJy/sr; photon-noise constant kappa 0.0008988 to 0.005789 MJy/sr (median 0.001426); 0 without one (fewer than 50 bright pixels), given the median
+model noise WFC3_IR/F125W: 8 exposures; blank-sky noise 0.01271 to 0.04163 MJy/sr; photon-noise constant kappa 0.0005227 to 0.002087 MJy/sr (median 0.001138); 0 without one (fewer than 50 bright pixels), given the median
+model noise WFC3_IR/F140W: 20 exposures; blank-sky noise 0.01913 to 0.03448 MJy/sr; photon-noise constant kappa 0.0008296 to 0.00175 MJy/sr (median 0.001412); 0 without one (fewer than 50 bright pixels), given the median
+model noise WFC3_IR/F160W: 20 exposures; blank-sky noise 0.01626 to 0.02315 MJy/sr; photon-noise constant kappa 0.0006812 to 0.001229 MJy/sr (median 0.001217); 0 without one (fewer than 50 bright pixels), given the median
+loaded 197 observations with pixels in the box (39 held-out) in 137 s
+loaded the fit of /arc/projects/ots/adass2026/onesky_v3/os4_smacs_full/fit; no fitting
+fit done in 0.0 min: 7582 steps, 5.698243211548929 s/step, dilation max 1.4171340465545654, noise floor [0.069721, 0.035869, 0.054961]
+items: 60000; larger width below 2 sky pitches: 23306 (39%); smaller width quantiles [arcsec] 5/50/95%: [0.0162, 0.056, 0.8344]
+response NIRCAM/F090W: mean log-throughput against the published curve +0.0001 (flux factor 1.000); kernel radius of half the light inside 0.5 arcsec 25.0 mas; rms radius per axis inside 0.15 arcsec 39.1 mas
+response NIRCAM/F150W: mean log-throughput against the published curve -0.0003 (flux factor 1.000); kernel radius of half the light inside 0.5 arcsec 33.5 mas; rms radius per axis inside 0.15 arcsec 37.4 mas
+response NIRCAM/F200W: mean log-throughput against the published curve -0.0001 (flux factor 1.000); kernel radius of half the light inside 0.5 arcsec 41.2 mas; rms radius per axis inside 0.15 arcsec 42.9 mas
+response NIRCAM/F277W: mean log-throughput against the published curve +0.0002 (flux factor 1.000); kernel radius of half the light inside 0.5 arcsec 65.2 mas; rms radius per axis inside 0.15 arcsec 49.2 mas
+response NIRCAM/F356W: mean log-throughput against the published curve -0.0031 (flux factor 0.997); kernel radius of half the light inside 0.5 arcsec 75.0 mas; rms radius per axis inside 0.15 arcsec 51.0 mas
+response NIRCAM/F444W: mean log-throughput against the published curve +0.0016 (flux factor 1.002); kernel radius of half the light inside 0.5 arcsec 85.4 mas; rms radius per axis inside 0.15 arcsec 56.1 mas
+response WFC3_IR/F105W: mean log-throughput against the published curve +0.0018 (flux factor 1.002); kernel radius of half the light inside 0.5 arcsec 93.4 mas; rms radius per axis inside 0.15 arcsec 59.6 mas
+response WFC3_IR/F125W: mean log-throughput against the published curve -0.0346 (flux factor 0.966); kernel radius of half the light inside 0.5 arcsec 100.5 mas; rms radius per axis inside 0.15 arcsec 59.9 mas
+response WFC3_IR/F140W: mean log-throughput against the published curve -0.0425 (flux factor 0.958); kernel radius of half the light inside 0.5 arcsec 105.5 mas; rms radius per axis inside 0.15 arcsec 59.8 mas
+response WFC3_IR/F160W: mean log-throughput against the published curve -0.0243 (flux factor 0.976); kernel radius of half the light inside 0.5 arcsec 112.4 mas; rms radius per axis inside 0.15 arcsec 60.9 mas
+held-out jw02736001001_02101_00003_nrcb1 F090W: chi2/N (pipeline error, own mask) 5.1574177742004395
+held-out jw02736001001_02101_00003_nrcb2 F090W: chi2/N (pipeline error, own mask) 1.4923628568649292
+held-out jw02736001001_02101_00003_nrcb3 F090W: chi2/N (pipeline error, own mask) 73.8548583984375
+held-out jw02736001001_02101_00004_nrcblong F277W: chi2/N (pipeline error, own mask) 5.720389366149902
+held-out jw02736001001_02101_00007_nrcblong F277W: chi2/N (pipeline error, own mask) 6.181010723114014
+held-out jw02736001001_02101_00009_nrcb1 F090W: chi2/N (pipeline error, own mask) 17.37323760986328
+held-out jw02736001001_02101_00009_nrcb3 F090W: chi2/N (pipeline error, own mask) 30.064443588256836
+held-out jw02736001001_02101_00009_nrcb4 F090W: chi2/N (pipeline error, own mask) 1.8754236698150635
+held-out jw02736001001_02103_00003_nrcblong F356W: chi2/N (pipeline error, own mask) 6.311176776885986
+held-out jw02736001001_02103_00005_nrcblong F356W: chi2/N (pipeline error, own mask) 3.9648890495300293
+held-out jw02736001001_02103_00007_nrcb2 F150W: chi2/N (pipeline error, own mask) 25.9655818939209
+held-out jw02736001001_02103_00007_nrcb3 F150W: chi2/N (pipeline error, own mask) 3.5727195739746094
+held-out jw02736001001_02103_00007_nrcb4 F150W: chi2/N (pipeline error, own mask) 28.86585807800293
+held-out jw02736001001_02103_00009_nrcb1 F150W: chi2/N (pipeline error, own mask) 19.815805435180664
+held-out jw02736001001_02103_00009_nrcb3 F150W: chi2/N (pipeline error, own mask) 6.942378997802734
+held-out jw02736001001_02103_00009_nrcb4 F150W: chi2/N (pipeline error, own mask) 1.9693877696990967
+held-out jw02736001001_02105_00002_nrcblong F444W: chi2/N (pipeline error, own mask) 2.0064737796783447
+held-out jw02736001001_02105_00003_nrcblong F444W: chi2/N (pipeline error, own mask) 2.291381597518921
+held-out jw02736001001_02105_00007_nrcb2 F200W: chi2/N (pipeline error, own mask) 11.400540351867676
+held-out jw02736001001_02105_00007_nrcb3 F200W: chi2/N (pipeline error, own mask) 7.223477363586426
+held-out jw02736001001_02105_00007_nrcb4 F200W: chi2/N (pipeline error, own mask) 23.3049373626709
+held-out jw02736001001_02105_00009_nrcb1 F200W: chi2/N (pipeline error, own mask) 5.317322254180908
+held-out jw02736001001_02105_00009_nrcb3 F200W: chi2/N (pipeline error, own mask) 42.140724182128906
+held-out jw02736001001_02105_00009_nrcb4 F200W: chi2/N (pipeline error, own mask) 2.1030538082122803
+held-out iczgz5cdq F140W: chi2/N (pipeline error, own mask) 5.332101345062256
+held-out iczgz5cvq F105W: chi2/N (pipeline error, own mask) 1.713294267654419
+held-out iczgz6j3q F105W: chi2/N (pipeline error, own mask) 2.7765090465545654
+held-out iczgz6j9q F140W: chi2/N (pipeline error, own mask) 6.270297527313232
+held-out iczgz7ghq F140W: chi2/N (pipeline error, own mask) 7.938047409057617
+held-out iczgz7gtq F140W: chi2/N (pipeline error, own mask) 4.69931697845459
+held-out iczgz7h0q F105W: chi2/N (pipeline error, own mask) 3.991379976272583
+held-out iczgz7h4q F105W: chi2/N (pipeline error, own mask) 2.475620985031128
+held-out iczgzaj4q F125W: chi2/N (pipeline error, own mask) 16.877361297607422
+held-out iczgzbmgq F160W: chi2/N (pipeline error, own mask) 14.616186141967773
+held-out iepl79pqq F105W: chi2/N (pipeline error, own mask) 1.1352248191833496
+held-out iepl84jqq F105W: chi2/N (pipeline error, own mask) 0.6868059635162354
+held-out ift801sqq F160W: chi2/N (pipeline error, own mask) 7.562642574310303
+held-out ift802auq F160W: chi2/N (pipeline error, own mask) 10.084306716918945
+held-out ift803zlq F160W: chi2/N (pipeline error, own mask) 12.388359069824219
+predicted 39 held-out exposures in 6.5 min -> /arc/projects/ots/adass2026/protocol/v1/pred/SMACS/os4_smacs_full_p3/dither
+all done in 8.8 min
+fit exit=0 2026-11-25T16:16:46Z
+SMACS/os4_smacs_full_p3/dither: 24/24 exposures scored; missing prediction files 0; missing pixel fraction 0.0
+  with_offset: chi2/N (snr_ref>=5) 1.49 [1.44, 1.56]; per bin <1: 0.877, 1-5: 1.16, 5-20: 1.26, 20-50: 1.25, 50-200: 3.41, >200: 31.9
+  without_offset: chi2/N (snr_ref>=5) 1.33 [1.27, 1.39]; per bin <1: 1.28, 1-5: 0.979, 5-20: 1.07, 20-50: 1.13, 50-200: 3.41, >200: 31.8

@@ -1,0 +1,74 @@
+"""What the cameras share: fetching a public file, reading a blur table, and an exposure above its background."""
+
+from __future__ import annotations
+
+import math
+import urllib.request
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+import torch
+import torchfits
+from torch import Tensor
+from torchsky.experimental.record import Exposure
+
+BLOCK = 64  # pixels; the background of an exposure is the tenth percentile of the medians of such blocks
+
+
+@dataclass(frozen=True)
+class Opened:
+    """An exposure above its background, and the variance that a unit of light adds to a value."""
+
+    exposure: Exposure
+    light: float
+    level: float
+    start: float
+
+
+def fetch(url: str, path: Path) -> None:
+    part = path.with_name(path.name + ".part")
+    request = urllib.request.Request(url, headers={"User-Agent": "python-client"})
+    with urllib.request.urlopen(request, timeout=120) as answer, part.open("wb") as out:
+        while chunk := answer.read(1 << 22):
+            out.write(chunk)
+        size = answer.headers.get("Content-Length")
+    if size is not None and part.stat().st_size != int(size):
+        raise OSError(f"{path.name}: got {part.stat().st_size} of {size} bytes")
+    part.rename(path)
+
+
+def fetch_first(urls: Sequence[str], path: Path) -> Path:
+    """The path of a file, downloaded from the first address that has it if it is not there."""
+    errors = []
+    for url in [*urls, *urls]:
+        if path.exists():
+            return path
+        try:
+            fetch(url, path)
+        except OSError as error:
+            errors.append(str(error))
+    if path.exists():
+        return path
+    raise OSError(f"{path.name}: {'; '.join(errors)}")
+
+
+def read_table(url: str, path: Path) -> Tensor:
+    """The mean ``(1, H, W)`` over the detector of a public blur table, downloaded if it is not there."""
+    if not path.exists():
+        fetch(url, path)
+    table = torchfits.read(str(path)).float()
+    # some tables have lines of -0.1 along the border between two chips
+    return torch.where(table < -0.05, 0.0, table).mean(0, keepdim=True)
+
+
+def background(data: Tensor, keep: Tensor) -> float:
+    """The level of the darkest parts of an exposure."""
+    blocks = (
+        torch.where(keep, data, math.nan)
+        .unfold(0, BLOCK, BLOCK)
+        .unfold(1, BLOCK, BLOCK)
+        .flatten(2)
+    )
+    full = torch.isfinite(blocks).float().mean(-1) > 0.5
+    return float(torch.quantile(blocks.nanmedian(-1).values[full], 0.1))

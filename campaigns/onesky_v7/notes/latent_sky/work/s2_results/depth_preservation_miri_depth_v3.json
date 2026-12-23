@@ -1,0 +1,201 @@
+{
+ "gate": "depth_preservation_do_no_harm",
+ "verdict": "FAIL",
+ "n_atoms_deep_only": 1965,
+ "n_atoms_joint": 1939,
+ "deep_classes": {
+  "<1": {
+   "n_data": 697254,
+   "delta_lpd_joint_minus_deep": -0.007123584432628044,
+   "chi2_deep_only": 2.2493462241617848,
+   "chi2_joint": 2.264345753754025,
+   "pass": true
+  },
+  "1-5": {
+   "n_data": 240716,
+   "delta_lpd_joint_minus_deep": -0.07523411078141316,
+   "chi2_deep_only": 44.0845932882124,
+   "chi2_joint": 44.235905510243825,
+   "pass": false
+  },
+  "5-20": {
+   "n_data": 141972,
+   "delta_lpd_joint_minus_deep": -0.43369774647344944,
+   "chi2_deep_only": 2.4848963373093973,
+   "chi2_joint": 3.3527621904723985,
+   "pass": false
+  },
+  "headline >=5": {
+   "n_data": 217224,
+   "delta_lpd_joint_minus_deep": -7.3026638021546155,
+   "chi2_deep_only": 4.218202277242537,
+   "chi2_joint": 18.825280253143234,
+   "pass": false
+  }
+ },
+ "shallow_benefit": {
+  "n_atoms_shallow_only": 124,
+  "headline_n_data": 3142,
+  "delta_lpd_joint_minus_shallow_only": -12.39591911790151,
+  "chi2_shallow_only": 10.397970764009676,
+  "chi2_joint": 35.191006464386376
+ },
+ "deep_inst": "NIRCAM/F277W",
+ "shallow_inst": "MIRI/F1000W",
+ "n_exposures": {
+  "deep_train": 5,
+  "deep_tune": 2,
+  "shallow_train": 6,
+  "shallow_tune": 2
+ },
+ "registration": [
+  {
+   "name": "jw02736001001_02101_00003_nrcblong_cal.fits[843:1605,866:1628]",
+   "ok": true,
+   "dX_arcsec": 0.0,
+   "dY_arcsec": 0.0,
+   "peak": 1.0,
+   "ratio": 99.0
+  },
+  {
+   "name": "jw02736001001_02101_00004_nrcblong_cal.fits[846:1608,770:1532]",
+   "unit_key": "NIRCAM|F277W|dither:jw02736001001_02101_00004|F277W",
+   "ok": false,
+   "dX_arcsec": 0.0019285818903234952,
+   "dY_arcsec": -0.0024916125498224495,
+   "peak": 0.9884529113769531,
+   "ratio": 1.3013398705760906,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736001001_02101_00005_nrcblong_cal.fits[849:1611,675:1437]",
+   "unit_key": "NIRCAM|F277W|dither:jw02736001001_02101_00005|F277W",
+   "ok": false,
+   "dX_arcsec": -0.0003929528783333042,
+   "dY_arcsec": 0.0005781970807970346,
+   "peak": 0.9861388206481934,
+   "ratio": 1.3011139161147076,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736001001_02101_00006_nrcblong_cal.fits[753:1515,672:1434]",
+   "unit_key": "NIRCAM|F277W|dither:jw02736001001_02101_00006|F277W",
+   "ok": false,
+   "dX_arcsec": -0.0002184050074738183,
+   "dY_arcsec": 0.0018362820419272846,
+   "peak": 0.9925909638404846,
+   "ratio": 1.3036267754893713,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736001001_02101_00009_nrcblong_cal.fits[652:1414,860:1622]",
+   "unit_key": "NIRCAM|F277W|dither:jw02736001001_02101_00009|F277W",
+   "ok": false,
+   "dX_arcsec": -0.0009522430251278926,
+   "dY_arcsec": 1.502879230254056e-05,
+   "peak": 0.9717932343482971,
+   "ratio": 1.3092222037352055,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736001001_02101_00007_nrcblong_cal.fits[658:1420,670:1432]",
+   "unit_key": "NIRCAM|F277W|dither:jw02736001001_02101_00007|F277W",
+   "ok": false,
+   "dX_arcsec": -0.0022555107887833104,
+   "dY_arcsec": 0.0019655620578889615,
+   "peak": 0.9856663942337036,
+   "ratio": 1.3018448828466682,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736001001_02101_00008_nrcblong_cal.fits[655:1417,765:1527]",
+   "unit_key": "NIRCAM|F277W|dither:jw02736001001_02101_00008|F277W",
+   "ok": false,
+   "dX_arcsec": -0.0026132685779205584,
+   "dY_arcsec": 0.004756054469286099,
+   "peak": 0.9899528622627258,
+   "ratio": 1.297629988575086,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736002001_02103_00002_mirimage_cal.fits[567:1001,330:764]",
+   "unit_key": "MIRI|F1000W|dither:02736002001_p2",
+   "ok": false,
+   "dX_arcsec": -0.07108549332671668,
+   "dY_arcsec": -0.014879492684417428,
+   "peak": 0.5367053747177124,
+   "ratio": 1.2968162162407386,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736002001_02103_00006_mirimage_cal.fits[571:1005,357:791]",
+   "unit_key": "MIRI|F1000W|dither:02736002001_p6",
+   "ok": false,
+   "dX_arcsec": -0.06698987408133907,
+   "dY_arcsec": 0.004545428337698463,
+   "peak": 0.5471780300140381,
+   "ratio": 1.3150819236265745,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736002001_02103_00007_mirimage_cal.fits[513:947,333:767]",
+   "unit_key": "MIRI|F1000W|dither:02736002001_p7",
+   "ok": false,
+   "dX_arcsec": -0.07366095660681528,
+   "dY_arcsec": -0.004843914149492823,
+   "peak": 0.529237687587738,
+   "ratio": 1.3163229945707506,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736002001_02103_00008_mirimage_cal.fits[573:1007,348:782]",
+   "unit_key": "MIRI|F1000W|dither:02736002001_p8",
+   "ok": false,
+   "dX_arcsec": -0.060779985196297626,
+   "dY_arcsec": -0.013603455857271967,
+   "peak": 0.5475877523422241,
+   "ratio": 1.2868793190730208,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736002001_02103_00009_mirimage_cal.fits[573:1007,296:730]",
+   "unit_key": "MIRI|F1000W|dither:02736002001_p9",
+   "ok": false,
+   "dX_arcsec": -0.07011546560089708,
+   "dY_arcsec": -0.011047573676438173,
+   "peak": 0.5411180853843689,
+   "ratio": 1.288697034037399,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736002001_02103_00010_mirimage_cal.fits[510:944,338:772]",
+   "unit_key": "MIRI|F1000W|dither:02736002001_p10",
+   "ok": false,
+   "dX_arcsec": -0.0645799991656069,
+   "dY_arcsec": -0.00047257901786364236,
+   "peak": 0.5372757911682129,
+   "ratio": 1.3119101065705956,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736002001_02103_00001_mirimage_cal.fits[595:1029,288:722]",
+   "unit_key": "MIRI|F1000W|dither:02736002001_p1",
+   "ok": false,
+   "dX_arcsec": -0.0624995764106123,
+   "dY_arcsec": -0.004353780344395684,
+   "peak": 0.5394095778465271,
+   "ratio": 1.297255188316349,
+   "at_edge": false
+  },
+  {
+   "name": "jw02736002001_02103_00005_mirimage_cal.fits[598:1032,299:733]",
+   "unit_key": "MIRI|F1000W|dither:02736002001_p5",
+   "ok": false,
+   "dX_arcsec": -0.06376595831659508,
+   "dY_arcsec": -0.0017157492227685375,
+   "peak": 0.5495554804801941,
+   "ratio": 1.3171145112561016,
+   "at_edge": false
+  }
+ ]
+}

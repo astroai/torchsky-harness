@@ -1,0 +1,93 @@
+start 2026-11-28T23:35:05Z host=os3-t2v4-lmc suite=lmc_f277w
+GPU 0: NVIDIA H100 NVL (UUID: GPU-7beb5988-45d3-2072-872e-be6e2047de40)
+  MIG 1g.12gb     Device  0: (UUID: MIG-22244402-e723-5e0e-8d94-952c9a769ba5)
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvT2v4/bin/python3 -m pip install --upgrade pip
+versions: 2.14.0+cu126 torchfits: 1.3.3 cuda: 12.6 gpu: NVIDIA H100 NVL MIG 1g.12gb
+=== RUN TEST 2 v4 (PBB) SUITE: lmc_f277w (--store-dtype float32 --enable-exposure-shift --allow-anisotropic-cov) ===
+[lmc_f277w] Loading 25 train + 12 tune exposures (ra0=80.52051, dec0=-69.51416)
+[lmc_f277w] Registered 25/37 exposures in 3.1s (max shift = 1.831 arcsec)
+/scratch/job/run_test2_detector.py:211: RuntimeWarning: All-NaN slice encountered
+  coadd = np.nanmedian(stack, axis=0)
+=== [lmc_f277w] Arm 2a Seed 1 (empty start, fixed official PSF) ===
+[stage1 r= 1] atoms=497 (pts=98) +512/-15 excess=+35168.79 minL=11.80 2nll=163888243335.4 kkt=4.3e+04 dt=739.9s
+[stage1 r= 2] atoms=969 (pts=252) +512/-37 excess=+12780.71 minL=7.02 2nll=133864297166.2 kkt=3.1e+05 dt=1126.6s
+[stage1 r= 3] atoms=1362 (pts=480) +512/-119 excess=+13588.47 minL=7.24 2nll=125733694346.8 kkt=3.0e+03 dt=1030.8s
+[stage1 r= 4] atoms=1744 (pts=776) +512/-130 excess=+10715.14 minL=5.65 2nll=121983627031.0 kkt=7.3e+02 dt=1161.9s
+[stage1 r= 5] atoms=2061 (pts=1045) +512/-195 excess=+9634.93 minL=5.72 2nll=119853067690.3 kkt=1.2e+04 dt=1433.0s
+[stage1 r= 6] atoms=2368 (pts=1207) +512/-205 excess=+9305.28 minL=5.80 2nll=119300031021.1 kkt=2.6e+03 dt=1311.6s
+[stage1 r= 7] atoms=2597 (pts=1308) +512/-283 excess=+9346.84 minL=5.71 2nll=118747692957.3 kkt=1.9e+05 dt=1569.0s
+[stage1 r= 8] atoms=2751 (pts=1385) +512/-358 excess=+9454.28 minL=5.51 2nll=118700424295.1 kkt=6.7e+03 dt=1364.6s
+[stage1 r= 9] atoms=2843 (pts=1456) +512/-420 excess=+9414.07 minL=5.51 2nll=118313495970.5 kkt=5.4e+03 dt=1502.0s
+[stage1 r=10] atoms=2899 (pts=1488) +512/-456 excess=+9673.92 minL=5.60 2nll=118318416836.6 kkt=4.7e+03 dt=1580.1s
+[stage1 r=11] atoms=3040 (pts=1529) +512/-371 excess=+9382.51 minL=5.85 2nll=118398821385.1 kkt=3.1e+03 dt=1462.7s
+[stage1 r=12] atoms=3111 (pts=1580) +512/-441 excess=+9430.72 minL=5.51 2nll=121292873049.0 kkt=2.6e+02 dt=1589.1s
+=== [lmc_f277w] Arm 2a Seed 2 (perturbed start, fixed official PSF) ===
+[stage1 r= 1] atoms=540 (pts=99) +512/-36 excess=+35159.54 minL=7.62 2nll=163768303769.3 kkt=3.9e+04 dt=761.3s
+[stage1 r= 2] atoms=1010 (pts=253) +512/-40 excess=+11979.98 minL=6.41 2nll=133457467490.0 kkt=4.9e+03 dt=1224.2s
+[stage1 r= 3] atoms=1414 (pts=527) +512/-108 excess=+10478.20 minL=6.78 2nll=125058740254.8 kkt=4.3e+03 dt=1106.8s
+[stage1 r= 4] atoms=1775 (pts=774) +512/-151 excess=+10524.76 minL=6.08 2nll=121279910875.8 kkt=4.9e+03 dt=1451.6s
+[stage1 r= 5] atoms=2044 (pts=1010) +512/-243 excess=+9663.59 minL=5.67 2nll=119725647704.5 kkt=5.3e+03 dt=1508.8s
+[stage1 r= 6] atoms=2299 (pts=1174) +512/-257 excess=+10198.93 minL=6.28 2nll=119431180940.5 kkt=3.1e+03 dt=1368.6s
+[stage1 r= 7] atoms=2585 (pts=1289) +512/-226 excess=+9552.08 minL=5.65 2nll=118896353815.3 kkt=4.2e+03 dt=1214.7s
+[stage1 r= 8] atoms=2787 (pts=1401) +512/-310 excess=+9293.08 minL=5.87 2nll=118202630835.5 kkt=6.0e+02 dt=1778.2s
+[stage1 r= 9] atoms=2969 (pts=1481) +512/-330 excess=+9414.96 minL=5.71 2nll=117912409988.4 kkt=3.4e+02 dt=1367.3s
+[stage1 r=10] atoms=3083 (pts=1536) +512/-398 excess=+9228.94 minL=5.69 2nll=117702299258.5 kkt=3.3e+03 dt=1295.8s
+[stage1 r=11] atoms=3160 (pts=1614) +512/-435 excess=+9295.20 minL=5.66 2nll=117518030877.2 kkt=4.2e+03 dt=1389.3s
+[stage1 r=12] atoms=3257 (pts=1656) +512/-415 excess=+9512.64 minL=5.85 2nll=117372214555.6 kkt=3.0e+03 dt=1490.6s
+=== [lmc_f277w] Arm 2a Gain births (birth_mode='gain') ===
+[stage1 r= 1] atoms=497 (pts=98) +512/-15 excess=+35168.79 minL=12.00 2nll=163888244649.1 kkt=4.3e+04 dt=737.3s
+[stage1 r= 2] atoms=964 (pts=251) +512/-43 excess=+12829.45 minL=7.71 2nll=133871541248.7 kkt=3.1e+05 dt=1251.4s
+[stage1 r= 3] atoms=1378 (pts=464) +512/-98 excess=+13523.70 minL=6.01 2nll=125835523522.8 kkt=6.4e+03 dt=1053.2s
+[stage1 r= 4] atoms=1757 (pts=718) +512/-133 excess=+9721.65 minL=6.87 2nll=121882149800.5 kkt=1.8e+05 dt=1533.5s
+[stage1 r= 5] atoms=2061 (pts=1002) +512/-208 excess=+9519.45 minL=5.51 2nll=119821275738.5 kkt=9.0e+03 dt=1393.4s
+[stage1 r= 6] atoms=2303 (pts=1158) +512/-270 excess=+10059.34 minL=5.87 2nll=119928123069.6 kkt=8.7e+02 dt=1333.2s
+[stage1 r= 7] atoms=2459 (pts=1263) +512/-356 excess=+9489.28 minL=6.27 2nll=119283879097.1 kkt=6.7e+02 dt=1594.8s
+[stage1 r= 8] atoms=2764 (pts=1368) +512/-207 excess=+9694.28 minL=6.09 2nll=118892417227.7 kkt=4.7e+02 dt=1365.0s
+[stage1 r= 9] atoms=2918 (pts=1453) +512/-358 excess=+9057.18 minL=5.94 2nll=118264595133.5 kkt=2.6e+03 dt=1598.8s
+[stage1 r=10] atoms=3046 (pts=1528) +512/-384 excess=+9458.59 minL=5.60 2nll=118280093033.2 kkt=2.6e+03 dt=1521.1s
+[stage1 r=11] atoms=3147 (pts=1557) +512/-411 excess=+9432.50 minL=5.86 2nll=121423318315.1 kkt=8.8e+02 dt=1822.9s
+[stage1 r=12] atoms=3150 (pts=1605) +512/-509 excess=+9404.66 minL=5.80 2nll=119750033918.6 kkt=2.7e+03 dt=1880.2s
+=== [lmc_f277w] Arm 2b Seed 1 (free kernel from official start) ===
+[stage1 r= 1] atoms=497 (pts=98) +512/-15 excess=+35168.79 minL=12.59 2nll=163888236561.9 kkt=4.3e+04 dt=744.1s
+[stage1 r= 2] atoms=970 (pts=213) +512/-36 excess=+12794.75 minL=18.73 2nll=134117463960.5 kkt=2.6e-01 dt=1356.6s
+[stage1 r= 3] atoms=1390 (pts=511) +512/-92 excess=+17138.74 minL=6.24 2nll=126467086582.1 kkt=1.3e+01 dt=1271.3s
+[stage1 r= 4] atoms=1767 (pts=728) +512/-135 excess=+8875.10 minL=9.11 2nll=121150466178.4 kkt=5.8e-01 dt=1457.1s
+[stage1 r= 5] atoms=2098 (pts=1000) +512/-181 excess=+8813.85 minL=6.00 2nll=119779016944.8 kkt=2.9e-01 dt=1362.6s
+[stage1 r= 6] atoms=2395 (pts=1167) +512/-215 excess=+8808.50 minL=5.99 2nll=119280061258.2 kkt=1.7e+00 dt=1503.7s
+[stage1 r= 7] atoms=2547 (pts=1279) +512/-360 excess=+8451.67 minL=5.85 2nll=118751911698.3 kkt=5.1e-01 dt=1835.4s
+[stage1 r= 8] atoms=2698 (pts=1343) +512/-361 excess=+8849.25 minL=5.64 2nll=118693393932.9 kkt=5.5e-01 dt=2169.1s
+[stage1 r= 9] atoms=2851 (pts=1417) +512/-359 excess=+8869.65 minL=5.66 2nll=118533962962.2 kkt=4.3e-01 dt=1384.2s
+[stage1 r=10] atoms=3122 (pts=1534) +512/-241 excess=+8655.19 minL=5.70 2nll=117940875148.8 kkt=4.1e-01 dt=1761.8s
+[stage1 r=11] atoms=3157 (pts=1577) +512/-477 excess=+8308.83 minL=5.70 2nll=117339060096.9 kkt=5.5e-01 dt=1616.3s
+[stage1 r=12] atoms=3253 (pts=1623) +512/-416 excess=+8664.17 minL=5.72 2nll=117710392831.4 kkt=5.6e-01 dt=1563.3s
+=== [lmc_f277w] Arm 2b Seed 2 (perturbed start + free kernel) ===
+[stage1 r= 1] atoms=543 (pts=98) +512/-33 excess=+35182.92 minL=8.78 2nll=164073688171.3 kkt=4.0e+04 dt=867.2s
+[stage1 r= 2] atoms=1000 (pts=252) +512/-53 excess=+11982.20 minL=5.88 2nll=133505764846.6 kkt=2.3e-01 dt=1537.7s
+[stage1 r= 3] atoms=1416 (pts=483) +512/-96 excess=+10434.51 minL=5.78 2nll=125043028700.8 kkt=1.7e+02 dt=1248.7s
+[stage1 r= 4] atoms=1799 (pts=766) +512/-129 excess=+10405.06 minL=5.96 2nll=121019793574.8 kkt=3.8e+00 dt=1486.9s
+[stage1 r= 5] atoms=2150 (pts=1023) +512/-161 excess=+9052.22 minL=5.98 2nll=119528210581.5 kkt=4.8e+00 dt=1536.8s
+[stage1 r= 6] atoms=2462 (pts=1177) +512/-200 excess=+9230.96 minL=5.90 2nll=118977778996.2 kkt=4.9e-01 dt=1371.4s
+[stage1 r= 7] atoms=2761 (pts=1284) +512/-213 excess=+9164.55 minL=5.69 2nll=118684347121.9 kkt=4.4e-01 dt=1159.1s
+[stage1 r= 8] atoms=2967 (pts=1413) +512/-306 excess=+8885.68 minL=5.53 2nll=117940150757.1 kkt=5.5e-01 dt=1228.0s
+[stage1 r= 9] atoms=3067 (pts=1488) +512/-412 excess=+9309.04 minL=5.89 2nll=117813332586.3 kkt=3.4e+00 dt=1986.5s
+[stage1 r=10] atoms=3135 (pts=1539) +512/-444 excess=+9174.01 minL=5.60 2nll=117656907869.2 kkt=5.3e-01 dt=1487.1s
+[stage1 r=11] atoms=3317 (pts=1604) +512/-330 excess=+9149.19 minL=5.67 2nll=117352589064.6 kkt=4.5e-01 dt=1396.4s
+[stage1 r=12] atoms=3417 (pts=1672) +512/-412 excess=+8946.86 minL=5.53 2nll=116909636091.7 kkt=4.6e-01 dt=1455.7s
+=== [lmc_f277w] Fold-A (6 exp) -> Fold-B (6 exp) confirmation ===
+[stage1 r= 1] atoms=507 (pts=162) +512/-5 excess=+13604.91 minL=65.05 2nll=33146729426.3 kkt=1.1e+04 dt=116.9s
+[stage1 r= 2] atoms=997 (pts=418) +512/-22 excess=+6768.98 minL=8.72 2nll=26394659261.4 kkt=6.4e+03 dt=209.1s
+[stage1 r= 3] atoms=1445 (pts=687) +512/-64 excess=+5898.38 minL=5.57 2nll=23805400717.7 kkt=1.3e+03 dt=264.8s
+[stage1 r= 4] atoms=1832 (pts=997) +512/-125 excess=+4704.55 minL=5.90 2nll=23003175574.8 kkt=6.2e+02 dt=260.1s
+[stage1 r= 5] atoms=2117 (pts=1338) +512/-227 excess=+6558.69 minL=5.71 2nll=22330529043.8 kkt=7.8e+02 dt=356.4s
+[stage1 r= 6] atoms=2378 (pts=1582) +512/-251 excess=+7593.18 minL=5.60 2nll=22739355451.8 kkt=1.7e+03 dt=371.1s
+[stage1 r= 7] atoms=2593 (pts=1741) +512/-297 excess=+6658.68 minL=5.94 2nll=22023092470.6 kkt=3.2e+02 dt=384.0s
+[stage1 r= 8] atoms=2787 (pts=1856) +512/-318 excess=+8339.33 minL=6.48 2nll=21590073080.8 kkt=1.5e+02 dt=578.1s
+[stage1 r= 9] atoms=2992 (pts=1991) +512/-307 excess=+6761.10 minL=5.68 2nll=21637323126.3 kkt=3.2e+02 dt=353.4s
+[stage1 r=10] atoms=3172 (pts=2117) +512/-332 excess=+8361.98 minL=5.51 2nll=21141082926.8 kkt=3.7e+03 dt=353.0s
+[stage1 r=11] atoms=3292 (pts=2217) +512/-392 excess=+8065.02 minL=5.78 2nll=20888502900.1 kkt=8.2e+02 dt=465.3s
+[stage1 r=12] atoms=3459 (pts=2297) +512/-345 excess=+6168.63 minL=5.52 2nll=20595678751.1 kkt=1.3e+04 dt=449.2s
+=== [lmc_f277w] Protocol v2 scoring on 12 held-out tune exposures ===
+=== SUITE lmc_f277w COMPLETE in 88310.1s ===
+rc=0 end=2026-11-30T00:09:05Z

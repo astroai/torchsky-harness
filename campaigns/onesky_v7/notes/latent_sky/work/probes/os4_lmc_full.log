@@ -1,0 +1,290 @@
+start 2026-11-24T19:10:42Z host=os4-lmc-full run=os4_lmc_full field=LMC split=dither method=os4_lmc_full
+GPU 0: NVIDIA H100 NVL (UUID: GPU-86d16aa7-65e5-1a5a-24a3-049d45aa2a51)
+  MIG 1g.12gb     Device  0: (UUID: MIG-19c37799-0407-566f-ba9f-2a1f12ad1ede)
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvC/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvC/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvG/bin/python3 -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvG/bin/python3 -m pip install --upgrade pip
+torch 2.14.0+cu126 cuda 12.6 torchfits 1.3.3 torchsky 0.6.0
+fit start 2026-11-24T19:14:30Z
+torchsky 0.6.0 torch 2.14.0+cu126 cuda 12.6; private settings changed: {'coarse_reg_reference': 'visit', 'coarse_reg_radius': 3, 'coarse_reg_refused': 'visit', 'direct_compact': 1, 'warm_kernel_steps': 4000, 'coarse_reg': 'xcorr', 'ckpt_kernel': 1, 'dilation_stop': 5, 'item_latent_fit_steps': 3000, 'item_latents': 4, 'state_dim': 16, 'noise_poisson': 1}
+LMC box {'id': 0, 'ra': 80.4975347788567, 'dec': -69.50100552210364, 'size_arcsec': 20.48}: 232 exposure files (212 train, 20 held-out), instruments ['NIRCAM'], filters ['F090W', 'F150W', 'F200W', 'F277W', 'F356W', 'F444W']
+model noise NIRCAM/F090W: 14 exposures; blank-sky noise 2.034 to 2.856 MJy/sr; photon-noise constant kappa 0.1473 to 0.1713 MJy/sr (median 0.162); 0 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F150W: 51 exposures; blank-sky noise 0.1608 to 1.96 MJy/sr; photon-noise constant kappa 0.01187 to 0.1128 MJy/sr (median 0.01446); 0 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F200W: 52 exposures; blank-sky noise 0.1395 to 1.611 MJy/sr; photon-noise constant kappa 0.01035 to 0.0934 MJy/sr (median 0.01157); 0 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F277W: 44 exposures; blank-sky noise 0.0365 to 0.3586 MJy/sr; photon-noise constant kappa 0.002616 to 0.02691 MJy/sr (median 0.003059); 0 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F356W: 44 exposures; blank-sky noise 0.03215 to 0.3118 MJy/sr; photon-noise constant kappa 0.002378 to 0.02327 MJy/sr (median 0.002683); 0 without one (fewer than 50 bright pixels), given the median
+model noise NIRCAM/F444W: 27 exposures; blank-sky noise 0.03591 to 0.283 MJy/sr; photon-noise constant kappa 0.002393 to 0.02091 MJy/sr (median 0.00259); 0 without one (fewer than 50 bright pixels), given the median
+loaded 232 observations with pixels in the box (20 held-out) in 226 s
+kernel start from /arc/projects/ots/adass2026/psflib/v1/nircam_epsf.npz: NIRCam ['F090W', 'F150W', 'F200W', 'F277W', 'F356W', 'F444W'] (mean over wavelength nodes and detectors)
+spectral domain 0.7000-5.3000 um (union; nodes 0.8159-4.8542 um), K = 12 (fixed, bump spacing 0.184 in ln lambda), filter-curve grid 0.5500-5.6000 um x 48
+kernel warm start: 4000 steps, final log-density mse 0.0178 (177.5 s)
+kernel warm start from given stamps, log-density mse inside each stamp: filter 0: 0.0169, filter 1: 0.0244, filter 2: 0.0288, filter 3: 0.0187, filter 4: 0.0161, filter 5: 0.0121
+coarse registration (xcorr): every exposure outside visit 04447002001 against a sky built from that visit's 14 training exposures (filters [1, 2, 3, 4, 5]), radius 3 arcsec, min peak 0.05, min second-peak ratio 1.5
+coarse registration jw01476001001_02101_00001_nrcblong: shift (+1358.7, -1235.6) mas, peak 0.888, ratio 16.51, overlap 111576 px
+coarse registration jw01476001001_02101_00002_nrcblong: shift (+1356.2, -1230.5) mas, peak 0.888, ratio 17.53, overlap 112940 px
+coarse registration jw01476001001_02101_00003_nrcblong: shift (+1363.2, -1228.7) mas, peak 0.885, ratio 17.43, overlap 111106 px
+coarse registration jw01476001002_02101_00001_nrcblong: shift (+1361.1, -1236.4) mas, peak 0.853, ratio 15.21, overlap 110299 px
+coarse registration jw01476001002_02101_00002_nrcblong: shift (+1353.2, -1240.2) mas, peak 0.889, ratio 14.08, overlap 111439 px
+coarse registration jw01476001002_02101_00003_nrcblong: shift (+1353.8, -1237.4) mas, peak 0.893, ratio 15.06, overlap 112120 px
+coarse registration jw01476001002_02101_00004_nrcblong: shift (+1357.5, -1223.9) mas, peak 0.887, ratio 14.62, overlap 111738 px
+coarse registration jw01476001002_02101_00005_nrcblong: shift (+1357.0, -1233.6) mas, peak 0.890, ratio 16.92, overlap 110497 px
+coarse registration jw01476001002_02101_00006_nrcblong: shift (+1359.9, -1241.0) mas, peak 0.882, ratio 17.12, overlap 110682 px
+coarse registration jw01476001003_02101_00001_nrcb1: shift (+1356.2, -1232.7) mas, peak 0.788, ratio 7.11, overlap 222664 px
+coarse registration jw01476001003_02101_00001_nrcb2: shift (+1352.4, -1248.9) mas, peak 0.701, ratio 2.77, overlap 32143 px
+coarse registration jw01476001003_02101_00001_nrcblong: shift (+1359.1, -1235.4) mas, peak 0.846, ratio 14.71, overlap 111533 px
+coarse registration jw01476001003_02101_00002_nrcb1: shift (+1356.3, -1227.2) mas, peak 0.783, ratio 10.18, overlap 388804 px
+coarse registration jw01476001003_02101_00002_nrcblong: shift (+1355.9, -1232.6) mas, peak 0.870, ratio 14.31, overlap 112855 px
+coarse registration jw01476001003_02101_00003_nrcb2: shift (+1368.2, -1225.0) mas, peak 0.813, ratio 11.05, overlap 381064 px
+coarse registration jw01476001003_02101_00003_nrcblong: shift (+1365.0, -1228.3) mas, peak 0.874, ratio 13.52, overlap 111073 px
+coarse registration jw01476001004_02101_00001_nrcb4: shift (+1364.8, -1235.9) mas, peak 0.819, ratio 9.72, overlap 359810 px
+coarse registration jw01476001004_02101_00001_nrcblong: shift (+1364.0, -1234.9) mas, peak 0.856, ratio 14.23, overlap 110235 px
+coarse registration jw01476001004_02101_00002_nrcb3: shift (+1352.3, -1238.4) mas, peak 0.785, ratio 11.07, overlap 365173 px
+coarse registration jw01476001004_02101_00002_nrcblong: shift (+1354.1, -1241.5) mas, peak 0.878, ratio 15.10, overlap 111371 px
+coarse registration jw01476001004_02101_00003_nrcb1: shift (+1353.7, -1229.7) mas, peak 0.777, ratio 7.36, overlap 350173 px
+coarse registration jw01476001004_02101_00003_nrcblong: shift (+1352.4, -1237.1) mas, peak 0.881, ratio 13.74, overlap 112062 px
+coarse registration jw01476001004_02101_00004_nrcb1: shift (+1357.0, -1218.1) mas, peak 0.793, ratio 8.76, overlap 243547 px
+coarse registration jw01476001004_02101_00004_nrcb2: shift (+1359.9, -1224.3) mas, peak 0.760, ratio 2.90, overlap 36234 px
+coarse registration jw01476001004_02101_00004_nrcblong: shift (+1359.8, -1226.9) mas, peak 0.884, ratio 13.53, overlap 111677 px
+coarse registration jw01476001004_02101_00005_nrcb2: shift (+1360.9, -1231.4) mas, peak 0.809, ratio 7.88, overlap 345670 px
+coarse registration jw01476001004_02101_00005_nrcblong: shift (+1359.4, -1232.4) mas, peak 0.869, ratio 15.06, overlap 110454 px
+coarse registration jw01476001004_02101_00006_nrcb3: shift (+1357.5, -1232.2) mas, peak 0.791, ratio 7.52, overlap 225286 px
+coarse registration jw01476001004_02101_00006_nrcb4: shift (+1367.4, -1240.6) mas, peak 0.786, ratio 3.34, overlap 32738 px
+coarse registration jw01476001004_02101_00006_nrcblong: shift (+1359.0, -1240.6) mas, peak 0.861, ratio 12.53, overlap 110660 px
+coarse registration jw01476001005_02101_00001_nrcblong: shift (+1357.8, -1236.0) mas, peak 0.855, ratio 12.00, overlap 111508 px
+coarse registration jw01476001005_02101_00002_nrcblong: shift (+1358.9, -1228.3) mas, peak 0.847, ratio 11.42, overlap 112884 px
+coarse registration jw01476001005_02101_00003_nrcblong: shift (+1367.7, -1227.8) mas, peak 0.853, ratio 12.52, overlap 111059 px
+coarse registration jw01476001006_02101_00001_nrcblong: shift (+1360.3, -1236.2) mas, peak 0.825, ratio 13.40, overlap 110223 px
+coarse registration jw01476001006_02101_00002_nrcblong: shift (+1353.0, -1237.3) mas, peak 0.851, ratio 13.03, overlap 111378 px
+coarse registration jw01476001006_02101_00003_nrcblong: shift (+1355.4, -1236.0) mas, peak 0.864, ratio 9.75, overlap 112087 px
+coarse registration jw01476001006_02101_00004_nrcblong: shift (+1361.7, -1222.6) mas, peak 0.845, ratio 12.11, overlap 111671 px
+coarse registration jw01476001006_02101_00005_nrcblong: shift (+1360.1, -1235.1) mas, peak 0.830, ratio 12.57, overlap 110431 px
+coarse registration jw01476001006_02101_00006_nrcblong: shift (+1360.6, -1239.7) mas, peak 0.847, ratio 11.80, overlap 110648 px
+coarse registration jw01476001007_02101_00001_nrcb1: shift (+1358.7, -1240.5) mas, peak 0.833, ratio 7.02, overlap 222680 px
+coarse registration jw01476001007_02101_00001_nrcb2: shift (+1358.4, -1237.0) mas, peak 0.826, ratio 2.20, overlap 32191 px
+coarse registration jw01476001007_02101_00002_nrcb1: shift (+1354.6, -1230.1) mas, peak 0.837, ratio 11.64, overlap 388737 px
+coarse registration jw01476001007_02101_00003_nrcb2: shift (+1364.4, -1228.2) mas, peak 0.852, ratio 11.22, overlap 381063 px
+coarse registration jw01476001008_02101_00001_nrcb4: shift (+1366.1, -1230.9) mas, peak 0.851, ratio 9.59, overlap 359805 px
+coarse registration jw01476001008_02101_00002_nrcb3: shift (+1359.8, -1242.0) mas, peak 0.823, ratio 9.29, overlap 365057 px
+coarse registration jw01476001008_02101_00003_nrcb1: shift (+1352.9, -1232.5) mas, peak 0.829, ratio 9.67, overlap 350156 px
+coarse registration jw01476001008_02101_00004_nrcb1: shift (+1359.9, -1223.2) mas, peak 0.824, ratio 9.10, overlap 243519 px
+coarse registration jw01476001008_02101_00004_nrcb2: shift (+1361.3, -1223.7) mas, peak 0.791, ratio 2.63, overlap 36257 px
+coarse registration jw01476001008_02101_00005_nrcb2: shift (+1355.6, -1227.4) mas, peak 0.849, ratio 10.26, overlap 345648 px
+coarse registration jw01476001008_02101_00006_nrcb3: shift (+1365.4, -1236.4) mas, peak 0.839, ratio 7.99, overlap 225024 px
+coarse registration jw01476001008_02101_00006_nrcb4: shift (+1358.6, -1230.6) mas, peak 0.792, ratio 2.72, overlap 32787 px
+coarse registration jw01476001011_02101_00001_nrcb1: shift (+1361.4, -1239.9) mas, peak 0.846, ratio 8.92, overlap 221321 px
+coarse registration jw01476001011_02101_00001_nrcb2: shift (+1362.4, -1235.3) mas, peak 0.793, ratio 2.76, overlap 32824 px
+coarse registration jw01476001011_02101_00002_nrcb1: shift (+1355.5, -1229.1) mas, peak 0.836, ratio 12.91, overlap 387879 px
+coarse registration jw01476001011_02101_00003_nrcb2: shift (+1363.8, -1227.0) mas, peak 0.845, ratio 12.81, overlap 380246 px
+coarse registration jw01476001012_02101_00001_nrcb4: shift (+1366.4, -1229.1) mas, peak 0.854, ratio 13.99, overlap 359286 px
+coarse registration jw01476001012_02101_00002_nrcb3: shift (+1359.0, -1237.6) mas, peak 0.826, ratio 12.72, overlap 364514 px
+coarse registration jw01476001012_02101_00003_nrcb1: shift (+1356.8, -1237.8) mas, peak 0.837, ratio 10.18, overlap 348860 px
+coarse registration jw01476001012_02101_00004_nrcb1: shift (+1359.8, -1225.5) mas, peak 0.841, ratio 9.68, overlap 242160 px
+coarse registration jw01476001012_02101_00004_nrcb2: shift (+1358.5, -1220.7) mas, peak 0.810, ratio 2.76, overlap 36887 px
+coarse registration jw01476001012_02101_00005_nrcb2: shift (+1357.6, -1230.0) mas, peak 0.844, ratio 11.19, overlap 344389 px
+coarse registration jw01476001012_02101_00006_nrcb3: shift (+1371.0, -1241.6) mas, peak 0.829, ratio 8.94, overlap 223971 px
+coarse registration jw01476001012_02101_00006_nrcb4: shift (+1375.1, -1238.8) mas, peak 0.802, ratio 2.41, overlap 33443 px
+coarse registration jw01476003001_05101_00001_nrcb4: shift (+254.5, +720.2) mas, peak 0.950, ratio 18.65, overlap 398624 px
+coarse registration jw01476003001_05101_00001_nrcblong: shift (+246.4, +712.7) mas, peak 0.953, ratio 16.50, overlap 111826 px
+coarse registration jw01476003001_05101_00002_nrcb4: shift (+250.5, +719.7) mas, peak 0.951, ratio 18.55, overlap 400864 px
+coarse registration jw01476003001_05101_00002_nrcblong: shift (+244.1, +714.0) mas, peak 0.954, ratio 17.24, overlap 111915 px
+coarse registration jw01476003001_07101_00001_nrcb4: shift (+252.3, +717.6) mas, peak 0.951, ratio 14.12, overlap 398857 px
+coarse registration jw01476003001_07101_00001_nrcblong: shift (+247.8, +712.3) mas, peak 0.944, ratio 13.67, overlap 111253 px
+coarse registration jw01476003001_07101_00002_nrcb4: shift (+248.8, +718.3) mas, peak 0.952, ratio 15.37, overlap 400391 px
+coarse registration jw01476003001_07101_00002_nrcblong: shift (+245.2, +713.1) mas, peak 0.941, ratio 14.96, overlap 111629 px
+coarse registration jw01476003003_04101_00001_nrcb1: shift (+16.8, -24.9) mas, peak 0.954, ratio 15.19, overlap 430394 px
+coarse registration jw01476003003_04101_00001_nrcblong: shift (+14.9, -25.5) mas, peak 0.963, ratio 17.27, overlap 122620 px
+coarse registration jw01476003003_04101_00002_nrcb1: shift (+15.0, -21.5) mas, peak 0.954, ratio 13.55, overlap 431643 px
+coarse registration jw01476003003_04101_00002_nrcblong: shift (+13.6, -22.2) mas, peak 0.960, ratio 16.81, overlap 122557 px
+coarse registration jw01476003003_06101_00001_nrcb1: shift (+19.0, -24.3) mas, peak 0.957, ratio 14.76, overlap 429469 px
+coarse registration jw01476003003_06101_00001_nrcblong: shift (+15.3, -24.0) mas, peak 0.965, ratio 15.87, overlap 123132 px
+coarse registration jw01476003003_06101_00002_nrcb1: shift (+16.5, -21.4) mas, peak 0.955, ratio 13.99, overlap 430243 px
+coarse registration jw01476003003_06101_00002_nrcblong: shift (+14.4, -21.3) mas, peak 0.967, ratio 15.84, overlap 122526 px
+coarse registration jw01476003004_04101_00001_nrcb2: shift (-1042.5, +1430.1) mas, peak 0.953, ratio 13.08, overlap 374138 px
+coarse registration jw01476003004_04101_00001_nrcblong: shift (-1043.3, +1423.9) mas, peak 0.955, ratio 19.40, overlap 105522 px
+coarse registration jw01476003004_04101_00002_nrcb2: shift (-1043.3, +1432.6) mas, peak 0.954, ratio 12.12, overlap 375505 px
+coarse registration jw01476003004_04101_00002_nrcblong: shift (-1043.5, +1427.3) mas, peak 0.957, ratio 18.80, overlap 105813 px
+coarse registration jw01476003004_06101_00001_nrcb2: shift (-1043.1, +1428.1) mas, peak 0.953, ratio 14.21, overlap 373150 px
+coarse registration jw01476003004_06101_00001_nrcblong: shift (-1043.7, +1425.1) mas, peak 0.959, ratio 17.09, overlap 104599 px
+coarse registration jw01476003004_06101_00002_nrcb2: shift (-1042.4, +1430.5) mas, peak 0.956, ratio 15.32, overlap 374544 px
+coarse registration jw01476003004_06101_00002_nrcblong: shift (-1044.0, +1428.0) mas, peak 0.955, ratio 15.62, overlap 106427 px
+coarse registration jw01476004001_02101_00001_nrcalong: shift (-8.0, -18.2) mas, peak 0.847, ratio 13.74, overlap 121470 px
+coarse registration jw01476004001_02101_00002_nrcalong: shift (+1.7, -21.4) mas, peak 0.856, ratio 13.16, overlap 123210 px
+coarse registration jw01476004001_04101_00001_nrca1: shift (-5.1, -19.5) mas, peak 0.881, ratio 2.41, overlap 34948 px
+coarse registration jw01476004001_04101_00001_nrca2: shift (-11.1, -19.1) mas, peak 0.835, ratio 4.81, overlap 63807 px
+coarse registration jw01476004001_04101_00001_nrca4: shift (-9.9, -10.4) mas, peak 0.811, ratio 6.25, overlap 125032 px
+coarse registration jw01476004001_04101_00001_nrcalong: shift (-10.1, -17.0) mas, peak 0.874, ratio 14.05, overlap 121538 px
+coarse registration jw01476004001_04101_00002_nrca4: shift (-2.3, -15.6) mas, peak 0.857, ratio 12.31, overlap 433417 px
+coarse registration jw01476004001_04101_00002_nrcalong: shift (-1.2, -21.8) mas, peak 0.868, ratio 15.14, overlap 123245 px
+coarse registration jw01476004001_06101_00001_nrca1: shift (-3.2, -18.5) mas, peak 0.881, ratio 2.06, overlap 33492 px
+coarse registration jw01476004001_06101_00001_nrca2: shift (-10.2, -14.9) mas, peak 0.842, ratio 4.49, overlap 63980 px
+coarse registration jw01476004001_06101_00001_nrca4: shift (-2.7, -10.5) mas, peak 0.828, ratio 7.71, overlap 128056 px
+coarse registration jw01476004001_06101_00001_nrcalong: shift (-10.5, -14.9) mas, peak 0.870, ratio 13.71, overlap 121452 px
+coarse registration jw01476006001_04101_00001_nrca1: shift (-23.0, -27.7) mas, peak 0.956, ratio 11.80, overlap 413255 px
+coarse registration jw01476006001_04101_00001_nrcalong: shift (-27.0, -29.5) mas, peak 0.964, ratio 17.06, overlap 117862 px
+coarse registration jw01476006001_04101_00002_nrca1: shift (-24.1, -26.1) mas, peak 0.957, ratio 13.44, overlap 417987 px
+coarse registration jw01476006001_04101_00002_nrcalong: shift (-27.4, -27.7) mas, peak 0.963, ratio 15.48, overlap 117853 px
+coarse registration jw01476006001_06101_00001_nrca1: shift (-21.7, -27.2) mas, peak 0.956, ratio 12.00, overlap 412468 px
+coarse registration jw01476006001_06101_00001_nrcalong: shift (-25.6, -30.2) mas, peak 0.962, ratio 15.55, overlap 117906 px
+coarse registration jw01476006001_06101_00002_nrca1: shift (-21.9, -26.0) mas, peak 0.958, ratio 13.76, overlap 416754 px
+coarse registration jw01476006001_06101_00002_nrcalong: shift (-25.7, -27.6) mas, peak 0.962, ratio 14.08, overlap 116653 px
+coarse registration jw01476006002_05101_00001_nrca2: shift (-15.5, -19.1) mas, peak 0.956, ratio 14.57, overlap 427256 px
+coarse registration jw01476006002_05101_00001_nrcalong: shift (-19.6, -20.9) mas, peak 0.958, ratio 14.94, overlap 121394 px
+coarse registration jw01476006002_05101_00002_nrca2: shift (-12.9, -22.7) mas, peak 0.955, ratio 14.36, overlap 430526 px
+coarse registration jw01476006002_05101_00002_nrcalong: shift (-17.9, -24.1) mas, peak 0.962, ratio 15.61, overlap 122081 px
+coarse registration jw01476006002_07101_00001_nrca2: shift (-13.0, -17.4) mas, peak 0.957, ratio 15.08, overlap 427189 px
+coarse registration jw01476006002_07101_00001_nrcalong: shift (-17.5, -21.0) mas, peak 0.961, ratio 14.38, overlap 121530 px
+coarse registration jw01476006002_07101_00002_nrca2: shift (-10.1, -19.8) mas, peak 0.957, ratio 15.22, overlap 429437 px
+coarse registration jw01476006002_07101_00002_nrcalong: shift (-15.6, -22.6) mas, peak 0.962, ratio 13.74, overlap 122046 px
+coarse registration jw01476006003_05101_00001_nrca4: shift (-927.8, -488.6) mas, peak 0.950, ratio 12.18, overlap 393253 px
+coarse registration jw01476006003_05101_00001_nrcalong: shift (-929.9, -485.5) mas, peak 0.961, ratio 14.37, overlap 109956 px
+coarse registration jw01476006003_07101_00001_nrca4: shift (-924.6, -488.6) mas, peak 0.948, ratio 12.17, overlap 392238 px
+coarse registration jw01476006003_07101_00001_nrcalong: shift (-927.3, -484.9) mas, peak 0.953, ratio 13.01, overlap 110291 px
+coarse registration jw01476006003_07101_00002_nrca4: shift (-926.2, -487.2) mas, peak 0.945, ratio 14.43, overlap 394376 px
+coarse registration jw01476006003_07101_00002_nrcalong: shift (-928.9, -483.5) mas, peak 0.952, ratio 13.07, overlap 111153 px
+coarse registration jw01476006004_04101_00001_nrca3: shift (-10.2, +0.4) mas, peak 0.952, ratio 14.76, overlap 412777 px
+coarse registration jw01476006004_04101_00001_nrcalong: shift (-12.5, -5.0) mas, peak 0.968, ratio 15.30, overlap 117003 px
+coarse registration jw01476006004_04101_00002_nrca3: shift (-11.0, -1.6) mas, peak 0.956, ratio 13.54, overlap 414557 px
+coarse registration jw01476006004_04101_00002_nrcalong: shift (-12.3, -6.3) mas, peak 0.969, ratio 16.38, overlap 117762 px
+coarse registration jw01476006004_06101_00001_nrca3: shift (-7.9, -0.6) mas, peak 0.959, ratio 13.03, overlap 413004 px
+coarse registration jw01476006004_06101_00001_nrcalong: shift (-11.7, -5.6) mas, peak 0.966, ratio 15.13, overlap 117403 px
+coarse registration jw01476006004_06101_00002_nrca3: shift (-9.3, -2.7) mas, peak 0.960, ratio 12.96, overlap 414593 px
+coarse registration jw01476006004_06101_00002_nrcalong: shift (-11.5, -7.1) mas, peak 0.967, ratio 16.34, overlap 117532 px
+coarse registration jw01476103001_04101_00001_nrcb3: shift (+761.0, +448.2) mas, peak 0.950, ratio 16.33, overlap 413967 px
+coarse registration jw01476103001_04101_00001_nrcblong: shift (+758.2, +449.4) mas, peak 0.961, ratio 19.31, overlap 113905 px
+coarse registration jw01476103001_04101_00002_nrcb3: shift (+766.0, +454.1) mas, peak 0.949, ratio 14.92, overlap 414967 px
+coarse registration jw01476103001_04101_00002_nrcblong: shift (+762.2, +453.7) mas, peak 0.961, ratio 18.00, overlap 113539 px
+coarse registration jw01476103001_06101_00001_nrcb3: shift (+761.8, +448.9) mas, peak 0.949, ratio 15.68, overlap 413526 px
+coarse registration jw01476103001_06101_00001_nrcblong: shift (+758.9, +449.6) mas, peak 0.949, ratio 14.44, overlap 114306 px
+coarse registration jw01476103001_06101_00002_nrcb3: shift (+766.2, +453.0) mas, peak 0.949, ratio 15.84, overlap 414056 px
+coarse registration jw01476103001_06101_00002_nrcblong: shift (+763.3, +451.9) mas, peak 0.953, ratio 15.35, overlap 113676 px
+coarse registration jw01476104001_02101_00001_nrca4: shift (+688.4, +295.3) mas, peak 0.858, ratio 11.85, overlap 403541 px
+coarse registration jw01476104001_02101_00001_nrcalong: shift (+695.0, +294.7) mas, peak 0.897, ratio 17.28, overlap 117118 px
+coarse registration jw01476104001_02101_00002_nrca4: shift (+692.1, +307.9) mas, peak 0.852, ratio 10.93, overlap 417223 px
+coarse registration jw01476104001_02101_00002_nrcalong: shift (+695.5, +306.5) mas, peak 0.909, ratio 17.33, overlap 115679 px
+coarse registration jw01476104001_02103_00001_nrca4: shift (+689.7, +295.3) mas, peak 0.863, ratio 13.90, overlap 403930 px
+coarse registration jw01476104001_02103_00001_nrcalong: shift (+698.1, +292.8) mas, peak 0.873, ratio 15.65, overlap 117088 px
+coarse registration jw01476104001_02103_00002_nrca4: shift (+694.3, +311.4) mas, peak 0.849, ratio 12.44, overlap 416396 px
+coarse registration jw01476104001_02103_00002_nrcalong: shift (+696.7, +308.8) mas, peak 0.896, ratio 14.85, overlap 115590 px
+coarse registration jw01476104001_02105_00001_nrca4: shift (+685.2, +294.6) mas, peak 0.826, ratio 10.65, overlap 403562 px
+coarse registration jw01476104001_02105_00002_nrca4: shift (+689.3, +307.9) mas, peak 0.825, ratio 13.59, overlap 417225 px
+coarse registration jw04447001001_04101_00001_nrca3: shift (+16.9, -16.5) mas, peak 0.953, ratio 11.34, overlap 245813 px
+coarse registration jw04447001001_04101_00001_nrcalong: shift (+14.5, -18.6) mas, peak 0.953, ratio 8.97, overlap 53207 px
+coarse registration jw04447001001_04101_00002_nrca3: shift (+18.3, -9.8) mas, peak 0.959, ratio 11.30, overlap 248971 px
+coarse registration jw04447001001_04101_00002_nrcalong: shift (+14.2, -13.9) mas, peak 0.955, ratio 9.70, overlap 54057 px
+coarse registration jw04447001001_06101_00001_nrca3: shift (+20.8, -17.4) mas, peak 0.950, ratio 9.98, overlap 243817 px
+coarse registration jw04447001001_06101_00001_nrcalong: shift (+13.1, -19.6) mas, peak 0.954, ratio 8.73, overlap 52916 px
+coarse registration jw04447001001_06101_00002_nrca3: shift (+19.5, -11.4) mas, peak 0.946, ratio 9.46, overlap 246642 px
+coarse registration jw04447001001_06101_00002_nrcalong: shift (+13.2, -13.8) mas, peak 0.950, ratio 8.58, overlap 53873 px
+coarse registration jw04447001001_08101_00001_nrcalong: shift (+14.1, -17.0) mas, peak 0.951, ratio 7.92, overlap 52769 px
+coarse registration jw04447001001_08101_00002_nrcalong: shift (+13.8, -11.3) mas, peak 0.945, ratio 8.18, overlap 53895 px
+coarse registration jw04447001002_04101_00001_nrca4: shift (+9.6, -8.6) mas, peak 0.958, ratio 11.09, overlap 254133 px
+coarse registration jw04447001002_04101_00001_nrcalong: shift (+12.4, -10.7) mas, peak 0.941, ratio 9.37, overlap 55283 px
+coarse registration jw04447001002_04101_00002_nrca4: shift (+11.8, -6.9) mas, peak 0.960, ratio 11.28, overlap 256981 px
+coarse registration jw04447001002_04101_00002_nrcalong: shift (+14.6, -6.1) mas, peak 0.953, ratio 9.74, overlap 56159 px
+coarse registration jw04447001002_06101_00001_nrca4: shift (+12.4, -9.2) mas, peak 0.958, ratio 10.12, overlap 252122 px
+coarse registration jw04447001002_06101_00001_nrcalong: shift (+16.0, -10.6) mas, peak 0.925, ratio 7.50, overlap 55364 px
+coarse registration jw04447001002_06101_00002_nrca4: shift (+13.4, -8.6) mas, peak 0.957, ratio 10.11, overlap 255221 px
+coarse registration jw04447001002_06101_00002_nrcalong: shift (+14.4, -7.8) mas, peak 0.958, ratio 8.23, overlap 55950 px
+coarse registration jw04447001002_08101_00001_nrcalong: shift (+16.1, -6.5) mas, peak 0.949, ratio 7.29, overlap 55102 px
+coarse registration jw04447001002_08101_00002_nrcalong: shift (+16.5, -3.9) mas, peak 0.952, ratio 7.77, overlap 55994 px
+coarse registration jw04447001003_04101_00001_nrcb3: shift (+16.4, -16.2) mas, peak 0.960, ratio 13.11, overlap 428224 px
+coarse registration jw04447001003_04101_00001_nrcblong: shift (+14.3, -18.0) mas, peak 0.966, ratio 16.32, overlap 118560 px
+coarse registration jw04447001003_04101_00002_nrcb3: shift (+14.2, -15.0) mas, peak 0.958, ratio 13.13, overlap 429555 px
+coarse registration jw04447001003_04101_00002_nrcblong: shift (+12.4, -16.3) mas, peak 0.967, ratio 17.22, overlap 119030 px
+coarse registration jw04447001003_06101_00001_nrcb3: shift (+18.1, -16.2) mas, peak 0.959, ratio 13.76, overlap 426261 px
+coarse registration jw04447001003_06101_00001_nrcblong: shift (+14.9, -19.0) mas, peak 0.965, ratio 14.00, overlap 119011 px
+coarse registration jw04447001003_06101_00002_nrcb3: shift (+14.7, -15.0) mas, peak 0.958, ratio 13.11, overlap 428714 px
+coarse registration jw04447001003_06101_00002_nrcblong: shift (+13.5, -17.0) mas, peak 0.966, ratio 13.23, overlap 118840 px
+coarse registration jw04447001003_08101_00001_nrcblong: shift (+17.2, -19.0) mas, peak 0.962, ratio 12.39, overlap 116598 px
+coarse registration jw04447001003_08101_00002_nrcblong: shift (+15.5, -18.2) mas, peak 0.963, ratio 12.34, overlap 118328 px
+coarse registration jw04447001004_04101_00001_nrcb4: shift (+20.9, -23.4) mas, peak 0.962, ratio 13.12, overlap 413703 px
+coarse registration jw04447001004_04101_00001_nrcblong: shift (+13.9, -22.0) mas, peak 0.961, ratio 16.44, overlap 115300 px
+coarse registration jw04447001004_04101_00002_nrcb4: shift (+22.2, -23.4) mas, peak 0.963, ratio 13.04, overlap 415447 px
+coarse registration jw04447001004_04101_00002_nrcblong: shift (+16.4, -22.2) mas, peak 0.962, ratio 17.67, overlap 115977 px
+coarse registration jw04447001004_06101_00001_nrcb4: shift (+20.2, -21.6) mas, peak 0.961, ratio 13.05, overlap 412714 px
+coarse registration jw04447001004_06101_00001_nrcblong: shift (+13.8, -22.7) mas, peak 0.959, ratio 14.35, overlap 115460 px
+coarse registration jw04447001004_06101_00002_nrcb4: shift (+21.5, -22.9) mas, peak 0.960, ratio 13.79, overlap 414654 px
+coarse registration jw04447001004_06101_00002_nrcblong: shift (+16.3, -23.5) mas, peak 0.960, ratio 16.36, overlap 115509 px
+coarse registration jw04447001004_08101_00001_nrcblong: shift (+14.4, -21.4) mas, peak 0.961, ratio 12.84, overlap 114727 px
+coarse registration jw04447001004_08101_00002_nrcblong: shift (+18.3, -22.5) mas, peak 0.959, ratio 14.40, overlap 115165 px
+coarse registration jw04447002002_04101_00001_nrca2: shift (+5.1, +9.0) mas, peak 0.978, ratio 11.10, overlap 382626 px
+coarse registration jw04447002002_04101_00001_nrcalong: shift (+2.6, +15.6) mas, peak 0.989, ratio 15.93, overlap 123098 px
+coarse registration jw04447002002_04101_00002_nrca2: shift (-0.0, +8.4) mas, peak 0.978, ratio 11.08, overlap 384303 px
+coarse registration jw04447002002_04101_00002_nrcalong: shift (-2.3, +14.6) mas, peak 0.990, ratio 14.95, overlap 123177 px
+coarse registration jw04447002002_06101_00001_nrca2: shift (+9.9, +9.4) mas, peak 0.967, ratio 10.91, overlap 380880 px
+coarse registration jw04447002002_06101_00001_nrca4: shift (+3.6, +8.5) mas, peak 0.982, ratio 5.44, overlap 39171 px
+coarse registration jw04447002002_06101_00001_nrcalong: shift (+4.1, +15.0) mas, peak 0.987, ratio 14.84, overlap 122894 px
+coarse registration jw04447002002_06101_00002_nrca2: shift (+3.5, +8.4) mas, peak 0.971, ratio 10.53, overlap 382305 px
+coarse registration jw04447002002_06101_00002_nrcalong: shift (-0.8, +14.4) mas, peak 0.986, ratio 14.81, overlap 123271 px
+coarse registration jw04447002002_08101_00001_nrcalong: shift (+5.6, +15.7) mas, peak 0.985, ratio 13.55, overlap 122513 px
+coarse registration jw04447002002_08101_00002_nrcalong: shift (+1.4, +14.9) mas, peak 0.987, ratio 13.61, overlap 122927 px
+coarse registration jw04447002003_04101_00001_nrca4: shift (+1.9, -8.8) mas, peak 0.983, ratio 13.48, overlap 405075 px
+coarse registration jw04447002003_04101_00001_nrcalong: shift (+4.2, -8.6) mas, peak 0.990, ratio 14.88, overlap 110413 px
+coarse registration jw04447002003_04101_00002_nrca4: shift (+0.4, -10.9) mas, peak 0.971, ratio 13.25, overlap 407843 px
+coarse registration jw04447002003_04101_00002_nrcalong: shift (+2.9, -8.6) mas, peak 0.980, ratio 16.37, overlap 111552 px
+coarse registration jw04447002003_06101_00001_nrca4: shift (+4.5, -9.6) mas, peak 0.982, ratio 14.05, overlap 403677 px
+coarse registration jw04447002003_06101_00001_nrcalong: shift (+4.2, -7.8) mas, peak 0.986, ratio 13.48, overlap 111309 px
+coarse registration jw04447002003_06101_00002_nrca4: shift (+2.1, -10.9) mas, peak 0.981, ratio 12.59, overlap 406335 px
+coarse registration jw04447002003_06101_00002_nrcalong: shift (+3.8, -7.2) mas, peak 0.985, ratio 15.12, overlap 111218 px
+coarse registration jw04447002003_08101_00001_nrcalong: shift (+6.3, -6.5) mas, peak 0.985, ratio 13.46, overlap 110814 px
+coarse registration jw04447002003_08101_00002_nrcalong: shift (+4.2, -6.8) mas, peak 0.988, ratio 13.08, overlap 111092 px
+coarse registration jw04447002004_04101_00001_nrca3: shift (+19.0, -4.2) mas, peak 0.979, ratio 14.16, overlap 392774 px
+coarse registration jw04447002004_04101_00001_nrcalong: shift (+14.5, -2.7) mas, peak 0.989, ratio 15.35, overlap 109007 px
+coarse registration jw04447002004_04101_00002_nrca3: shift (+16.7, -6.2) mas, peak 0.980, ratio 14.08, overlap 394876 px
+coarse registration jw04447002004_04101_00002_nrcalong: shift (+12.0, -5.8) mas, peak 0.976, ratio 15.79, overlap 109049 px
+coarse registration jw04447002004_06101_00001_nrca3: shift (+20.0, -4.9) mas, peak 0.979, ratio 14.16, overlap 391085 px
+coarse registration jw04447002004_06101_00001_nrcalong: shift (+13.8, -1.5) mas, peak 0.987, ratio 15.40, overlap 108244 px
+coarse registration jw04447002004_06101_00002_nrca3: shift (+17.6, -5.8) mas, peak 0.980, ratio 13.99, overlap 393038 px
+coarse registration jw04447002004_06101_00002_nrcalong: shift (+11.4, -4.5) mas, peak 0.981, ratio 14.94, overlap 108654 px
+coarse registration jw04447002004_08101_00001_nrcalong: shift (+14.8, -0.5) mas, peak 0.988, ratio 14.44, overlap 108442 px
+coarse registration jw04447002004_08101_00002_nrcalong: shift (+12.0, -3.3) mas, peak 0.986, ratio 14.58, overlap 108998 px
+coarse registration visit 01476001001: 3 exposures, mean shift (+1359.3, -1231.6) mas, scatter (3.6, 3.6) mas
+coarse registration visit 01476001002: 6 exposures, mean shift (+1357.1, -1235.4) mas, scatter (3.2, 6.3) mas
+coarse registration visit 01476001003: 7 exposures, mean shift (+1359.0, -1232.9) mas, scatter (5.6, 7.9) mas
+coarse registration visit 01476001004: 14 exposures, mean shift (+1358.7, -1233.1) mas, scatter (4.6, 6.8) mas
+coarse registration visit 01476001005: 3 exposures, mean shift (+1361.5, -1230.7) mas, scatter (5.4, 4.6) mas
+coarse registration visit 01476001006: 6 exposures, mean shift (+1358.5, -1234.5) mas, scatter (3.5, 6.0) mas
+coarse registration visit 01476001007: 4 exposures, mean shift (+1359.0, -1234.0) mas, scatter (4.1, 5.8) mas
+coarse registration visit 01476001008: 8 exposures, mean shift (+1360.0, -1230.8) mas, scatter (4.5, 6.3) mas
+coarse registration visit 01476001011: 4 exposures, mean shift (+1360.8, -1232.8) mas, scatter (3.7, 5.9) mas
+coarse registration visit 01476001012: 8 exposures, mean shift (+1363.0, -1232.6) mas, scatter (6.9, 7.4) mas
+coarse registration visit 01476003001: 8 exposures, mean shift (+248.7, +716.0) mas, scatter (3.6, 3.3) mas
+coarse registration visit 01476003003: 8 exposures, mean shift (+15.7, -23.1) mas, scatter (1.7, 1.7) mas
+coarse registration visit 01476003004: 8 exposures, mean shift (-1043.2, +1428.2) mas, scatter (0.5, 2.9) mas
+coarse registration visit 01476004001: 12 exposures, mean shift (-6.0, -16.8) mas, scatter (4.4, 3.7) mas
+coarse registration visit 01476006001: 8 exposures, mean shift (-24.6, -27.7) mas, scatter (2.2, 1.5) mas
+coarse registration visit 01476006002: 8 exposures, mean shift (-15.3, -21.0) mas, scatter (3.1, 2.2) mas
+coarse registration visit 01476006003: 6 exposures, mean shift (-927.5, -486.4) mas, scatter (1.9, 2.1) mas
+coarse registration visit 01476006004: 8 exposures, mean shift (-10.8, -3.5) mas, scatter (1.6, 2.8) mas
+coarse registration visit 01476103001: 8 exposures, mean shift (+762.2, +451.1) mas, scatter (2.9, 2.3) mas
+coarse registration visit 01476104001: 10 exposures, mean shift (+692.4, +301.5) mas, scatter (4.2, 7.5) mas
+coarse registration visit 04447001001: 10 exposures, mean shift (+15.8, -15.0) mas, scatter (2.8, 3.4) mas
+coarse registration visit 04447001002: 10 exposures, mean shift (+13.7, -7.9) mas, scatter (2.2, 2.1) mas
+coarse registration visit 04447001003: 10 exposures, mean shift (+15.1, -17.0) mas, scatter (1.7, 1.5) mas
+coarse registration visit 04447001004: 10 exposures, mean shift (+17.8, -22.6) mas, scatter (3.3, 0.7) mas
+coarse registration visit 04447002002: 11 exposures, mean shift (+3.0, +12.2) mas, scatter (3.4, 3.3) mas
+coarse registration visit 04447002003: 10 exposures, mean shift (+3.5, -8.6) mas, scatter (1.7, 1.6) mas
+coarse registration visit 04447002004: 10 exposures, mean shift (+15.2, -3.9) mas, scatter (3.0, 1.9) mas
+coarse registration: mean translation of the training exposures (+317.6, -197.8) mas removed from every exposure (common-translation gauge)
+coarse registration: 218 of 218 exposures moved, 0 refused (46.6 s); sky warm start rebuilt
+registration pre-pass 0: 150 steps x 1 tile(s), translation rms 928.0 mas (89.5 s); sky warm start rebuilt
+registration pre-pass 1: 150 steps x 1 tile(s), translation rms 928.1 mas (88.1 s); sky warm start rebuilt
+fit: 212 training exposures, 17075 patches (14484 bright in tile 0), mean valid px/patch 3158; tau scales ['k_exp', 'g_exp', 's_k', 's_g', 's_d']
+latent sky: {'latents': 4, 'steps': 3000, 'kl_flux_weighted': 0.002033020369708538, 'rms_log_main_coefficients': 0.09829553253958309} (fit of latents and decoder to the warm-start spectra)
+instrument state: on, 16 numbers; photon noise from the model: on
+random-effect prior weight: 1 / 256061 per pixel (mean valid pixels per training exposure)
+/scratch/venvG/lib/python3.13/site-packages/torchsky/map/exposure_fit/_fit.py:794: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  [step, el, float(loss), chi / max(npx, 1)] + ([k] if ts.multi else [])
+step      0 t     3.5s prog 0.000 loss 3.0361 chi2/px(batch) 46.981 chi2/px(input noise) 80.886 noise-floor [0.01001, 0.01001] gauge-shift [23.32, -25.37] mas dil 1 Mref 1161e-6 floor 533e-6 cuda peak 5.04 GB tau {'k_exp': 0.3, 'g_exp': 0.02, 's_k': 0.3, 's_g': 0.02, 's_d': 0.005}
+step     25 t    95.8s prog 0.002 loss 4.2782 chi2/px(batch) 95.753 chi2/px(input noise) 3447.369 noise-floor [0.010268, 0.010218] gauge-shift [23.32, -25.38] mas dil 1 Mref 826e-6 floor 533e-6 cuda peak 5.70 GB tau {'k_exp': 0.3, 'g_exp': 0.02, 's_k': 0.3, 's_g': 0.02, 's_d': 0.005}
+step     50 t   191.4s prog 0.004 loss 2.9479 chi2/px(batch) 58.909 chi2/px(input noise) 496.930 noise-floor [0.010631, 0.010539] gauge-shift [23.32, -25.40] mas dil 1 Mref 533e-6 floor 533e-6 cuda peak 6.13 GB tau {'k_exp': 0.3, 'g_exp': 0.02, 's_k': 0.3, 's_g': 0.02, 's_d': 0.005}

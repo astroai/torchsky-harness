@@ -1,0 +1,19 @@
+start 2026-11-30T04:31:37Z host=os3-t2v5-smacs-s1
+GPU 0: NVIDIA H100 NVL (UUID: GPU-f3fb4eac-ac5e-e962-e805-b76de99c33d6)
+  MIG 1g.12gb     Device  0: (UUID: MIG-1b54211c-84dd-500c-a035-ba2991e57ffa)
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: /scratch/venvT2v5/bin/python3 -m pip install --upgrade pip
+versions: 2.14.0+cu126 torchfits: 1.3.3 scipy: 1.18.1 cuda: 12.6 gpu: NVIDIA H100 NVL MIG 1g.12gb
+=== 1. FIT: smacs_joint, static seed 1, no cap on births, 12 rounds at most ===
+[smacs_joint] Loaded 20 train + 5 tune exposures (epoch span = 9.30 yr)
+[smacs_joint] Registered 25/25 exposures (max shift = 0.482")
+/scratch/job/run_test2_detector.py:214: RuntimeWarning: All-NaN slice encountered
+  coadd = np.nanmedian(stack, axis=0)
+=== [smacs_joint] Joint Static Seed 1 ===
+[stage1 r= 1] atoms=3397 (pts=1409) +4411/-1033 excess=+969844.99 minL=5.52 2nll=520371200128.9 kkt=5.7e+02 dt=448.3s | peaks=11614 new=4411 undone=1014 old_removed=0 weights-not-converged
+[stage1 r= 2] atoms=15066 (pts=3241) +15306/-4298 excess=+6650.49 minL=5.50 2nll=133409585206.6 kkt=8.8e+02 dt=2079.8s | peaks=59726 new=15211 undone=3099 old_removed=443 weights-not-converged
+[stage1 r= 3] atoms=22326 (pts=3868) +10657/-4165 excess=+16132.86 minL=5.50 2nll=72247199655.5 kkt=9.6e+03 dt=4581.7s | peaks=49757 new=10587 undone=1500 old_removed=1827 weights-not-converged
+[stage1 r= 4] atoms=27473 (pts=4871) +7359/-2655 excess=+1341.00 minL=5.50 2nll=71000305354.6 kkt=3.1e+02 dt=5733.7s | peaks=26608 new=7262 undone=1077 old_removed=1038 weights-not-converged
+[stage1 r= 5] atoms=30030 (pts=5658) +4559/-2285 excess=+1304.31 minL=5.50 2nll=70965634194.1 kkt=1.2e+02 dt=6863.7s | peaks=13684 new=4467 undone=1121 old_removed=789 weights-not-converged
+[stage1 r= 6] atoms=31157 (pts=6036) +3218/-2298 excess=+1762.65 minL=5.50 2nll=69839888711.4 kkt=1.6e+03 dt=6608.2s | peaks=10106 new=3099 undone=1302 old_removed=670 weights-not-converged
