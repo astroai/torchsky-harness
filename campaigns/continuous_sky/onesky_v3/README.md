@@ -96,6 +96,8 @@ cannot be scored. torchsky's `fit_sky` now fits observations cut for several box
   --methods onebox=v1/pred/SMACS/<one-box run>/dither grid=v1g3/pred/SMACS/<grid run>/dither --boxes 0` (`--boxes all` scores every box
   of the grid run and adds a headline per box). Zero method on v1g3: dither 101 [90, 112] over 30 exposures, filter_F200W 67.8.
 
+`run_grid_score_job.sh` runs both scores on CANFAR (box 0 paired with one-box fits, then every box of the grid run) into one new folder.
+
 ## Checkpoints and resuming (22 Dec 2026)
 
 A CANFAR outage at 23:40 UTC on 21 Dec killed every GPU session, among them the six gate fits and the first 3 x 3 grid fit, 20 to 30% into
@@ -107,3 +109,32 @@ state every 30 minutes and at its end, and a run of the same fit resumes from it
   `--load-fit` and `--sky-from`) and `RESUME=1` to relaunch a run whose folder
   exists, with the same RUN and env: the fit resumes from the checkpoint, the logs are appended, and the launch's provenance goes to
   `$OUT/provenance_resume_<UTC time>`. Without `RESUME=1` an existing run folder is refused, as before.
+
+## The 3 x 3 grid fit (22 Dec 2026): no score
+
+One GPU fit of the nine boxes of v1g3 under one response (`grid3_d400_8d67d56_r2`, torchsky 8d67d56, 400 minutes, 748 cuts) was run after
+the 21 Dec outage killed its first attempt. Its main fit ended, then the session died about 50 minutes into the second of the three held-out
+passes. Neither the log nor CANFAR gives a reason (no traceback; 64 GB requested; the first pass ran in the same memory). The run
+predates checkpoints, so the fitted sky is lost and there are no predictions. What its log shows:
+
+| | grid fit | one-box fit `lib_direct_s0_400m` |
+|---|---|---|
+| steps | 4850 at 4.95 s | 4249 at 5.65 s |
+| steps per box | 450 to 650 | 4249 |
+| registration pre-pass | 9 boxes x 150 steps, about 16 to 19 minutes per iteration | |
+| GPU memory (peak) | 13.5 GB | |
+| blur dilation, maximum and final | 2.54, 1.57 | |
+| learned noise floor, final (per channel) | 0.121, 0.061 (the first at its bound of 0.2 at step 1475) | |
+
+- The number of boxes hardly changes the cost of a step or the GPU memory, so nine boxes need about nine times the time for equal training
+  per box: a field of N boxes costs N one-box fits, and sharing the response does not change that. A score of this fit would mostly have
+  measured too few steps per box.
+- The pipeline works from fit to predictions: the CPU runs `grid3_smoke_cpu_nircam` (124 steps) and `grid3_smoke_cpu_nircam_fast` (34 steps)
+  predicted all 30 held-out exposures (165 cuts). They are far too short to score.
+- The held-out stage took 50 minutes per pass on the GPU (three passes) and logs nothing until a pass ends.
+- Six 20.48 arcsec gate fits (JWST alone; HST alone, with and without motion; the joint fit plain, with sky groups, and with groups and
+  motion) were cancelled in the queue on 22 Dec: no scores.
+
+The fit was not rerun. One Sky's main line is now one record per exposure with one learned rule, so no new per-box fits start, and
+`lib_direct_s0_400m` (one box, 400 minutes) stays the baseline of the per-box fits. To get the missing scores, launch the fit again with
+`run_job_v6.sh` (it saves a checkpoint) and score it with `run_grid_score_job.sh`.
