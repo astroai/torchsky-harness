@@ -1,0 +1,102 @@
+{
+  "support_scope": "SODA cutout and one inspected WIRCam exposure, provisional matches with no proper-motion standards",
+  "reference": {
+    "filename": "1801935s.fits.fz",
+    "hdu": 3,
+    "sha256": "9e1df8a20d055abd5b44d6cfc01657f72130ece5f295bf15ca3edb4387fcce03",
+    "detector": "HAWAII-2RG-#54"
+  },
+  "vircam": {
+    "detector": "DET1.CHIP8",
+    "shape_yx": [
+      948,
+      948
+    ],
+    "science_parent": "ADP.2024-06-03T14:34:35.791.fits.fz",
+    "confidence_parent": "ADP.2024-06-03T14:34:35.792.fits.fz",
+    "raw_parents": [
+      "VCAM.2015-09-08T01:10:46.703.fits",
+      "VCAM.2015-09-08T01:10:59.110.fits"
+    ],
+    "same_cutout_origin_xy_zero_based_in_both_parents": [
+      487,
+      448
+    ],
+    "science_cutout_sha256": "a44323e27dd228eb458e2963cf2f5a8fa1a64bcbb257b9acb86fc78529e9fa0e",
+    "confidence_cutout_sha256": "af538c1074b7243c608d1f0ed8c695a29fcd5758475b9905c3f4ce966be2ff9f",
+    "science_cutout_bytes": 1080000,
+    "confidence_cutout_bytes": 385920,
+    "valid_confidence_range": [
+      5.0,
+      130.0
+    ],
+    "positive_confidence_finite_pixels": 898704,
+    "also_on_live_wircam_pixels": 885718
+  },
+  "provisional_peaks_on_live_overlap": {
+    "wircam": 1372,
+    "vircam": 1418
+  },
+  "position_diagnostic": {
+    "radius_arcsec": 1.2,
+    "coarse_search_radius_arcsec": 15.0,
+    "tile_side_arcsec": 120.0,
+    "tile_guard_arcsec": 17.0,
+    "header_only_reciprocal_pairs_full_patch": 61,
+    "header_only_shifted_control_counts_full_patch": [
+      88,
+      74,
+      74,
+      94
+    ],
+    "translated_reciprocal_pairs_across_held_tiles": 186,
+    "tiles_with_matches": 12,
+    "matched_span_arcsec": [
+      404.58138026728443,
+      402.11839629027907
+    ],
+    "affine_design_singular_values": [
+      13.638181696985857,
+      2.281896462539203,
+      2.170085710140993
+    ],
+    "checkerboard_translation_test": [
+      {
+        "held_input_peaks": 347,
+        "fit_input_peaks": 395,
+        "fitted_target_minus_reference_arcsec": [
+          1.6225371873069925,
+          -1.3607493479178174
+        ],
+        "smoothed_offset_peak_pairs_per_bin": 9.298502644188828,
+        "header_only_reciprocal_pairs": 13,
+        "translated_reciprocal_pairs": 89,
+        "translated_offset_p90_arcsec_conditional_on_match": 0.8142100339698138,
+        "translated_shifted_control_counts": [
+          14,
+          27,
+          31,
+          19
+        ]
+      },
+      {
+        "held_input_peaks": 395,
+        "fit_input_peaks": 347,
+        "fitted_target_minus_reference_arcsec": [
+          1.7210582196218844,
+          -1.3318311537644547
+        ],
+        "smoothed_offset_peak_pairs_per_bin": 6.652287903703898,
+        "header_only_reciprocal_pairs": 15,
+        "translated_reciprocal_pairs": 97,
+        "translated_offset_p90_arcsec_conditional_on_match": 0.5457444586105639,
+        "translated_shifted_control_counts": [
+          26,
+          30,
+          23,
+          25
+        ]
+      }
+    ]
+  }
+}

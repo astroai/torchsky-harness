@@ -1,0 +1,19 @@
+{
+  "families": ["gaussian_mixture", "curved_filament"],
+  "noise_seeds": [3471, 6181, 9829],
+  "fit_grid_side": 96,
+  "oracle_grid_side": 128,
+  "oracle_check_grid_side": 112,
+  "neural_seed_offset": 30000,
+  "cpu_threads": 2,
+  "visits": [
+    {"camera": "A", "roll_deg": -12.0, "dither": [0.12, -0.24], "held": false, "mask_seed": 101},
+    {"camera": "A", "roll_deg": 21.0, "dither": [-0.26, 0.32], "held": false, "mask_seed": 102},
+    {"camera": "A", "roll_deg": 36.0, "dither": [0.36, 0.14], "held": true, "mask_seed": 103},
+    {"camera": "B", "roll_deg": 15.0, "dither": [-0.38, -0.17], "held": false, "mask_seed": 104},
+    {"camera": "B", "roll_deg": -25.0, "dither": [0.21, -0.11], "held": false, "mask_seed": 105},
+    {"camera": "B", "roll_deg": -38.0, "dither": [-0.11, 0.35], "held": true, "mask_seed": 106}
+  ],
+  "gaussian": {"proposal_grid_side": 17, "cap": 9, "refine_steps": 42},
+  "neural": {"width": 24, "adam_steps": 440, "refine_steps": 90}
+}

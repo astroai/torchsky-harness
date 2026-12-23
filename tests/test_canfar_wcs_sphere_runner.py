@@ -21,7 +21,9 @@ def test_canfar_wcs_sphere_runner_contract() -> None:
     assert "unknown mode" in runner
     assert runner.index("python -m pip install astropy") < runner.index("-k cuda")
     assert "--wcs-device cuda" in runner
-    assert "vos:sfabbro/torchsky-runs" in runner
+    assert "vos:astroai/torchsky/runs" in runner
+    assert "/arc/projects/astroai/torchsky" in runner
+    assert "projects/ots" not in runner
     assert "bench_sphere_spectral.py" in runner
     assert "vcp" in runner
     assert "gist create" in runner
@@ -234,7 +236,8 @@ def test_canfar_wcs_sphere_launcher_payload_has_no_shell_vars() -> None:
     )
     assert "canfar" in launcher
     assert "tr ' ' '\\t'" in launcher
-    assert "vos:sfabbro/torchsky-runs" in launcher
+    assert "vos:astroai/torchsky/runs" in launcher
+    assert "projects/ots" not in launcher
     assert "refusing canfar payload" in launcher
     assert "gh repo clone ${harness_repo}" in launcher
     assert "TORCHSKY_HARNESS_REPO:-astroai/torchsky-harness" in launcher
@@ -273,8 +276,13 @@ def test_canfar_wcs_sphere_launcher_payload_has_no_shell_vars() -> None:
     fetch = (ROOT / "scripts" / "fetch_canfar_wcs_sphere_run.sh").read_text(
         encoding="utf-8"
     )
-    assert "vos:sfabbro/torchsky-runs" in fetch
+    assert "vos:astroai/torchsky/runs" in fetch
     assert "vcp" in fetch
+    campaign = (ROOT / "scripts" / "canfar" / "run_campaign.sh").read_text(
+        encoding="utf-8"
+    )
+    assert "/arc/projects/astroai/torchsky" in campaign
+    assert "projects/ots" not in campaign
 
 
 def test_real_data_fleet_is_safe_by_default() -> None:

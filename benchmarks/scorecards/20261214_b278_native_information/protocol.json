@@ -1,0 +1,33 @@
+{
+  "paths": {
+    "w1": "data/wircam/15AD91-OGLE-2008-BLG-270-H/1801935s.fits.fz",
+    "w2": "data/wircam/15AD91-OGLE-2008-BLG-270-H/1801936s.fits.fz",
+    "v1": "data/vircam/20261214-B278-H/vircam_791_science_cutout.fits",
+    "v2": "data/vircam/20261214-B278-H/vircam_794_science_cutout.fits",
+    "v1_confidence": "data/vircam/20261214-B278-H/vircam_792_confidence_cutout.fits",
+    "v2_confidence": "data/vircam/20261214-B278-H/vircam_795_full_confidence.fits.fz",
+    "first_receipt": "benchmarks/scorecards/20261214_cross_instrument_b278/native_anchor_support.json",
+    "repeat_receipt": "benchmarks/scorecards/20261214_cross_instrument_b278_repeat/repeat_support.json",
+    "parent": "benchmarks/scorecards/20261214_cross_instrument_b278/vircam_reduced_headers.json"
+  },
+  "wircam_repeat_sha256": "655a55e1a377a9e66fe414ed34aca73be138822f5919bb5e16156443bdc83f36",
+  "patch_half_side_arcsec": 22.0,
+  "rank_half_side_arcsec": 5.0,
+  "guide_match_radius_arcsec": 0.8,
+  "same_camera_vircam_guide_match_radius_arcsec": 0.45,
+  "phase_match_radius_arcsec": 0.55,
+  "source_mask_native_radii": [4, 6],
+  "max_lag": 4,
+  "fiducial": {
+    "centers_arcsec": [[-0.28, -0.14], [0.25, 0.10], [-2.3, 2.0], [2.0, -2.2], [0.4, 0.5]],
+    "component_flux_over_native_rms": [85.0, 28.9, 85.0, 70.0, 105.0],
+    "fwhm_arcsec": {"w": 0.80, "v": 0.90},
+    "diffuse_sigma_arcsec": 1.40,
+    "wing_extra_sigma_arcsec": 1.60,
+    "wing_fraction": 0.08,
+    "log_flux_step": 0.10,
+    "psf_variance_step_arcsec2": 0.02,
+    "wing_fraction_step": 0.02,
+    "position_step_arcsec": 0.01
+  }
+}

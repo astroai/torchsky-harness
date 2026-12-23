@@ -1,0 +1,2037 @@
+{
+  "experiment": "CFHT WIRCam 15AD91 H OGLE-2008-BLG-270",
+  "scope": "one-night development set, no absolute sky or source-flux truth",
+  "manifest_sha256": "ab630859650da89059435defee0a0f6bc4161b308642a80688cc6fba7d735b23",
+  "benchmark_sha256": "4b02262b0256040f786aacadd35c358450098dfb874b88c237ab1a378634708d",
+  "staging_sha256": "040b3847b346fae52608bac74118da71d7a1c501b913accfde98ba85f1700616",
+  "subject": {
+    "install_record": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "b1ff21c095e2a811e79c327047d1369b355c9dd8",
+      "dirty": true,
+      "tracked_diff_sha256": "72c5331315b2c0008d907fa00c9c32c86a43cb4a6ccbdbe51c51ee9c0a744caf",
+      "import_path": "/private/tmp/psf-joint.cRu20mgd/final/lib/python3.13/site-packages/torchsky/__init__.py",
+      "version": "0.6.0"
+    },
+    "distribution": "torchsky",
+    "version": "0.6.0",
+    "import_path": "/private/tmp/psf-joint.cRu20mgd/final/lib/python3.13/site-packages/torchsky/__init__.py",
+    "package_content_sha256": "e93c6fd31d30879016aa33a8f28fc23eccf5c0019982d7027948c9be2106cf1a",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///var/folders/fw/thzgrv6x0lq9h2lxmqmtt5hh0000gp/T/torchsky-subject-q86hl44a/src"
+    },
+    "source": {
+      "requested": "/Users/fabbros/src/astroai/torchsky",
+      "kind": "source_tree",
+      "revision": "b1ff21c095e2a811e79c327047d1369b355c9dd8",
+      "dirty": true,
+      "tracked_diff_sha256": "72c5331315b2c0008d907fa00c9c32c86a43cb4a6ccbdbe51c51ee9c0a744caf"
+    },
+    "python": "3.13.14 | packaged by conda-forge | (main, Jun 12 2026, 09:44:24) [Clang 19.1.7 ]",
+    "platform": "macOS-14.8.2-arm64-arm-64bit-Mach-O"
+  },
+  "versions": {
+    "torch": "2.14.1",
+    "torchfits": "1.4.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "photutils": "3.1.1",
+    "astropy": "8.0.2"
+  },
+  "sextractor": {
+    "path": "/Users/fabbros/src/astroai/torchsky/.pixi/envs/astrometry/bin/source-extractor",
+    "sha256": "138eeea724009a8dd5a2453f6a89bf2f006281fad143d26d482fdecc0adb31ec",
+    "version": "SExtractor version 2.29.0 (2026-10-26)"
+  },
+  "calibration_exposures": [
+    1801935,
+    1801936,
+    1801937,
+    1801938,
+    1801939,
+    1801941,
+    1801942,
+    1801943,
+    1801944,
+    1801945
+  ],
+  "registered_cell_size_pixels": 32,
+  "weighting": "all paired cells pooled, pairs sharing exposures and sky are dependent",
+  "transfer": "matched response to static and one-visit additive probes on unmodified masks",
+  "development": {
+    "evaluation_exposures": [
+      1801947,
+      1801948,
+      1801949,
+      1801950,
+      1801951
+    ],
+    "detectors": {
+      "HAWAII-2RG-#77": {
+        "dy_dx_pixels": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            -296
+          ],
+          [
+            296,
+            100
+          ],
+          [
+            -99,
+            295
+          ],
+          [
+            -294,
+            -101
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            -296
+          ],
+          [
+            296,
+            101
+          ],
+          [
+            -99,
+            296
+          ],
+          [
+            -295,
+            -100
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            -295
+          ],
+          [
+            295,
+            100
+          ],
+          [
+            -99,
+            296
+          ],
+          [
+            -294,
+            -100
+          ]
+        ],
+        "live_pixels_s_p": [
+          4104775,
+          4104864,
+          4105876,
+          4106648,
+          4105303
+        ],
+        "paired_cells": 14597,
+        "methods": {
+          "unsubtracted": {
+            "mad_adu": 52.0,
+            "p90_adu": 141.5,
+            "p99_adu": 275.03999999999905,
+            "transfer_unavailable": "unmodified input control"
+          },
+          "iiwi": {
+            "mad_adu": 38.0,
+            "p90_adu": 100.0,
+            "p99_adu": 205.01999999999953,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor": {
+            "mad_adu": 23.3896484375,
+            "p90_adu": 64.200390625,
+            "p99_adu": 141.68914062499934,
+            "diffuse_response": 0.4060510220814607,
+            "single_diffuse_response": 0.4060510220814607,
+            "stars_response": 0.9997655628629661,
+            "single_stars_response": 0.9997655628629661
+          },
+          "photutils": {
+            "mad_adu": 23.947265625,
+            "p90_adu": 67.325,
+            "p99_adu": 168.54054687499993,
+            "diffuse_response": 0.4336889163719002,
+            "single_diffuse_response": 0.4336889163719002,
+            "stars_response": 0.9995636792516738,
+            "single_stars_response": 0.9995636792516738
+          },
+          "iiwi_repeat": {
+            "mad_adu": 25.125,
+            "p90_adu": 69.5,
+            "p99_adu": 113.0,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor_repeat": {
+            "mad_adu": 9.64208984375,
+            "p90_adu": 24.820947265624998,
+            "p99_adu": 53.21464843749956,
+            "diffuse_response": 0.4052623199029295,
+            "single_diffuse_response": 0.4060510220814607,
+            "stars_response": 0.9996814443574832,
+            "single_stars_response": 0.9997655628629661
+          },
+          "photutils_repeat": {
+            "mad_adu": 9.76708984375,
+            "p90_adu": 24.797167968749992,
+            "p99_adu": 55.198417968749744,
+            "diffuse_response": 0.4333603487343851,
+            "single_diffuse_response": 0.4336889163719002,
+            "stars_response": 0.999469988869454,
+            "single_stars_response": 0.9995636792516738
+          },
+          "torchsky_relative": {
+            "mad_adu": 31.773362171912595,
+            "p90_adu": 84.45479279972386,
+            "p99_adu": 253.25623769431172,
+            "diffuse_response": 0.9997912008313173,
+            "single_diffuse_response": 0.8605442797242578,
+            "stars_response": 0.999993036884831,
+            "single_stars_response": 0.9765827207442012
+          },
+          "torchsky_detector": {
+            "mad_adu": 200.42107378839864,
+            "p90_adu": 483.24374459517713,
+            "p99_adu": 737.757204820859,
+            "diffuse_response": 1.0000259460150374,
+            "single_diffuse_response": 1.0,
+            "stars_response": 0.999483773614522,
+            "single_stars_response": 1.0
+          },
+          "torchsky_joint": {
+            "mad_adu": 27.128427730513067,
+            "p90_adu": 70.50893028229765,
+            "p99_adu": 156.77553532221148,
+            "diffuse_response": 1.003780648395982,
+            "single_diffuse_response": 0.8697451458409361,
+            "stars_response": 1.0003507059484813,
+            "single_stars_response": 0.9782914744113776
+          },
+          "torchsky_local": {
+            "mad_adu": 23.937500000003638,
+            "p90_adu": 65.03034213433783,
+            "p99_adu": 144.44016909381645,
+            "diffuse_response": 1.000058824381135,
+            "single_diffuse_response": 0.634709886973194,
+            "stars_response": 1.0022731381940209,
+            "single_stars_response": 0.9983992686825143
+          },
+          "torchsky_joint_local": {
+            "mad_adu": 23.50877771335945,
+            "p90_adu": 62.237704514546195,
+            "p99_adu": 133.48864879443244,
+            "diffuse_response": 1.0036066472570653,
+            "single_diffuse_response": 0.6339109734162409,
+            "stars_response": 1.0002912736083955,
+            "single_stars_response": 0.9962465393847202
+          },
+          "repeat_only": {
+            "mad_adu": 21.0,
+            "p90_adu": 57.75,
+            "p99_adu": 97.25,
+            "diffuse_response": 1.000053145694462,
+            "single_diffuse_response": 1.0,
+            "stars_response": 0.9999151451873596,
+            "single_stars_response": 1.0
+          },
+          "torchsky_repeat": {
+            "mad_adu": 10.411603172333344,
+            "p90_adu": 27.67605785651103,
+            "p99_adu": 56.844539038284246,
+            "diffuse_response": 0.9986411344363988,
+            "single_diffuse_response": 0.904541781867089,
+            "stars_response": 0.9999307855979562,
+            "single_stars_response": 0.9844261412879052
+          },
+          "torchsky_repeat_local": {
+            "mad_adu": 8.40668754545186,
+            "p90_adu": 22.244207256508524,
+            "p99_adu": 53.76857467668132,
+            "diffuse_response": 0.9986685704700758,
+            "single_diffuse_response": 0.6396158673300598,
+            "stars_response": 0.9998689866714177,
+            "single_stars_response": 0.9972412624002609
+          },
+          "torchsky_repeat_protected": {
+            "mad_adu": 8.397292300020126,
+            "p90_adu": 22.353727793376308,
+            "p99_adu": 52.296298243077544,
+            "diffuse_response": 0.9986139227191378,
+            "single_diffuse_response": 0.7965237325776449,
+            "stars_response": 0.9999692012456453,
+            "single_stars_response": 0.9969287356078271
+          }
+        }
+      },
+      "HAWAII-2RG-#52": {
+        "dy_dx_pixels": [
+          [
+            0,
+            0
+          ],
+          [
+            101,
+            -295
+          ],
+          [
+            295,
+            98
+          ],
+          [
+            -100,
+            295
+          ],
+          [
+            -294,
+            -100
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            101,
+            -295
+          ],
+          [
+            295,
+            99
+          ],
+          [
+            -100,
+            295
+          ],
+          [
+            -295,
+            -99
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            -295
+          ],
+          [
+            295,
+            99
+          ],
+          [
+            -101,
+            295
+          ],
+          [
+            -295,
+            -99
+          ]
+        ],
+        "live_pixels_s_p": [
+          3964486,
+          3963609,
+          3961920,
+          3964706,
+          3964187
+        ],
+        "paired_cells": 14287,
+        "methods": {
+          "unsubtracted": {
+            "mad_adu": 38.0,
+            "p90_adu": 99.5,
+            "p99_adu": 204.0,
+            "transfer_unavailable": "unmodified input control"
+          },
+          "iiwi": {
+            "mad_adu": 30.0,
+            "p90_adu": 81.0,
+            "p99_adu": 152.0,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor": {
+            "mad_adu": 22.9482421875,
+            "p90_adu": 63.1009765625,
+            "p99_adu": 142.5105859374995,
+            "diffuse_response": 0.4327601957941801,
+            "single_diffuse_response": 0.4327601957941801,
+            "stars_response": 0.9997698787211916,
+            "single_stars_response": 0.9997698787211916
+          },
+          "photutils": {
+            "mad_adu": 22.87841796875,
+            "p90_adu": 65.287890625,
+            "p99_adu": 152.5643945312499,
+            "diffuse_response": 0.4601480636402412,
+            "single_diffuse_response": 0.4601480636402412,
+            "stars_response": 0.9997165245190066,
+            "single_stars_response": 0.9997165245190066
+          },
+          "iiwi_repeat": {
+            "mad_adu": 16.0,
+            "p90_adu": 40.25,
+            "p99_adu": 63.75,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor_repeat": {
+            "mad_adu": 7.992919921875,
+            "p90_adu": 20.511669921875,
+            "p99_adu": 35.285639648437495,
+            "diffuse_response": 0.4319157579018047,
+            "single_diffuse_response": 0.4327601957941801,
+            "stars_response": 0.9997619387564519,
+            "single_stars_response": 0.9997698787211916
+          },
+          "photutils_repeat": {
+            "mad_adu": 7.980224609375007,
+            "p90_adu": 20.403222656249998,
+            "p99_adu": 35.092460937499965,
+            "diffuse_response": 0.45982132611858173,
+            "single_diffuse_response": 0.4601480636402412,
+            "stars_response": 0.9997081231077908,
+            "single_stars_response": 0.9997165245190066
+          },
+          "torchsky_relative": {
+            "mad_adu": 34.18529599129397,
+            "p90_adu": 86.6251135938437,
+            "p99_adu": 175.8066728707733,
+            "diffuse_response": 1.0002871504738495,
+            "single_diffuse_response": 0.8626567141503605,
+            "stars_response": 1.0000823649615096,
+            "single_stars_response": 0.9767091180751438
+          },
+          "torchsky_detector": {
+            "mad_adu": 106.1583289254304,
+            "p90_adu": 268.0488749123367,
+            "p99_adu": 399.4490066654129,
+            "diffuse_response": 0.9987502824726614,
+            "single_diffuse_response": 1.0,
+            "stars_response": 0.9994994585650547,
+            "single_stars_response": 1.0
+          },
+          "torchsky_joint": {
+            "mad_adu": 26.805674524721326,
+            "p90_adu": 72.36350332819275,
+            "p99_adu": 152.32296836872217,
+            "diffuse_response": 1.0040412288064562,
+            "single_diffuse_response": 0.8708720272469757,
+            "stars_response": 1.0006494864407134,
+            "single_stars_response": 0.9781055524819396
+          },
+          "torchsky_local": {
+            "mad_adu": 23.045880477113315,
+            "p90_adu": 62.81170119299167,
+            "p99_adu": 144.76882946732275,
+            "diffuse_response": 1.0000542733099056,
+            "single_diffuse_response": 0.6307456563407766,
+            "stars_response": 1.0000780938063731,
+            "single_stars_response": 0.9960957679308867
+          },
+          "torchsky_joint_local": {
+            "mad_adu": 22.779431564538754,
+            "p90_adu": 62.61278764434974,
+            "p99_adu": 143.79053149649067,
+            "diffuse_response": 1.0034557648883258,
+            "single_diffuse_response": 0.6308960052090662,
+            "stars_response": 1.0005913789427139,
+            "single_stars_response": 0.9962822012627488
+          },
+          "repeat_only": {
+            "mad_adu": 12.75,
+            "p90_adu": 33.0,
+            "p99_adu": 54.25,
+            "diffuse_response": 1.0000328713166076,
+            "single_diffuse_response": 1.0,
+            "stars_response": 0.9999969055452371,
+            "single_stars_response": 1.0
+          },
+          "torchsky_repeat": {
+            "mad_adu": 7.829556950342521,
+            "p90_adu": 19.567657516967294,
+            "p99_adu": 35.15496808071241,
+            "diffuse_response": 1.0004579940517662,
+            "single_diffuse_response": 0.9199596006736448,
+            "stars_response": 1.0000730339580954,
+            "single_stars_response": 0.9866945034667515
+          },
+          "torchsky_repeat_local": {
+            "mad_adu": 6.965542392939824,
+            "p90_adu": 17.876489770794432,
+            "p99_adu": 32.4198144081537,
+            "diffuse_response": 1.0005210676714755,
+            "single_diffuse_response": 0.6391375186018315,
+            "stars_response": 1.0000379938650252,
+            "single_stars_response": 0.9977607722021257
+          },
+          "torchsky_repeat_protected": {
+            "mad_adu": 7.00303800419897,
+            "p90_adu": 17.806764216596637,
+            "p99_adu": 32.142806546081516,
+            "diffuse_response": 1.0006048916062635,
+            "single_diffuse_response": 0.8248871304888741,
+            "stars_response": 1.0000651776519656,
+            "single_stars_response": 0.9973711598697848
+          }
+        }
+      },
+      "HAWAII-2RG-#54": {
+        "dy_dx_pixels": [
+          [
+            0,
+            0
+          ],
+          [
+            99,
+            -295
+          ],
+          [
+            295,
+            99
+          ],
+          [
+            -98,
+            294
+          ],
+          [
+            -295,
+            -101
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            99,
+            -295
+          ],
+          [
+            296,
+            100
+          ],
+          [
+            -98,
+            295
+          ],
+          [
+            -295,
+            -100
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            99,
+            -294
+          ],
+          [
+            296,
+            100
+          ],
+          [
+            -99,
+            295
+          ],
+          [
+            -295,
+            -100
+          ]
+        ],
+        "live_pixels_s_p": [
+          4028445,
+          4030052,
+          4030332,
+          4030641,
+          4027368
+        ],
+        "paired_cells": 14476,
+        "methods": {
+          "unsubtracted": {
+            "mad_adu": 41.5,
+            "p90_adu": 129.0,
+            "p99_adu": 356.125,
+            "transfer_unavailable": "unmodified input control"
+          },
+          "iiwi": {
+            "mad_adu": 35.0,
+            "p90_adu": 96.5,
+            "p99_adu": 275.375,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor": {
+            "mad_adu": 20.80908203125,
+            "p90_adu": 63.8916015625,
+            "p99_adu": 227.99853515625,
+            "diffuse_response": 0.410790580825783,
+            "single_diffuse_response": 0.410790580825783,
+            "stars_response": 0.9997276654080123,
+            "single_stars_response": 0.9997276654080123
+          },
+          "photutils": {
+            "mad_adu": 21.35546875,
+            "p90_adu": 67.007568359375,
+            "p99_adu": 240.7020263671875,
+            "diffuse_response": 0.4347066024313484,
+            "single_diffuse_response": 0.4347066024313484,
+            "stars_response": 0.9994865198611541,
+            "single_stars_response": 0.9994865198611541
+          },
+          "iiwi_repeat": {
+            "mad_adu": 22.25,
+            "p90_adu": 69.25,
+            "p99_adu": 119.65625,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor_repeat": {
+            "mad_adu": 9.067138671875,
+            "p90_adu": 24.840576171875004,
+            "p99_adu": 74.9222412109375,
+            "diffuse_response": 0.4101573539256087,
+            "single_diffuse_response": 0.410790580825783,
+            "stars_response": 0.9997140033874835,
+            "single_stars_response": 0.9997276654080123
+          },
+          "photutils_repeat": {
+            "mad_adu": 9.125732421875,
+            "p90_adu": 24.8955078125,
+            "p99_adu": 74.0386962890625,
+            "diffuse_response": 0.43433388922919836,
+            "single_diffuse_response": 0.4347066024313484,
+            "stars_response": 0.999477782045266,
+            "single_stars_response": 0.9994865198611541
+          },
+          "torchsky_relative": {
+            "mad_adu": 28.86241383282504,
+            "p90_adu": 89.12439068725325,
+            "p99_adu": 305.1795065162232,
+            "diffuse_response": 1.0000446731665407,
+            "single_diffuse_response": 0.8626775645646209,
+            "stars_response": 1.0000330340244712,
+            "single_stars_response": 0.9767964680638234
+          },
+          "torchsky_detector": {
+            "mad_adu": 188.538604439731,
+            "p90_adu": 504.8069175398705,
+            "p99_adu": 770.7252209279059,
+            "diffuse_response": 0.9993152736243951,
+            "single_diffuse_response": 1.0,
+            "stars_response": 0.9994743853681884,
+            "single_stars_response": 1.0
+          },
+          "torchsky_joint": {
+            "mad_adu": 23.54584569273993,
+            "p90_adu": 69.44839539549048,
+            "p99_adu": 280.36827597714,
+            "diffuse_response": 1.0046997929558281,
+            "single_diffuse_response": 0.8716701780135963,
+            "stars_response": 1.0007752914579222,
+            "single_stars_response": 0.9784256086298748
+          },
+          "torchsky_local": {
+            "mad_adu": 21.04166666666606,
+            "p90_adu": 63.56816969878855,
+            "p99_adu": 245.4382009525316,
+            "diffuse_response": 0.9994143284393726,
+            "single_diffuse_response": 0.629849576263706,
+            "stars_response": 1.0000276023753887,
+            "single_stars_response": 0.996034582068919
+          },
+          "torchsky_joint_local": {
+            "mad_adu": 20.484815462374172,
+            "p90_adu": 61.3078421854334,
+            "p99_adu": 245.65920408884085,
+            "diffuse_response": 1.0046304111236686,
+            "single_diffuse_response": 0.6316722979999583,
+            "stars_response": 1.000690449349825,
+            "single_stars_response": 0.9962276314147261
+          },
+          "repeat_only": {
+            "mad_adu": 18.875,
+            "p90_adu": 59.75,
+            "p99_adu": 103.65625,
+            "diffuse_response": 0.9999227378426824,
+            "single_diffuse_response": 1.0,
+            "stars_response": 1.0000009241831525,
+            "single_stars_response": 1.0
+          },
+          "torchsky_repeat": {
+            "mad_adu": 8.72036051629766,
+            "p90_adu": 24.442210830669865,
+            "p99_adu": 76.46528355560986,
+            "diffuse_response": 0.9998112391899924,
+            "single_diffuse_response": 0.9118738629890676,
+            "stars_response": 1.0000218980788218,
+            "single_stars_response": 0.9855052947336943
+          },
+          "torchsky_repeat_local": {
+            "mad_adu": 7.782525841545066,
+            "p90_adu": 22.072276330371096,
+            "p99_adu": 75.39709782335376,
+            "diffuse_response": 1.000292990954613,
+            "single_diffuse_response": 0.6376378707972621,
+            "stars_response": 1.0000582619876555,
+            "single_stars_response": 0.9975900703354093
+          },
+          "torchsky_repeat_protected": {
+            "mad_adu": 7.768491350939257,
+            "p90_adu": 22.09468030291555,
+            "p99_adu": 75.00604004019169,
+            "diffuse_response": 0.999870226643186,
+            "single_diffuse_response": 0.8098315306973437,
+            "stars_response": 0.999999108411106,
+            "single_stars_response": 0.9972285621387277
+          }
+        }
+      },
+      "HAWAII-2RG-#60": {
+        "dy_dx_pixels": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            -296
+          ],
+          [
+            295,
+            98
+          ],
+          [
+            -99,
+            295
+          ],
+          [
+            -295,
+            -99
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            -296
+          ],
+          [
+            296,
+            99
+          ],
+          [
+            -99,
+            296
+          ],
+          [
+            -295,
+            -98
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            99,
+            -295
+          ],
+          [
+            295,
+            99
+          ],
+          [
+            -99,
+            296
+          ],
+          [
+            -295,
+            -99
+          ]
+        ],
+        "live_pixels_s_p": [
+          4044245,
+          4021025,
+          4042144,
+          4037046,
+          4041695
+        ],
+        "paired_cells": 14392,
+        "methods": {
+          "unsubtracted": {
+            "mad_adu": 81.0,
+            "p90_adu": 403.5,
+            "p99_adu": 3784.3950000000023,
+            "transfer_unavailable": "unmodified input control"
+          },
+          "iiwi": {
+            "mad_adu": 149.5,
+            "p90_adu": 912.0,
+            "p99_adu": 4297.085000000001,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor": {
+            "mad_adu": 29.7685546875,
+            "p90_adu": 98.32333984374998,
+            "p99_adu": 1303.2088867187508,
+            "diffuse_response": 0.34189584617437474,
+            "single_diffuse_response": 0.34189584617437474,
+            "stars_response": 0.9993079693621948,
+            "single_stars_response": 0.9993079693621948
+          },
+          "photutils": {
+            "mad_adu": 30.892578125,
+            "p90_adu": 113.420703125,
+            "p99_adu": 1723.9823242187524,
+            "diffuse_response": 0.3701023415558182,
+            "single_diffuse_response": 0.3701023415558182,
+            "stars_response": 0.9992788230346269,
+            "single_stars_response": 0.9992788230346269
+          },
+          "iiwi_repeat": {
+            "mad_adu": 25.0,
+            "p90_adu": 90.75000000000001,
+            "p99_adu": 500.65750000000025,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor_repeat": {
+            "mad_adu": 12.2225341796875,
+            "p90_adu": 35.8850830078125,
+            "p99_adu": 169.25370117187515,
+            "diffuse_response": 0.34122886576722045,
+            "single_diffuse_response": 0.34189584617437474,
+            "stars_response": 0.9993821005505445,
+            "single_stars_response": 0.9993079693621948
+          },
+          "photutils_repeat": {
+            "mad_adu": 12.446044921875,
+            "p90_adu": 36.620654296874996,
+            "p99_adu": 279.12473632812595,
+            "diffuse_response": 0.3696452895070279,
+            "single_diffuse_response": 0.3701023415558182,
+            "stars_response": 0.9992038683890662,
+            "single_stars_response": 0.9992788230346269
+          },
+          "torchsky_relative": {
+            "mad_adu": 76.3862959708531,
+            "p90_adu": 371.5182850461886,
+            "p99_adu": 3250.1193747490056,
+            "diffuse_response": 0.9999546585139533,
+            "single_diffuse_response": 0.8305420270812311,
+            "stars_response": 1.0000391075289548,
+            "single_stars_response": 0.9714763112841345
+          },
+          "torchsky_detector": {
+            "mad_adu": 218.63193452093674,
+            "p90_adu": 573.8112866000399,
+            "p99_adu": 3222.9876233171685,
+            "diffuse_response": 0.9990933933757854,
+            "single_diffuse_response": 1.0,
+            "stars_response": 0.9990883061401266,
+            "single_stars_response": 1.0
+          },
+          "torchsky_joint": {
+            "mad_adu": 60.61725703007505,
+            "p90_adu": 369.34283844527624,
+            "p99_adu": 2905.953646427928,
+            "diffuse_response": 1.0060655431359598,
+            "single_diffuse_response": 0.8334844791403648,
+            "stars_response": 1.0006322838425703,
+            "single_stars_response": 0.9719134020712161
+          },
+          "torchsky_local": {
+            "mad_adu": 30.882820116973562,
+            "p90_adu": 115.16380840496073,
+            "p99_adu": 620.1710793099635,
+            "diffuse_response": 1.0005547099302434,
+            "single_diffuse_response": 0.6271606067658672,
+            "stars_response": 1.0000652039766496,
+            "single_stars_response": 0.9959754232661268
+          },
+          "torchsky_joint_local": {
+            "mad_adu": 30.64810853763629,
+            "p90_adu": 116.12047652701239,
+            "p99_adu": 621.8013575580815,
+            "diffuse_response": 1.0049773792109042,
+            "single_diffuse_response": 0.6244561339438459,
+            "stars_response": 1.000517628876204,
+            "single_stars_response": 0.9955935121186331
+          },
+          "repeat_only": {
+            "mad_adu": 22.875,
+            "p90_adu": 69.61249999999995,
+            "p99_adu": 220.65250000000106,
+            "diffuse_response": 0.9999331296701272,
+            "single_diffuse_response": 1.0,
+            "stars_response": 1.0000177163217518,
+            "single_stars_response": 1.0
+          },
+          "torchsky_repeat": {
+            "mad_adu": 17.93142799745783,
+            "p90_adu": 58.88933493929307,
+            "p99_adu": 212.1442825722635,
+            "diffuse_response": 0.9994544209304245,
+            "single_diffuse_response": 0.8790432463170531,
+            "stars_response": 1.0000944972035697,
+            "single_stars_response": 0.9798614927043919
+          },
+          "torchsky_repeat_local": {
+            "mad_adu": 11.411930183319782,
+            "p90_adu": 34.857782948249756,
+            "p99_adu": 98.87679378558359,
+            "diffuse_response": 0.9992572258271334,
+            "single_diffuse_response": 0.6342096087419933,
+            "stars_response": 1.0000623511138746,
+            "single_stars_response": 0.9969834845141986
+          },
+          "torchsky_repeat_protected": {
+            "mad_adu": 11.69870545316553,
+            "p90_adu": 36.35981801583257,
+            "p99_adu": 161.93117436370858,
+            "diffuse_response": 0.9995854419644936,
+            "single_diffuse_response": 0.7464851344577054,
+            "stars_response": 1.0001017289224983,
+            "single_stars_response": 0.995609598690897
+          }
+        }
+      }
+    },
+    "pooled": {
+      "paired_cells": 57752,
+      "methods": {
+        "unsubtracted": {
+          "mad_adu": 49.25,
+          "p90_adu": 164.0,
+          "p99_adu": 1429.1949999999888,
+          "transfer_unavailable": "unmodified input control"
+        },
+        "iiwi": {
+          "mad_adu": 43.5,
+          "p90_adu": 228.5,
+          "p99_adu": 2119.704999999991,
+          "transfer_unavailable": "archive pipeline cannot be reinjected"
+        },
+        "sextractor": {
+          "mad_adu": 23.9052734375,
+          "p90_adu": 71.03681640625001,
+          "p99_adu": 314.69252929687394,
+          "diffuse_response": 0.39765335101061616,
+          "single_diffuse_response": 0.39765335101061616,
+          "stars_response": 0.9996433372933544,
+          "single_stars_response": 0.9996433372933544
+        },
+        "photutils": {
+          "mad_adu": 24.322509765625,
+          "p90_adu": 75.25869140625,
+          "p99_adu": 346.9373535156233,
+          "diffuse_response": 0.42444568049417375,
+          "single_diffuse_response": 0.42444568049417375,
+          "stars_response": 0.9995123631509957,
+          "single_stars_response": 0.9995123631509957
+        },
+        "iiwi_repeat": {
+          "mad_adu": 21.5,
+          "p90_adu": 65.75,
+          "p99_adu": 189.3724999999994,
+          "transfer_unavailable": "archive pipeline cannot be reinjected"
+        },
+        "sextractor_repeat": {
+          "mad_adu": 9.561157226562507,
+          "p90_adu": 26.3049560546875,
+          "p99_adu": 76.07253173828123,
+          "diffuse_response": 0.3969203154071781,
+          "single_diffuse_response": 0.39765335101061616,
+          "stars_response": 0.9996355526212382,
+          "single_stars_response": 0.9996433372933544
+        },
+        "photutils_repeat": {
+          "mad_adu": 9.6474609375,
+          "p90_adu": 26.474902343750017,
+          "p99_adu": 81.04638183593705,
+          "diffuse_response": 0.42407428524897917,
+          "single_diffuse_response": 0.42444568049417375,
+          "stars_response": 0.9994662309066692,
+          "single_stars_response": 0.9995123631509957
+        },
+        "torchsky_relative": {
+          "mad_adu": 37.64220059948548,
+          "p90_adu": 136.46173467444063,
+          "p99_adu": 1067.2727596394486,
+          "diffuse_response": 1.0000168251826707,
+          "single_diffuse_response": 0.8540556741878393,
+          "stars_response": 1.0000371905193826,
+          "single_stars_response": 0.9753977183619137
+        },
+        "torchsky_detector": {
+          "mad_adu": 170.2544139112424,
+          "p90_adu": 469.3548855721776,
+          "p99_adu": 1074.673511037799,
+          "diffuse_response": 0.99930232619979,
+          "single_diffuse_response": 1.0,
+          "stars_response": 0.9993870173501188,
+          "single_stars_response": 1.0
+        },
+        "torchsky_joint": {
+          "mad_adu": 30.336318247655072,
+          "p90_adu": 108.33661636482722,
+          "p99_adu": 892.7211418714853,
+          "diffuse_response": 1.0046474349899166,
+          "single_diffuse_response": 0.861391137256818,
+          "stars_response": 1.000602764826697,
+          "single_stars_response": 0.9766908209400922
+        },
+        "torchsky_local": {
+          "mad_adu": 24.250000000003638,
+          "p90_adu": 73.29166666666788,
+          "p99_adu": 290.1251893086327,
+          "diffuse_response": 1.0000217291975526,
+          "single_diffuse_response": 0.6306320432317758,
+          "stars_response": 1.0006049964481762,
+          "single_stars_response": 0.9966200786562013
+        },
+        "torchsky_joint_local": {
+          "mad_adu": 23.96446577308143,
+          "p90_adu": 71.7241045411387,
+          "p99_adu": 297.8033054430214,
+          "diffuse_response": 1.0041691083197468,
+          "single_diffuse_response": 0.6302399108494838,
+          "stars_response": 1.0005235806400004,
+          "single_stars_response": 0.99608839731185
+        },
+        "repeat_only": {
+          "mad_adu": 18.25,
+          "p90_adu": 55.0,
+          "p99_adu": 118.25,
+          "diffuse_response": 0.9999855442423542,
+          "single_diffuse_response": 1.0,
+          "stars_response": 0.9999828722554835,
+          "single_stars_response": 1.0
+        },
+        "torchsky_repeat": {
+          "mad_adu": 10.277993860692732,
+          "p90_adu": 32.38655049444279,
+          "p99_adu": 102.71155875329694,
+          "diffuse_response": 0.9995817384093105,
+          "single_diffuse_response": 0.9037370676523488,
+          "stars_response": 1.0000304271319913,
+          "single_stars_response": 0.9841364118994534
+        },
+        "torchsky_repeat_local": {
+          "mad_adu": 8.43359979057277,
+          "p90_adu": 24.025638747534327,
+          "p99_adu": 68.08181350928594,
+          "diffuse_response": 0.9996746468357571,
+          "single_diffuse_response": 0.6376478320781961,
+          "stars_response": 1.0000073310756163,
+          "single_stars_response": 0.9973962773668766
+        },
+        "torchsky_repeat_protected": {
+          "mad_adu": 8.43668238400278,
+          "p90_adu": 24.384196505580075,
+          "p99_adu": 76.48594209142948,
+          "diffuse_response": 0.9996583763964331,
+          "single_diffuse_response": 0.7942119571670225,
+          "stars_response": 1.0000340345528107,
+          "single_stars_response": 0.9967878495741448
+        }
+      }
+    }
+  },
+  "later": {
+    "evaluation_exposures": [
+      1801977,
+      1801978,
+      1801979,
+      1801980,
+      1801981
+    ],
+    "detectors": {
+      "HAWAII-2RG-#77": {
+        "dy_dx_pixels": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            -296
+          ],
+          [
+            296,
+            100
+          ],
+          [
+            -99,
+            295
+          ],
+          [
+            -294,
+            -101
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            -296
+          ],
+          [
+            296,
+            101
+          ],
+          [
+            -99,
+            296
+          ],
+          [
+            -295,
+            -100
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            -296
+          ],
+          [
+            296,
+            100
+          ],
+          [
+            -99,
+            295
+          ],
+          [
+            -294,
+            -101
+          ]
+        ],
+        "live_pixels_s_p": [
+          4101485,
+          4101654,
+          4102918,
+          4103011,
+          4101902
+        ],
+        "paired_cells": 14597,
+        "methods": {
+          "unsubtracted": {
+            "mad_adu": 62.75,
+            "p90_adu": 171.0,
+            "p99_adu": 338.31999999999834,
+            "transfer_unavailable": "unmodified input control"
+          },
+          "iiwi": {
+            "mad_adu": 36.0,
+            "p90_adu": 97.5,
+            "p99_adu": 209.5,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor": {
+            "mad_adu": 27.8037109375,
+            "p90_adu": 75.912109375,
+            "p99_adu": 157.05062499999997,
+            "diffuse_response": 0.4032519575468162,
+            "single_diffuse_response": 0.4032519575468162,
+            "stars_response": 0.9996030071324681,
+            "single_stars_response": 0.9996030071324681
+          },
+          "photutils": {
+            "mad_adu": 28.13671875,
+            "p90_adu": 79.43515625,
+            "p99_adu": 190.78406249999955,
+            "diffuse_response": 0.4292932327306537,
+            "single_diffuse_response": 0.4292932327306537,
+            "stars_response": 0.9996151900986664,
+            "single_stars_response": 0.9996151900986664
+          },
+          "iiwi_repeat": {
+            "mad_adu": 23.5,
+            "p90_adu": 60.25,
+            "p99_adu": 104.125,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor_repeat": {
+            "mad_adu": 11.9365234375,
+            "p90_adu": 30.6255859375,
+            "p99_adu": 58.037802734374786,
+            "diffuse_response": 0.40246381983591073,
+            "single_diffuse_response": 0.4032519575468162,
+            "stars_response": 0.9994950276006654,
+            "single_stars_response": 0.9996030071324681
+          },
+          "photutils_repeat": {
+            "mad_adu": 12.24658203125,
+            "p90_adu": 31.79345703125,
+            "p99_adu": 59.10405273437482,
+            "diffuse_response": 0.4289681531505789,
+            "single_diffuse_response": 0.4292932327306537,
+            "stars_response": 0.999501456901361,
+            "single_stars_response": 0.9996151900986664
+          },
+          "torchsky_relative": {
+            "mad_adu": 39.354918037603056,
+            "p90_adu": 103.58495192234619,
+            "p99_adu": 312.48636790123265,
+            "diffuse_response": 1.0003344246716588,
+            "single_diffuse_response": 0.8528679236737159,
+            "stars_response": 1.000086380337703,
+            "single_stars_response": 0.9752383832584236
+          },
+          "torchsky_detector": {
+            "mad_adu": 188.69659814411716,
+            "p90_adu": 460.148408040162,
+            "p99_adu": 737.7623052618186,
+            "diffuse_response": 1.000042940493622,
+            "single_diffuse_response": 1.0,
+            "stars_response": 0.999484568291248,
+            "single_stars_response": 1.0
+          },
+          "torchsky_joint": {
+            "mad_adu": 33.601796831126194,
+            "p90_adu": 85.75841565968366,
+            "p99_adu": 182.29264662617956,
+            "diffuse_response": 1.0043002370881986,
+            "single_diffuse_response": 0.8605137578742608,
+            "stars_response": 1.0004542467029947,
+            "single_stars_response": 0.9767348390464227
+          },
+          "torchsky_local": {
+            "mad_adu": 29.687500000003638,
+            "p90_adu": 77.49014540846801,
+            "p99_adu": 157.46278887569494,
+            "diffuse_response": 1.000794742754241,
+            "single_diffuse_response": 0.6329143574495972,
+            "stars_response": 1.0001092204523923,
+            "single_stars_response": 0.9960081740799901
+          },
+          "torchsky_joint_local": {
+            "mad_adu": 29.014824045052592,
+            "p90_adu": 75.07582051669996,
+            "p99_adu": 147.99056035566906,
+            "diffuse_response": 1.0037852821449038,
+            "single_diffuse_response": 0.6312667930900581,
+            "stars_response": 1.0004228637316421,
+            "single_stars_response": 0.9961898375162745
+          },
+          "repeat_only": {
+            "mad_adu": 22.75,
+            "p90_adu": 59.75,
+            "p99_adu": 99.76999999999953,
+            "diffuse_response": 1.0000517159767783,
+            "single_diffuse_response": 1.0,
+            "stars_response": 0.9998953221005004,
+            "single_stars_response": 1.0
+          },
+          "torchsky_repeat": {
+            "mad_adu": 13.360857246321757,
+            "p90_adu": 35.298393708964426,
+            "p99_adu": 65.75943709063806,
+            "diffuse_response": 0.9987697093196477,
+            "single_diffuse_response": 0.8949703585420812,
+            "stars_response": 0.9999666689763644,
+            "single_stars_response": 0.9830028858615287
+          },
+          "torchsky_repeat_local": {
+            "mad_adu": 10.317120271232852,
+            "p90_adu": 26.64653500299173,
+            "p99_adu": 55.46451187390068,
+            "diffuse_response": 0.9982619372748028,
+            "single_diffuse_response": 0.6366608753774312,
+            "stars_response": 1.0001367295091956,
+            "single_stars_response": 0.997150579700394
+          },
+          "torchsky_repeat_protected": {
+            "mad_adu": 10.42313342451962,
+            "p90_adu": 26.88402596403102,
+            "p99_adu": 55.43302000740221,
+            "diffuse_response": 0.9984623239287366,
+            "single_diffuse_response": 0.7778455832413189,
+            "stars_response": 0.9997226453888739,
+            "single_stars_response": 0.9963036741171558
+          }
+        }
+      },
+      "HAWAII-2RG-#52": {
+        "dy_dx_pixels": [
+          [
+            0,
+            0
+          ],
+          [
+            101,
+            -295
+          ],
+          [
+            295,
+            98
+          ],
+          [
+            -100,
+            295
+          ],
+          [
+            -294,
+            -100
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            101,
+            -295
+          ],
+          [
+            295,
+            99
+          ],
+          [
+            -100,
+            295
+          ],
+          [
+            -295,
+            -99
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            101,
+            -295
+          ],
+          [
+            296,
+            98
+          ],
+          [
+            -100,
+            294
+          ],
+          [
+            -294,
+            -100
+          ]
+        ],
+        "live_pixels_s_p": [
+          3960754,
+          3957586,
+          3956020,
+          3959145,
+          3958038
+        ],
+        "paired_cells": 14298,
+        "methods": {
+          "unsubtracted": {
+            "mad_adu": 45.25,
+            "p90_adu": 113.32500000000027,
+            "p99_adu": 205.5,
+            "transfer_unavailable": "unmodified input control"
+          },
+          "iiwi": {
+            "mad_adu": 31.25,
+            "p90_adu": 85.0,
+            "p99_adu": 159.5,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor": {
+            "mad_adu": 26.59619140625,
+            "p90_adu": 73.85146484375002,
+            "p99_adu": 154.8471728515627,
+            "diffuse_response": 0.4311926126206803,
+            "single_diffuse_response": 0.4311926126206803,
+            "stars_response": 0.9992946530166519,
+            "single_stars_response": 0.9992946530166519
+          },
+          "photutils": {
+            "mad_adu": 27.044921875,
+            "p90_adu": 75.68476562500003,
+            "p99_adu": 163.25696777343754,
+            "diffuse_response": 0.456813548768483,
+            "single_diffuse_response": 0.456813548768483,
+            "stars_response": 0.9992075147081151,
+            "single_stars_response": 0.9992075147081151
+          },
+          "iiwi_repeat": {
+            "mad_adu": 19.5,
+            "p90_adu": 51.287500000000136,
+            "p99_adu": 87.75375000000008,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor_repeat": {
+            "mad_adu": 10.7430419921875,
+            "p90_adu": 27.762304687500002,
+            "p99_adu": 48.40638671875021,
+            "diffuse_response": 0.4303530725928575,
+            "single_diffuse_response": 0.4311926126206803,
+            "stars_response": 0.9992787937865159,
+            "single_stars_response": 0.9992946530166519
+          },
+          "photutils_repeat": {
+            "mad_adu": 10.7508544921875,
+            "p90_adu": 27.75458984375001,
+            "p99_adu": 48.10239257812501,
+            "diffuse_response": 0.4564778093524072,
+            "single_diffuse_response": 0.456813548768483,
+            "stars_response": 0.9991925598621603,
+            "single_stars_response": 0.9992075147081151
+          },
+          "torchsky_relative": {
+            "mad_adu": 40.95375232995866,
+            "p90_adu": 103.94927883880594,
+            "p99_adu": 190.47805141624332,
+            "diffuse_response": 1.0003046860383595,
+            "single_diffuse_response": 0.856076347143803,
+            "stars_response": 1.0000770374247372,
+            "single_stars_response": 0.975532706197106
+          },
+          "torchsky_detector": {
+            "mad_adu": 100.42101840313899,
+            "p90_adu": 260.21558438103426,
+            "p99_adu": 416.7663963198896,
+            "diffuse_response": 0.9987525259471659,
+            "single_diffuse_response": 1.0,
+            "stars_response": 0.9994915296742521,
+            "single_stars_response": 1.0
+          },
+          "torchsky_joint": {
+            "mad_adu": 31.82078086051115,
+            "p90_adu": 85.52469823086068,
+            "p99_adu": 166.7382894136611,
+            "diffuse_response": 1.0039968078719208,
+            "single_diffuse_response": 0.8640812934207649,
+            "stars_response": 1.0006244832421056,
+            "single_stars_response": 0.9768465089601478
+          },
+          "torchsky_local": {
+            "mad_adu": 27.75520833333576,
+            "p90_adu": 74.63016859819545,
+            "p99_adu": 152.25704157664043,
+            "diffuse_response": 1.0000566678810778,
+            "single_diffuse_response": 0.6291301494412048,
+            "stars_response": 1.0000468570470895,
+            "single_stars_response": 0.9958602902605496
+          },
+          "torchsky_joint_local": {
+            "mad_adu": 27.487895243623825,
+            "p90_adu": 73.78884990265125,
+            "p99_adu": 149.66867511728668,
+            "diffuse_response": 1.0038195180336555,
+            "single_diffuse_response": 0.6303601552788592,
+            "stars_response": 1.0005457723471711,
+            "single_stars_response": 0.9959834965001824
+          },
+          "repeat_only": {
+            "mad_adu": 20.75,
+            "p90_adu": 51.75,
+            "p99_adu": 84.25,
+            "diffuse_response": 1.0000358572898311,
+            "single_diffuse_response": 1.0,
+            "stars_response": 0.9999911907321205,
+            "single_stars_response": 1.0
+          },
+          "torchsky_repeat": {
+            "mad_adu": 10.918811176492454,
+            "p90_adu": 27.523296158209288,
+            "p99_adu": 50.04003849820109,
+            "diffuse_response": 1.0005084526838455,
+            "single_diffuse_response": 0.9080239897107042,
+            "stars_response": 1.0000650329698815,
+            "single_stars_response": 0.9846207721419817
+          },
+          "torchsky_repeat_local": {
+            "mad_adu": 9.121571983841932,
+            "p90_adu": 23.43583692200519,
+            "p99_adu": 46.10674845917671,
+            "diffuse_response": 1.0003880845465944,
+            "single_diffuse_response": 0.6381404321902457,
+            "stars_response": 1.0000299134190036,
+            "single_stars_response": 0.9973645178903849
+          },
+          "torchsky_repeat_protected": {
+            "mad_adu": 9.144495911467857,
+            "p90_adu": 23.469795471693583,
+            "p99_adu": 46.45228054761345,
+            "diffuse_response": 1.0006783197977789,
+            "single_diffuse_response": 0.7985673414233685,
+            "stars_response": 1.0000249054191133,
+            "single_stars_response": 0.9967288737138706
+          }
+        }
+      },
+      "HAWAII-2RG-#54": {
+        "dy_dx_pixels": [
+          [
+            0,
+            0
+          ],
+          [
+            99,
+            -295
+          ],
+          [
+            295,
+            99
+          ],
+          [
+            -98,
+            294
+          ],
+          [
+            -295,
+            -101
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            99,
+            -295
+          ],
+          [
+            296,
+            100
+          ],
+          [
+            -98,
+            295
+          ],
+          [
+            -295,
+            -100
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            -295
+          ],
+          [
+            296,
+            99
+          ],
+          [
+            -98,
+            294
+          ],
+          [
+            -294,
+            -100
+          ]
+        ],
+        "live_pixels_s_p": [
+          4014271,
+          4018363,
+          4017240,
+          4017375,
+          4015726
+        ],
+        "paired_cells": 14481,
+        "methods": {
+          "unsubtracted": {
+            "mad_adu": 42.5,
+            "p90_adu": 128.75,
+            "p99_adu": 366.5,
+            "transfer_unavailable": "unmodified input control"
+          },
+          "iiwi": {
+            "mad_adu": 38.0,
+            "p90_adu": 104.0,
+            "p99_adu": 253.0,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor": {
+            "mad_adu": 23.8671875,
+            "p90_adu": 71.59375,
+            "p99_adu": 230.5441406250006,
+            "diffuse_response": 0.4083146473063498,
+            "single_diffuse_response": 0.4083146473063498,
+            "stars_response": 0.9994687635190797,
+            "single_stars_response": 0.9994687635190797
+          },
+          "photutils": {
+            "mad_adu": 24.34912109375,
+            "p90_adu": 74.7158203125,
+            "p99_adu": 240.26748046875062,
+            "diffuse_response": 0.43132166744120704,
+            "single_diffuse_response": 0.43132166744120704,
+            "stars_response": 0.999513016383579,
+            "single_stars_response": 0.999513016383579
+          },
+          "iiwi_repeat": {
+            "mad_adu": 24.125,
+            "p90_adu": 60.125,
+            "p99_adu": 101.5,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor_repeat": {
+            "mad_adu": 10.66015625,
+            "p90_adu": 28.193847656250004,
+            "p99_adu": 61.11977539062523,
+            "diffuse_response": 0.4076521874385163,
+            "single_diffuse_response": 0.4083146473063498,
+            "stars_response": 0.9994840849444527,
+            "single_stars_response": 0.9994687635190797
+          },
+          "photutils_repeat": {
+            "mad_adu": 10.687011718749996,
+            "p90_adu": 28.507080078125,
+            "p99_adu": 61.57119140625005,
+            "diffuse_response": 0.43092871265733146,
+            "single_diffuse_response": 0.43132166744120704,
+            "stars_response": 0.9995306042516566,
+            "single_stars_response": 0.999513016383579
+          },
+          "torchsky_relative": {
+            "mad_adu": 35.09790001478177,
+            "p90_adu": 103.45047597219855,
+            "p99_adu": 307.12027441311034,
+            "diffuse_response": 1.0002132455617596,
+            "single_diffuse_response": 0.8582084147239492,
+            "stars_response": 1.0000560091938766,
+            "single_stars_response": 0.9758320848304228
+          },
+          "torchsky_detector": {
+            "mad_adu": 191.1489958898892,
+            "p90_adu": 497.36352794845516,
+            "p99_adu": 794.8373607002155,
+            "diffuse_response": 0.999267890953406,
+            "single_diffuse_response": 1.0,
+            "stars_response": 0.9994653824827862,
+            "single_stars_response": 1.0
+          },
+          "torchsky_joint": {
+            "mad_adu": 27.1628012459023,
+            "p90_adu": 77.6542082365504,
+            "p99_adu": 277.53678834424437,
+            "diffuse_response": 1.004745811539188,
+            "single_diffuse_response": 0.8676032437687639,
+            "stars_response": 1.0007997136905677,
+            "single_stars_response": 0.9774544383023801
+          },
+          "torchsky_local": {
+            "mad_adu": 24.14583333333212,
+            "p90_adu": 71.1875,
+            "p99_adu": 239.24288510900888,
+            "diffuse_response": 1.0008443821531712,
+            "single_diffuse_response": 0.6323228178204492,
+            "stars_response": 1.0000433521482515,
+            "single_stars_response": 0.9961553865282718
+          },
+          "torchsky_joint_local": {
+            "mad_adu": 23.47612741136618,
+            "p90_adu": 68.50711172211595,
+            "p99_adu": 232.7548762370393,
+            "diffuse_response": 1.0049605665083525,
+            "single_diffuse_response": 0.6325458347627334,
+            "stars_response": 1.0007081306361614,
+            "single_stars_response": 0.9962529013944941
+          },
+          "repeat_only": {
+            "mad_adu": 21.25,
+            "p90_adu": 51.25,
+            "p99_adu": 89.30000000000018,
+            "diffuse_response": 0.9999310147209423,
+            "single_diffuse_response": 1.0,
+            "stars_response": 1.000050652962954,
+            "single_stars_response": 1.0
+          },
+          "torchsky_repeat": {
+            "mad_adu": 11.809920586263615,
+            "p90_adu": 30.30329110623461,
+            "p99_adu": 67.35590314554551,
+            "diffuse_response": 0.9999305290836713,
+            "single_diffuse_response": 0.9013098207385567,
+            "stars_response": 1.0001113186364512,
+            "single_stars_response": 0.9836807608917562
+          },
+          "torchsky_repeat_local": {
+            "mad_adu": 9.24344556692995,
+            "p90_adu": 24.82881169054599,
+            "p99_adu": 59.141543997670226,
+            "diffuse_response": 1.000160254649361,
+            "single_diffuse_response": 0.6362773139452336,
+            "stars_response": 1.0000743659153983,
+            "single_stars_response": 0.9974134608430429
+          },
+          "torchsky_repeat_protected": {
+            "mad_adu": 9.289812980052375,
+            "p90_adu": 24.772975215390034,
+            "p99_adu": 58.64782331672259,
+            "diffuse_response": 1.0000417745895698,
+            "single_diffuse_response": 0.7906740684407825,
+            "stars_response": 0.9999722632071097,
+            "single_stars_response": 0.9966481736878832
+          }
+        }
+      },
+      "HAWAII-2RG-#60": {
+        "dy_dx_pixels": [
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            -296
+          ],
+          [
+            295,
+            98
+          ],
+          [
+            -99,
+            295
+          ],
+          [
+            -295,
+            -99
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            -296
+          ],
+          [
+            296,
+            99
+          ],
+          [
+            -99,
+            296
+          ],
+          [
+            -295,
+            -98
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            100,
+            -296
+          ],
+          [
+            296,
+            98
+          ],
+          [
+            -99,
+            296
+          ],
+          [
+            -294,
+            -99
+          ]
+        ],
+        "live_pixels_s_p": [
+          4039129,
+          4018868,
+          4033112,
+          4026366,
+          4035954
+        ],
+        "paired_cells": 14366,
+        "methods": {
+          "unsubtracted": {
+            "mad_adu": 92.0,
+            "p90_adu": 420.75,
+            "p99_adu": 3570.7250000000013,
+            "transfer_unavailable": "unmodified input control"
+          },
+          "iiwi": {
+            "mad_adu": 169.0,
+            "p90_adu": 989.25,
+            "p99_adu": 4360.800000000007,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor": {
+            "mad_adu": 33.287109375,
+            "p90_adu": 104.45556640625,
+            "p99_adu": 907.9531250000003,
+            "diffuse_response": 0.341006983350582,
+            "single_diffuse_response": 0.341006983350582,
+            "stars_response": 0.9991736304261672,
+            "single_stars_response": 0.9991736304261672
+          },
+          "photutils": {
+            "mad_adu": 34.562255859375,
+            "p90_adu": 117.743896484375,
+            "p99_adu": 1295.5027587890636,
+            "diffuse_response": 0.37124114036711786,
+            "single_diffuse_response": 0.37124114036711786,
+            "stars_response": 0.9992408262866993,
+            "single_stars_response": 0.9992408262866993
+          },
+          "iiwi_repeat": {
+            "mad_adu": 40.75,
+            "p90_adu": 190.25000000000003,
+            "p99_adu": 1130.350000000002,
+            "transfer_unavailable": "archive pipeline cannot be reinjected"
+          },
+          "sextractor_repeat": {
+            "mad_adu": 15.418701171875,
+            "p90_adu": 45.77709960937501,
+            "p99_adu": 332.91126708984564,
+            "diffuse_response": 0.3404162668809838,
+            "single_diffuse_response": 0.341006983350582,
+            "stars_response": 0.9992207388621385,
+            "single_stars_response": 0.9991736304261672
+          },
+          "photutils_repeat": {
+            "mad_adu": 15.693115234374998,
+            "p90_adu": 46.431884765625,
+            "p99_adu": 341.78913574218757,
+            "diffuse_response": 0.37081536738880816,
+            "single_diffuse_response": 0.37124114036711786,
+            "stars_response": 0.9989528571093581,
+            "single_stars_response": 0.9992408262866993
+          },
+          "torchsky_relative": {
+            "mad_adu": 81.31221906426799,
+            "p90_adu": 359.452601249026,
+            "p99_adu": 3037.341848346147,
+            "diffuse_response": 0.9999623347385633,
+            "single_diffuse_response": 0.8309529740886539,
+            "stars_response": 1.0000097183154626,
+            "single_stars_response": 0.9716130480885977
+          },
+          "torchsky_detector": {
+            "mad_adu": 215.252346112542,
+            "p90_adu": 577.3779563765038,
+            "p99_adu": 2993.433812957439,
+            "diffuse_response": 0.9991592539170083,
+            "single_diffuse_response": 1.0,
+            "stars_response": 0.9990119485899415,
+            "single_stars_response": 1.0
+          },
+          "torchsky_joint": {
+            "mad_adu": 63.315898725366424,
+            "p90_adu": 368.6065634384777,
+            "p99_adu": 2721.8864327168853,
+            "diffuse_response": 1.006219182358932,
+            "single_diffuse_response": 0.8341373742052715,
+            "stars_response": 1.000538264862471,
+            "single_stars_response": 0.9720136412285809
+          },
+          "torchsky_local": {
+            "mad_adu": 34.80865236408317,
+            "p90_adu": 116.4345500851905,
+            "p99_adu": 547.2759704278095,
+            "diffuse_response": 0.9992438591718237,
+            "single_diffuse_response": 0.6271668444427432,
+            "stars_response": 0.9999720497315524,
+            "single_stars_response": 0.9955342932162992
+          },
+          "torchsky_joint_local": {
+            "mad_adu": 34.400765479595975,
+            "p90_adu": 116.49982042219108,
+            "p99_adu": 542.931912321032,
+            "diffuse_response": 1.0070616810671742,
+            "single_diffuse_response": 0.6238378886769295,
+            "stars_response": 1.0004461982114405,
+            "single_stars_response": 0.9950441472703382
+          },
+          "repeat_only": {
+            "mad_adu": 32.5,
+            "p90_adu": 85.25,
+            "p99_adu": 177.67500000000018,
+            "diffuse_response": 0.9999597349572872,
+            "single_diffuse_response": 1.0,
+            "stars_response": 0.999906286109251,
+            "single_stars_response": 1.0
+          },
+          "torchsky_repeat": {
+            "mad_adu": 23.466422135074936,
+            "p90_adu": 70.85467340419109,
+            "p99_adu": 151.4476736546904,
+            "diffuse_response": 0.999549284402248,
+            "single_diffuse_response": 0.8713280317140544,
+            "stars_response": 1.0000102826808133,
+            "single_stars_response": 0.9785269186382487
+          },
+          "torchsky_repeat_local": {
+            "mad_adu": 14.73176621042876,
+            "p90_adu": 43.36292427672106,
+            "p99_adu": 122.56355719274451,
+            "diffuse_response": 0.998874091321678,
+            "single_diffuse_response": 0.6337572350800903,
+            "stars_response": 0.9999785387671213,
+            "single_stars_response": 0.9962981480023773
+          },
+          "torchsky_repeat_protected": {
+            "mad_adu": 14.982532473530227,
+            "p90_adu": 44.592334257822586,
+            "p99_adu": 122.00274563061475,
+            "diffuse_response": 0.9995455225635299,
+            "single_diffuse_response": 0.7258959211906791,
+            "stars_response": 0.9997622375073212,
+            "single_stars_response": 0.9946214966302701
+          }
+        }
+      }
+    },
+    "pooled": {
+      "paired_cells": 57742,
+      "methods": {
+        "unsubtracted": {
+          "mad_adu": 56.25,
+          "p90_adu": 181.5,
+          "p99_adu": 1359.0,
+          "transfer_unavailable": "unmodified input control"
+        },
+        "iiwi": {
+          "mad_adu": 45.0,
+          "p90_adu": 246.0,
+          "p99_adu": 2277.7949999999983,
+          "transfer_unavailable": "archive pipeline cannot be reinjected"
+        },
+        "sextractor": {
+          "mad_adu": 27.568603515625,
+          "p90_adu": 80.48525390625,
+          "p99_adu": 298.278413085934,
+          "diffuse_response": 0.395711316242941,
+          "single_diffuse_response": 0.395711316242941,
+          "stars_response": 0.9993842603716231,
+          "single_stars_response": 0.9993842603716231
+        },
+        "photutils": {
+          "mad_adu": 28.103759765625,
+          "p90_adu": 84.69169921875002,
+          "p99_adu": 338.31556640624814,
+          "diffuse_response": 0.4219485833714891,
+          "single_diffuse_response": 0.4219485833714891,
+          "stars_response": 0.9993927310598802,
+          "single_stars_response": 0.9993927310598802
+        },
+        "iiwi_repeat": {
+          "mad_adu": 25.25,
+          "p90_adu": 75.25000000000003,
+          "p99_adu": 468.3974999999991,
+          "transfer_unavailable": "archive pipeline cannot be reinjected"
+        },
+        "sextractor_repeat": {
+          "mad_adu": 11.9442138671875,
+          "p90_adu": 32.70927734375,
+          "p99_adu": 88.0646411132811,
+          "diffuse_response": 0.3949914651278814,
+          "single_diffuse_response": 0.395711316242941,
+          "stars_response": 0.9993689206675204,
+          "single_stars_response": 0.9993842603716231
+        },
+        "photutils_repeat": {
+          "mad_adu": 12.1356201171875,
+          "p90_adu": 33.24819335937501,
+          "p99_adu": 88.32388916015597,
+          "diffuse_response": 0.4215787049267221,
+          "single_diffuse_response": 0.4219485833714891,
+          "stars_response": 0.9992934176514985,
+          "single_stars_response": 0.9993927310598802
+        },
+        "torchsky_relative": {
+          "mad_adu": 44.78380684568128,
+          "p90_adu": 147.896472646441,
+          "p99_adu": 995.8263463706191,
+          "diffuse_response": 1.000203491350196,
+          "single_diffuse_response": 0.8494747504780522,
+          "stars_response": 1.0000574017412989,
+          "single_stars_response": 0.9745589758592732
+        },
+        "torchsky_detector": {
+          "mad_adu": 166.52425707431576,
+          "p90_adu": 460.3437498994192,
+          "p99_adu": 1049.2267610078354,
+          "diffuse_response": 0.9993120632132033,
+          "single_diffuse_response": 1.0,
+          "stars_response": 0.9993640429874194,
+          "single_stars_response": 1.0
+        },
+        "torchsky_joint": {
+          "mad_adu": 35.64612621896231,
+          "p90_adu": 116.79348112398442,
+          "p99_adu": 852.7428856744708,
+          "diffuse_response": 1.0048190033134783,
+          "single_diffuse_response": 0.8565224071100688,
+          "stars_response": 1.0006042096270085,
+          "single_stars_response": 0.9757674755108816
+        },
+        "torchsky_local": {
+          "mad_adu": 28.65624999999909,
+          "p90_adu": 82.99911143123865,
+          "p99_adu": 278.5326546823714,
+          "diffuse_response": 1.0002365979630736,
+          "single_diffuse_response": 0.6303961167356134,
+          "stars_response": 1.00004286516203,
+          "single_stars_response": 0.995889067354705
+        },
+        "torchsky_joint_local": {
+          "mad_adu": 28.226288166606537,
+          "p90_adu": 81.51521671390765,
+          "p99_adu": 283.95935717409594,
+          "diffuse_response": 1.0049093861182499,
+          "single_diffuse_response": 0.6294960064512853,
+          "stars_response": 1.000530736104931,
+          "single_stars_response": 0.9958678702040574
+        },
+        "repeat_only": {
+          "mad_adu": 23.75,
+          "p90_adu": 62.5,
+          "p99_adu": 122.75,
+          "diffuse_response": 0.999994693141439,
+          "single_diffuse_response": 1.0,
+          "stars_response": 0.9999610119839567,
+          "single_stars_response": 1.0
+        },
+        "torchsky_repeat": {
+          "mad_adu": 13.804220955960773,
+          "p90_adu": 41.25529378137072,
+          "p99_adu": 103.26442531580194,
+          "diffuse_response": 0.9996801740699384,
+          "single_diffuse_response": 0.8938025950063091,
+          "stars_response": 1.0000384685117671,
+          "single_stars_response": 0.9824705092484372
+        },
+        "torchsky_repeat_local": {
+          "mad_adu": 10.541676188382553,
+          "p90_adu": 29.672761296252617,
+          "p99_adu": 71.69744026060566,
+          "diffuse_response": 0.9994086502722844,
+          "single_diffuse_response": 0.6361981014312763,
+          "stars_response": 1.0000546721031796,
+          "single_stars_response": 0.997058317688662
+        },
+        "torchsky_repeat_protected": {
+          "mad_adu": 10.603770893553701,
+          "p90_adu": 29.942302377696617,
+          "p99_adu": 75.0965614537316,
+          "diffuse_response": 0.9996700988040262,
+          "single_diffuse_response": 0.7730560538257656,
+          "stars_response": 0.9998714898001417,
+          "single_stars_response": 0.9960791813506397
+        }
+      }
+    }
+  }
+}

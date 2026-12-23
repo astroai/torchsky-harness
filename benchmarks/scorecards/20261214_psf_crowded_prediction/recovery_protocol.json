@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "parent_result_sha256": "5af19a9cfcfe6c0dee370febd4ef26b4778c865eb2bc8712abadc293e522c8ff",
+  "parent_runner_sha256": "65931fc243edaf21432de28d3ddf6751963aaaf1063ca9dc4137dcec5039b49a",
+  "calibration_seed": 20261323,
+  "evaluation_seed": 20261425,
+  "draws_per_family": 64,
+  "primary_shift_bound_px_per_axis": 0.5,
+  "comparison": "Share the same discovery proposals, image data, one-star and two-star fits and optimizer. The strict control rejects the window on any fit failure. The guarded arm retains a rank-valid fixed-position single fit if centering fails, and drops only the failed optional companion hypothesis. Both arms require positive confirmation flux and the original thresholds for accepting any candidate. Selection thresholds are recalibrated separately from each arm's independent null scores at the same nominal 5 percent false-window target.",
+  "prediction": "After confirmation, refit signed flux from the first three visits and predict the held fourth visit. If the guarded pair refit fails, try the already confirmed single model. Include both possible guarded output paths in the null score and log every failed optimization, retained primary, false detection and lost companion.",
+  "primary": "Primary-star completeness on single-star nulls and two-star injections, false detections per null window with exact per-family intervals, and companion completeness at the same calibrated operating target. Summaries are paired across arms, and synthetic performance has no direct calibration on real crowded fields."
+}

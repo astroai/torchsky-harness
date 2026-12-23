@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "parent_centroid_sha256": "a2b0f4242e92617ba903f6fd1db60094698ff88692aff214f4c294742662f884",
+  "parent_confirmation_sha256": "32d6c1e7666e228b9d59a3aafd72f0bc96d421b602302df2b265925c4fdbed78",
+  "calibration_seed": 20261231,
+  "evaluation_seed": 20261232,
+  "draws": 32,
+  "primary_shift_bound_px_per_axis": 0.5,
+  "description": "Compare unconstrained discovery with the original confirmation and a confirmation restricted to an independently recentered one-star model or that model plus one proposed companion. Locate the starting primary using the best one-star discovery likelihood among proposed coordinates, then recenter with discovery pixels. Recenter the primary again in each confirmation hypothesis inside the same bounds. The companion position remains fixed at its discovery value. Test the best positive companion against the recentered one-star null. Apply the calibrated threshold to both the anchor and companion tests. Refit signed flux on the first three visits and predict the fourth without using its pixels.",
+  "calibration": "At least one false detection per window is the event. For the merged model include the false standalone anchor gain when unmatched. Include the maximum possible threshold admitting a chosen bad pair, the minimum of its anchor and companion gains. Count fit failures as no candidates and report them. Reuse the original four null families, held cadence, exact-coordinate diagnostic and one-to-one match radius. Calibrate both arms independently with the same nominal false-window target. Evaluate each arm on the same fresh scenes."
+}
