@@ -523,6 +523,7 @@ def test_rotate_alm_matches_healpy() -> None:
     alm_np = np.asarray(
         rng.normal(size=nalm) + 1j * rng.normal(size=nalm), dtype=np.complex128
     )
+    alm_np[: lmax + 1] = alm_np[: lmax + 1].real  # order zero of a real field
     psi, theta, phi = 0.3, 0.5, -0.2
     hp_alm = alm_np.copy()
     _hp.rotate_alm(hp_alm, psi, theta, phi)
